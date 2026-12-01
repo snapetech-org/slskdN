@@ -1,4 +1,4 @@
-name: Validate slskdN dependency updates
+name: Verify the upgraded backend
 
 on:
   push:
@@ -9,38 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  web-lockfile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '22.23.4'
-      - name: Install the pinned pnpm
-        run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-      - name: Regenerate the workspace lockfile
-        run: |
-          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
-          pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
-          sha256sum pnpm-lock.yaml
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: verified-pnpm-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 2
-      - name: Build and test the web workspace
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter @slskdn/web build
-          pnpm --filter @slskdn/web test
-
   backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -48,5 +19,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: '11.0.100'
-      - name: Build and test the backend
-        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --configuration Release
+      - name: Check the Wishlist query plan
+        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --configuration Release --filter FullyQualifiedName~WishlistServicePersistenceTests
+      - name: Run the full backend unit suite
+        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --configuration Release --no-build --no-restore

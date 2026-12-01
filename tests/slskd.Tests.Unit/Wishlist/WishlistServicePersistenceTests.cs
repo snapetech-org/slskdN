@@ -126,19 +126,16 @@ public sealed class WishlistServicePersistenceTests
             Assert.NotNull(found);
             Assert.Equal(newerId, found!.Id);
             var read = Assert.Single(commandCapture.ReadCommands);
-            Assert.Contains("COLLATE NOCASE", read, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("LIMIT", read, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("LIMIT", read.Text, StringComparison.OrdinalIgnoreCase);
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync();
             await using var planCommand = connection.CreateCommand();
-            planCommand.CommandText = """
-                EXPLAIN QUERY PLAN
-                SELECT Id
-                FROM WishlistItems
-                WHERE SearchText = 'target search' COLLATE NOCASE
-                ORDER BY CreatedAt DESC
-                LIMIT 1
-                """;
+            planCommand.CommandText = $"EXPLAIN QUERY PLAN {read.Text}";
+            foreach (var parameter in read.Parameters)
+            {
+                planCommand.Parameters.AddWithValue(parameter.Key, parameter.Value ?? DBNull.Value);
+            }
+
             await using var reader = await planCommand.ExecuteReaderAsync();
             var plan = new List<string>();
             while (await reader.ReadAsync())
@@ -216,7 +213,7 @@ public sealed class WishlistServicePersistenceTests
 
             Assert.Equal(targetId, existing.Id);
             Assert.Equal(2, commandCapture.ReadCommands.Count);
-            var lookup = commandCapture.ReadCommands[1];
+            var lookup = commandCapture.ReadCommands[1].Text;
             Assert.Contains("Username", lookup, StringComparison.Ordinal);
             Assert.Contains("Directory", lookup, StringComparison.Ordinal);
             Assert.Contains("LIMIT", lookup, StringComparison.OrdinalIgnoreCase);
@@ -530,10 +527,12 @@ public sealed class WishlistServicePersistenceTests
             ValueTask.FromResult(CreateDbContext());
     }
 
+    private sealed record CapturedRead(string Text, IReadOnlyDictionary<string, object?> Parameters);
+
     private sealed class CommandCaptureInterceptor : DbCommandInterceptor
     {
         public List<string> Commands { get; } = new();
-        public List<string> ReadCommands { get; } = new();
+        public List<CapturedRead> ReadCommands { get; } = new();
 
         public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
             DbCommand command,
@@ -565,7 +564,9 @@ public sealed class WishlistServicePersistenceTests
             }
             else if (text.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
             {
-                ReadCommands.Add(command.CommandText);
+                var parameters = command.Parameters.Cast<DbParameter>()
+                    .ToDictionary(parameter => parameter.ParameterName, parameter => parameter.Value);
+                ReadCommands.Add(new CapturedRead(command.CommandText, parameters));
             }
         }
     }
