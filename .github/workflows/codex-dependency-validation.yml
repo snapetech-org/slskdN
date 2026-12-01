@@ -18,13 +18,17 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p test_release_notes.py
       - name: Check packaging and release workflow policy
         run: |
-          git show --format= --name-only HEAD
-          bash packaging/scripts/validate-packaging-metadata.sh
+          if ! command -v rg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ripgrep; fi
           git rm --quiet --cached .github/workflows/codex-dependency-validation.yml
           rm .github/workflows/codex-dependency-validation.yml
+          bash packaging/scripts/validate-packaging-metadata.sh
           bash scripts/check-workflow-trigger-policy.sh
       - name: Run focused logging and QUIC tests
         run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --filter 'FullyQualifiedName~LoggingSanitizer|FullyQualifiedName~DhtRendezvous'
+      - name: Check transitive NuGet advisories
+        run: |
+          dotnet list tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj package --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"
+          jq -c '[.projects[].frameworks[] | ((.topLevelPackages // []) + (.transitivePackages // []))[] | select(.vulnerabilities != null) | {id, resolvedVersion, vulnerabilities}] | unique' "$RUNNER_TEMP/nuget-audit.json"
       - name: Run all backend unit tests
         run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --no-build --no-restore
   container-start:
