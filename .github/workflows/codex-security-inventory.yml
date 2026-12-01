@@ -32,7 +32,7 @@ jobs:
               url = prefix + 'state=open&per_page=100'
               seen = set()
               while url:
-                  if not url.startswith(prefix) or url in seen:
+                  if not url.startswith((prefix, f'https://api.github.com/repositories/1108894784/{kind}/alerts?')) or url in seen:
                       raise ValueError('Unexpected alert pagination target')
                   seen.add(url)
                   try:
