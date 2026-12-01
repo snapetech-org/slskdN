@@ -3,6 +3,7 @@
 // </copyright>
 using MessagePack;
 using Microsoft.Extensions.Logging;
+using slskd.Common.Security;
 using slskd.DhtRendezvous;
 using slskd.DhtRendezvous.Messages;
 using slskd.Mesh.Overlay;
@@ -136,7 +137,7 @@ public class MeshServiceClient : IMeshServiceClient
             {
                 _logger.LogDebug(
                     "[ServiceClient] Call cancelled: {Service}.{Method}",
-                    normalizedCall.ServiceName, normalizedCall.Method);
+                    LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.ServiceName), LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.Method));
                 _pendingCalls.TryRemove(normalizedCall.CorrelationId, out _);
                 return await Task.FromCanceled<ServiceReply>(cancellationToken);
             }
@@ -156,8 +157,8 @@ public class MeshServiceClient : IMeshServiceClient
                 _logger.LogWarning(
                     "[ServiceClient] No connected mesh service transport to {PeerId} for {Service}.{Method}",
                     normalizedTargetPeerId,
-                    normalizedCall.ServiceName,
-                    normalizedCall.Method);
+                    LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.ServiceName),
+                    LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.Method));
 
                 return new ServiceReply
                 {
@@ -206,7 +207,7 @@ public class MeshServiceClient : IMeshServiceClient
         }
         catch (DhtRendezvous.Security.ProtocolViolationException ex)
         {
-            _logger.LogDebug(ex, "[ServiceClient] Mesh service frame rejected for {Service}.{Method}", normalizedCall.ServiceName, normalizedCall.Method);
+            _logger.LogDebug(ex, "[ServiceClient] Mesh service frame rejected for {Service}.{Method}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.ServiceName), LoggingSanitizer.SanitizeExternalIdentifier(normalizedCall.Method));
             return new ServiceReply
             {
                 CorrelationId = normalizedCall.CorrelationId,
@@ -297,7 +298,7 @@ public class MeshServiceClient : IMeshServiceClient
         {
             _logger.LogWarning(
                 "[ServiceClient] No providers found for service: {ServiceName}",
-                normalizedServiceName);
+                LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
 
             return new ServiceReply
             {
@@ -326,7 +327,7 @@ public class MeshServiceClient : IMeshServiceClient
 
         _logger.LogDebug(
             "[ServiceClient] Selected provider for {ServiceName}: {PeerId}",
-            normalizedServiceName, descriptor.OwnerPeerId);
+            LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName), descriptor.OwnerPeerId);
 
         // 3. Create call
         var call = new ServiceCall

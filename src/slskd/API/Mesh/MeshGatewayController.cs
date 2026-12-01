@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using slskd.Common.Security;
 using slskd.Mesh.ServiceFabric;
 using System;
 using System.Buffers;
@@ -86,7 +87,7 @@ public class MeshGatewayController : ControllerBase
         {
             _logger.LogWarning(
                 "[GatewayController] Service {ServiceName} not in allowed list",
-                serviceName);
+                LoggingSanitizer.SanitizeExternalIdentifier(serviceName));
             return StatusCode(403, new
             {
                 error = "service_not_allowed",
@@ -149,7 +150,7 @@ public class MeshGatewayController : ControllerBase
 
             _logger.LogInformation(
                 "[GatewayController] Calling service {ServiceName}/{Method} with {PayloadSize} byte payload",
-                serviceName, method, payload.Length);
+                LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method), payload.Length);
 
             // Resolve service via directory
             var descriptors = await _serviceDirectory.FindByNameAsync(serviceName, linkedCts.Token);
@@ -157,7 +158,7 @@ public class MeshGatewayController : ControllerBase
             {
                 _logger.LogWarning(
                     "[GatewayController] No providers found for service {ServiceName}",
-                    serviceName);
+                    LoggingSanitizer.SanitizeExternalIdentifier(serviceName));
                 return StatusCode(503, new
                 {
                     error = "service_unavailable",
@@ -170,7 +171,7 @@ public class MeshGatewayController : ControllerBase
 
             _logger.LogDebug(
                 "[GatewayController] Using provider {PeerId} for {ServiceName}",
-                descriptor.OwnerPeerId, serviceName);
+                descriptor.OwnerPeerId, LoggingSanitizer.SanitizeExternalIdentifier(serviceName));
 
             // Call service
             var reply = await _serviceClient.CallServiceAsync(
@@ -184,7 +185,7 @@ public class MeshGatewayController : ControllerBase
             {
                 _logger.LogInformation(
                     "[GatewayController] Service call succeeded: {ServiceName}/{Method}",
-                    serviceName, method);
+                    LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method));
 
                 // Return raw payload as JSON or binary depending on content
                 if (reply.Payload != null && reply.Payload.Length > 0)
@@ -216,7 +217,7 @@ public class MeshGatewayController : ControllerBase
 
                 _logger.LogWarning(
                     "[GatewayController] Service call failed: {ServiceName}/{Method} - Status={StatusCode}, Error={Error}",
-                    serviceName, method, reply.StatusCode, reply.ErrorMessage);
+                    LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method), reply.StatusCode, reply.ErrorMessage);
 
                 return StatusCode(httpStatus, new
                 {
@@ -230,14 +231,14 @@ public class MeshGatewayController : ControllerBase
         {
             _logger.LogWarning(
                 "[GatewayController] Request cancelled: {ServiceName}/{Method}",
-                serviceName, method);
+                LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method));
             return StatusCode(499, new { error = "request_cancelled" });
         }
         catch (OperationCanceledException)
         {
             _logger.LogWarning(
                 "[GatewayController] Request timeout: {ServiceName}/{Method}",
-                serviceName, method);
+                LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method));
             return StatusCode(504, new
             {
                 error = "gateway_timeout",
@@ -248,7 +249,7 @@ public class MeshGatewayController : ControllerBase
         {
             _logger.LogError(ex,
                 "[GatewayController] Unexpected error calling service: {ServiceName}/{Method}",
-                serviceName, method);
+                LoggingSanitizer.SanitizeExternalIdentifier(serviceName), LoggingSanitizer.SanitizeExternalIdentifier(method));
             return StatusCode(502, new
             {
                 error = "gateway_error",

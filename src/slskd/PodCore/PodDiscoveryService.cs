@@ -64,7 +64,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogInformation("[PodDiscovery] Registering pod {PodId} for discovery with {Count} keys", pod.PodId, discoveryKeys.Count);
+            _logger.LogInformation("[PodDiscovery] Registering pod {PodId} for discovery with {Count} keys", LoggingSanitizer.SanitizeExternalIdentifier(pod.PodId), discoveryKeys.Count);
 
             // Publish pod metadata to each discovery key
             var publishTasks = discoveryKeys.Select(key =>
@@ -98,7 +98,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
             _logger.LogInformation(
                 "[PodDiscovery] Successfully registered pod {PodId} with {Count} discovery keys, expires: {ExpiresAt}",
-                pod.PodId, discoveryKeys.Count, expiresAt);
+                LoggingSanitizer.SanitizeExternalIdentifier(pod.PodId), discoveryKeys.Count, expiresAt);
 
             return new PodRegistrationResult(
                 Success: true,
@@ -134,7 +134,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogInformation("[PodDiscovery] Unregistering pod {PodId} from discovery", podId);
+            _logger.LogInformation("[PodDiscovery] Unregistering pod {PodId} from discovery", LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             var removalTasks = registration.DiscoveryKeys.Select(key =>
                 RemovePodFromDiscoveryKeyAsync(key, podId, cancellationToken));
@@ -161,7 +161,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
             _lastOperation = DateTimeOffset.UtcNow;
 
-            _logger.LogInformation("[PodDiscovery] Unregistered pod {PodId} from {Count} discovery keys", podId, registration.DiscoveryKeys.Count);
+            _logger.LogInformation("[PodDiscovery] Unregistered pod {PodId} from {Count} discovery keys", LoggingSanitizer.SanitizeExternalIdentifier(podId), registration.DiscoveryKeys.Count);
 
             return new PodUnregistrationResult(
                 Success: true,
@@ -195,7 +195,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogDebug("[PodDiscovery] Discovering pods by name slug: {Slug}", nameSlug);
+            _logger.LogDebug("[PodDiscovery] Discovering pods by name slug: {Slug}", LoggingSanitizer.SanitizeExternalIdentifier(nameSlug));
 
             var podIds = await DiscoverPodIdsFromKeyAsync(discoveryKey, cancellationToken);
             var pods = await GetPodMetadataBatchAsync(podIds, cancellationToken);
@@ -230,7 +230,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogDebug("[PodDiscovery] Discovering pods by tag: {Tag}", tag);
+            _logger.LogDebug("[PodDiscovery] Discovering pods by tag: {Tag}", LoggingSanitizer.SanitizeExternalIdentifier(tag));
 
             var podIds = await DiscoverPodIdsFromKeyAsync(discoveryKey, cancellationToken);
             var pods = await GetPodMetadataBatchAsync(podIds, cancellationToken);
@@ -265,7 +265,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogDebug("[PodDiscovery] Discovering pods by tags: {Tags}", string.Join(", ", tagList));
+            _logger.LogDebug("[PodDiscovery] Discovering pods by tags: {Tags}", LoggingSanitizer.SanitizeExternalIdentifier(string.Join(", ", tagList)));
 
             // Get pod IDs for each tag
             var podIdSets = new List<HashSet<string>>();
@@ -351,7 +351,7 @@ public class PodDiscoveryService : IPodDiscoveryService
 
         try
         {
-            _logger.LogDebug("[PodDiscovery] Discovering pods by content: {ContentId}", contentId);
+            _logger.LogDebug("[PodDiscovery] Discovering pods by content: {ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
 
             var podIds = await DiscoverPodIdsFromKeyAsync(discoveryKey, cancellationToken);
             var pods = await GetPodMetadataBatchAsync(podIds, cancellationToken);

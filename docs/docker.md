@@ -63,7 +63,9 @@ mutating a running container:
 ```dockerfile
 FROM ghcr.io/snapetech-org/slskdn:latest
 
+USER root
 RUN install-optional-media-tools all
+USER slskdn
 ```
 
 For repeated local validation builds, use the bundled all-tools Dockerfile. It
@@ -105,7 +107,9 @@ image, for example:
 FROM ghcr.io/snapetech-org/slskdn:latest
 
 ENV SLSKDN_PIP_PACKAGES="openai-whisper==20250625 demucs==4.0.1"
+USER root
 RUN install-optional-media-tools distro ai-python
+USER slskdn
 ```
 
 Use `SLSKDN_RUST_TOOLCHAIN` and `SLSKDN_SONGREC_CRATE_VERSION` to pin the
@@ -206,17 +210,16 @@ change mounted media trees.
 For multiple download destinations, `:rw` only makes the Docker mount writable;
 the host directory must also be writable by the container's runtime UID/GID.
 See [Docker Download Permissions](docker-download-permissions.md) for the
-recommended `PUID`/`PGID` setup, the `user:` alternative, host ownership and
+recommended numeric `user:` setup, legacy `PUID`/`PGID` migration, host ownership and
 ACL examples, and verification commands.
 
 This configuration, however, doesn't include any shared directories.
 
 First, you need to map each share to the container as a volume. Then each
 local directory within the container needs to be added to the configuration.
-The image starts as root only long enough to prepare the application directory,
-then runs both Tini and the daemon as the built-in `slskdn` user or the
-configured non-root identity. For bind-mount ownership and the
-mutually exclusive `PUID`/`PGID` and `user:` modes, see
+The image starts the launcher, Tini, and slskdN as the built-in `slskdn` user
+by default. Use a numeric runtime user for host bind mounts and give that
+user access to the writable host directories. For migration examples, see
 [Docker Download Permissions](docker-download-permissions.md).
 
 In the following example, assume that the slskd application directory is
@@ -235,8 +238,7 @@ docker run -d \
   -v /srv/slskdn/app:/app \
   -v /srv/media/music:/music \
   -v /srv/media/audiobooks:/ebooks \
-  -e PUID=1000 \
-  -e PGID=1000 \
+  --user 1000:1000 \
   --name slskd \
   ghcr.io/snapetech-org/slskdn:latest
 ```
@@ -247,10 +249,9 @@ Or, for `docker-compose`:
 version: "3"
 services:
   slskd:
+    user: "1000:1000"
     environment:
       - SLSKD_REMOTE_CONFIGURATION=true
-      - PUID=1000
-      - PGID=1000
     ports:
       - 5030:5030/tcp
       - 5031:5031/tcp
@@ -288,8 +289,7 @@ docker run -d \
   -v /srv/media/music:/music \
   -v /srv/media/audiobooks:/ebooks \
   -e "SLSKD_SHARED_DIR=/music;/ebooks" \
-  -e PUID=1000 \
-  -e PGID=1000 \
+  --user 1000:1000 \
   --name slskd \
   ghcr.io/snapetech-org/slskdn:latest
 ```
@@ -300,11 +300,10 @@ Or, for `docker-compose`:
 version: "3"
 services:
   slskd:
+    user: "1000:1000"
     environment:
       - SLSKD_REMOTE_CONFIGURATION=true
       - "SLSKD_SHARED_DIR=/music;/ebooks"
-      - PUID=1000
-      - PGID=1000
     ports:
       - 5030:5030/tcp
       - 5031:5031/tcp

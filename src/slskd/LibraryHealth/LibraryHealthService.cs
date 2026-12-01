@@ -221,7 +221,7 @@ namespace slskd.LibraryHealth
                     throw new DirectoryNotFoundException($"Library path not found: {request.LibraryPath}");
                 }
 
-                log.LogInformation("[LH] Starting library health scan: {Path}", request.LibraryPath);
+                log.LogInformation("[LH] Starting library health scan: {Path}", LoggingSanitizer.SanitizeFilePath(request.LibraryPath));
 
                 var files = Directory.EnumerateFiles(
                         request.LibraryPath,
@@ -294,7 +294,7 @@ namespace slskd.LibraryHealth
                 scan.CompletedAt = DateTimeOffset.UtcNow;
                 await hashDb.UpsertLibraryHealthScanAsync(scan, ct).ConfigureAwait(false);
                 activeScans.TryRemove(scanId, out _);
-                log.LogWarning(ex, "[LH] Scan failed for {Path}", request.LibraryPath);
+                log.LogWarning(ex, "[LH] Scan failed for {Path}", LoggingSanitizer.SanitizeFilePath(request.LibraryPath));
             }
             finally
             {

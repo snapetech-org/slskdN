@@ -31,14 +31,7 @@ namespace slskd.Common.Security
                 return "[empty]";
             }
 
-            try
-            {
-                return EscapeForLog(path);
-            }
-            catch
-            {
-                return path;
-            }
+            return EscapeForLog(path);
         }
 
         /// <summary>
@@ -56,14 +49,7 @@ namespace slskd.Common.Security
                 return "[empty]";
             }
 
-            try
-            {
-                return EscapeForLog(ipAddress);
-            }
-            catch
-            {
-                return ipAddress;
-            }
+            return EscapeForLog(ipAddress);
         }
 
         /// <summary>
@@ -155,7 +141,7 @@ namespace slskd.Common.Security
                 var host = uri.HostNameType == UriHostNameType.IPv6 && !uri.Host.StartsWith("[", StringComparison.Ordinal)
                     ? $"[{uri.Host}]"
                     : uri.Host;
-                return $"{uri.Scheme}://{host}";
+                return EscapeForLog($"{uri.Scheme}://{host}");
             }
             catch
             {
@@ -206,7 +192,14 @@ namespace slskd.Common.Security
                 .Replace("\\", "\\\\")
                 .Replace("\r", "\\r")
                 .Replace("\n", "\\n")
-                .Replace("\t", "\\t");
+                .Replace("\t", "\\t")
+                .Replace("\u000b", "\\v")
+                .Replace("\u000c", "\\f")
+                .Replace("\u0085", "\\u0085")
+                .Replace("\u2028", "\\u2028")
+                .Replace("\u2029", "\\u2029")
+                .Replace("\u001b", "\\u001b")
+                .Replace("\u009b", "\\u009b");
         }
 
         /// <summary>

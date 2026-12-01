@@ -20,6 +20,7 @@
 // </copyright>
 namespace slskd.Telemetry;
 
+using slskd.Common.Security;
 using slskd.Core.Security;
 
 using System;
@@ -357,7 +358,7 @@ public class ReportsController : ControllerBase
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Error fetching user details for {Username}: {Message}", username, ex.Message);
+            Log.Error(ex, "Error fetching user details for {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
             return StatusCode(500, "Failed to fetch user details");
         }
     }

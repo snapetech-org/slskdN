@@ -37,7 +37,7 @@ No scripts required. Everything built-in.
   <ReadMe>https://github.com/snapetech/slskdN/blob/main/README.md</ReadMe>
   <Licence>AGPL-3.0 license</Licence>
   <Requires>Internet access is required for the Soulseek network. Forward the Soulseek port for best connectivity.</Requires>
-  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <ExtraParams>--restart=unless-stopped --user 0:0</ExtraParams>
   <Description>slskdN - Unofficial slskd fork with auto-replace, wishlist, smart ranking, and more. Batteries included.</Description>
   <!-- User-configurable settings -->
   <Config Name="Web UI Port" Target="5030" Default="5030" Mode="tcp" Description="Port for the web interface" Type="Port" Display="always" Required="true" Mask="false">5030</Config>

@@ -3,6 +3,7 @@
 // </copyright>
 namespace slskd.API.Compatibility;
 
+using slskd.Common.Security;
 using slskd.Core.Security;
 
 using System.Linq.Expressions;
@@ -100,7 +101,7 @@ public class DownloadsCompatibilityController : ControllerBase
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to enqueue download for {User}/{Path}", item.User, item.RemotePath);
+                logger.LogError(ex, "Failed to enqueue download for {User}/{Path}", LoggingSanitizer.SanitizeExternalIdentifier(item.User), LoggingSanitizer.SanitizeFilePath(item.RemotePath));
                 failed.Add($"{item.User}/{item.RemotePath}: Failed to enqueue download");
             }
         }
@@ -124,7 +125,7 @@ public class DownloadsCompatibilityController : ControllerBase
         CancellationToken cancellationToken)
     {
         status = string.IsNullOrWhiteSpace(status) ? null : status.Trim();
-        logger.LogDebug("Getting downloads list with status filter: {Status}", status);
+        logger.LogDebug("Getting downloads list with status filter: {Status}", LoggingSanitizer.SanitizeExternalIdentifier(status));
 
         // Get all downloads from IDownloadService
         var allDownloads = downloadService.List(includeRemoved: false);
@@ -176,7 +177,7 @@ public class DownloadsCompatibilityController : ControllerBase
             CancellationToken cancellationToken)
     {
         id = id?.Trim() ?? string.Empty;
-        logger.LogDebug("Getting download: {Id}", id);
+        logger.LogDebug("Getting download: {Id}", LoggingSanitizer.SanitizeExternalIdentifier(id));
 
         if (!Guid.TryParse(id, out var downloadGuid))
         {

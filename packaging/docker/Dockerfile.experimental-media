@@ -27,3 +27,5 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   /var/tmp/*
 
 LABEL org.opencontainers.image.description="slskdN optional experimental media tooling image with OCR, Java, and Python runtimes for intentionally enabled SongID workflows"
+
+USER slskdn

@@ -11,6 +11,7 @@ namespace slskd.Common.Moderation
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using slskd.Common.Security;
 
     /// <summary>
     ///     LLM-powered moderation provider that implements <see cref="IModerationProvider"/>.
@@ -155,7 +156,7 @@ namespace slskd.Common.Moderation
 
                 _logger.LogInformation(
                     "[LlmProvider] Analyzing content ID | Id={ContentId}",
-                    SanitizeContentId(contentId));
+                    LoggingSanitizer.SanitizeExternalIdentifier(SanitizeContentId(contentId)));
 
                 // Call LLM provider
                 var llmResponse = await _llmProvider.ModerateAsync(llmRequest, ct);
@@ -172,7 +173,7 @@ namespace slskd.Common.Moderation
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[LlmProvider] LLM analysis failed for content ID | Id={ContentId}", SanitizeContentId(contentId));
+                _logger.LogError(ex, "[LlmProvider] LLM analysis failed for content ID | Id={ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(SanitizeContentId(contentId)));
 
                 // Apply failsafe behavior
                 var fallback = opts.FallbackBehavior;
@@ -275,7 +276,7 @@ namespace slskd.Common.Moderation
                     "[LlmProvider] LLM confidence {Confidence:F2} below threshold {Threshold:F2}, returning unknown | ItemId={ItemId}",
                     llmResponse.Confidence,
                     opts.MinConfidenceThreshold,
-                    SanitizeItemId(itemId));
+                    LoggingSanitizer.SanitizeExternalIdentifier(SanitizeItemId(itemId)));
 
                 return ModerationDecision.Unknown($"llm_confidence_too_low_{llmResponse.Confidence:F2}");
             }

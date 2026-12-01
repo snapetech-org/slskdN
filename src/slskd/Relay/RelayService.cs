@@ -36,6 +36,7 @@ namespace slskd.Relay
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Caching.Memory;
     using Serilog;
+    using slskd.Common.Security;
     using slskd.Cryptography;
     using slskd.Files;
     using slskd.Shares;
@@ -556,14 +557,14 @@ namespace slskd.Relay
             var wait = Waiter.Wait<Stream>(key, timeout, cancellationToken);
 
             await RelayHub.Clients.Client(record.ConnectionId).RequestFileUpload(filename, startOffset, id);
-            Log.Information("Requested file {Filename} from Agent {Agent} with ID {Id}. Waiting for incoming connection.", filename, agentName, id);
+            Log.Information("Requested file {Filename} from Agent {Agent} with ID {Id}. Waiting for incoming connection.", filename, LoggingSanitizer.SanitizeExternalIdentifier(agentName), id);
 
             var task = await Task.WhenAny(wait, Task.Delay(timeout, cancellationToken));
 
             if (task == wait)
             {
                 // send the stream back to the caller so it can be used to feed data to the remote client
-                Log.Information("Agent {Agent} provided file stream for file {Filename} with ID {Id}", agentName, filename, id);
+                Log.Information("Agent {Agent} provided file stream for file {Filename} with ID {Id}", LoggingSanitizer.SanitizeExternalIdentifier(agentName), filename, id);
                 var stream = await wait;
                 return stream;
             }
@@ -851,7 +852,7 @@ namespace slskd.Relay
             var cacheKey = GetDownloadTokenCacheKey(token);
             if (!MemoryCache.TryGetValue((object)cacheKey, out var cachedToken) || cachedToken is not RelayFileDownloadToken trustedToken)
             {
-                Log.Debug("Validation failed: Cache key {Key} not cached", cacheKey);
+                Log.Debug("Validation failed: token not cached");
                 return false;
             }
 
@@ -1059,7 +1060,7 @@ namespace slskd.Relay
 
                 if (!MemoryCache.TryGetValue((object)cacheKey, out var cachedConnectionId) || cachedConnectionId is not string trustedConnectionId)
                 {
-                    Log.Debug("Validation failed: Cache key {Key} not cached", cacheKey);
+                    Log.Debug("Validation failed: token not cached");
                     return false;
                 }
 
@@ -1104,7 +1105,7 @@ namespace slskd.Relay
 
             if (!MemoryCache.TryGetValue((object)cacheKey, out var cachedConnectionId) || cachedConnectionId is not string trustedConnectionId)
             {
-                Log.Debug("Validation failed: Cache key {Key} not cached", cacheKey);
+                Log.Debug("Validation failed: token not cached");
                 return false;
             }
 

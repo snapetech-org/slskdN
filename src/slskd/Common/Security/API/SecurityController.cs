@@ -745,7 +745,7 @@ public class SecurityController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Circuit building failed for {TargetPeerId}", request.TargetPeerId);
+            _logger?.LogWarning(ex, "Circuit building failed for {TargetPeerId}", LoggingSanitizer.SanitizeExternalIdentifier(request.TargetPeerId));
             return StatusCode((int)HttpStatusCode.BadRequest, new { error = "Circuit building failed" });
         }
     }

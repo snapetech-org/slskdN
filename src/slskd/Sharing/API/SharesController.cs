@@ -241,11 +241,11 @@ public class SharesController : ControllerBase
             try
             {
                 await _soulseekClient.SendPrivateMessageAsync(recipient, $"SHAREGRANT:{payload}").ConfigureAwait(false);
-                _log?.LogInformation("[ShareGrantAnnounce] Sent SHAREGRANT {ShareId} to {Recipient}", created.Id, recipient);
+                _log?.LogInformation("[ShareGrantAnnounce] Sent SHAREGRANT {ShareId} to {Recipient}", created.Id, LoggingSanitizer.SanitizeExternalIdentifier(recipient));
             }
             catch (Exception ex)
             {
-                _log?.LogWarning(ex, "[ShareGrantAnnounce] Failed to send SHAREGRANT {ShareId} to {Recipient}", created.Id, recipient);
+                _log?.LogWarning(ex, "[ShareGrantAnnounce] Failed to send SHAREGRANT {ShareId} to {Recipient}", created.Id, LoggingSanitizer.SanitizeExternalIdentifier(recipient));
             }
         }
     }

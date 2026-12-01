@@ -3,6 +3,7 @@
 // </copyright>
 namespace slskd.API.Compatibility;
 
+using slskd.Common.Security;
 using slskd.Core.Security;
 
 using Microsoft.AspNetCore.Authorization;
@@ -71,7 +72,7 @@ public class RoomsCompatibilityController : ControllerBase
             return BadRequest(new { error = "Room is required" });
         }
 
-        logger.LogInformation("Join room requested: {Room}", roomName);
+        logger.LogInformation("Join room requested: {Room}", LoggingSanitizer.SanitizeExternalIdentifier(roomName));
 
         await Task.CompletedTask;
         return Ok(new { joined = true });
@@ -93,7 +94,7 @@ public class RoomsCompatibilityController : ControllerBase
             return BadRequest(new { error = "Room is required" });
         }
 
-        logger.LogInformation("Leave room requested: {Room}", roomName);
+        logger.LogInformation("Leave room requested: {Room}", LoggingSanitizer.SanitizeExternalIdentifier(roomName));
 
         await Task.CompletedTask;
         return Ok(new { left = true });

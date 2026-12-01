@@ -28,6 +28,7 @@ namespace slskd.Core.API
     using Microsoft.AspNetCore.Mvc;
     using Serilog;
     using slskd.Authentication;
+    using slskd.Common.Security;
     using slskd.Core.Security;
 
     /// <summary>
@@ -199,7 +200,7 @@ namespace slskd.Core.API
 
             if (OptionsAtStartup.Headless)
             {
-                Log.Warning("Login from {User} rejected; web UI is DISABLED when running in headless mode", login.Username);
+                Log.Warning("Login from {User} rejected; web UI is DISABLED when running in headless mode", LoggingSanitizer.SanitizeExternalIdentifier(login.Username));
                 return Forbid();
             }
 
@@ -225,7 +226,7 @@ namespace slskd.Core.API
             // Credential throttling is scoped to the normalized username and request source.
             if (_credentialLoginAttempts.TryGetValue(credentialAttemptKey, out var credentialExisting) && credentialExisting.LockoutUntil.HasValue && credentialExisting.LockoutUntil.Value > DateTimeOffset.UtcNow)
             {
-                Log.Warning("Login for {User} from {RemoteIp} rejected until {LockoutUntil}", normalizedUsername, remoteIp, credentialExisting.LockoutUntil.Value);
+                Log.Warning("Login for {User} from {RemoteIp} rejected until {LockoutUntil}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedUsername), remoteIp, credentialExisting.LockoutUntil.Value);
                 return StatusCode(429, "Too many failed login attempts. Try again later.");
             }
 

@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using slskd.Common.IO;
+using slskd.Common.Security;
 using slskd.PodCore;
 
 public sealed class QuarantineJuryService : IQuarantineJuryService
@@ -88,7 +89,7 @@ public sealed class QuarantineJuryService : IQuarantineJuryService
 
         _requests[request.Id] = request;
         PersistState();
-        _logger.LogInformation("[QuarantineJury] Created request {RequestId} for {JurorCount} jurors", request.Id, request.Jurors.Count);
+        _logger.LogInformation("[QuarantineJury] Created request {RequestId} for {JurorCount} jurors", LoggingSanitizer.SanitizeExternalIdentifier(request.Id), request.Jurors.Count);
         return Task.FromResult(validation);
     }
 
@@ -130,7 +131,7 @@ public sealed class QuarantineJuryService : IQuarantineJuryService
         _logger.LogInformation(
             "[QuarantineJury] Recorded {Verdict} verdict for request {RequestId}",
             verdict.Verdict,
-            verdict.RequestId);
+            LoggingSanitizer.SanitizeExternalIdentifier(verdict.RequestId));
         return Task.FromResult(validation);
     }
 

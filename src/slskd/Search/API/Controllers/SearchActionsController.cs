@@ -91,7 +91,7 @@ public class SearchActionsController : ControllerBase
         CancellationToken cancellationToken,
         [FromQuery] string? destination = null)
     {
-        _logger.LogDebug("[SearchActions] Download request: searchId={SearchId}, itemId={ItemId}", searchId, itemId);
+        _logger.LogDebug("[SearchActions] Download request: searchId={SearchId}, itemId={ItemId}", searchId, LoggingSanitizer.SanitizeExternalIdentifier(itemId));
 
         var normalizedDestination = DownloadDestinationResolver.NormalizeExplicitPath(_optionsMonitor.CurrentValue, destination);
         if (!string.IsNullOrWhiteSpace(destination) && normalizedDestination == null)
@@ -231,7 +231,7 @@ public class SearchActionsController : ControllerBase
         [FromRoute] string itemId,
         CancellationToken cancellationToken)
     {
-        _logger.LogDebug("[SearchActions] Stream request: searchId={SearchId}, itemId={ItemId}", searchId, itemId);
+        _logger.LogDebug("[SearchActions] Stream request: searchId={SearchId}, itemId={ItemId}", searchId, LoggingSanitizer.SanitizeExternalIdentifier(itemId));
 
         // Find the search
         var search = await _searchService.FindAsync(s => s.Id == searchId, includeResponses: true);

@@ -112,7 +112,7 @@ namespace slskd.Transfers.MultiSource.Discovery
             cts = new CancellationTokenSource();
 
             log.Information("[Discovery] Starting continuous discovery for: {SearchTerm} (hash verification: {HashEnabled})",
-                searchTerm, enableHashVerification);
+                LoggingSanitizer.SanitizeQueryText(searchTerm), enableHashVerification);
 
             discoveryTask = Task.Run(() => DiscoveryLoopAsync(cts.Token), CancellationToken.None);
 
@@ -349,7 +349,7 @@ namespace slskd.Transfers.MultiSource.Discovery
                 try
                 {
                     var cycle = Interlocked.Increment(ref searchCycles);
-                    log.Information("[Discovery] Starting search cycle #{Cycle} for: {Term}", cycle, CurrentSearchTerm);
+                    log.Information("[Discovery] Starting search cycle #{Cycle} for: {Term}", cycle, LoggingSanitizer.SanitizeQueryText(CurrentSearchTerm));
 
                     // Collect responses during the search window
                     var responses = new List<SearchResponse>();

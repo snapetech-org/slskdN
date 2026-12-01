@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using slskd.Common.IO;
+using slskd.Common.Security;
 using slskd.PodCore;
 
 public sealed class ArtistReleaseRadarService : IArtistReleaseRadarService
@@ -83,7 +84,7 @@ public sealed class ArtistReleaseRadarService : IArtistReleaseRadarService
 
         _subscriptions[subscription.Id] = subscription;
         PersistState();
-        _logger.LogInformation("[ArtistRadar] Subscribed to artist {ArtistId} with scope {Scope}", subscription.ArtistId, subscription.Scope);
+        _logger.LogInformation("[ArtistRadar] Subscribed to artist {ArtistId} with scope {Scope}", LoggingSanitizer.SanitizeExternalIdentifier(subscription.ArtistId), LoggingSanitizer.SanitizeExternalIdentifier(subscription.Scope));
         return Task.FromResult(subscription);
     }
 

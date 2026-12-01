@@ -7,6 +7,7 @@ namespace slskd.Transfers.MultiSource.Playback
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
 
     public interface IPlaybackPriorityService
     {
@@ -62,12 +63,12 @@ namespace slskd.Transfers.MultiSource.Playback
                 if (isNew)
                 {
                     logger.LogInformation("[Playback] Started tracking playback for job {JobId} (buffer ahead: {BufferMs}ms)",
-                        feedback.JobId, feedback.BufferAheadMs);
+                        LoggingSanitizer.SanitizeExternalIdentifier(feedback.JobId), feedback.BufferAheadMs);
                 }
                 else
                 {
                     logger.LogDebug("[Playback] Updated playback feedback for job {JobId} (buffer ahead: {BufferMs}ms)",
-                        feedback.JobId, feedback.BufferAheadMs);
+                        LoggingSanitizer.SanitizeExternalIdentifier(feedback.JobId), feedback.BufferAheadMs);
                 }
             }
 
@@ -84,21 +85,21 @@ namespace slskd.Transfers.MultiSource.Playback
             var bufferAheadMs = fb.BufferAheadMs;
             if (bufferAheadMs <= 0)
             {
-                logger.LogDebug("[Playback] Job {JobId} priority: HIGH (buffer empty)", jobId);
+                logger.LogDebug("[Playback] Job {JobId} priority: HIGH (buffer empty)", LoggingSanitizer.SanitizeExternalIdentifier(jobId));
                 return PriorityZone.High;
             }
 
             if (bufferAheadMs < LowBufferThresholdMs)
             {
                 logger.LogDebug("[Playback] Job {JobId} priority: HIGH (buffer {BufferAheadMs}ms < {Threshold}ms)",
-                    jobId, bufferAheadMs, LowBufferThresholdMs);
+                    LoggingSanitizer.SanitizeExternalIdentifier(jobId), bufferAheadMs, LowBufferThresholdMs);
                 return PriorityZone.High;
             }
 
             if (bufferAheadMs >= ComfortableBufferThresholdMs)
             {
                 logger.LogDebug("[Playback] Job {JobId} priority: LOW (buffer {BufferAheadMs}ms >= {Threshold}ms)",
-                    jobId, bufferAheadMs, ComfortableBufferThresholdMs);
+                    LoggingSanitizer.SanitizeExternalIdentifier(jobId), bufferAheadMs, ComfortableBufferThresholdMs);
                 return PriorityZone.Low;
             }
 

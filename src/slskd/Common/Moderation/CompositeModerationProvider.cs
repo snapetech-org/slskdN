@@ -8,6 +8,7 @@ namespace slskd.Common.Moderation
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using slskd.Common.Security;
     using slskd.Shares;
 
     /// <summary>
@@ -235,7 +236,7 @@ namespace slskd.Common.Moderation
                 if (contentItem == null)
                 {
                     // Content ID not yet mapped to a file
-                    _logger.LogDebug("[MCP] Content ID not found | ContentId={ContentId}", contentId);
+                    _logger.LogDebug("[MCP] Content ID not found | ContentId={ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
                     return ModerationDecision.Unknown("content_not_mapped");
                 }
 
@@ -248,7 +249,7 @@ namespace slskd.Common.Moderation
                 {
                     _logger.LogDebug(
                         "[MCP] Returning cached non-advertisable decision | ContentId={ContentId} | Reason={Reason}",
-                        contentId,
+                        LoggingSanitizer.SanitizeExternalIdentifier(contentId),
                         contentItem.Value.ModerationReason);
 
                     return contentItem.Value.ModerationReason != null
@@ -259,7 +260,7 @@ namespace slskd.Common.Moderation
                 // If checked recently and advertisable, return Allowed
                 if (ageSeconds < 3600 && contentItem.Value.IsAdvertisable)
                 {
-                    _logger.LogDebug("[MCP] Returning cached advertisable decision | ContentId={ContentId}", contentId);
+                    _logger.LogDebug("[MCP] Returning cached advertisable decision | ContentId={ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
                     return ModerationDecision.Allow("cached_allowed");
                 }
 
@@ -270,7 +271,7 @@ namespace slskd.Common.Moderation
                 {
                     _logger.LogWarning(
                         "[MCP] Content item references missing file | ContentId={ContentId} | File={File}",
-                        contentId,
+                        LoggingSanitizer.SanitizeExternalIdentifier(contentId),
                         contentItem.Value.MaskedFilename);
 
                     return ModerationDecision.Unknown("file_not_found");
@@ -302,7 +303,7 @@ namespace slskd.Common.Moderation
 
                 _logger.LogInformation(
                     "[MCP] Content ID checked | ContentId={ContentId} | IsAdvertisable={IsAdvertisable} | Verdict={Verdict}",
-                    contentId,
+                    LoggingSanitizer.SanitizeExternalIdentifier(contentId),
                     isAdvertisable,
                     decision.Verdict);
 
@@ -310,7 +311,7 @@ namespace slskd.Common.Moderation
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[MCP] Failed to check content ID | ContentId={ContentId}", contentId);
+                _logger.LogError(ex, "[MCP] Failed to check content ID | ContentId={ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
 
                 // Failsafe: On error, deny advertisement
                 return ModerationDecision.Block("check_failed", "failsafe");

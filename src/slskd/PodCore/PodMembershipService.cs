@@ -52,7 +52,7 @@ public class PodMembershipService : IPodMembershipService
 
         try
         {
-            _logger.LogInformation("[PodMembership] Publishing membership for peer {PeerId} in pod {PodId}", member.PeerId, podId);
+            _logger.LogInformation("[PodMembership] Publishing membership for peer {PeerId} in pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(member.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             // Create signed membership record
             var signedRecord = CreateSignedMembershipRecord(podId, member, "join");
@@ -84,7 +84,7 @@ public class PodMembershipService : IPodMembershipService
 
             _logger.LogInformation(
                 "[PodMembership] Published membership for {PeerId} in {PodId}, role: {Role}, expires: {ExpiresAt}",
-                member.PeerId, podId, member.Role, expiresAt);
+                LoggingSanitizer.SanitizeExternalIdentifier(member.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(podId), LoggingSanitizer.SanitizeExternalIdentifier(member.Role), expiresAt);
 
             return new MembershipPublishResult(
                 Success: true,
@@ -123,7 +123,7 @@ public class PodMembershipService : IPodMembershipService
 
         try
         {
-            _logger.LogInformation("[PodMembership] Removing membership for peer {PeerId} from pod {PodId}", peerId, podId);
+            _logger.LogInformation("[PodMembership] Removing membership for peer {PeerId} from pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             // Note: DHT typically doesn't support explicit deletion
             // We'll publish a null value to effectively remove it
@@ -148,7 +148,7 @@ public class PodMembershipService : IPodMembershipService
 
             _lastOperation = DateTimeOffset.UtcNow;
 
-            _logger.LogInformation("[PodMembership] Removed membership for {PeerId} from {PodId}", peerId, podId);
+            _logger.LogInformation("[PodMembership] Removed membership for {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             return new MembershipPublishResult(
                 Success: true,
@@ -179,7 +179,7 @@ public class PodMembershipService : IPodMembershipService
 
         try
         {
-            _logger.LogDebug("[PodMembership] Retrieving membership for peer {PeerId} in pod {PodId}", peerId, podId);
+            _logger.LogDebug("[PodMembership] Retrieving membership for peer {PeerId} in pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             var signedRecord = await _dhtClient.GetAsync<SignedMembershipRecord>(dhtKey, cancellationToken);
 
@@ -206,7 +206,7 @@ public class PodMembershipService : IPodMembershipService
 
             _logger.LogDebug(
                 "[PodMembership] Retrieved membership for {PeerId} in {PodId}, signature valid: {IsValid}",
-                peerId, podId, isValidSignature);
+                LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId), isValidSignature);
 
             return new MembershipRetrievalResult(
                 Found: true,

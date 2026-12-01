@@ -242,7 +242,7 @@ public sealed class PeerReputation
             profile.Score = Math.Clamp(score, MinScore, MaxScore);
             _logger.LogInformation(
                 "Manually set {Username} reputation: {OldScore} -> {NewScore} ({Reason})",
-                username, oldScore, profile.Score, reason);
+                LoggingSanitizer.SanitizeExternalIdentifier(username), oldScore, profile.Score, LoggingSanitizer.SanitizeExternalIdentifier(reason));
         }
     }
 
@@ -434,14 +434,14 @@ public sealed class PeerReputation
         {
             _logger.LogDebug(
                 "{Username} reputation: {OldScore} -> {NewScore} ({Adjustment:+#;-#;0}) - {Reason}",
-                profile.Username, oldScore, profile.Score, adjustment, reason);
+                LoggingSanitizer.SanitizeExternalIdentifier(profile.Username), oldScore, profile.Score, adjustment, reason);
 
             // Log warnings for significant changes
             if (oldScore > UntrustedThreshold && profile.Score <= UntrustedThreshold)
             {
                 _logger.LogWarning(
                     "Peer {Username} dropped below untrusted threshold: score={Score}",
-                    profile.Username, profile.Score);
+                    LoggingSanitizer.SanitizeExternalIdentifier(profile.Username), profile.Score);
             }
         }
     }
