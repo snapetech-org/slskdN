@@ -83,7 +83,7 @@ public class I2PTransport : IAnonymityTransport
                         _status.LastError = $"SAM bridge responded: {response}";
                     }
 
-                    _logger.LogWarning("I2P SAM bridge rejected HELLO command: {Response}", response);
+                    _logger.LogWarning("I2P SAM bridge rejected HELLO command: {Response}", LoggingSanitizer.SanitizeExternalIdentifier(response));
                     return false;
                 }
             }

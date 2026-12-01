@@ -9,6 +9,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using slskd.Common.Security;
 using slskd.Core.Security;
 using slskd.Integrations.MusicBrainz;
 using slskd.Jobs;
@@ -68,7 +69,7 @@ public class JobsController : ControllerBase
             return BadRequest("mb_release_id is required");
         }
 
-        logger.LogInformation("Creating MB release job for {ReleaseId}", releaseId);
+        logger.LogInformation("Creating MB release job for {ReleaseId}", LoggingSanitizer.SanitizeExternalIdentifier(releaseId));
 
         var release = await musicBrainzClient.GetReleaseAsync(releaseId, cancellationToken);
         if (release == null || string.IsNullOrWhiteSpace(release.MusicBrainzArtistId))
@@ -122,7 +123,7 @@ public class JobsController : ControllerBase
             return BadRequest("artist_id is required");
         }
 
-        logger.LogInformation("Creating discography job for {ArtistId}", request.ArtistId);
+        logger.LogInformation("Creating discography job for {ArtistId}", LoggingSanitizer.SanitizeExternalIdentifier(request.ArtistId));
 
         var jobId = await discographyJobService.CreateJobAsync(request, cancellationToken);
 
@@ -157,7 +158,7 @@ public class JobsController : ControllerBase
             return BadRequest("label_id or label_name is required");
         }
 
-        logger.LogInformation("Creating label crate job for {Label}", request.LabelName ?? request.LabelId);
+        logger.LogInformation("Creating label crate job for {Label}", LoggingSanitizer.SanitizeExternalIdentifier(request.LabelName ?? request.LabelId));
 
         var jobId = await labelCrateJobService.CreateJobAsync(request, cancellationToken);
 
@@ -189,7 +190,7 @@ public class JobsController : ControllerBase
         sortOrder = string.IsNullOrWhiteSpace(sortOrder) ? null : sortOrder.Trim();
 
         logger.LogDebug("Getting jobs with filters: type={Type}, status={Status}, limit={Limit}, offset={Offset}, sortBy={SortBy}, sortOrder={SortOrder}",
-            type, status, limit, offset, sortBy, sortOrder);
+            LoggingSanitizer.SanitizeExternalIdentifier(type), LoggingSanitizer.SanitizeExternalIdentifier(status), limit, offset, LoggingSanitizer.SanitizeExternalIdentifier(sortBy), LoggingSanitizer.SanitizeExternalIdentifier(sortOrder));
 
         var effectiveOffset = Math.Max(0, offset ?? 0);
         var effectiveLimit = limit > 0 ? Math.Min(limit.Value, 100) : 100; // Default limit 100, max reasonable
@@ -245,7 +246,7 @@ public class JobsController : ControllerBase
             return BadRequest();
         }
 
-        logger.LogDebug("Getting job: {JobId}", id);
+        logger.LogDebug("Getting job: {JobId}", LoggingSanitizer.SanitizeExternalIdentifier(id));
 
         // Try discography job first
         var discographyJob = await discographyJobService.GetJobAsync(id, cancellationToken);

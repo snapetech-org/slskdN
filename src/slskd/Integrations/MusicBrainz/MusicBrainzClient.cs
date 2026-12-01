@@ -171,12 +171,12 @@ namespace slskd.Integrations.MusicBrainz
                 }
                 catch (Exception ex) when (attempt < options.RetryAttempts && (ex is HttpRequestException || ex is TaskCanceledException))
                 {
-                    log.LogWarning(ex, "MusicBrainz request {Uri} failed on attempt {Attempt}; retrying", requestUri, attempt);
+                    log.LogWarning(ex, "MusicBrainz request {Uri} failed on attempt {Attempt}; retrying", LoggingSanitizer.SanitizeUrl(requestUri), attempt);
                     await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    log.LogWarning(ex, "MusicBrainz request {Uri} failed: {Message}", requestUri, ex.Message);
+                    log.LogWarning(ex, "MusicBrainz request {Uri} failed: {Message}", LoggingSanitizer.SanitizeUrl(requestUri), ex.Message);
                     throw;
                 }
             }

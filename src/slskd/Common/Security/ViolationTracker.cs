@@ -381,7 +381,7 @@ public sealed class ViolationTracker : IDisposable
         // SECURITY: Enforce max bans limit to prevent memory exhaustion
         if (_bans.Count >= MaxBans && !_bans.ContainsKey(key))
         {
-            _logger.LogWarning("Cannot add ban for {Key}: max bans limit ({Max}) reached", key, MaxBans);
+            _logger.LogWarning("Cannot add ban for {Key}: max bans limit ({Max}) reached", LoggingSanitizer.SanitizeExternalIdentifier(key), MaxBans);
             return;
         }
 
@@ -398,8 +398,8 @@ public sealed class ViolationTracker : IDisposable
         _bans[key] = ban;
 
         _logger.LogWarning(
-            "Banned {Key} for {Duration}: {Reason}",
-            LoggingSanitizer.SanitizeExternalIdentifier(key), effectiveDuration, LoggingSanitizer.SanitizeExternalIdentifier(reason));
+            "Banned {Key} for {DurationSeconds} seconds: {Reason}",
+            LoggingSanitizer.SanitizeExternalIdentifier(key), effectiveDuration.TotalSeconds, LoggingSanitizer.SanitizeExternalIdentifier(reason));
     }
 
     private void CleanupExpired(object? state)

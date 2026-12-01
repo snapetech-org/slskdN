@@ -32,9 +32,7 @@ destinations:
 services:
   slskdn:
     image: ghcr.io/snapetech-org/slskdn:latest
-    environment:
-      PUID: "1000"
-      PGID: "1000"
+    user: "1000:1000"
     volumes:
       - type: bind
         source: /srv/slskdn/app
@@ -57,26 +55,17 @@ that must appear in the slskdN YAML configuration. Short syntax such as
 
 ## Choose one container identity
 
-The image supports two ways to select the runtime identity. Do not combine
-them.
+### Recommended for bind mounts
 
-### Recommended: `PUID` and `PGID`
-
-Use a non-root UID for `PUID`. The launcher rejects UID 0 before preparing the application directory.
-
-Set `PUID` and `PGID` to the host UID and GID that should own files created in
-the mounted directories:
+Set the user and group to the host IDs that should own new files:
 
 ```yaml
-environment:
-  PUID: "1000"
-  PGID: "1000"
+user: "1000:1000"
 ```
 
-The entrypoint uses those values for the `slskdn` process and prepares the
-`/app` directory. It does **not** recursively change ownership of arbitrary
-download bind mounts, so those mounts must already have suitable host-side
-ownership or ACLs.
+For `docker run`, pass `--user 1000:1000`. Remove `PUID` and `PGID` in
+this mode. Prepare writable host directories, including the app data mount,
+before first start.
 
 Find the owner of an existing host directory with:
 
@@ -97,39 +86,34 @@ sudo chmod -R u+rwX \
   /srv/media/audiobooks
 ```
 
-Replace `1000:1000` with the actual `PUID:PGID` values. If the directories are
+Replace `1000:1000` with the actual host UID and GID. If the directories are
 shared by several host accounts, use a dedicated group and grant that group
 `rwX` access instead of making the directories world-writable.
 
-### Alternative: Docker `user:` or `--user`
+### Default image user
 
-You can run the container directly as a numeric identity:
+Without a user override the container starts as the built-in `slskdn` user.
+New Docker-managed volumes mounted at `/app` or `/downloads` inherit the image's
+directory ownership. For existing volumes, keep the runtime IDs used to create
+their files or update the ownership on the host before starting.
 
-```yaml
-user: "1000:1000"
-```
+### Legacy `PUID` and `PGID` migration
 
-When using this mode, remove both `PUID` and `PGID`. The host directories,
-including `/app`, must already be readable and writable by that UID/GID because
-the entrypoint cannot remap users or repair ownership after Docker starts the
-container as a non-root user.
-
-Do not use this combination:
+Existing deployments using `PUID` or `PGID` can switch to the matching numeric
+`user:` as shown above. To retain entrypoint-based identity remapping, select the
+root bootstrap explicitly:
 
 ```yaml
+user: "0:0"
 environment:
   PUID: "1000"
   PGID: "1000"
-user: "1000:1000"
 ```
 
-The image rejects that configuration. Pick either `PUID`/`PGID` or `user:`.
-
-### No explicit identity
-
-If neither option is set, the image uses its built-in `slskdn` user. That user
-has image-specific numeric IDs, so external bind mounts are harder to prepare
-reliably. `PUID` and `PGID` are preferable for host directories.
+For `docker run`, pass `--user 0:0` with the existing variables. The launcher
+rejects `PUID=0`, sets ownership of the app directory itself, and starts Tini
+and slskdN as the selected non-root user. Download bind mounts still require
+host-side permissions.
 
 ## Configure every writable path
 

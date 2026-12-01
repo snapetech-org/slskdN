@@ -10,6 +10,7 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using slskd.Common.Security;
 using slskd.DhtRendezvous;
 
 /// <summary>
@@ -106,7 +107,7 @@ public sealed class OverlayBlocklist : IDisposable
             "Blocked IP {Ip} for {Duration}: {Reason}",
             ip,
             effectiveDuration,
-            reason);
+            LoggingSanitizer.SanitizeExternalIdentifier(reason));
     }
 
     /// <summary>
@@ -133,9 +134,9 @@ public sealed class OverlayBlocklist : IDisposable
 
         _logger.LogWarning(
             "Blocked username {Username} for {Duration}: {Reason}",
-            username,
+            LoggingSanitizer.SanitizeExternalIdentifier(username),
             effectiveDuration,
-            reason);
+            LoggingSanitizer.SanitizeExternalIdentifier(reason));
     }
 
     /// <summary>

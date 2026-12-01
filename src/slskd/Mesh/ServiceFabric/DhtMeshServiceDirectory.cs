@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using slskd.Mesh;
 using slskd.Mesh.Dht;
 using slskd.Mesh.Transport;
+using LoggingSanitizer = slskd.Common.Security.LoggingSanitizer;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -82,7 +83,7 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
 
             if (rawValue == null || rawValue.Length == 0)
             {
-                _logger.LogDebug("[ServiceDirectory] No DHT value found for service: {ServiceName}", normalizedServiceName);
+                _logger.LogDebug("[ServiceDirectory] No DHT value found for service: {ServiceName}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
                 return Array.Empty<MeshServiceDescriptor>();
             }
 
@@ -91,7 +92,7 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
             {
                 _logger.LogWarning(
                     "[ServiceDirectory] DHT value too large for {ServiceName}: {Size} > {Max}",
-                    normalizedServiceName, rawValue.Length, _options.MaxDhtValueBytes);
+                    LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName), rawValue.Length, _options.MaxDhtValueBytes);
                 return Array.Empty<MeshServiceDescriptor>();
             }
 
@@ -103,12 +104,12 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
             }
             catch (ArgumentException ex)
             {
-                _logger.LogWarning(ex, "[ServiceDirectory] Payload too large or invalid for {ServiceName}", normalizedServiceName);
+                _logger.LogWarning(ex, "[ServiceDirectory] Payload too large or invalid for {ServiceName}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
                 return Array.Empty<MeshServiceDescriptor>();
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[ServiceDirectory] Failed to deserialize descriptors for {ServiceName}", normalizedServiceName);
+                _logger.LogWarning(ex, "[ServiceDirectory] Failed to deserialize descriptors for {ServiceName}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
                 return Array.Empty<MeshServiceDescriptor>();
             }
 
@@ -134,7 +135,7 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
                 {
                     _logger.LogDebug(
                         "[ServiceDirectory] Invalid descriptor for {ServiceName}: {Reason}",
-                        normalizedServiceName, reason);
+                        LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName), reason);
                     continue;
                 }
 
@@ -154,7 +155,7 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
 
             _logger.LogInformation(
                 "[ServiceDirectory] Found {Count} valid descriptors for service: {ServiceName}",
-                validated.Count, normalizedServiceName);
+                validated.Count, LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
 
             return validated;
         }
@@ -164,7 +165,7 @@ public class DhtMeshServiceDirectory : IMeshServiceDirectory
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[ServiceDirectory] Error finding service by name: {ServiceName}", normalizedServiceName);
+            _logger.LogError(ex, "[ServiceDirectory] Error finding service by name: {ServiceName}", LoggingSanitizer.SanitizeExternalIdentifier(normalizedServiceName));
             return Array.Empty<MeshServiceDescriptor>();
         }
     }

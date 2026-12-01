@@ -9,6 +9,7 @@ namespace slskd.Jobs
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
     using slskd.HashDb;
     using slskd.Integrations.MusicBrainz;
 
@@ -74,7 +75,7 @@ namespace slskd.Jobs
             await hashDb.UpsertDiscographyJobAsync(job, ct).ConfigureAwait(false);
 
             log.LogInformation("[DiscographyJob] Planned job {JobId} for artist {Artist} with {Count} releases (profile {Profile})",
-                job.JobId, job.ArtistName, job.TotalReleases, profile);
+                job.JobId, LoggingSanitizer.SanitizeExternalIdentifier(job.ArtistName), job.TotalReleases, profile);
 
             return job.JobId;
         }

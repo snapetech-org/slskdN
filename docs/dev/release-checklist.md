@@ -110,10 +110,11 @@ missing or short highlights, and placeholder wording.
 ## Release-note contract
 
 User-facing, security, operational, and user-facing documentation changes add
-one new validated fragment under `release-notes/`. The pull-request workflow
-requires that fragment or an explicit internal-only selection. Fragments are
-append-only and carry category, audience, area, action, and breaking-change
-metadata.
+one new validated fragment under `release-notes/`. To check a pull request,
+dispatch **Release-note contract** from `main` with `action=publish`,
+`runner_pool=private`, and the pull request number. The check requires a
+valid fragment or an explicit internal-only selection. Fragments are append-only
+and carry category, audience, area, action, and breaking-change metadata.
 
 Preview the grouped release text with:
 

@@ -14,6 +14,7 @@ namespace slskd.Backfill
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Soulseek;
+    using slskd.Common.Security;
     using slskd.HashDb;
     using slskd.HashDb.Models;
     using slskd.Mesh;
@@ -263,8 +264,8 @@ namespace slskd.Backfill
                 result.Error = $"Blocked by global download exclusion '{policyExclusion}'";
                 logger.LogInformation(
                     "[BACKFILL] Skipping {Peer}/{Path}; blocked by global exclusion {Exclusion}",
-                    peerId,
-                    path,
+                    LoggingSanitizer.SanitizeExternalIdentifier(peerId),
+                    LoggingSanitizer.SanitizeFilePath(path),
                     policyExclusion);
                 return result;
             }
@@ -290,7 +291,7 @@ namespace slskd.Backfill
                 lockAcquired = true;
                 Interlocked.Increment(ref activeBackfills);
 
-                logger.LogDebug("[BACKFILL] Probing {Peer}/{Path} ({Size} bytes)", peerId, path, size);
+                logger.LogDebug("[BACKFILL] Probing {Peer}/{Path} ({Size} bytes)", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeFilePath(path), size);
 
                 // Download header bytes
                 var buffer = new byte[config.MaxHeaderBytes];
@@ -371,7 +372,7 @@ namespace slskd.Backfill
                     // Increment backfill count
                     await hashDb.IncrementPeerBackfillCountAsync(peerId, cancellationToken);
 
-                    logger.LogInformation("[BACKFILL] Discovered hash for {Peer}/{Path}: {Hash}", peerId, path, hash);
+                    logger.LogInformation("[BACKFILL] Discovered hash for {Peer}/{Path}: {Hash}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeFilePath(path), hash);
                 }
                 else
                 {
@@ -385,7 +386,7 @@ namespace slskd.Backfill
                     ? "Backfill probe failed"
                     : result.Error;
                 await hashDb.MarkFlacHashFailedAsync(fileId, cancellationToken);
-                logger.LogDebug("[BACKFILL] Failed {Peer}/{Path}: {Error}", peerId, path, ex.Message);
+                logger.LogDebug("[BACKFILL] Failed {Peer}/{Path}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeFilePath(path), ex.Message);
             }
             finally
             {

@@ -111,7 +111,7 @@ public class PodPublisher : IPodPublisher
 
         if (pod.Visibility != PodVisibility.Listed)
         {
-            logger.LogDebug("[PodPublisher] Skipping publish for unlisted pod {PodId}", pod.PodId);
+            logger.LogDebug("[PodPublisher] Skipping publish for unlisted pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(pod.PodId));
             return false;
         }
 
@@ -127,7 +127,7 @@ public class PodPublisher : IPodPublisher
         // HARDENING: Never publish DM pods, even if marked as listed
         if (pod.Tags?.Contains("dm") == true)
         {
-            logger.LogWarning("[PodPublisher] Blocking publish attempt for DM pod {PodId}", pod.PodId);
+            logger.LogWarning("[PodPublisher] Blocking publish attempt for DM pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(pod.PodId));
             return false;
         }
 
@@ -156,7 +156,7 @@ public class PodPublisher : IPodPublisher
             await dht.PutAsync(dhtKey, Serialize(metadata), DefaultTTLSeconds, ct);
 
             logger.LogInformation("[PodPublisher] Published pod {PodId} ({Name}) to DHT with TTL {TTL}s",
-                pod.PodId, pod.Name, DefaultTTLSeconds);
+                LoggingSanitizer.SanitizeExternalIdentifier(pod.PodId), LoggingSanitizer.SanitizeExternalIdentifier(pod.Name), DefaultTTLSeconds);
             return true;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -250,7 +250,7 @@ public class PodPublisher : IPodPublisher
                     {
                         index.PodIds.Add(podId);
                         changed = true;
-                        logger.LogDebug("[PodPublisher] Added pod {PodId} to index", podId);
+                        logger.LogDebug("[PodPublisher] Added pod {PodId} to index", LoggingSanitizer.SanitizeExternalIdentifier(podId));
                     }
                 }
             }

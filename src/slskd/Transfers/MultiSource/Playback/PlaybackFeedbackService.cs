@@ -6,6 +6,7 @@ namespace slskd.Transfers.MultiSource.Playback
     using System.Threading;
     using System.Threading.Tasks;
     using Serilog;
+    using slskd.Common.Security;
 
     public interface IPlaybackFeedbackService
     {
@@ -33,7 +34,7 @@ namespace slskd.Transfers.MultiSource.Playback
             }
 
             log.Debug("[PlaybackFeedback] job={JobId} track={TrackId} pos={Pos}ms buffer={Buf}ms",
-                feedback.JobId, feedback.TrackId, feedback.PositionMs, feedback.BufferAheadMs);
+                LoggingSanitizer.SanitizeExternalIdentifier(feedback.JobId), LoggingSanitizer.SanitizeExternalIdentifier(feedback.TrackId), feedback.PositionMs, feedback.BufferAheadMs);
 
             await priorities.RecordAsync(feedback, ct).ConfigureAwait(false);
         }

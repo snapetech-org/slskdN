@@ -50,13 +50,13 @@ public sealed class ContentLocator : IContentLocator
         var ci = repo.FindContentItem(contentId);
         if (ci == null)
         {
-            _log.LogDebug("[ContentLocator] ContentId {ContentId} not found", contentId);
+            _log.LogDebug("[ContentLocator] ContentId {ContentId} not found", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
             return ResolveFromAllowedLocalRoots(contentId, cancellationToken);
         }
 
         if (!ci.Value.IsAdvertisable)
         {
-            _log.LogDebug("[ContentLocator] ContentId {ContentId} is not advertisable", contentId);
+            _log.LogDebug("[ContentLocator] ContentId {ContentId} is not advertisable", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
             return null;
         }
 

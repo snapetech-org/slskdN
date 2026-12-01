@@ -16,6 +16,7 @@ namespace slskd.Wishlist
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Options;
     using Serilog;
+    using slskd.Common.Security;
     using slskd.Search;
     using slskd.Transfers.Downloads;
     using slskd.Transfers.Ranking;
@@ -190,7 +191,7 @@ namespace slskd.Wishlist
             context.WishlistItems.Add(item);
             await context.SaveChangesAsync();
 
-            Log.Information("Created wishlist item {Id} for search: {SearchText}", item.Id, item.SearchText);
+            Log.Information("Created wishlist item {Id} for search: {SearchText}", item.Id, LoggingSanitizer.SanitizeQueryText(item.SearchText));
             return item;
         }
 

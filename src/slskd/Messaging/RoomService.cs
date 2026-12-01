@@ -27,6 +27,7 @@ namespace slskd.Messaging
     using System.Linq;
     using System.Threading.Tasks;
     using Serilog;
+    using slskd.Common.Security;
     using slskd.Events;
     using slskd.Users;
 
@@ -126,7 +127,7 @@ namespace slskd.Messaging
         /// <returns>The operation context, including information about the room.</returns>
         public async Task<RoomData> JoinAsync(string roomName)
         {
-            Logger.Debug("Joining room {Room}", roomName);
+            Logger.Debug("Joining room {Room}", LoggingSanitizer.SanitizeExternalIdentifier(roomName));
 
             try
             {
@@ -134,12 +135,12 @@ namespace slskd.Messaging
                 var room = Room.FromRoomData(data);
                 RoomTracker.TryAdd(roomName, room);
 
-                Logger.Debug("Room data for {Room}: {Info}", roomName, data.ToJson());
+                Logger.Debug("Room data for {Room}: {Info}", LoggingSanitizer.SanitizeExternalIdentifier(roomName), data.ToJson());
                 return data;
             }
             catch (Exception ex)
             {
-                Logger.Warning("Failed to join room {Room}: {Message}", roomName, ex.Message);
+                Logger.Warning("Failed to join room {Room}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(roomName), ex.Message);
                 throw;
             }
         }
@@ -151,7 +152,7 @@ namespace slskd.Messaging
         /// <returns>The operation context.</returns>
         public async Task LeaveAsync(string roomName)
         {
-            Logger.Debug("Leaving room {Room}", roomName);
+            Logger.Debug("Leaving room {Room}", LoggingSanitizer.SanitizeExternalIdentifier(roomName));
 
             try
             {
@@ -159,7 +160,7 @@ namespace slskd.Messaging
             }
             catch (Exception ex)
             {
-                Logger.Warning("Failed to leave room {Room}: {Message}", roomName, ex.Message);
+                Logger.Warning("Failed to leave room {Room}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(roomName), ex.Message);
                 throw;
             }
         }

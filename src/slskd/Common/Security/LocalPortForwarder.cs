@@ -116,7 +116,7 @@ public class LocalPortForwarder : IDisposable, IAsyncDisposable
 
         _logger.LogInformation(
             "[PortForward] Started forwarding local port {LocalPort} to {Host}:{Port} via pod {PodId}",
-            localPort, destinationHost, destinationPort, podId);
+            localPort, LoggingSanitizer.SanitizeExternalIdentifier(destinationHost), destinationPort, LoggingSanitizer.SanitizeExternalIdentifier(podId));
     }
 
     /// <summary>
@@ -236,7 +236,7 @@ public class LocalPortForwarder : IDisposable, IAsyncDisposable
 
             _logger.LogInformation(
                 "[PortForward] Created tunnel connection {TunnelId} for {Host}:{Port}",
-                tunnelResponse.TunnelId, destinationHost, destinationPort);
+                tunnelResponse.TunnelId, LoggingSanitizer.SanitizeExternalIdentifier(destinationHost), destinationPort);
 
             return connection;
         }
@@ -248,7 +248,7 @@ public class LocalPortForwarder : IDisposable, IAsyncDisposable
         {
             _logger.LogError(ex,
                 "[PortForward] Failed to create tunnel connection to {Host}:{Port}",
-                destinationHost, destinationPort);
+                LoggingSanitizer.SanitizeExternalIdentifier(destinationHost), destinationPort);
             return null;
         }
     }

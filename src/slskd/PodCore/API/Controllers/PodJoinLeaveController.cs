@@ -72,12 +72,12 @@ public class PodJoinLeaveController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodJoinLeave] Join request submitted for {PeerId} to join {PodId}", result.PeerId, result.PodId);
+                _logger.LogInformation("[PodJoinLeave] Join request submitted for {PeerId} to join {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodJoinLeave] Join request failed for {PeerId} to {PodId}: {Error}", result.PeerId, result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodJoinLeave] Join request failed for {PeerId} to {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return BadRequest(new { error = "Join request could not be processed" });
             }
         }
@@ -125,12 +125,12 @@ public class PodJoinLeaveController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodJoinLeave] Join acceptance processed for {PeerId} in {PodId}", result.PeerId, result.PodId);
+                _logger.LogInformation("[PodJoinLeave] Join acceptance processed for {PeerId} in {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodJoinLeave] Join acceptance failed for {PeerId} in {PodId}: {Error}", result.PeerId, result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodJoinLeave] Join acceptance failed for {PeerId} in {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return BadRequest(new { error = "Join acceptance could not be processed" });
             }
         }
@@ -176,12 +176,12 @@ public class PodJoinLeaveController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodJoinLeave] Leave request submitted for {PeerId} from {PodId}", result.PeerId, result.PodId);
+                _logger.LogInformation("[PodJoinLeave] Leave request submitted for {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodJoinLeave] Leave request failed for {PeerId} from {PodId}: {Error}", result.PeerId, result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodJoinLeave] Leave request failed for {PeerId} from {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return BadRequest(new { error = "Leave request could not be processed" });
             }
         }
@@ -228,12 +228,12 @@ public class PodJoinLeaveController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodJoinLeave] Leave acceptance processed for {PeerId} from {PodId}", result.PeerId, result.PodId);
+                _logger.LogInformation("[PodJoinLeave] Leave acceptance processed for {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodJoinLeave] Leave acceptance failed for {PeerId} from {PodId}: {Error}", result.PeerId, result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodJoinLeave] Leave acceptance failed for {PeerId} from {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return BadRequest(new { error = "Leave acceptance could not be processed" });
             }
         }
@@ -322,7 +322,7 @@ public class PodJoinLeaveController : ControllerBase
 
             if (cancelled)
             {
-                _logger.LogInformation("[PodJoinLeave] Cancelled join request for {PeerId} from {PodId}", peerId, podId);
+                _logger.LogInformation("[PodJoinLeave] Cancelled join request for {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
                 return Ok(new { cancelled = true });
             }
             else
@@ -361,7 +361,7 @@ public class PodJoinLeaveController : ControllerBase
 
             if (cancelled)
             {
-                _logger.LogInformation("[PodJoinLeave] Cancelled leave request for {PeerId} from {PodId}", peerId, podId);
+                _logger.LogInformation("[PodJoinLeave] Cancelled leave request for {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
                 return Ok(new { cancelled = true });
             }
             else

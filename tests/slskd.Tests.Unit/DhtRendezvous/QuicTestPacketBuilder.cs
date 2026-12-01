@@ -8,6 +8,8 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Org.BouncyCastle.Crypto.Engines;
+using Org.BouncyCastle.Crypto.Parameters;
 
 /// <summary>
 /// Independent (test-only) implementation of RFC 9001's Initial packet protection, used to build
@@ -211,14 +213,16 @@ internal static class QuicTestPacketBuilder
 
     private static byte[] ComputeHeaderProtectionMask(byte[] headerProtectionKey, byte[] sample)
     {
-        using var aes = Aes.Create();
-        aes.Key = headerProtectionKey;
-        aes.Mode = CipherMode.ECB;
-        aes.Padding = PaddingMode.None;
+        // RFC 9001 §5.4.3 applies the AES primitive to exactly one block.
+        var aes = new AesEngine();
+        if (sample.Length != aes.GetBlockSize())
+        {
+            throw new ArgumentException("QUIC header protection requires one AES block.", nameof(sample));
+        }
 
-        using var encryptor = aes.CreateEncryptor();
-        var mask = new byte[16];
-        encryptor.TransformBlock(sample, 0, sample.Length, mask, 0);
+        aes.Init(true, new KeyParameter(headerProtectionKey));
+        var mask = new byte[sample.Length];
+        aes.ProcessBlock(sample, 0, mask, 0);
         return mask;
     }
 }

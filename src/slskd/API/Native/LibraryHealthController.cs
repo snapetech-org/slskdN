@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using slskd;
+using slskd.Common.Security;
 using slskd.Core.Security;
 using slskd.LibraryHealth;
 using OptionsModel = slskd.Options;
@@ -53,7 +54,7 @@ public class LibraryHealthController : ControllerBase
             return BadRequest(new { error = "limit must be between 1 and 250" });
         }
 
-        logger.LogInformation("Library health check requested for path: {Path}", path ?? "(all)");
+        logger.LogInformation("Library health check requested for path: {Path}", LoggingSanitizer.SanitizeFilePath(path ?? "(all)"));
 
         var summary = await healthService.GetSummaryAsync(path ?? string.Empty, cancellationToken);
         var issues = await healthService.GetIssuesAsync(

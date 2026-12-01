@@ -270,13 +270,22 @@ address discovery is unavailable.
 
 ### Container Alternative
 
-`Dockerfile.relay` and `compose.relay.yml` package the same companion. It needs
-host networking and `NET_ADMIN` because it configures the host network
-namespace. Start WireGuard on the VPS host first, then run:
+`compose.relay.yml` runs two services on the VPS host network. The
+`relay-monitor` service uses `NET_ADMIN` to apply forwarding rules and sample
+the host WireGuard interface. The `relay` status API runs as UID and GID
+11000 with all capabilities dropped. Its read-only status volume carries
+short-lived status snapshots and hashes of the randomly generated API keys.
+The host key file is mounted only in the monitor.
+
+Enable IPv4 forwarding and start WireGuard on the VPS host first, then run:
 
 ```bash
 docker compose -f compose.relay.yml up -d --build
 ```
+
+Use the updated Compose file when upgrading the previous single-service
+deployment. The API returns HTTP 503 when the monitor status is stale. After
+rotating the host key file, restart `relay-monitor` to load the new keys.
 
 The native systemd service is the recommended deployment because its network
 privileges and startup ordering are easier to audit.

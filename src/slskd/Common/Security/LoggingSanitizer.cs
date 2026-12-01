@@ -5,6 +5,7 @@ namespace slskd.Common.Security
 {
     using System;
     using System.Net;
+    using System.Text.RegularExpressions;
     /// <summary>
     ///     Provides log-forging protection for operator-facing values without changing the original values.
     /// </summary>
@@ -15,6 +16,10 @@ namespace slskd.Common.Security
     /// </remarks>
     public static class LoggingSanitizer
     {
+        private static readonly Regex LogControlCharacters = new(
+            @"[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
         /// <summary>
         ///     Formats a file path for logging without hiding operator-visible path context.
         /// </summary>
@@ -31,14 +36,7 @@ namespace slskd.Common.Security
                 return "[empty]";
             }
 
-            try
-            {
-                return EscapeForLog(path);
-            }
-            catch
-            {
-                return path;
-            }
+            return EscapeForLog(path);
         }
 
         /// <summary>
@@ -56,14 +54,7 @@ namespace slskd.Common.Security
                 return "[empty]";
             }
 
-            try
-            {
-                return EscapeForLog(ipAddress);
-            }
-            catch
-            {
-                return ipAddress;
-            }
+            return EscapeForLog(ipAddress);
         }
 
         /// <summary>
@@ -155,7 +146,7 @@ namespace slskd.Common.Security
                 var host = uri.HostNameType == UriHostNameType.IPv6 && !uri.Host.StartsWith("[", StringComparison.Ordinal)
                     ? $"[{uri.Host}]"
                     : uri.Host;
-                return $"{uri.Scheme}://{host}";
+                return EscapeForLog($"{uri.Scheme}://{host}");
             }
             catch
             {
@@ -202,11 +193,15 @@ namespace slskd.Common.Security
 
         private static string EscapeForLog(string value)
         {
-            return value
+            var escaped = value
                 .Replace("\\", "\\\\")
                 .Replace("\r", "\\r")
                 .Replace("\n", "\\n")
-                .Replace("\t", "\\t");
+                .Replace("\t", "\\t")
+                .Replace("\u000b", "\\v")
+                .Replace("\u000c", "\\f");
+
+            return LogControlCharacters.Replace(escaped, match => $"\\u{(int)match.Value[0]:x4}");
         }
 
         /// <summary>

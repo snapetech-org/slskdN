@@ -27,6 +27,8 @@ try
         "platform-split" => await Commands.PlatformSplit(),
         "relay-apply" => await Commands.RelayApply(),
         "relay-api" => await Commands.RelayApi(args.Skip(1).ToArray()),
+        "relay-monitor" => await Commands.RelayMonitor(),
+        "relay-ready" => Commands.ReadRelaySnapshot() is null ? 1 : 0,
         "relay-run" => await Commands.RelayRun(args.Skip(1).ToArray()),
         "verify" => await Commands.Verify(args.Skip(1).Contains("--quiet")),
         "status" => await Commands.Verify(quiet: false),
@@ -65,6 +67,10 @@ static void Usage()
       relay-apply
                  Configure a bounded VPS Tailscale/WireGuard relay and forwarding policy
       relay-api  Run the authenticated relay health/status API
+      relay-monitor
+                 Apply relay networking and publish local status snapshots
+      relay-ready
+                 Check for a fresh local relay snapshot
       relay-run  Apply relay networking, then run the relay API
       verify     Verify slskdN VPN health
       status     Human-readable status check
@@ -77,6 +83,8 @@ static class Commands
     private const string NftIngressTable = "filter";
     private const string NftIngressChain = "slskdn_vpn_ingress";
     private const string NftInputChain = "input";
+    private const string RelaySnapshotName = "relay-status.json";
+    private static readonly TimeSpan RelaySnapshotMaxAge = TimeSpan.FromSeconds(20);
     private static readonly SemaphoreSlim RelayTransportStatusLock = new(1, 1);
     private static RelayTransportStatus? CachedRelayTransportStatus;
     private static DateTimeOffset CachedRelayTransportStatusAt;
@@ -142,8 +150,19 @@ static class Commands
 
     public static async Task<int> RelayApi(string[] args)
     {
-        ValidateRelayConfiguration();
-        var host = Option(args, "--host") ?? await ResolveRelayApiHost();
+        var useSnapshot = args.Contains("--snapshot");
+        string host;
+        if (useSnapshot)
+        {
+            var snapshot = ReadRelaySnapshot() ?? throw new InvalidOperationException("A fresh relay monitor snapshot is required");
+            host = snapshot.ApiHost;
+        }
+        else
+        {
+            ValidateRelayConfiguration();
+            host = Option(args, "--host") ?? await ResolveRelayApiHost();
+        }
+
         var portText = Option(args, "--port") ?? AppConfig.RelayApiPort.ToString();
         var port = int.TryParse(portText, out var parsed) ? parsed : AppConfig.RelayApiPort;
         using var listener = new HttpListener();
@@ -153,7 +172,72 @@ static class Commands
         while (true)
         {
             var context = await listener.GetContextAsync();
-            _ = Task.Run(() => HandleRelayApiRequestSafely(context));
+            _ = Task.Run(() => HandleRelayApiRequestSafely(context, useSnapshot));
+        }
+    }
+
+    public static async Task<int> RelayMonitor()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new InvalidOperationException("relay-monitor is supported only on Linux");
+        }
+
+        var path = AppConfig.StateFile(RelaySnapshotName).FullName;
+        var pendingPath = path + ".next";
+        File.Delete(path);
+        File.Delete(pendingPath);
+        await RelayApply();
+        var state = EnvFile.Read(AppConfig.StateFile("relay.env"));
+        var publicIp = state["public_ip"];
+        var host = await ResolveRelayApiHost();
+        if (!IPAddress.TryParse(host, out var hostAddress) ||
+            hostAddress.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork ||
+            !IsRelayAddressAllowed(hostAddress))
+        {
+            throw new InvalidOperationException("The relay status API must bind to a private tunnel IPv4 address");
+        }
+
+        var keyDigests = AppConfig.RelayApiKeys.Select(key => SHA256.HashData(Encoding.UTF8.GetBytes(key))).ToArray();
+        while (true)
+        {
+            var transport = await GetRelayTransportStatus();
+            var connections = await ActiveRelayConnections();
+            var snapshot = new RelaySnapshot(DateTimeOffset.UtcNow, host, publicIp, AppConfig.RelayPublicPort, transport, connections, keyDigests);
+            await using (var pending = new FileStream(pendingPath, new FileStreamOptions
+            {
+                Mode = FileMode.CreateNew,
+                Access = FileAccess.Write,
+                UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead
+            }))
+            {
+                await JsonSerializer.SerializeAsync(pending, snapshot, Json.Options);
+            }
+
+            File.Move(pendingPath, path, overwrite: true);
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+    }
+
+    public static RelaySnapshot? ReadRelaySnapshot()
+    {
+        try
+        {
+            using var file = new FileStream(
+                AppConfig.StateFile(RelaySnapshotName).FullName,
+                FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            var snapshot = JsonSerializer.Deserialize<RelaySnapshot>(file, Json.Options);
+            if (snapshot is null)
+            {
+                return null;
+            }
+
+            var age = DateTimeOffset.UtcNow - snapshot.SampledAt;
+            return age >= TimeSpan.Zero && age < RelaySnapshotMaxAge ? snapshot : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
         }
     }
 
@@ -952,9 +1036,16 @@ static class Commands
         await JsonResponse(context, 404, new { error = "not found" });
     }
 
-    private static async Task HandleRelayApiRequest(HttpListenerContext context)
+    private static async Task HandleRelayApiRequest(HttpListenerContext context, bool useSnapshot)
     {
-        if (!RelayRequestAuthenticated(context.Request))
+        var snapshot = useSnapshot ? ReadRelaySnapshot() : null;
+        if (useSnapshot && snapshot is null)
+        {
+            await JsonResponse(context, 503, new { error = "relay status unavailable" });
+            return;
+        }
+
+        if (!RelayRequestAuthenticated(context.Request, snapshot))
         {
             context.Response.Headers["WWW-Authenticate"] = "Bearer";
             await JsonResponse(context, 401, new { error = "unauthorized" });
@@ -962,13 +1053,18 @@ static class Commands
         }
 
         var path = context.Request.Url?.AbsolutePath ?? "";
-        var state = EnvFile.Read(AppConfig.StateFile("relay.env"));
-        var publicIp = state.GetValueOrDefault("public_ip", "");
-        _ = int.TryParse(state.GetValueOrDefault("public_port", "0"), out var publicPort);
+        var publicIp = snapshot?.PublicIp ?? "";
+        var publicPort = snapshot?.PublicPort ?? 0;
+        if (!useSnapshot)
+        {
+            var state = EnvFile.Read(AppConfig.StateFile("relay.env"));
+            publicIp = state.GetValueOrDefault("public_ip", "");
+            _ = int.TryParse(state.GetValueOrDefault("public_port", "0"), out publicPort);
+        }
 
         if (path == "/v1/publicip/ip")
         {
-            var connected = await RelayTunnelConnected();
+            var connected = (snapshot?.Transport ?? await GetRelayTransportStatus()).Connected;
             await JsonResponse(context, 200, new
             {
                 public_ip = connected ? publicIp : "",
@@ -1005,13 +1101,14 @@ static class Commands
 
         if (path is "/v1/slskdn/relay" or "/v1/slskdN/relay")
         {
-            await JsonResponse(context, 200, await RelayStatus(publicIp, publicPort));
+            await JsonResponse(context, 200, await RelayStatus(publicIp, publicPort, snapshot));
             return;
         }
 
         if (path is "/v1/openvpn/status" or "/v1/wireguard/status" or "/v1/vpn/status")
         {
-            var status = await RelayTunnelConnected() ? "running" : "stopped";
+            var connected = (snapshot?.Transport ?? await GetRelayTransportStatus()).Connected;
+            var status = connected ? "running" : "stopped";
             await JsonResponse(context, 200, new { status });
             return;
         }
@@ -1019,15 +1116,15 @@ static class Commands
         await JsonResponse(context, 404, new { error = "not found" });
     }
 
-    private static async Task HandleRelayApiRequestSafely(HttpListenerContext context)
+    private static async Task HandleRelayApiRequestSafely(HttpListenerContext context, bool useSnapshot)
     {
         try
         {
-            await HandleRelayApiRequest(context);
+            await HandleRelayApiRequest(context, useSnapshot);
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"relay API request failed: {ex.Message}");
+            Console.Error.WriteLine($"relay API request failed: {ex.GetType().Name}");
             if (context.Response.OutputStream.CanWrite)
             {
                 await JsonResponse(context, 500, new { error = "relay status unavailable" });
@@ -1035,7 +1132,7 @@ static class Commands
         }
     }
 
-    private static bool RelayRequestAuthenticated(HttpListenerRequest request)
+    private static bool RelayRequestAuthenticated(HttpListenerRequest request, RelaySnapshot? snapshot)
     {
         var supplied = request.Headers["X-API-Key"];
         if (string.IsNullOrWhiteSpace(supplied) && request.Headers["Authorization"]?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true)
@@ -1049,6 +1146,12 @@ static class Commands
         }
 
         var suppliedBytes = Encoding.UTF8.GetBytes(supplied);
+        if (snapshot is not null)
+        {
+            var digest = SHA256.HashData(suppliedBytes);
+            return snapshot.ApiKeyDigests.Any(key => CryptographicOperations.FixedTimeEquals(digest, key));
+        }
+
         return AppConfig.RelayApiKeys.Any(key =>
         {
             var keyBytes = Encoding.UTF8.GetBytes(key);
@@ -1056,9 +1159,9 @@ static class Commands
         });
     }
 
-    private static async Task<object> RelayStatus(string publicIp, int publicPort)
+    private static async Task<object> RelayStatus(string publicIp, int publicPort, RelaySnapshot? snapshot)
     {
-        var transport = await GetRelayTransportStatus();
+        var transport = snapshot?.Transport ?? await GetRelayTransportStatus();
         return new
         {
             mode = "self-hosted-relay",
@@ -1070,7 +1173,7 @@ static class Commands
             latencyMs = transport.LatencyMs,
             rxBytes = transport.RxBytes,
             txBytes = transport.TxBytes,
-            activeConnections = await ActiveRelayConnections(),
+            activeConnections = snapshot?.ActiveConnections ?? await ActiveRelayConnections(),
             connectionLimit = AppConfig.RelayConnectionLimit,
             bandwidthLimitMbit = AppConfig.RelayBandwidthMbit,
             latestHandshakeAt = transport.LatestActivityAt,
@@ -1088,11 +1191,6 @@ static class Commands
     {
         var result = await ProcessUtil.Run("conntrack", "-L", "-p", "tcp", "--dport", AppConfig.RelayPublicPort.ToString());
         return result.ExitCode == 0 ? result.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length : 0;
-    }
-
-    private static async Task<bool> RelayTunnelConnected()
-    {
-        return (await GetRelayTransportStatus()).Connected;
     }
 
     private static async Task<RelayTransportStatus> GetRelayTransportStatus()
@@ -1800,7 +1898,8 @@ static class AppConfig
     public static string RelayPublicIpUrl { get; } = Env.Get("SLSKDN_RELAY_PUBLIC_IP_URL", "https://ifconfig.me/ip");
     public static string RelayApiHost { get; } = Env.Get("SLSKDN_RELAY_API_HOST", RelayTunnelType == "tailscale" ? "" : "10.77.0.1");
     public static int RelayApiPort { get; } = Env.GetInt("SLSKDN_RELAY_API_PORT", 8010);
-    public static IReadOnlyList<string> RelayApiKeys { get; } = ReadRelayApiKeys();
+    private static readonly Lazy<IReadOnlyList<string>> RelayKeys = new(ReadRelayApiKeys);
+    public static IReadOnlyList<string> RelayApiKeys => RelayKeys.Value;
     public static FileInfo StateFile(string name) => new(Path.Combine(StateDir.FullName, name));
 
     private static IReadOnlyList<string> ReadRelayApiKeys()
@@ -2087,6 +2186,15 @@ sealed record RelayTransportStatus(
     long TxBytes,
     DateTimeOffset? LatestActivityAt,
     string Path);
+
+sealed record RelaySnapshot(
+    DateTimeOffset SampledAt,
+    string ApiHost,
+    string PublicIp,
+    int PublicPort,
+    RelayTransportStatus Transport,
+    int ActiveConnections,
+    byte[][] ApiKeyDigests);
 
 sealed class Verifier(bool quiet)
 {

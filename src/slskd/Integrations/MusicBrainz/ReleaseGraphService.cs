@@ -60,13 +60,13 @@ namespace slskd.Integrations.MusicBrainz
             }
 
             log.LogInformation("[MusicBrainz] Fetching release graph for artist {ArtistId} (forceRefresh={ForceRefresh})",
-                artistId, forceRefresh);
+                LoggingSanitizer.SanitizeExternalIdentifier(artistId), forceRefresh);
 
             var cached = await hashDb.GetArtistReleaseGraphAsync(artistId, ct).ConfigureAwait(false);
             if (!forceRefresh && cached != null && (cached.ExpiresAt == null || cached.ExpiresAt > DateTimeOffset.UtcNow))
             {
                 log.LogInformation("[MusicBrainz] Using cached release graph for artist {ArtistId} ({Count} release groups, expires {ExpiresAt})",
-                    artistId, cached.ReleaseGroups?.Count ?? 0, cached.ExpiresAt);
+                    LoggingSanitizer.SanitizeExternalIdentifier(artistId), cached.ReleaseGroups?.Count ?? 0, cached.ExpiresAt);
                 return cached;
             }
 
@@ -77,16 +77,16 @@ namespace slskd.Integrations.MusicBrainz
             using var http = httpClientFactory.CreateClient(OutboundUriGuard.NoRedirectHttpClientName);
             http.Timeout = options.Timeout;
 
-            log.LogInformation("[MusicBrainz] Fetching artist metadata from MusicBrainz API: {ArtistId}", artistId);
+            log.LogInformation("[MusicBrainz] Fetching artist metadata from MusicBrainz API: {ArtistId}", LoggingSanitizer.SanitizeExternalIdentifier(artistId));
             var artist = await GetAsync<ArtistResponse>($"{baseUrl}/artist/{artistId}?fmt=json", http, userAgent, ct).ConfigureAwait(false);
             if (artist == null)
             {
-                log.LogWarning("[MusicBrainz] Artist {ArtistId} not found", artistId);
+                log.LogWarning("[MusicBrainz] Artist {ArtistId} not found", LoggingSanitizer.SanitizeExternalIdentifier(artistId));
                 return cached; // fallback to stale if exists
             }
 
             log.LogInformation("[MusicBrainz] Fetching release groups for artist {ArtistName} ({ArtistId})",
-                artist.Name, artistId);
+                artist.Name, LoggingSanitizer.SanitizeExternalIdentifier(artistId));
             var releaseGroups = await FetchReleaseGroupsAsync(artistId, http, baseUrl, userAgent, ct).ConfigureAwait(false);
 
             var graph = new ArtistReleaseGraph
@@ -113,7 +113,7 @@ namespace slskd.Integrations.MusicBrainz
             const int limit = 100;
 
             log.LogDebug("[MusicBrainz] Fetching release groups for artist {ArtistId} (pagination: limit={Limit})",
-                artistId, limit);
+                LoggingSanitizer.SanitizeExternalIdentifier(artistId), limit);
 
             while (true)
             {
@@ -172,7 +172,7 @@ namespace slskd.Integrations.MusicBrainz
             }
 
             log.LogInformation("[MusicBrainz] Fetched total of {Count} release groups for artist {ArtistId}",
-                groups.Count, artistId);
+                groups.Count, LoggingSanitizer.SanitizeExternalIdentifier(artistId));
 
             return groups;
         }

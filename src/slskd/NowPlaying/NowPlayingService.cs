@@ -5,6 +5,7 @@ namespace slskd.NowPlaying;
 
 using System;
 using Serilog;
+using slskd.Common.Security;
 
 /// <summary>
 ///     Holds the currently playing track and exposes it for use in user info (#39).
@@ -37,7 +38,7 @@ public class NowPlayingService
             StartedAt = DateTimeOffset.UtcNow,
         };
 
-        Log.Information("NowPlaying: {Artist} – {Title}", CurrentTrack.Artist, CurrentTrack.Title);
+        Log.Information("NowPlaying: {Artist} – {Title}", LoggingSanitizer.SanitizeQueryText(CurrentTrack.Artist), LoggingSanitizer.SanitizeQueryText(CurrentTrack.Title));
     }
 
     /// <summary>

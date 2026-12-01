@@ -222,11 +222,10 @@ public sealed class ProfileService : IProfileService
             if (PeerEndpointPolicy.IsLeakyAddress(endpoint.Address))
             {
                 _log.LogWarning(
-                    "[ProfileService] H10: dropping peer endpoint '{Type} {Address}' during {Context} " +
+                    "[ProfileService] H10: dropping peer endpoint of type '{Type}' during {Context} " +
                     "because its host is private/reserved/unparseable.",
-                    endpoint.Type,
-                    endpoint.Address,
-                    logContext);
+                    LoggingSanitizer.SanitizeExternalIdentifier(endpoint.Type),
+                    LoggingSanitizer.SanitizeExternalIdentifier(logContext));
                 continue;
             }
 
@@ -270,7 +269,7 @@ public sealed class ProfileService : IProfileService
             }
             catch (Exception ex)
             {
-                _log.LogWarning(ex, "[ProfileService] Failed to parse cached endpoints for peer {PeerId}", peerId);
+                _log.LogWarning(ex, "[ProfileService] Failed to parse cached endpoints for peer {PeerId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId));
             }
         }
 

@@ -58,7 +58,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
     {
         try
         {
-            _logger.LogInformation("[PodJoinLeave] Processing join request for {PeerId} to join {PodId}", joinRequest.PeerId, joinRequest.PodId);
+            _logger.LogInformation("[PodJoinLeave] Processing join request for {PeerId} to join {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PodId));
 
             // 0. 6.4: When SignatureMode is Enforce, require Nonce and enforce replay protection
             var mode = _joinOptions.CurrentValue.SignatureMode;
@@ -77,7 +77,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
                 EvictExpiredJoinReplayEntries();
                 if (!_joinReplayCache.TryAdd(replayKey, DateTimeOffset.UtcNow + ReplayCacheTtl))
                 {
-                    _logger.LogWarning("[PodJoinLeave] Replay rejected: duplicate Nonce for {PeerId} in {PodId}", joinRequest.PeerId, joinRequest.PodId);
+                    _logger.LogWarning("[PodJoinLeave] Replay rejected: duplicate Nonce for {PeerId} in {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PodId));
                     return new PodJoinResult(
                         Success: false,
                         PodId: joinRequest.PodId,
@@ -89,7 +89,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
             // 1. Verify the join request signature
             if (!await VerifyJoinRequestSignatureAsync(joinRequest, cancellationToken))
             {
-                _logger.LogWarning("[PodJoinLeave] Invalid signature on join request from {PeerId}", joinRequest.PeerId);
+                _logger.LogWarning("[PodJoinLeave] Invalid signature on join request from {PeerId}", LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PeerId));
                 return new PodJoinResult(
                     Success: false,
                     PodId: joinRequest.PodId,
@@ -133,7 +133,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
             // 5. Store the pending request
             pendingRequests.Add(joinRequest);
 
-            _logger.LogInformation("[PodJoinLeave] Join request from {PeerId} to {PodId} is now pending", joinRequest.PeerId, joinRequest.PodId);
+            _logger.LogInformation("[PodJoinLeave] Join request from {PeerId} to {PodId} is now pending", LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(joinRequest.PodId));
 
             return new PodJoinResult(
                 Success: true,
@@ -157,12 +157,12 @@ public class PodJoinLeaveService : IPodJoinLeaveService
     {
         try
         {
-            _logger.LogInformation("[PodJoinLeave] Processing join acceptance for {PeerId} in {PodId} by {Acceptor}", acceptance.PeerId, acceptance.PodId, acceptance.AcceptorPeerId);
+            _logger.LogInformation("[PodJoinLeave] Processing join acceptance for {PeerId} in {PodId} by {Acceptor}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PodId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.AcceptorPeerId));
 
             // 1. Verify the acceptance signature
             if (!await VerifyAcceptanceSignatureAsync(acceptance, cancellationToken))
             {
-                _logger.LogWarning("[PodJoinLeave] Invalid signature on join acceptance from {Acceptor}", acceptance.AcceptorPeerId);
+                _logger.LogWarning("[PodJoinLeave] Invalid signature on join acceptance from {Acceptor}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.AcceptorPeerId));
                 return new PodMembershipOperationResult(
                     Success: false,
                     PodId: acceptance.PodId,
@@ -230,12 +230,12 @@ public class PodJoinLeaveService : IPodJoinLeaveService
             var membershipResult = await _membershipService.PublishMembershipAsync(acceptance.PodId, newMember, cancellationToken);
             if (!membershipResult.Success)
             {
-                _logger.LogWarning("[PodJoinLeave] Failed to publish membership record for {PeerId} in {PodId}", acceptance.PeerId, acceptance.PodId);
+                _logger.LogWarning("[PodJoinLeave] Failed to publish membership record for {PeerId} in {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PodId));
 
                 // Note: Member was added but DHT publication failed - this is not a fatal error
             }
 
-            _logger.LogInformation("[PodJoinLeave] Successfully accepted {PeerId} as {Role} in {PodId}", acceptance.PeerId, acceptance.AcceptedRole, acceptance.PodId);
+            _logger.LogInformation("[PodJoinLeave] Successfully accepted {PeerId} as {Role} in {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.AcceptedRole), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PodId));
 
             return new PodMembershipOperationResult(
                 Success: true,
@@ -262,12 +262,12 @@ public class PodJoinLeaveService : IPodJoinLeaveService
     {
         try
         {
-            _logger.LogInformation("[PodJoinLeave] Processing leave request from {PeerId} leaving {PodId}", leaveRequest.PeerId, leaveRequest.PodId);
+            _logger.LogInformation("[PodJoinLeave] Processing leave request from {PeerId} leaving {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PodId));
 
             // 1. Verify the leave request signature
             if (!await VerifyLeaveRequestSignatureAsync(leaveRequest, cancellationToken))
             {
-                _logger.LogWarning("[PodJoinLeave] Invalid signature on leave request from {PeerId}", leaveRequest.PeerId);
+                _logger.LogWarning("[PodJoinLeave] Invalid signature on leave request from {PeerId}", LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PeerId));
                 return new PodLeaveResult(
                     Success: false,
                     PodId: leaveRequest.PodId,
@@ -305,7 +305,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
                 // Remove membership record from DHT
                 await _membershipService.RemoveMembershipAsync(leaveRequest.PodId, leaveRequest.PeerId, cancellationToken);
 
-                _logger.LogInformation("[PodJoinLeave] {PeerId} left {PodId} successfully", leaveRequest.PeerId, leaveRequest.PodId);
+                _logger.LogInformation("[PodJoinLeave] {PeerId} left {PodId} successfully", LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PodId));
 
                 return new PodLeaveResult(
                     Success: true,
@@ -328,7 +328,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
 
                 pendingRequests.Add(leaveRequest);
 
-                _logger.LogInformation("[PodJoinLeave] Leave request from {Role} {PeerId} in {PodId} is now pending", member.Role, leaveRequest.PeerId, leaveRequest.PodId);
+                _logger.LogInformation("[PodJoinLeave] Leave request from {Role} {PeerId} in {PodId} is now pending", member.Role, LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(leaveRequest.PodId));
 
                 return new PodLeaveResult(
                     Success: true,
@@ -353,12 +353,12 @@ public class PodJoinLeaveService : IPodJoinLeaveService
     {
         try
         {
-            _logger.LogInformation("[PodJoinLeave] Processing leave acceptance for {PeerId} in {PodId} by {Acceptor}", acceptance.PeerId, acceptance.PodId, acceptance.AcceptorPeerId);
+            _logger.LogInformation("[PodJoinLeave] Processing leave acceptance for {PeerId} in {PodId} by {Acceptor}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PodId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.AcceptorPeerId));
 
             // 1. Verify the acceptance signature
             if (!await VerifyLeaveAcceptanceSignatureAsync(acceptance, cancellationToken))
             {
-                _logger.LogWarning("[PodJoinLeave] Invalid signature on leave acceptance from {Acceptor}", acceptance.AcceptorPeerId);
+                _logger.LogWarning("[PodJoinLeave] Invalid signature on leave acceptance from {Acceptor}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.AcceptorPeerId));
                 return new PodMembershipOperationResult(
                     Success: false,
                     PodId: acceptance.PodId,
@@ -417,7 +417,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
             // 5. Remove membership record from DHT
             await _membershipService.RemoveMembershipAsync(acceptance.PodId, acceptance.PeerId, cancellationToken);
 
-            _logger.LogInformation("[PodJoinLeave] Successfully processed leave of {PeerId} from {PodId}", acceptance.PeerId, acceptance.PodId);
+            _logger.LogInformation("[PodJoinLeave] Successfully processed leave of {PeerId} from {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PeerId), LoggingSanitizer.SanitizeExternalIdentifier(acceptance.PodId));
 
             return new PodMembershipOperationResult(
                 Success: true,
@@ -487,7 +487,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
         if (found)
         {
             _pendingJoinRequests[podId] = newRequests;
-            _logger.LogInformation("[PodJoinLeave] Cancelled join request from {PeerId} for {PodId}", peerId, podId);
+            _logger.LogInformation("[PodJoinLeave] Cancelled join request from {PeerId} for {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
         }
 
         return Task.FromResult(found);
@@ -519,7 +519,7 @@ public class PodJoinLeaveService : IPodJoinLeaveService
         if (found)
         {
             _pendingLeaveRequests[podId] = newRequests;
-            _logger.LogInformation("[PodJoinLeave] Cancelled leave request from {PeerId} for {PodId}", peerId, podId);
+            _logger.LogInformation("[PodJoinLeave] Cancelled leave request from {PeerId} for {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(peerId), LoggingSanitizer.SanitizeExternalIdentifier(podId));
         }
 
         return Task.FromResult(found);

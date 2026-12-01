@@ -8,6 +8,7 @@ namespace slskd.Audio
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
     using slskd.HashDb;
 
     public interface IAnalyzerMigrationService
@@ -81,7 +82,7 @@ namespace slskd.Audio
                 afterRecordingId = recordingIds[^1];
             }
 
-            log.LogInformation("[AnalyzerMigration] Updated {Count} variants to analyzer_version {Version}", updated, targetAnalyzerVersion);
+            log.LogInformation("[AnalyzerMigration] Updated {Count} variants to analyzer_version {Version}", updated, LoggingSanitizer.SanitizeExternalIdentifier(targetAnalyzerVersion));
             return updated;
         }
     }

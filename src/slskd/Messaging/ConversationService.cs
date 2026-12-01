@@ -27,6 +27,7 @@ namespace slskd.Messaging
     using System.Threading.Tasks;
     using Microsoft.EntityFrameworkCore;
     using Serilog;
+    using slskd.Common.Security;
     using slskd.Events;
     using slskd.PodCore;
     using Soulseek;
@@ -218,7 +219,7 @@ namespace slskd.Messaging
                     if (timeSinceLastCreation.TotalHours < MinHoursBetweenPodCreationsPerPeer)
                     {
                         Log.Warning("DM pod creation rate limit exceeded for user {Username}. Next allowed: {NextAllowed}",
-                            username, lastCreation.AddHours(MinHoursBetweenPodCreationsPerPeer));
+                            LoggingSanitizer.SanitizeExternalIdentifier(username), lastCreation.AddHours(MinHoursBetweenPodCreationsPerPeer));
                         return false;
                     }
                 }
@@ -239,14 +240,14 @@ namespace slskd.Messaging
                 // HARDENING: Validate username format
                 if (!IsValidSoulseekUsername(username))
                 {
-                    Log.Warning("Invalid username format for DM pod creation: {Username}", username);
+                    Log.Warning("Invalid username format for DM pod creation: {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
                     return;
                 }
 
                 // Check rate limits first
                 if (!IsDmPodCreationAllowed(username))
                 {
-                    Log.Debug("DM pod creation blocked by rate limits for user {Username}", username);
+                    Log.Debug("DM pod creation blocked by rate limits for user {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
                     return;
                 }
 
@@ -259,12 +260,12 @@ namespace slskd.Messaging
                 var existingPod = await PodService.GetPodAsync(podId);
                 if (existingPod != null)
                 {
-                    Log.Debug("DM pod {PodId} already exists for user {Username}", podId, username);
+                    Log.Debug("DM pod {PodId} already exists for user {Username}", podId, LoggingSanitizer.SanitizeExternalIdentifier(username));
                     return;
                 }
 
                 // Create DM pod
-                Log.Information("Creating DM pod {PodId} for user {Username}", podId, username);
+                Log.Information("Creating DM pod {PodId} for user {Username}", podId, LoggingSanitizer.SanitizeExternalIdentifier(username));
 
                 var pod = new PodCore.Pod
                 {
@@ -309,16 +310,16 @@ namespace slskd.Messaging
                         podsCreatedToday++;
                     }
 
-                    Log.Information("Successfully created DM pod {PodId} for user {Username}", podId, username);
+                    Log.Information("Successfully created DM pod {PodId} for user {Username}", podId, LoggingSanitizer.SanitizeExternalIdentifier(username));
                 }
                 else
                 {
-                    Log.Error("Failed to create DM pod for user {Username}", username);
+                    Log.Error("Failed to create DM pod for user {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
                 }
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error creating DM pod for user {Username}", username);
+                Log.Error(ex, "Error creating DM pod for user {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
             }
             finally
             {
@@ -366,7 +367,7 @@ namespace slskd.Messaging
             }
             else
             {
-                Log.Warning("Attempted to acknowledge an unknown private message from {Username} with ID {Id}", username, id);
+                Log.Warning("Attempted to acknowledge an unknown private message from {Username} with ID {Id}", LoggingSanitizer.SanitizeExternalIdentifier(username), id);
             }
         }
 
@@ -563,7 +564,7 @@ namespace slskd.Messaging
             }
             else
             {
-                Log.Warning("Attempted to remove an unknown conversation with {Username}", username);
+                Log.Warning("Attempted to remove an unknown conversation with {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
             }
         }
 
@@ -674,7 +675,7 @@ namespace slskd.Messaging
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Failed to ensure DM pod for {Username}", username);
+                Log.Warning(ex, "Failed to ensure DM pod for {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
             }
         }
     }

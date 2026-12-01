@@ -89,7 +89,7 @@ public class PodOpinionService : IPodOpinionService
             _opinionsByPod.AddOrUpdate(podId, 1, (_, count) => count + 1);
 
             _logger.LogInformation("Published opinion for pod {PodId} content {ContentId} variant {VariantHash}",
-                podId, opinion.ContentId, opinion.VariantHash);
+                LoggingSanitizer.SanitizeExternalIdentifier(podId), LoggingSanitizer.SanitizeExternalIdentifier(opinion.ContentId), LoggingSanitizer.SanitizeExternalIdentifier(opinion.VariantHash));
 
             return new OpinionPublishResult(
                 true, podId, opinion.ContentId, opinion.VariantHash, PublishedOpinion: opinion);
