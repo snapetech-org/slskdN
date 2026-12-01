@@ -316,7 +316,7 @@ jobs:
             linux-*)
               cp -r src/slskdN.VpnAgent/systemd publish-${{ matrix.runtime }}/vpn-agent/
               cp -r src/slskdN.VpnAgent/examples publish-${{ matrix.runtime }}/vpn-agent/
-              cp src/slskdN.VpnAgent/Dockerfile.relay src/slskdN.VpnAgent/compose.relay.yml publish-${{ matrix.runtime }}/vpn-agent/
+              cp src/slskdN.VpnAgent/Dockerfile.relay src/slskdN.VpnAgent/compose.relay.yml src/slskdN.VpnAgent/Program.cs src/slskdN.VpnAgent/slskdN-vpn-agent.csproj publish-${{ matrix.runtime }}/vpn-agent/
               cp src/slskdN.VpnAgent/install.sh publish-${{ matrix.runtime }}/vpn-agent/install.sh
               chmod +x publish-${{ matrix.runtime }}/vpn-agent/slskdN-vpn-agent publish-${{ matrix.runtime }}/vpn-agent/install.sh
               ;;

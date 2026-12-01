@@ -4,7 +4,10 @@ COPY slskdN-vpn-agent.csproj Program.cs ./
 RUN dotnet publish slskdN-vpn-agent.csproj -c Release -r linux-musl-x64 --self-contained true -p:PublishSingleFile=true -o /out
 
 FROM alpine:3.24
-RUN apk add --no-cache conntrack-tools iproute2 iptables iputils wireguard-tools
+RUN apk add --no-cache conntrack-tools iproute2 iptables iputils wireguard-tools \
+  && addgroup -S -g 11000 relay \
+  && adduser -S -D -H -u 11000 -G relay relay
 COPY --from=build /out/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent
+USER 11000:11000
 ENTRYPOINT ["/usr/local/bin/slskdN-vpn-agent"]
-CMD ["relay-run"]
+CMD ["relay-api", "--snapshot"]
