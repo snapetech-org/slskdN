@@ -25,14 +25,14 @@ public class SceneSearchProvider : ISearchProvider
     private readonly ISoulseekClient _soulseekClient;
     private readonly ISoulseekSafetyLimiter _safetyLimiter;
     private readonly ILogger<SceneSearchProvider> _logger;
-    private readonly IOptionsMonitor<Options>? _optionsMonitor;
+    private readonly IOptionsMonitor<slskd.Options>? _optionsMonitor;
     private readonly SoulseekSearchExclusions? _searchExclusions;
 
     public SceneSearchProvider(
         ISoulseekClient soulseekClient,
         ISoulseekSafetyLimiter safetyLimiter,
         ILogger<SceneSearchProvider> logger,
-        IOptionsMonitor<Options>? optionsMonitor = null,
+        IOptionsMonitor<slskd.Options>? optionsMonitor = null,
         SoulseekSearchExclusions? searchExclusions = null)
     {
         _soulseekClient = soulseekClient ?? throw new ArgumentNullException(nameof(soulseekClient));
