@@ -17,7 +17,7 @@ jobs:
         run: |
           umask 077
           python3 - <<'PY'
-          import json, os, urllib.error, urllib.request
+          import json, os, re, urllib.error, urllib.request
           from pathlib import Path
           origin = 'https://api.github.com/repos/snapetech-org/slskdN/'
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -28,22 +28,26 @@ jobs:
           report = {}
           for kind in ('code-scanning', 'dependabot'):
               entries = []
-              page = 1
-              while True:
-                  url = f'{origin}{kind}/alerts?state=open&per_page=100&page={page}'
+              prefix = f'{origin}{kind}/alerts?'
+              url = prefix + 'state=open&per_page=100'
+              seen = set()
+              while url:
+                  if not url.startswith(prefix) or url in seen:
+                      raise ValueError('Unexpected alert pagination target')
+                  seen.add(url)
                   try:
                       with client.open(urllib.request.Request(url, headers=headers), timeout=20) as response:
                           batch = json.load(response)
+                          next_link = re.search(r'<([^>]+)>\s*;\s*rel="next"', response.headers.get('Link', ''))
                   except urllib.error.HTTPError as error:
-                      report[kind] = {'http_status': error.code}
+                      report[kind] = {'http_status': error.code, 'error': error.read(4096).decode('utf-8', 'replace')}
                       break
                   if not isinstance(batch, list):
                       raise ValueError('Unexpected alert response shape')
                   entries.extend(batch)
-                  if len(batch) < 100:
-                      report[kind] = entries
-                      break
-                  page += 1
+                  url = next_link.group(1) if next_link else None
+              else:
+                  report[kind] = entries
           Path('alerts.json').write_text(json.dumps(report))
           PY
           cat > recipient.pem <<'PEM'
