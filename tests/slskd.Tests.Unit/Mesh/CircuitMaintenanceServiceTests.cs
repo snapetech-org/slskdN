@@ -135,6 +135,14 @@ public class CircuitMaintenanceServiceTests : IDisposable
     public async Task ExecuteAsync_DoesNotTreatUnexpectedCancellationAsShutdown()
     {
         var maintenanceAttempted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var unexpectedCancellationHandled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _loggerMock.Setup(logger => logger.Log(
+            LogLevel.Error,
+            It.IsAny<EventId>(),
+            It.IsAny<It.IsAnyType>(),
+            It.IsAny<Exception>(),
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+            .Callback(() => unexpectedCancellationHandled.TrySetResult());
         var circuitBuilder = new Mock<IMeshCircuitBuilder>();
         circuitBuilder.Setup(builder => builder.PerformMaintenance()).Callback(() =>
         {
@@ -148,6 +156,7 @@ public class CircuitMaintenanceServiceTests : IDisposable
         await service.StartAsync(cancellation.Token);
 
         await maintenanceAttempted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await unexpectedCancellationHandled.Task.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.False(service.ExecuteTask!.IsCompleted);
 
         cancellation.Cancel();
