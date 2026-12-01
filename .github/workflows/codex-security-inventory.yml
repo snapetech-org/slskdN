@@ -1,0 +1,83 @@
+name: Inspect open repository security alerts
+on:
+  push:
+    branches: [codex/slskdn-security-inventory-1819363]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      security-events: read
+      vulnerability-alerts: read
+    steps:
+      - name: Read and encrypt open alert metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.request
+          from pathlib import Path
+          origin = 'https://api.github.com/repos/snapetech-org/slskdN/'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          client = urllib.request.build_opener(NoRedirect())
+          headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'}
+          report = {}
+          for kind in ('code-scanning', 'dependabot'):
+              entries = []
+              page = 1
+              while True:
+                  url = f'{origin}{kind}/alerts?state=open&per_page=100&page={page}'
+                  try:
+                      with client.open(urllib.request.Request(url, headers=headers), timeout=20) as response:
+                          batch = json.load(response)
+                  except urllib.error.HTTPError as error:
+                      report[kind] = {'http_status': error.code}
+                      break
+                  if not isinstance(batch, list):
+                      raise ValueError('Unexpected alert response shape')
+                  entries.extend(batch)
+                  if len(batch) < 100:
+                      report[kind] = entries
+                      break
+                  page += 1
+          Path('alerts.json').write_text(json.dumps(report))
+          PY
+          cat > recipient.pem <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIEIzCCAougAwIBAgIUTdFKYQLTfec6joj48gTLMT7Yd6QwDQYJKoZIhvcNAQEL
+          BQAwITEfMB0GA1UEAwwWc2xza2RuIHNlY3VyaXR5IHRyaWFnZTAeFw0yNjEyMDEw
+          MjA1NDdaFw0yNjEyMDMwMjA1NDdaMCExHzAdBgNVBAMMFnNsc2tkbiBzZWN1cml0
+          eSB0cmlhZ2UwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCYGHsC/Ncq
+          gelesy4FOt88yWvQ6VCidIRENj+JxZWA4fxu6eKfqWDWpWkMSE9Rz8d2FMdLArLE
+          1gGJ3QklfPGWSoGglVsDautMerAo3NSd6gUd5LsTGR3O5WFIXvUq8AsJWF3X4qUD
+          NsrsEtSWWNQ2pLlY/prWnUcjyxrIO/925Yg1CrSjv5n06hPXC+No67rZQ9vitSMo
+          SrQsNs2O61E5Kzix/EIF737pxivUETvRNRP8zTxMBqrc2FUHI6sqNAPtjLiyaVc6
+          Mr5pbIUE7UHSGtX4PeMuYbULi23tXVLilEwv7Xh4ZMlXlX/peTIFuv7D09jOpQg8
+          DOcye3rcBiC/SpOutZbKlc1b1ay6gF0l1umnFhwSSxUMqUpavdV4V3dHnxUqD5pf
+          nr+6yCaoL/AeRVRwRVHmA8bg4VBGQAnyLkKRfiAScvWtH3INSZuv7zODIzw7/1O2
+          ybTQZRko5onzuaYNMhQ8AssFHuV5nOFRCCzeB+UjsaJHrP0TsGBfTZECAwEAAaNT
+          MFEwHQYDVR0OBBYEFNPVJxeS2gS+wkTZR0jtYlO4BuUgMB8GA1UdIwQYMBaAFNPV
+          JxeS2gS+wkTZR0jtYlO4BuUgMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
+          BQADggGBAHcOtaVRdKgiNrouoI4Iv1FmoNPR4LsVZ1ifE+oM3L2ux3WXH9916uMl
+          VcrJNvxnNGxCFbz1VFtBsrTFbYhnfw5e2A55dvUmBPit5ScZHeP2Yt6FWK4DzZc+
+          GyN6cxOmz3KQHykhI5Nm11Jw+KXTEpABl6j8drcVOAvuUgJrzQ1ezxwybM9QbgBJ
+          EPssM6Ier00lxUMAwDkEB4E5FfU2XEhHKcLOyLiLorLMi2jb4YrTyZPgMhyqKqh3
+          WBBzjRBWJXjE28FW4eJcGbF6l4N/YngjBOVrSwWNtnsPuSf3AZQ55NIlzLq+ht4w
+          2UidVsPSyZdq1s07SqpkjeO8d/WaAgHYrqIYoMoK6jgWRAMxF6fHFzQ9jm/s5fHx
+          IcnFvRlQE+o2G1EvwGRDRRm7dp+7W9nnCrU3fn331K2BZaRp1iQ3qwF0UhT2QQzA
+          VH3+yteGa34uW9YaoeonMAHxAqeh5Dx3FtpSbChgnAFSgawKAfJbxgY/k0ljzCdS
+          7FZSJZnlvw==
+          -----END CERTIFICATE-----
+          PEM
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in alerts.json -out alerts.cms recipient.pem
+          rm -- alerts.json recipient.pem
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: encrypted-security-inventory
+          path: alerts.cms
+          if-no-files-found: error
+          retention-days: 2
