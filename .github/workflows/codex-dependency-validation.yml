@@ -1,13 +1,14 @@
-name: Validate repository security remediation
+name: Recheck dependency and source scanning
 on:
   push:
     branches: [codex/slskdn-dependency-validation-b2f3ca3]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  backend:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -15,45 +16,44 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: '11.0.100'
-      - run: python3 -m unittest discover -s scripts -p test_release_notes.py
-      - name: Check packaging and release workflow policy
+      - name: Check application and transitive NuGet advisories
         run: |
-          if ! command -v rg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ripgrep; fi
-          git rm --quiet --cached .github/workflows/codex-dependency-validation.yml
-          rm .github/workflows/codex-dependency-validation.yml
-          bash packaging/scripts/validate-packaging-metadata.sh
-          bash scripts/check-workflow-trigger-policy.sh
-      - name: Run focused logging and QUIC tests
-        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --filter 'FullyQualifiedName~LoggingSanitizer|FullyQualifiedName~DhtRendezvous'
-      - name: Check transitive NuGet advisories
+          target=src/slskd/slskd.csproj
+          dotnet restore "$target"
+          dotnet list "$target" package --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"
+          jq -e 'has("projects") and ([.problems[]? | select(.level == "Error")]|length == 0)' "$RUNNER_TEMP/nuget-audit.json"
+          jq -c '{findings:[.projects[]?.frameworks[]? | ((.topLevelPackages // []) + (.transitivePackages // []))[] | select(.vulnerabilities != null) | {id, resolvedVersion, vulnerabilities}] | unique, problems:(.problems // [])}' "$RUNNER_TEMP/nuget-audit.json"
+      - name: Scan changed source and workflow files
         run: |
-          dotnet list tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj package --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"
-          jq -c '[.projects[].frameworks[] | ((.topLevelPackages // []) + (.transitivePackages // []))[] | select(.vulnerabilities != null) | {id, resolvedVersion, vulnerabilities}] | unique' "$RUNNER_TEMP/nuget-audit.json"
-      - name: Run all backend unit tests
-        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --no-build --no-restore
-  container-start:
+          git fetch --no-tags --depth=1 origin 1819363be21dd197a6873127049d4f768c2e3099
+          git diff --name-only -z 1819363be21dd197a6873127049d4f768c2e3099 HEAD > "$RUNNER_TEMP/changed-paths"
+          docker run --rm -i -v "$PWD:/src:ro" -w /src semgrep/semgrep:latest sh -c 'xargs -0 semgrep scan --config p/default --metrics=off --quiet --json --jobs=2 --timeout=30' < "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/semgrep.json"
+          jq -c '{findings:(.results|length),parserMessages:(.errors|length),files:(.paths.scanned|length)}' "$RUNNER_TEMP/semgrep.json"
+      - name: Run the final backend suite
+        if: always()
+        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release
+  report-run:
+    if: always()
+    needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    permissions:
+      statuses: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Check fresh volumes and explicit runtime identities
+      - name: Record the verification result on this temporary commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_RESULT: ${{ needs.check.result }}
         run: |
-          set -euo pipefail
-          {
-            printf 'FROM debian:bookworm-slim\nRUN apt-get update && apt-get install -y --no-install-recommends gosu tini\n'
-            sed -n '/^RUN groupadd --system slskdn/,/^$/p' Dockerfile
-            sed -n '/^COPY packaging\/docker\/slskdn-container-start /p' Dockerfile
-            printf 'RUN chmod 0755 /usr/local/bin/slskdn-container-start\n'
-            sed -n '/^USER slskdn$/p; /^ENTRYPOINT /p' Dockerfile
-          } > /tmp/launcher.Dockerfile
-          docker build -f /tmp/launcher.Dockerfile -t slskdn-test .
-          docker volume create slskdn-security-app
-          docker volume create slskdn-security-downloads
-          mkdir -p /tmp/slskdn-security-bind
-          sudo chown 1000:1000 /tmp/slskdn-security-bind
-          docker run --rm -v slskdn-security-app:/app -v slskdn-security-downloads:/downloads slskdn-test sh -ec 'test "$(id -u)" -ne 0; test -w /app; test -w /downloads; touch /app/state /downloads/file'
-          docker run --rm --user 1000:1000 -v /tmp/slskdn-security-bind:/app slskdn-test sh -ec 'test "$(id -u)" = 1000; test -w /app'
-          docker run --rm --user 0:0 -e PUID=1000 -e PGID=1000 -v /tmp/slskdn-security-bind:/app slskdn-test sh -ec 'test "$(id -u)" = 1000; test "$(id -g)" = 1000'
-          if docker run --rm --user 0:0 -e PUID=0 -v /tmp/slskdn-security-bind:/app slskdn-test true; then exit 1; fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          env = os.environ
+          state = 'success' if env['CHECK_RESULT'] == 'success' else 'failure'
+          description = 'Backend tests and security checks'
+          endpoint = f"https://api.github.com/repos/{env['GITHUB_REPOSITORY']}/statuses/{env['GITHUB_SHA']}"
+          status = dict(state=state, context="codex/security-verification", description=description,
+                        target_url=f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}")
+          request = urllib.request.Request(endpoint, data=json.dumps(status).encode(),
+              headers={"Authorization":"Bearer "+env["GH_TOKEN"],"Content-Type":"application/json"},method="POST")
+          with urllib.request.urlopen(request, timeout=20):
+              pass
+          PY
