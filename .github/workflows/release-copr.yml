@@ -113,7 +113,7 @@ jobs:
           cp docs/self-hosted-relay-tester-guide.md publish-linux-x64/vpn-agent/self-hosted-relay-tester-guide.md
           cp -r src/slskdN.VpnAgent/systemd publish-linux-x64/vpn-agent/
           cp -r src/slskdN.VpnAgent/examples publish-linux-x64/vpn-agent/
-          cp src/slskdN.VpnAgent/Dockerfile.relay src/slskdN.VpnAgent/compose.relay.yml publish-linux-x64/vpn-agent/
+          cp src/slskdN.VpnAgent/Dockerfile.relay src/slskdN.VpnAgent/compose.relay.yml src/slskdN.VpnAgent/Program.cs src/slskdN.VpnAgent/slskdN-vpn-agent.csproj publish-linux-x64/vpn-agent/
           cp src/slskdN.VpnAgent/install.sh publish-linux-x64/vpn-agent/install.sh
           chmod +x publish-linux-x64/vpn-agent/slskdN-vpn-agent publish-linux-x64/vpn-agent/install.sh
 

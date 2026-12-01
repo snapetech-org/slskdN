@@ -15,6 +15,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using slskd.Common.Security;
 using slskd.Events;
 using slskd.Transfers;
 using slskd.Wishlist;
@@ -219,7 +220,7 @@ public sealed class LidarrImportService : BackgroundService, ILidarrImportServic
                         SkippedReason = ownedReason,
                         HistoryId = history.Id,
                     };
-                    Log.Information("Lidarr auto-import skipped {Directory}: {Reason}", lidarrDirectory, ownedReason);
+                    Log.Information("Lidarr auto-import skipped {Directory}: {Reason}", LoggingSanitizer.SanitizeFilePath(lidarrDirectory), ownedReason);
                     await CompleteHistoryAsync(history.Id, result, LidarrImportStatus.Skipped, cancellationToken).ConfigureAwait(false);
                     return result;
                 }
@@ -274,7 +275,7 @@ public sealed class LidarrImportService : BackgroundService, ILidarrImportServic
                             : "Lidarr candidates had rejections or ambiguous matches";
                         Log.Information(
                             "Lidarr auto-import skipped {Directory}: {Reason} ({Candidates} candidates)",
-                            lidarrDirectory,
+                            LoggingSanitizer.SanitizeFilePath(lidarrDirectory),
                             result.SkippedReason,
                             candidates.Count);
                         await CompleteHistoryAsync(history.Id, result, LidarrImportStatus.Skipped, cancellationToken).ConfigureAwait(false);
@@ -292,7 +293,7 @@ public sealed class LidarrImportService : BackgroundService, ILidarrImportServic
                     Log.Information(
                         "Queued Lidarr manual import command {CommandId} for {Directory}: {SafeCandidates}/{Candidates} safe candidates",
                         command.Id,
-                        lidarrDirectory,
+                        LoggingSanitizer.SanitizeFilePath(lidarrDirectory),
                         safeCandidates.Count,
                         candidates.Count);
 
@@ -310,7 +311,7 @@ public sealed class LidarrImportService : BackgroundService, ILidarrImportServic
                         "Lidarr manual import attempt {Attempt}/{MaxAttempts} failed for {Directory}: {Message}; retrying in {Delay}",
                         attempt,
                         maxAttempts,
-                        lidarrDirectory,
+                        LoggingSanitizer.SanitizeFilePath(lidarrDirectory),
                         ex.Message,
                         retryDelay);
                 }
@@ -753,7 +754,7 @@ public sealed class LidarrImportService : BackgroundService, ILidarrImportServic
             // This is a best-effort optimization; if Lidarr is unavailable for the pre-check, fall
             // through to the normal manual-import attempt (with its own retry/failure handling)
             // rather than blocking the import on it.
-            Log.Debug(ex, "Could not pre-check Lidarr library ownership for {Directory}", lidarrDirectory);
+            Log.Debug(ex, "Could not pre-check Lidarr library ownership for {Directory}", LoggingSanitizer.SanitizeFilePath(lidarrDirectory));
         }
 
         return null;

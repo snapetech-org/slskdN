@@ -10,6 +10,7 @@ namespace slskd.Transfers.MultiSource.Discovery.API
     using Microsoft.AspNetCore.Mvc;
     using Serilog;
     using slskd.Authentication;
+    using slskd.Common.Security;
     using slskd.Core.Security;
 
     /// <summary>
@@ -82,7 +83,7 @@ namespace slskd.Transfers.MultiSource.Discovery.API
                 });
             }
 
-            Log.Information("[Discovery API] Starting discovery for: {SearchTerm}", normalizedSearchTerm);
+            Log.Information("[Discovery API] Starting discovery for: {SearchTerm}", LoggingSanitizer.SanitizeQueryText(normalizedSearchTerm));
 
             var cancellationToken = HttpContext?.RequestAborted ?? CancellationToken.None;
 

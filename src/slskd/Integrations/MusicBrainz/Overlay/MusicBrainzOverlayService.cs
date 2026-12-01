@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using slskd.Common.IO;
+using slskd.Common.Security;
 using slskd.Integrations.MusicBrainz.Models;
 using slskd.PodCore;
 
@@ -82,9 +83,9 @@ public sealed class MusicBrainzOverlayService : IMusicBrainzOverlayService
         _logger.LogInformation(
             "[MusicBrainzOverlay] Stored {EditType} edit {EditId} for {TargetType}:{TargetId}",
             edit.Type,
-            edit.Id,
+            LoggingSanitizer.SanitizeExternalIdentifier(edit.Id),
             edit.TargetType,
-            edit.TargetId);
+            LoggingSanitizer.SanitizeExternalIdentifier(edit.TargetId));
 
         return Task.FromResult(validation);
     }

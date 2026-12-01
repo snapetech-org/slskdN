@@ -11,6 +11,7 @@ namespace slskd.LibraryHealth.API
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
     using slskd.Core.Security;
 
     /// <summary>
@@ -52,7 +53,7 @@ namespace slskd.LibraryHealth.API
                 return BadRequest(new { message = "request body is required" });
             }
 
-            log.LogInformation("Starting library health scan for path: {Path}", request.LibraryPath);
+            log.LogInformation("Starting library health scan for path: {Path}", LoggingSanitizer.SanitizeFilePath(request.LibraryPath));
 
             string scanId;
             try
@@ -110,7 +111,7 @@ namespace slskd.LibraryHealth.API
                 return BadRequest(new { message = "libraryPath query parameter is required" });
             }
 
-            log.LogInformation("Getting library health summary for path: {Path}", libraryPath);
+            log.LogInformation("Getting library health summary for path: {Path}", LoggingSanitizer.SanitizeFilePath(libraryPath));
 
             var summary = await libraryHealth.GetSummaryAsync(libraryPath, ct);
 
@@ -165,9 +166,9 @@ namespace slskd.LibraryHealth.API
 
             log.LogInformation(
                 "Getting library health issues: Types={Types}, Severities={Severities}, Statuses={Statuses}, Limit={Limit}",
-                filter.Types != null ? string.Join(",", filter.Types) : "all",
-                filter.Severities != null ? string.Join(",", filter.Severities) : "all",
-                filter.Statuses != null ? string.Join(",", filter.Statuses) : "all",
+                LoggingSanitizer.SanitizeExternalIdentifier(filter.Types != null ? string.Join(",", filter.Types) : "all"),
+                LoggingSanitizer.SanitizeExternalIdentifier(filter.Severities != null ? string.Join(",", filter.Severities) : "all"),
+                LoggingSanitizer.SanitizeExternalIdentifier(filter.Statuses != null ? string.Join(",", filter.Statuses) : "all"),
                 filter.Limit);
 
             var page = await libraryHealth.GetIssuePageAsync(filter, ct);
@@ -286,7 +287,7 @@ namespace slskd.LibraryHealth.API
             [FromBody] UpdateIssueStatusRequest request,
             CancellationToken ct)
         {
-            log.LogInformation("Updating issue {IssueId} status to {Status}", issueId, request.Status);
+            log.LogInformation("Updating issue {IssueId} status to {Status}", LoggingSanitizer.SanitizeExternalIdentifier(issueId), request.Status);
 
             await libraryHealth.UpdateIssueStatusAsync(issueId, request.Status, ct);
 

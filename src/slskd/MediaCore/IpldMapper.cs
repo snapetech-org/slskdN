@@ -106,7 +106,7 @@ public class IpldMapper : IIpldMapper
 
         _logger.LogInformation(
             "[IPLD] Added {LinkCount} links to ContentID {ContentId}: {LinkNames}",
-            linksList.Count, contentId, string.Join(", ", linksList.Select(l => l.Name)));
+            linksList.Count, LoggingSanitizer.SanitizeExternalIdentifier(contentId), string.Join(", ", linksList.Select(l => l.Name)));
 
         await Task.CompletedTask;
     }

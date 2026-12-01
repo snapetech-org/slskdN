@@ -4,12 +4,16 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 RELEASE_NOTE_DIRECTORY = "release-notes"
@@ -23,6 +27,26 @@ CATEGORIES = {
 }
 AUDIENCES = {"users", "operators"}
 FRONTMATTER_KEYS = {"category", "audience", "area", "action", "breaking"}
+PLACEHOLDER_OR_COMMENT = re.compile(r"<!--|--!?>|\b(?:todo|tbd|fill in)\b", re.I)
+GITHUB_API = "https://api.github.com"
+MAX_FRAGMENT_BYTES = 8192
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+
+def github_json(path: str, token: str) -> Any:
+    request = Request(
+        GITHUB_API + path,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+        },
+    )
+    with build_opener(NoRedirect()).open(request, timeout=30) as response:
+        return json.load(response)
 
 
 def is_release_note_path(file_name: str) -> bool:
@@ -96,7 +120,7 @@ def parse_release_note(file_name: str, content: str) -> dict[str, Any]:
     elif action.lower() != "none":
         if len(action) < 5 or len(action) > 200:
             errors.append("action must be 5-200 characters or exactly `none`")
-        if re.search(r"<!--|-->|\b(?:todo|tbd|fill in)\b", action, re.I):
+        if PLACEHOLDER_OR_COMMENT.search(action):
             errors.append("action contains a placeholder or HTML comment")
 
     breaking = metadata.get("breaking", "").lower()
@@ -108,7 +132,7 @@ def parse_release_note(file_name: str, content: str) -> dict[str, Any]:
     body = re.sub(r"\s+", " ", match.group(2).strip())
     if len(body) < 30 or len(body) > 400:
         errors.append("body must be 30-400 characters and describe the user impact")
-    if re.search(r"<!--|-->|\b(?:todo|tbd|fill in)\b", body, re.I):
+    if PLACEHOLDER_OR_COMMENT.search(body):
         errors.append("body contains a placeholder or HTML comment")
     if body and not re.match(r"[A-Z0-9`*_]", body):
         errors.append("body must start with a capitalized sentence")
@@ -291,6 +315,80 @@ def command_check(args: argparse.Namespace) -> int:
         if args.pr_body_file
         else os.environ.get(args.pr_body_env or "", "")
     )
+    return check_contract(entries, notes, errors, body, args.summary_file)
+
+
+def command_check_pr(args: argparse.Namespace) -> int:
+    repository = args.repository
+    token = os.environ.get("GH_TOKEN")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) or not token or args.number < 1:
+        return issue_exit(["a repository, positive pull request number, and GH_TOKEN are required"])
+
+    pull_path = f"/repos/{repository}/pulls/{args.number}"
+    pull = github_json(pull_path, token)
+    if pull["user"]["type"] == "Bot":
+        print("Automated pull requests do not require a release-note fragment.")
+        return 0
+
+    head = pull["head"]
+    head_repository = (head.get("repo") or {}).get("full_name", "")
+    head_sha = head["sha"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", head_repository) or not re.fullmatch(r"[0-9a-f]{40}", head_sha):
+        return issue_exit(["the pull request head repository or revision is unavailable"])
+
+    changed_count = pull["changed_files"]
+    if not 0 <= changed_count <= 3000:
+        return issue_exit(["the pull request exceeds GitHub's changed-file listing limit"])
+
+    files = []
+    for offset in range(0, changed_count, 100):
+        files.extend(github_json(f"{pull_path}/files?per_page=100&page={offset // 100 + 1}", token))
+    if len(files) != changed_count or github_json(pull_path, token)["head"]["sha"] != head_sha:
+        return issue_exit(["the pull request changed during validation; rerun the check"])
+
+    entries = []
+    notes = []
+    errors = []
+    for item in files:
+        status = item["status"]
+        previous = item.get("previous_filename", "")
+        filename = item["filename"]
+        if status == "renamed" and is_release_note_path(previous):
+            entries.append({"status": "R", "file": previous})
+        if not is_release_note_path(filename):
+            continue
+        entries.append({"status": "A" if status == "added" else "M", "file": filename})
+        if status != "added":
+            continue
+        blob_sha = item["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
+            errors.append(f"{filename!r}: invalid fragment object ID")
+            continue
+        blob = github_json(f"/repos/{head_repository}/git/blobs/{quote(blob_sha)}", token)
+        if blob["encoding"] != "base64" or blob["size"] > MAX_FRAGMENT_BYTES:
+            errors.append(f"{filename!r}: release-note fragment exceeds {MAX_FRAGMENT_BYTES} bytes")
+            continue
+        try:
+            content = base64.b64decode("".join(blob["content"].split()), validate=True).decode("utf-8")
+        except ValueError:
+            errors.append(f"{filename!r}: release-note fragment must be valid UTF-8")
+            continue
+        note = parse_release_note(filename, content)
+        if note["errors"]:
+            errors.extend(f"{filename!r}: {error}" for error in note["errors"])
+        else:
+            notes.append(note)
+
+    return check_contract(entries, notes, errors, pull.get("body") or "", args.summary_file)
+
+
+def check_contract(
+    entries: list[dict[str, str]],
+    notes: list[dict[str, Any]],
+    errors: list[str],
+    body: str,
+    summary_file: str | None,
+) -> int:
     explicit_no_release_note = has_explicit_no_release_note(body)
     issues = list(errors)
     issues.extend(
@@ -307,7 +405,7 @@ def command_check(args: argparse.Namespace) -> int:
             "choose either a release-note fragment or `release-note: none`; do not select both"
         )
 
-    if args.summary_file:
+    if summary_file:
         summary = (
             "## Release-note preview\n\n"
             + format_curated_notes(notes)
@@ -316,7 +414,7 @@ def command_check(args: argparse.Namespace) -> int:
             if notes
             else "## Release-note preview\n\nInternal-only change; no release note will be published."
         )
-        with Path(args.summary_file).open("a", encoding="utf-8") as output:
+        with Path(summary_file).open("a", encoding="utf-8") as output:
             output.write(summary + "\n")
 
     result = issue_exit(issues)
@@ -390,6 +488,11 @@ def parser() -> argparse.ArgumentParser:
     body_group.add_argument("--pr-body-env")
     check_parser.add_argument("--summary-file")
 
+    check_pr_parser = subparsers.add_parser("check-pr")
+    check_pr_parser.add_argument("--repository", required=True)
+    check_pr_parser.add_argument("--number", required=True, type=int)
+    check_pr_parser.add_argument("--summary-file")
+
     preview_parser = subparsers.add_parser("preview")
     add_range_arguments(preview_parser)
 
@@ -405,6 +508,8 @@ def main() -> int:
     args = parser().parse_args()
     if args.command == "check":
         return command_check(args)
+    if args.command == "check-pr":
+        return command_check_pr(args)
     if args.command == "preview":
         return command_preview(args)
     if args.command == "assemble":

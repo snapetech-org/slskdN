@@ -135,22 +135,22 @@ namespace slskd.Search.API
                 }
                 catch (ArgumentException ex)
                 {
-                    Log.Error(ex, "Failed to execute search {Search}", request);
+                    Log.Error(ex, "Failed to execute search {SearchId}", id);
                     return BadRequest("Invalid search request");
                 }
                 catch (Soulseek.DuplicateTokenException ex)
                 {
-                    Log.Error(ex, "Failed to execute search {Search}", request);
+                    Log.Error(ex, "Failed to execute search {SearchId}", id);
                     return Conflict("A search with this ID is already in progress");
                 }
                 catch (InvalidOperationException ex)
                 {
-                    Log.Error(ex, "Failed to execute search {Search}", request);
+                    Log.Error(ex, "Failed to execute search {SearchId}", id);
                     return Conflict("Search could not be started");
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to execute search {Search}", request);
+                    Log.Error(ex, "Failed to execute search {SearchId}", id);
                     return StatusCode(500, "Failed to execute search");
                 }
             }

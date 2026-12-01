@@ -161,12 +161,12 @@ public class PodDhtController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodDht] Unpublished pod {PodId} from DHT", result.PodId);
+                _logger.LogInformation("[PodDht] Unpublished pod {PodId} from DHT", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodDht] Failed to unpublish pod {PodId}: {Error}", result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodDht] Failed to unpublish pod {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return StatusCode(500, new { error = "Failed to unpublish pod" });
             }
         }
@@ -235,12 +235,12 @@ public class PodDhtController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodDht] Refreshed pod {PodId}, republished: {Republished}", result.PodId, result.WasRepublished);
+                _logger.LogInformation("[PodDht] Refreshed pod {PodId}, republished: {Republished}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.WasRepublished);
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodDht] Failed to refresh pod {PodId}: {Error}", result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodDht] Failed to refresh pod {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return StatusCode(500, new { error = "Failed to refresh pod" });
             }
         }

@@ -9,6 +9,7 @@ namespace slskd.Jobs
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
     using slskd.HashDb;
 
     public interface ILabelCrateJobService
@@ -59,7 +60,7 @@ namespace slskd.Jobs
             await hashDb.UpsertLabelCrateJobAsync(job, ct).ConfigureAwait(false);
 
             log.LogInformation("[LabelCrateJob] Planned job {JobId} for label {Label} with {Count} releases (limit {Limit})",
-                job.JobId, job.LabelName, job.TotalReleases, limit);
+                job.JobId, LoggingSanitizer.SanitizeExternalIdentifier(job.LabelName), job.TotalReleases, limit);
 
             return job.JobId;
         }

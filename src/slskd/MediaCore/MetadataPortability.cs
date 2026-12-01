@@ -60,7 +60,7 @@ public class MetadataPortability : IMetadataPortability
                 {
                     _logger.LogWarning(
                         "[MetadataPortability] Skipping export for {ContentId}: descriptor not found",
-                        contentId);
+                        LoggingSanitizer.SanitizeExternalIdentifier(contentId));
                     continue;
                 }
 
@@ -92,7 +92,7 @@ public class MetadataPortability : IMetadataPortability
                     allLinks.AddRange(links.Paths.SelectMany(p => p.Links));
                 }
 
-                _logger.LogInformation("[MetadataPortability] Exported metadata for {ContentId}", contentId);
+                _logger.LogInformation("[MetadataPortability] Exported metadata for {ContentId}", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
             }
             catch (Exception ex)
             {

@@ -9,6 +9,7 @@ namespace slskd.Integrations.MusicBrainz
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
     using slskd.Integrations.MusicBrainz.Models;
 
     public interface IDiscographyProfileService
@@ -34,12 +35,12 @@ namespace slskd.Integrations.MusicBrainz
         public async Task<List<string>> GetReleaseIdsForProfileAsync(string artistId, DiscographyProfile profile, CancellationToken ct = default)
         {
             logger.LogInformation("[MusicBrainz] Fetching releases for artist {ArtistId} with profile {Profile}",
-                artistId, profile.ToString());
+                LoggingSanitizer.SanitizeExternalIdentifier(artistId), profile.ToString());
 
             var graph = await releaseGraphService.GetArtistReleaseGraphAsync(artistId, forceRefresh: false, ct).ConfigureAwait(false);
             if (graph == null)
             {
-                logger.LogWarning("[MusicBrainz] No release graph found for artist {ArtistId}", artistId);
+                logger.LogWarning("[MusicBrainz] No release graph found for artist {ArtistId}", LoggingSanitizer.SanitizeExternalIdentifier(artistId));
                 return new List<string>();
             }
 
@@ -47,7 +48,7 @@ namespace slskd.Integrations.MusicBrainz
             var releases = ApplyProfile(graph, filter);
 
             logger.LogInformation("[MusicBrainz] Found {Count} releases for artist {ArtistId} matching profile",
-                releases.Count, artistId);
+                releases.Count, LoggingSanitizer.SanitizeExternalIdentifier(artistId));
 
             return releases;
         }

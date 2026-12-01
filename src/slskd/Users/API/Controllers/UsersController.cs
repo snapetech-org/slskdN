@@ -32,6 +32,7 @@ namespace slskd.Users.API
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Serilog;
+    using slskd.Common.Security;
     using slskd.Core.Security;
 
     using Soulseek;
@@ -108,7 +109,7 @@ namespace slskd.Users.API
             }
             catch (UserOfflineException ex)
             {
-                Log.Information(ex, "User {Username} is offline for endpoint lookup", username);
+                Log.Information(ex, "User {Username} is offline for endpoint lookup", LoggingSanitizer.SanitizeExternalIdentifier(username));
                 return NotFound("User is offline");
             }
         }
@@ -147,7 +148,7 @@ namespace slskd.Users.API
             // H-08: Check Soulseek safety caps before initiating browse
             if (!SafetyLimiter.TryConsumeBrowse("user"))
             {
-                Log.Warning("[SAFETY] Browse rejected for user='{Username}': Rate limit exceeded", username);
+                Log.Warning("[SAFETY] Browse rejected for user='{Username}': Rate limit exceeded", LoggingSanitizer.SanitizeExternalIdentifier(username));
                 return StatusCode(429, "Browse rate limit exceeded. See Soulseek safety configuration.");
             }
 
@@ -166,17 +167,17 @@ namespace slskd.Users.API
             }
             catch (UserOfflineException ex)
             {
-                Log.Information(ex, "User {Username} is offline for browse", username);
+                Log.Information(ex, "User {Username} is offline for browse", LoggingSanitizer.SanitizeExternalIdentifier(username));
                 return NotFound("User is offline");
             }
             catch (SoulseekClientException ex) when (IsExpectedBrowseFailure(ex))
             {
-                Log.Information("Unable to browse user {Username}: {Message}", username, ex.Message);
+                Log.Information("Unable to browse user {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return StatusCode(503, "Unable to browse user; the remote peer is unavailable");
             }
             catch (TimeoutException ex)
             {
-                Log.Information("Timed out browsing user {Username}: {Message}", username, ex.Message);
+                Log.Information("Timed out browsing user {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return StatusCode(503, "Unable to browse user; the remote peer is unavailable");
             }
         }
@@ -227,7 +228,7 @@ namespace slskd.Users.API
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Failed to clean up browse tracker entry for {Username}", username);
+                Log.Warning(ex, "Failed to clean up browse tracker entry for {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
             }
         }
 
@@ -275,28 +276,28 @@ namespace slskd.Users.API
             {
                 var result = await Client.GetDirectoryContentsAsync(username, request.Directory);
 
-                Log.Debug("{Endpoint} response from {User} for directory '{Directory}': {@Response}", nameof(Directory), username, request.Directory, result);
+                Log.Debug("{Endpoint} response from {User} for directory '{Directory}': {@Response}", nameof(Directory), LoggingSanitizer.SanitizeExternalIdentifier(username), LoggingSanitizer.SanitizeFilePath(request.Directory), result);
 
                 return Ok(result);
             }
             catch (UserOfflineException ex)
             {
-                Log.Information("User {Username} is offline for directory browse: {Message}", username, ex.Message);
+                Log.Information("User {Username} is offline for directory browse: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return NotFound("User is offline");
             }
             catch (SoulseekClientException ex) when (ex.InnerException is ConnectionException)
             {
-                Log.Information("Unable to connect to user {Username} for directory browse: {Message}", username, ex.Message);
+                Log.Information("Unable to connect to user {Username} for directory browse: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return StatusCode(503, "Unable to retrieve directory contents from user");
             }
             catch (SoulseekClientException ex) when (IsExpectedDirectoryFailure(ex))
             {
-                Log.Information("Unable to retrieve directory contents from user {Username}: {Message}", username, ex.Message);
+                Log.Information("Unable to retrieve directory contents from user {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return StatusCode(503, "Unable to retrieve directory contents from user");
             }
             catch (TimeoutException ex)
             {
-                Log.Information("Timed out retrieving directory contents from user {Username}: {Message}", username, ex.Message);
+                Log.Information("Timed out retrieving directory contents from user {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 return StatusCode(503, "Unable to retrieve directory contents from user");
             }
         }
@@ -335,7 +336,7 @@ namespace slskd.Users.API
             }
             catch (UserOfflineException ex)
             {
-                Log.Information("User {Username} is offline for info: {Message}", username, ex.Message);
+                Log.Information("User {Username} is offline for info: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 if (quietUnavailable)
                 {
                     return NoContent();
@@ -345,7 +346,7 @@ namespace slskd.Users.API
             }
             catch (SoulseekClientException ex) when (IsExpectedUserInfoFailure(ex))
             {
-                Log.Information("Unable to connect to user {Username} for info: {Message}", username, ex.Message);
+                Log.Information("Unable to connect to user {Username} for info: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 if (quietUnavailable)
                 {
                     return NoContent();
@@ -355,7 +356,7 @@ namespace slskd.Users.API
             }
             catch (TimeoutException ex)
             {
-                Log.Information("Timed out retrieving info for user {Username}: {Message}", username, ex.Message);
+                Log.Information("Timed out retrieving info for user {Username}: {Message}", LoggingSanitizer.SanitizeExternalIdentifier(username), ex.Message);
                 if (quietUnavailable)
                 {
                     return NoContent();
@@ -409,7 +410,7 @@ namespace slskd.Users.API
             }
             catch (UserOfflineException ex)
             {
-                Log.Information(ex, "User {Username} is offline for status", username);
+                Log.Information(ex, "User {Username} is offline for status", LoggingSanitizer.SanitizeExternalIdentifier(username));
                 return NotFound("User is offline");
             }
         }

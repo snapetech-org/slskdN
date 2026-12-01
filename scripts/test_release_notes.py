@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
+import base64
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import release_notes
 
@@ -43,6 +46,44 @@ class ReleaseNotesTests(unittest.TestCase):
         )
         self.assertTrue(note["errors"])
         self.assertIn("placeholder", "\n".join(note["errors"]))
+
+    def test_html_comment_end_is_rejected_in_action_and_body(self) -> None:
+        content = VALID_NOTE.replace("action: none", "action: Review --!> the configuration")
+        content = content.replace("Release validation", "Release validation --!>")
+        note = release_notes.parse_release_note("release-notes/incomplete.md", content)
+        self.assertIn("action contains a placeholder or HTML comment", note["errors"])
+        self.assertIn("body contains a placeholder or HTML comment", note["errors"])
+
+    def test_pr_contract_reads_fragment_by_blob_id(self) -> None:
+        args = argparse.Namespace(repository="owner/base", number=12, summary_file=None)
+        head_sha = "a" * 40
+        blob_sha = "b" * 40
+        pull = {
+            "changed_files": 1,
+            "head": {"sha": head_sha, "repo": {"full_name": "other/fork"}},
+            "user": {"type": "User"},
+            "body": "",
+        }
+        entries = [{"status": "added", "sha": blob_sha, "filename": "release-notes/new.md"}]
+        content = VALID_NOTE.encode()
+        blob = {
+            "encoding": "base64",
+            "size": len(content),
+            "content": base64.b64encode(content).decode(),
+        }
+        with patch.dict("os.environ", {"GH_TOKEN": "unused"}), patch.object(
+            release_notes, "github_json", side_effect=[pull, entries, pull, blob]
+        ) as request:
+            self.assertEqual(release_notes.command_check_pr(args), 0)
+        self.assertEqual(
+            [call.args[0] for call in request.call_args_list],
+            [
+                "/repos/owner/base/pulls/12",
+                "/repos/owner/base/pulls/12/files?per_page=100&page=1",
+                "/repos/owner/base/pulls/12",
+                f"/repos/other/fork/git/blobs/{blob_sha}",
+            ],
+        )
 
     def test_range_discovery_assembly_and_append_only_guard(self) -> None:
         repository = Path(tempfile.mkdtemp(prefix="slskdn-release-notes-"))

@@ -71,12 +71,12 @@ public class PodDiscoveryController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodDiscovery] Registered pod {PodId} for discovery with {Count} keys", result.PodId, result.DiscoveryKeys.Count);
+                _logger.LogInformation("[PodDiscovery] Registered pod {PodId} for discovery with {Count} keys", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.DiscoveryKeys.Count);
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodDiscovery] Failed to register pod {PodId}: {Error}", result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodDiscovery] Failed to register pod {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return StatusCode(500, new { error = "Failed to register pod" });
             }
         }
@@ -109,12 +109,12 @@ public class PodDiscoveryController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodDiscovery] Unregistered pod {PodId} from discovery", result.PodId);
+                _logger.LogInformation("[PodDiscovery] Unregistered pod {PodId} from discovery", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodDiscovery] Failed to unregister pod {PodId}: {Error}", result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodDiscovery] Failed to unregister pod {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return StatusCode(500, new { error = "Failed to unregister pod" });
             }
         }
@@ -158,12 +158,12 @@ public class PodDiscoveryController : ControllerBase
 
             if (result.Success)
             {
-                _logger.LogInformation("[PodDiscovery] Updated pod {PodId} discovery information", result.PodId);
+                _logger.LogInformation("[PodDiscovery] Updated pod {PodId} discovery information", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId));
                 return Ok(result);
             }
             else
             {
-                _logger.LogWarning("[PodDiscovery] Failed to update pod {PodId}: {Error}", result.PodId, result.ErrorMessage);
+                _logger.LogWarning("[PodDiscovery] Failed to update pod {PodId}: {Error}", LoggingSanitizer.SanitizeExternalIdentifier(result.PodId), result.ErrorMessage);
                 return StatusCode(500, new { error = "Failed to update pod discovery" });
             }
         }

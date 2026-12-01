@@ -474,7 +474,7 @@ namespace slskd.Relay
             var resolved = ContentLocator.Resolve(contentId, HttpContext.RequestAborted);
             if (resolved == null)
             {
-                Log.Debug("[RelayStreams] ContentId {ContentId} not found", contentId);
+                Log.Debug("[RelayStreams] ContentId {ContentId} not found", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
                 return NotFound();
             }
 
@@ -508,18 +508,18 @@ namespace slskd.Relay
                 // Use existing relay file streaming mechanism
                 var stream = await Relay.GetFileStreamAsync(agentName, filename, startOffset: 0, id, timeout: 30000, HttpContext.RequestAborted);
 
-                Log.Information("[RelayStreams] Streaming content {ContentId} (filename: {Filename}) from agent {Agent}", contentId, filename, agentName);
+                Log.Information("[RelayStreams] Streaming content {ContentId} (filename: {Filename}) from agent {Agent}", LoggingSanitizer.SanitizeExternalIdentifier(contentId), filename, LoggingSanitizer.SanitizeExternalIdentifier(agentName));
 
                 return File(stream, resolved.ContentType, enableRangeProcessing: true);
             }
             catch (TimeoutException ex)
             {
-                Log.Warning(ex, "[RelayStreams] Timeout streaming {ContentId} from {Agent}", contentId, agentName);
+                Log.Warning(ex, "[RelayStreams] Timeout streaming {ContentId} from {Agent}", LoggingSanitizer.SanitizeExternalIdentifier(contentId), LoggingSanitizer.SanitizeExternalIdentifier(agentName));
                 return StatusCode(504, "Gateway timeout");
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "[RelayStreams] Failed to stream {ContentId} from {Agent}", contentId, agentName);
+                Log.Error(ex, "[RelayStreams] Failed to stream {ContentId} from {Agent}", LoggingSanitizer.SanitizeExternalIdentifier(contentId), LoggingSanitizer.SanitizeExternalIdentifier(agentName));
                 return StatusCode(500, "Failed to stream content");
             }
         }

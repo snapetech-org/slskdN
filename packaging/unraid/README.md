@@ -80,8 +80,9 @@ so select the optional Music Library mapping when you want that path shared;
 leave it unmounted when no read-only share should be exposed.
 
 Image-managed Docker runtime settings are also visible in the advanced section
-with their safe image defaults. Do not combine `PUID`/`PGID` with a Docker
-`--user` override.
+with their safe image defaults. The template uses `--user 0:0` to let the launcher apply `PUID` and `PGID`
+before starting slskdN as that non-root user. Add `--user 0:0` to Extra
+Parameters when upgrading an existing template that uses these variables.
 
 ## Template usability feedback
 

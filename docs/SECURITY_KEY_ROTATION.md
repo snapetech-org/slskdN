@@ -27,10 +27,9 @@ GitGuardian detected high entropy secrets (private keys) in git history. These w
 
 ## Remaining Issue: Git History
 
-**Keys are still in git history** - GitGuardian scans git history, not just current files. The following commits contain keys:
-
-- `ac893200` - Contains `mesh-overlay.key` with private key: `icohLCKWhu1oLgPQceQXYSiG9KUd37xkuwEUlnr5VYw=`
-- Multiple commits with `test-artifacts/` containing `peer-profile.key` files
+Earlier commits contain the retired mesh overlay key and test-artifact key
+files. The cleanup removed them from the current tree and regenerated the
+local test keys. The old key material remains in repository history.
 
 ### Options to Fully Resolve
 
@@ -39,14 +38,10 @@ GitGuardian detected high entropy secrets (private keys) in git history. These w
    - **Warning**: This rewrites history and requires force push
    - All collaborators must re-clone the repository
 
-2. **Accept Risk** (Not recommended)
-   - Keys in history are rotated (old keys are invalid)
-   - New keys are generated at runtime
-   - GitGuardian will continue to alert on historical commits
-
-3. **GitGuardian Suppression** (Temporary)
-   - Mark historical alerts as "resolved" in GitGuardian
-   - New commits won't trigger alerts (keys are now ignored)
+2. **Verify rotation where the keys were used**
+   - Regenerate any deployed copy of a historical key and remove the old
+     identity or certificate from peer trust configuration.
+   - Historical alerts can persist until the original objects are removed.
 
 ## Current State
 

@@ -602,7 +602,7 @@ public class AnonymityTransportSelector : IAnonymityTransportSelector, IDisposab
             _logger.LogInformation("Transport {TransportType} connectivity test: {Status} ({Error})",
                 transport.TransportType,
                 isAvailable ? "Available" : "Unavailable",
-                status.LastError ?? "No error");
+                LoggingSanitizer.SanitizeExternalIdentifier(status.LastError ?? "No error"));
         }
         catch (Exception ex)
         {

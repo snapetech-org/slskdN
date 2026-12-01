@@ -137,7 +137,7 @@ public class DescriptorRetriever : IDescriptorRetriever
             {
                 _logger.LogInformation(
                     "[DescriptorRetriever] Retrieved {ContentId} in {Duration}ms (verified: {Verified})",
-                    contentId, result.RetrievalDuration.TotalMilliseconds, verification?.IsValid ?? false);
+                    LoggingSanitizer.SanitizeExternalIdentifier(contentId), result.RetrievalDuration.TotalMilliseconds, verification?.IsValid ?? false);
             }
 
             return result;

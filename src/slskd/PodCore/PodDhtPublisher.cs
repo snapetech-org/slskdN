@@ -137,7 +137,7 @@ public class PodDhtPublisher : IPodDhtPublisher
 
         try
         {
-            _logger.LogInformation("[PodDhtPublisher] Unpublishing pod {PodId} from DHT key {DhtKey}", podId, dhtKey);
+            _logger.LogInformation("[PodDhtPublisher] Unpublishing pod {PodId} from DHT key {DhtKey}", LoggingSanitizer.SanitizeExternalIdentifier(podId), LoggingSanitizer.SanitizeExternalIdentifier(dhtKey));
 
             // Note: DHT typically doesn't support explicit deletion, so we just don't renew
             // The entry will expire naturally. For unpublishing, we just remove from local tracking.
@@ -151,7 +151,7 @@ public class PodDhtPublisher : IPodDhtPublisher
 
             _logger.LogInformation(
                 "[PodDhtPublisher] Unpublished pod {PodId} from local tracking",
-                podId);
+                LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             return Task.FromResult(new PodUnpublishResult(
                 Success: true, // Always successful since we just remove from local tracking
@@ -177,7 +177,7 @@ public class PodDhtPublisher : IPodDhtPublisher
 
         try
         {
-            _logger.LogDebug("[PodDhtPublisher] Retrieving published metadata for pod {PodId}", podId);
+            _logger.LogDebug("[PodDhtPublisher] Retrieving published metadata for pod {PodId}", LoggingSanitizer.SanitizeExternalIdentifier(podId));
 
             var signedPod = await GetSignedPodAsync(dhtKey, cancellationToken);
 
@@ -214,7 +214,7 @@ public class PodDhtPublisher : IPodDhtPublisher
 
             _logger.LogDebug(
                 "[PodDhtPublisher] Retrieved pod {PodId}, signature valid: {IsValid}, expires: {ExpiresAt}",
-                podId, isValidSignature, expiresAt);
+                LoggingSanitizer.SanitizeExternalIdentifier(podId), isValidSignature, expiresAt);
 
             return new PodMetadataResult(
                 Found: true,

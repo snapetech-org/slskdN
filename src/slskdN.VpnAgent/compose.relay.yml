@@ -1,20 +1,51 @@
+x-relay: &relay-common
+  image: slskdn-relay:local
+  build:
+    context: .
+    dockerfile: Dockerfile.relay
+  network_mode: host
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  env_file:
+    - /etc/slskdN-relay/relay.env
+  environment:
+    SLSKDN_VPN_STATE_DIR: /run/slskdn-relay
+  restart: unless-stopped
+
 services:
-  relay:
-    build:
-      context: .
-      dockerfile: Dockerfile.relay
-    network_mode: host
+  relay-monitor:
+    <<: *relay-common
+    user: "0:0"
     cap_drop:
       - ALL
     cap_add:
       - NET_ADMIN
-    security_opt:
-      - no-new-privileges:true
-    env_file:
-      - /etc/slskdN-relay/relay.env
     volumes:
       - /etc/slskdN-relay:/etc/slskdN-relay:ro
-      - /var/lib/slskdN-vpn:/var/lib/slskdN-vpn
-      - /sys/class/net:/sys/class/net:ro
-    command: ["relay-run"]
-    restart: unless-stopped
+      - relay-status:/run/slskdn-relay
+    command: ["relay-monitor"]
+    healthcheck:
+      test: ["CMD", "slskdN-vpn-agent", "relay-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 4
+      start_period: 30s
+
+  relay:
+    <<: *relay-common
+    cap_drop:
+      - ALL
+    depends_on:
+      relay-monitor:
+        condition: service_healthy
+    volumes:
+      - relay-status:/run/slskdn-relay:ro
+
+volumes:
+  relay-status:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=0,gid=11000,mode=2750,size=1m,nosuid,nodev,noexec"

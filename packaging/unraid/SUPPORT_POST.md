@@ -61,7 +61,7 @@ Runtime-only SLSKD_SCRIPT_DATA and image metadata variables such as SLSKD_DOCKER
 
 https://github.com/snapetech/slskdN/blob/main/docs/config.md
 
-Change the default web UI username and password after the first login. Do not combine PUID/PGID with a Docker --user override.
+Change the default web UI username and password after the first login. When upgrading an installed template with PUID/PGID, make sure Extra Parameters includes --user 0:0 so the launcher can apply the non-root IDs.
 
 ## First run
 

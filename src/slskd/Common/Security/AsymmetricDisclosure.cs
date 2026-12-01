@@ -166,7 +166,7 @@ public sealed class AsymmetricDisclosure
 
             _logger.LogInformation(
                 "Manual trust override for {PeerId}: {OldTierCode} -> {NewTierCode} ({Reason})",
-                GetPeerLogId(username), (int)oldTier, (int)tier, reason);
+                GetPeerLogId(username), (int)oldTier, (int)tier, LoggingSanitizer.SanitizeExternalIdentifier(reason));
         }
     }
 

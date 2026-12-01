@@ -10,6 +10,7 @@ namespace slskd.Users.Notes
     using System.Threading.Tasks;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
+    using slskd.Common.Security;
 
     /// <summary>
     ///     Implementation of <see cref="IUserNoteService"/>.
@@ -69,7 +70,7 @@ namespace slskd.Users.Notes
             }
 
             await context.SaveChangesAsync(cancellationToken);
-            logger.LogDebug("Updated note for user {Username}", note.Username);
+            logger.LogDebug("Updated note for user {Username}", LoggingSanitizer.SanitizeExternalIdentifier(note.Username));
             return note;
         }
 
@@ -83,7 +84,7 @@ namespace slskd.Users.Notes
             {
                 context.UserNotes.Remove(existing);
                 await context.SaveChangesAsync(cancellationToken);
-                logger.LogDebug("Deleted note for user {Username}", username);
+                logger.LogDebug("Deleted note for user {Username}", LoggingSanitizer.SanitizeExternalIdentifier(username));
             }
         }
     }

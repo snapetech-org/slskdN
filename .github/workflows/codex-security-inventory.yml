@@ -17,7 +17,7 @@ jobs:
         run: |
           umask 077
           python3 - <<'PY'
-          import json, os, re, urllib.error, urllib.request
+          import json, os, re, time, urllib.error, urllib.request
           from pathlib import Path
           origin = 'https://api.github.com/repos/snapetech-org/slskdN/'
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -26,6 +26,19 @@ jobs:
           client = urllib.request.build_opener(NoRedirect())
           headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'}
           report = {}
+          analyses_url = origin + 'code-scanning/analyses?ref=refs%2Fheads%2Fmain&tool_name=CodeQL&per_page=30'
+          for attempt in range(30):
+              with client.open(urllib.request.Request(analyses_url, headers=headers), timeout=20) as response:
+                  analyses = json.load(response)
+              current = [a for a in analyses if a['commit_sha'] == '1bc4a1ca4857d3c742582cc725688655d2a441be']
+              if len({a['category'] for a in current}) >= 5:
+                  time.sleep(15)
+                  break
+              time.sleep(10)
+          report['analyses'] = [
+              {key: analysis.get(key) for key in ('id', 'category', 'commit_sha', 'results_count', 'rules_count', 'error')}
+              for analysis in current
+          ]
           for kind in ('code-scanning', 'dependabot'):
               entries = []
               prefix = f'{origin}{kind}/alerts?'

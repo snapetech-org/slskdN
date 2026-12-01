@@ -23,3 +23,5 @@ RUN --mount=type=cache,id=slskdn-optional-apt-cache,target=/var/cache/apt,sharin
     && rm -rf \
       /tmp/* \
       /var/tmp/*
+
+USER slskdn

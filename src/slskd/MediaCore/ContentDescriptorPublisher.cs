@@ -51,7 +51,7 @@ public class ContentDescriptorPublisher : IContentDescriptorPublisher
         {
             _logger.LogWarning(
                 "[ContentDescriptorPublisher] Blocked publication of non-advertisable content {ContentId}",
-                descriptor.ContentId);
+                LoggingSanitizer.SanitizeExternalIdentifier(descriptor.ContentId));
 
             return new DescriptorPublishResult(
                 Success: false,
@@ -117,7 +117,7 @@ public class ContentDescriptorPublisher : IContentDescriptorPublisher
 
                 _logger.LogInformation(
                     "[ContentDescriptorPublisher] Published {ContentId} v{Version} (ttl={TtlMinutes}min)",
-                    descriptor.ContentId, version, ttl.TotalMinutes);
+                    LoggingSanitizer.SanitizeExternalIdentifier(descriptor.ContentId), version, ttl.TotalMinutes);
 
                 return new DescriptorPublishResult(
                     Success: true,
@@ -231,7 +231,7 @@ public class ContentDescriptorPublisher : IContentDescriptorPublisher
         try
         {
             var previousVersion = _publishedDescriptors.TryGetValue(contentId, out var info) ? info.Version : "unknown";
-            _logger.LogWarning("[ContentDescriptorPublisher] Update requested for {ContentId}, but descriptor update/republish is unavailable through this publisher", contentId);
+            _logger.LogWarning("[ContentDescriptorPublisher] Update requested for {ContentId}, but descriptor update/republish is unavailable through this publisher", LoggingSanitizer.SanitizeExternalIdentifier(contentId));
             return Task.FromResult(new DescriptorUpdateResult(
                 Success: false,
                 ContentId: contentId,
@@ -279,7 +279,7 @@ public class ContentDescriptorPublisher : IContentDescriptorPublisher
                 {
                     _logger.LogWarning(
                         "[ContentDescriptorPublisher] Descriptor {ContentId} is expiring at {Expiry}, but republish is unavailable through this publisher",
-                        contentId, info.ExpiresAt);
+                        LoggingSanitizer.SanitizeExternalIdentifier(contentId), info.ExpiresAt);
                     failed++;
                 }
                 else
@@ -313,7 +313,7 @@ public class ContentDescriptorPublisher : IContentDescriptorPublisher
             // DHT entries typically expire naturally, so this mainly updates local tracking
             _logger.LogInformation(
                 "[ContentDescriptorPublisher] Unpublished {ContentId} (was published: {WasPublished})",
-                contentId, wasPublished);
+                LoggingSanitizer.SanitizeExternalIdentifier(contentId), wasPublished);
 
             return Task.FromResult(new UnpublishResult(
                 Success: true,

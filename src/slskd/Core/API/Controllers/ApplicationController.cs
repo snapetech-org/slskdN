@@ -251,7 +251,7 @@ namespace slskd.Core.API
                 return BadRequest("Body is required");
             }
 
-            Log.Information("Loopback POST: {Body}", body);
+            Log.Information("Loopback POST received");
             return Ok();
         }
     }

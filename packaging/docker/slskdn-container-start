@@ -29,7 +29,7 @@ apply_strict_app_dir_permissions() {
 require_app_dir_access() {
   if [ ! -r "$app_dir" ] || [ ! -w "$app_dir" ]; then
     echo "slskdN error: $app_dir must be readable and writable by $(id -u):$(id -g)." >&2
-    echo "slskdN hint: fix host ownership or run with PUID/PGID matching the directory owner." >&2
+    echo "slskdN hint: fix host ownership or run with --user UID:GID matching the directory owner." >&2
     exit 1
   fi
 }
@@ -43,7 +43,7 @@ require_non_root_uid() {
 
 if [ "$(id -u)" -ne 0 ]; then
   if [ -n "${PUID:-}" ] || [ -n "${PGID:-}" ]; then
-    echo "slskdN error: do not combine Docker --user/user: with PUID or PGID." >&2
+    echo "slskdN error: remove PUID and PGID and set Docker --user UID:GID, or explicitly select --user 0:0 for legacy identity remapping." >&2
     exit 1
   fi
 
