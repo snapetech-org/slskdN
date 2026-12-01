@@ -826,7 +826,7 @@ public class SearchServiceLifecycleTests
                 queries.Add(searchQuery.SearchText);
                 timeouts.Add(searchOptions.SearchTimeout);
 
-                if (searchQuery.SearchText == "Linkin Park Meteora")
+                if (searchQuery.SearchText == "Rihanna Lift Me Up")
                 {
                     return Task.FromResult(new Soulseek.Search(
                         searchQuery,
@@ -844,14 +844,14 @@ public class SearchServiceLifecycleTests
                     hasFreeUploadSlot: true,
                     uploadSpeed: 1,
                     queueLength: 0,
-                    [new Soulseek.File(1, "Linkin Park/Meteora/01.flac", 2_048, "flac")]));
+                    [new Soulseek.File(1, "Rihanna/Lift Me Up/01.flac", 2_048, "flac")]));
                 responseHandler(new SearchResponse(
                     "false-positive-peer",
                     token ?? 0,
                     hasFreeUploadSlot: true,
                     uploadSpeed: 1,
                     queueLength: 0,
-                    [new Soulseek.File(1, "Park/Meteora/01.flac", 2_048, "flac")]));
+                    [new Soulseek.File(1, "Lift Me Up/01.flac", 2_048, "flac")]));
 
                 return Task.FromResult(new Soulseek.Search(
                     searchQuery,
@@ -867,7 +867,10 @@ public class SearchServiceLifecycleTests
         safetyLimiter.Setup(limiter => limiter.TryConsumeSearch("wishlist")).Returns(true);
         using var service = new SearchService(
             CreateSearchHub().Object,
-            new TestOptionsMonitor<slskd.Options>(new slskd.Options()),
+            new TestOptionsMonitor<slskd.Options>(new slskd.Options
+            {
+                Wishlist = new() { SuppressedTerms = ["rihanna"] },
+            }),
             client.Object,
             new SearchDbContextFactory(options),
             safetyLimiter.Object);
@@ -876,7 +879,7 @@ public class SearchServiceLifecycleTests
         var wishlistItemId = Guid.NewGuid();
         await service.StartAsync(
             searchId,
-            SearchQuery.FromText("Linkin Park Meteora"),
+            SearchQuery.FromText("Rihanna Lift Me Up"),
             SearchScope.Network,
             new SearchOptions(searchTimeout: 15_000),
             requestedProviders: null,
@@ -888,7 +891,7 @@ public class SearchServiceLifecycleTests
             attempts: 120,
             delayMs: 25));
 
-        Assert.Equal(["Linkin Park Meteora", "Park Meteora"], queries);
+        Assert.Equal(["Rihanna Lift Me Up", "Lift Me Up"], queries);
         Assert.Equal([15_000, SmartSearchFallback.FallbackTimeoutMilliseconds], timeouts);
         safetyLimiter.Verify(limiter => limiter.TryConsumeSearch("wishlist"), Times.Exactly(2));
 

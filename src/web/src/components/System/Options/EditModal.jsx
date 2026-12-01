@@ -56,18 +56,14 @@ const EditModal = ({ onClose, open, theme }) => {
     const requestId = ++validationRequestId.current;
     try {
       const response = await validateYaml({ yaml: newYaml });
-      if (requestId !== validationRequestId.current) return undefined;
-      const error = typeof response === 'string'
-        ? getErrorText({ response: { data: response } })
-        : response
-          ? getErrorText({ response: { data: response } })
-          : undefined;
-      setYamlError(error);
+      // The validator returns HTTP 200 with an empty body on success.
+      const hasError = typeof response === 'string' ? response.trim().length > 0 : Boolean(response);
+      const error = hasError ? getErrorText({ response: { data: response } }) : undefined;
+      if (requestId === validationRequestId.current) setYamlError(error);
       return error;
     } catch (error) {
-      if (requestId !== validationRequestId.current) return undefined;
       const message = getErrorText(error);
-      setYamlError(message);
+      if (requestId === validationRequestId.current) setYamlError(message);
       return message;
     }
   };

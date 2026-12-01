@@ -601,7 +601,6 @@ namespace slskd.Transfers.Downloads
                 */
                 var concurrentEnqueueRequests = Math.Min(fileList.Count, 2);
 
-                var maxTimeToWaitForEnqueueRequestAck = TimeSpan.FromMinutes(3);
 #pragma warning disable CA2000 // Ephemeral async throttle; detached enqueue tasks may still touch it after this method returns.
                 enqueueSemaphore = new SemaphoreSlim(initialCount: concurrentEnqueueRequests, maxCount: concurrentEnqueueRequests);
 #pragma warning restore CA2000
@@ -812,25 +811,11 @@ namespace slskd.Transfers.Downloads
                                     Log.Debug("Acquired download enqueue semaphore for {Filename} from {Username}",
                                         LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username));
 
-                                    List<string> transitions = [];
                                     TransferStates state = TransferStates.None;
 
-                                    // satisfies condition #4; remote user doesn't respond after a really long time
-                                    using var timeoutCts = new CancellationTokenSource(maxTimeToWaitForEnqueueRequestAck);
-                                    timeoutCts.Token.Register(() =>
-                                    {
-                                        Log.Information("Download of {Filename} from {Username} did not enqueue remotely within {Duration} seconds. State transition history: {History}",
-                                            LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(username),
-                                            maxTimeToWaitForEnqueueRequestAck.TotalSeconds, string.Join(", ", transitions));
-                                        enqueuedTcs.TrySetException(new TimeoutException($"Download failed to enqueue remotely after hard time limit of {maxTimeToWaitForEnqueueRequestAck.TotalSeconds} secs"));
-                                        CancelTrackedDownload(transfer.Id, transfer.Filename, username, "remote enqueue acknowledgement timed out");
-                                    });
-
-                                    // satisfies conditions #1 and #2
                                     void stateChanged(Transfer transfer)
                                     {
                                         state = transfer.State;
-                                        transitions.Add(transfer.State.ToString());
 
                                         if (transfer.State.HasFlag(TransferStates.Queued) && transfer.State.HasFlag(TransferStates.Remotely))
                                         {
@@ -871,12 +856,12 @@ namespace slskd.Transfers.Downloads
                                         LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username), TransferStates.Queued | TransferStates.Remotely);
 
                                     /*
-                                        wait for one of the four conditions to be true:
+                                        wait for one of the following conditions:
 
                                         1. the transfer enters the Queued | Remotely state
                                         2. the transfer enters a state containing Completed
                                         3. the linked CancellationTokenSource we add to CancellationTokens is cancelled
-                                        4. the 'max wait time' CancellationTokenSource is cancelled
+                                        4. Soulseek times out waiting for the peer after requesting the file
                                     */
                                     var enqueueAcknowledgementTask = enqueuedTcs.Task;
                                     var completedTask = await Task.WhenAny(enqueueAcknowledgementTask, downloadTask);

@@ -176,6 +176,7 @@ namespace slskd.Search
         /// <param name="meshOverlaySearchService">The overlay search service for DHT-backed mesh search.</param>
         /// <param name="trafficObserver">The optional traffic observer for bridged search capture.</param>
         /// <param name="searchProviders">Optional explicit search provider set.</param>
+        /// <param name="searchExclusions">The latest excluded phrases supplied by the Soulseek server.</param>
         public SearchService(
             IHubContext<SearchHub> searchHub,
             IOptionsMonitor<Options> optionsMonitor,
@@ -187,7 +188,8 @@ namespace slskd.Search
             slskd.VirtualSoulfind.DisasterMode.IMeshSearchService? meshSearchService = null,
             slskd.DhtRendezvous.Search.IMeshOverlaySearchService? meshOverlaySearchService = null,
             slskd.VirtualSoulfind.Capture.ITrafficObserver? trafficObserver = null,
-            IEnumerable<ISearchProvider>? searchProviders = null)
+            IEnumerable<ISearchProvider>? searchProviders = null,
+            SoulseekSearchExclusions? searchExclusions = null)
         {
             SearchHub = searchHub;
             OptionsMonitor = optionsMonitor;
@@ -200,6 +202,7 @@ namespace slskd.Search
             MeshOverlaySearchService = meshOverlaySearchService;
             TrafficObserver = trafficObserver;
             SearchProviders = searchProviders?.ToList() ?? new List<ISearchProvider>();
+            SearchExclusions = searchExclusions;
         }
 
         private ConcurrentDictionary<Guid, CancellationTokenSource> CancellationTokens { get; }
@@ -217,6 +220,7 @@ namespace slskd.Search
         private slskd.DhtRendezvous.Search.IMeshOverlaySearchService? MeshOverlaySearchService { get; }
         private slskd.VirtualSoulfind.Capture.ITrafficObserver? TrafficObserver { get; }
         private List<ISearchProvider> SearchProviders { get; }
+        private SoulseekSearchExclusions? SearchExclusions { get; }
 
         public void Dispose()
         {
@@ -535,8 +539,11 @@ namespace slskd.Search
                     wishlistItemId.HasValue
                         ? WishlistSearchPolicy.FilterResponses(mergedResponses, query.SearchText, options.FileFilter)
                         : mergedResponses;
-                var smartFallbackMayStart = SmartSearchFallback.IsEnabledForSource(safetySource)
-                    && SmartSearchFallback.CreateQueries(query.SearchText).Count > 0;
+                var fallbackQueries = SmartSearchFallback.IsEnabledForSource(safetySource)
+                    ? SmartSearchFallback.CreateQueries(
+                        query.SearchText, OptionsMonitor.CurrentValue.Wishlist.SuppressedTerms, SearchExclusions?.Phrases)
+                    : Array.Empty<string>();
+                var smartFallbackMayStart = fallbackQueries.Count > 0;
                 options = options.WithActions(
                     stateChanged: (args) =>
                     {
@@ -624,6 +631,7 @@ namespace slskd.Search
                     },
                     searchCancellationToken,
                     safetySource,
+                    fallbackQueries,
                     () => smartFallbackMayStart = false);
 
                 // search looks ok so far; let the rest of the logic run asynchronously
@@ -884,6 +892,7 @@ namespace slskd.Search
             Action<SearchResponse> responseHandler,
             CancellationToken cancellationToken,
             string safetySource,
+            IReadOnlyList<string> fallbackQueries,
             Action fallbackStarted)
         {
             // Keep the initial invocation outside an async state machine so
@@ -905,6 +914,7 @@ namespace slskd.Search
                 responseHandler,
                 cancellationToken,
                 safetySource,
+                fallbackQueries,
                 fallbackStarted);
         }
 
@@ -916,12 +926,13 @@ namespace slskd.Search
             Action<SearchResponse> responseHandler,
             CancellationToken cancellationToken,
             string safetySource,
+            IReadOnlyList<string> fallbackQueries,
             Action fallbackStarted)
         {
             var safeQuery = LoggingSanitizer.SanitizeQueryText(query.SearchText);
             var soulseekSearch = await initialSearchTask.ConfigureAwait(false);
 
-            if (!SmartSearchFallback.IsEnabledForSource(safetySource) ||
+            if (fallbackQueries.Count == 0 ||
                 !SmartSearchFallback.NeedsFallback(
                     soulseekSearch.ResponseCount,
                     soulseekSearch.FileCount + soulseekSearch.LockedFileCount,
@@ -931,7 +942,7 @@ namespace slskd.Search
                 return soulseekSearch;
             }
 
-            foreach (var fallbackText in SmartSearchFallback.CreateQueries(query.SearchText))
+            foreach (var fallbackText in fallbackQueries)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 

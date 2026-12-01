@@ -70,7 +70,7 @@ public sealed class SceneSearchProviderTests
                 queries.Add(searchQuery.SearchText);
                 timeouts.Add(searchOptions.SearchTimeout);
 
-                if (searchQuery.SearchText == "Linkin Park Meteora")
+                if (searchQuery.SearchText == "Village People Live Album")
                 {
                     return Task.FromResult(new Soulseek.Search(
                         searchQuery,
@@ -92,7 +92,7 @@ public sealed class SceneSearchProviderTests
                         queueLength: 0,
                         [new Soulseek.File(
                             1,
-                            $"Linkin Park/Meteora/{index:00}.flac",
+                            $"Village People/Live Album/{index:00}.flac",
                             2_048 + index,
                             "flac")]));
                 }
@@ -109,16 +109,19 @@ public sealed class SceneSearchProviderTests
 
         var limiter = new Mock<ISoulseekSafetyLimiter>();
         limiter.Setup(candidate => candidate.TryConsumeSearch("scene-provider")).Returns(true);
+        var searchExclusions = new SoulseekSearchExclusions();
+        searchExclusions.Replace(["village people"]);
         var provider = new SceneSearchProvider(
             client.Object,
             limiter.Object,
-            NullLogger<SceneSearchProvider>.Instance);
+            NullLogger<SceneSearchProvider>.Instance,
+            searchExclusions: searchExclusions);
         var sink = new RecordingSink();
 
         await provider.StartSearchAsync(
             new SearchRequest
             {
-                SearchText = "Linkin Park Meteora",
+                SearchText = "Village People Live Album",
                 TimeoutSeconds = 15,
                 ResponseLimit = 100,
                 FileLimit = 10_000,
@@ -127,7 +130,7 @@ public sealed class SceneSearchProviderTests
             sink,
             CancellationToken.None);
 
-        Assert.Equal(["Linkin Park Meteora", "Park Meteora"], queries);
+        Assert.Equal(["Village People Live Album", "Live Album"], queries);
         Assert.Equal([15_000, SmartSearchFallback.FallbackTimeoutMilliseconds], timeouts);
         limiter.Verify(candidate => candidate.TryConsumeSearch("scene-provider"), Times.Exactly(2));
         Assert.Equal(10, sink.Results.Count);

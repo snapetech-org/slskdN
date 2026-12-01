@@ -83,6 +83,9 @@
 #        failures: 1000
 #  download:
 #    slots: 500
+#    slots_per_user: 0 # zero means unlimited
+#    max_queued_bytes_per_user: 0 # zero means unlimited
+#    remote_queue_slots: 0 # additional outstanding requests; zero keeps the original slot behavior
 #    speed_limit: 1000
 #    destination:
 #      subdirectory: '${SOURCE_DIRECTORY}' # relative to the selected downloads root; use '' to save at the root
@@ -227,6 +230,7 @@
 #  interval_seconds: 3600    # delay between full wishlist scan cycles (min 300)
 #  auto_download: false      # global default; per-item autoDownload overrides this
 #  max_results: 100
+#  suppressed_terms: [] # additional literal words or phrases for the smart Soulseek retry
 #filters:
 #  search:
 #    request:

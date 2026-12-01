@@ -51,6 +51,34 @@ public sealed class SmartSearchFallbackTests
     }
 
     [Fact]
+    public void CreateQueries_MergesConfiguredTermsAndServerPhrases()
+    {
+        var queries = SmartSearchFallback.CreateQueries(
+            "Rihanna Village People Te Amo",
+            configuredTerms: ["rihanna", "village"],
+            serverPhrases: ["  VILLAGE   PEOPLE ", "Rihanna"]);
+
+        Assert.Equal(["Te Amo", "Village People Te Amo"], queries);
+    }
+
+    [Fact]
+    public void CreateQueries_DoesNotMatchPartOfAWordOrPhrase()
+    {
+        Assert.Empty(SmartSearchFallback.CreateQueries(
+            "Rihannas Village Te Amo People",
+            configuredTerms: ["rihanna"],
+            serverPhrases: ["village people"]));
+    }
+
+    [Fact]
+    public void CreateQueries_RequiresTwoNonSuppressedWords()
+    {
+        Assert.Empty(SmartSearchFallback.CreateQueries(
+            "VILLAGE PEOPLE Disco",
+            serverPhrases: ["village people"]));
+    }
+
+    [Fact]
     public void CreateQueries_DoesNotBroadenNormalWhitespaceSeparatedQueries()
     {
         var queries = SmartSearchFallback.CreateQueries("  Tate   McRae   greedy  ");

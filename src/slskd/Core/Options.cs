@@ -1270,6 +1270,27 @@ namespace slskd
                 public int Slots { get; init; } = int.MaxValue;
 
                 /// <summary>
+                ///     Gets the maximum outstanding download requests per peer, or zero for unlimited.
+                /// </summary>
+                [RequiresRestart]
+                [Range(0, int.MaxValue)]
+                public int SlotsPerUser { get; init; }
+
+                /// <summary>
+                ///     Gets the per-peer outstanding requested bytes budget, or zero for unlimited.
+                /// </summary>
+                [RequiresRestart]
+                [Range(typeof(long), "0", "9223372036854775807")]
+                public long MaxQueuedBytesPerUser { get; init; }
+
+                /// <summary>
+                ///     Gets the number of extra outstanding requests allowed when remote queues are tracked separately.
+                /// </summary>
+                [RequiresRestart]
+                [Range(0, int.MaxValue)]
+                public int RemoteQueueSlots { get; init; }
+
+                /// <summary>
                 ///     Gets the total download speed limit, in kibibytes.
                 /// </summary>
                 [Argument(default, "download-speed-limit")]
@@ -2310,6 +2331,11 @@ namespace slskd
         /// </summary>
         public class WishlistOptions
         {
+            /// <summary>
+            ///     Gets additional literal words or phrases eligible for the Wishlist Soulseek fallback.
+            /// </summary>
+            public string[] SuppressedTerms { get; init; } = [];
+
             /// <summary>
             ///     Gets a value indicating whether wishlist background searching is enabled.
             /// </summary>

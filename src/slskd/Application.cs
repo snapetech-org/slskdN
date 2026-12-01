@@ -155,7 +155,8 @@ namespace slskd
             IServiceProvider serviceProvider,
             IServiceScopeFactory serviceScopeFactory,
             NowPlaying.NowPlayingService nowPlayingService,
-            Transfers.MultiSource.Metrics.ITrafficAccountingService trafficAccountingService)
+            Transfers.MultiSource.Metrics.ITrafficAccountingService trafficAccountingService,
+            SoulseekSearchExclusions? searchExclusions = null)
         {
             Log.Debug("[Application] Constructor called");
             Log.Debug("[Application] Setting up event handlers...");
@@ -185,6 +186,7 @@ namespace slskd
             OptionsAtStartup = optionsAtStartup;
 
             OptionsMonitor = optionsMonitor;
+            SearchExclusions = searchExclusions ?? new SoulseekSearchExclusions();
             RegisterChange(OptionsMonitor.OnChange(options =>
             {
                 _ = TaskObservation.Observe(
@@ -361,7 +363,7 @@ namespace slskd
 
         private IReadOnlyList<Guid> ActiveDownloadIdsAtPreviousShutdown { get; set; } = [];
         private Options.FlagsOptions Flags { get; set; }
-        private IReadOnlyList<string> ExcludedSearchPhrases { get; set; } = [];
+        private SoulseekSearchExclusions SearchExclusions { get; }
         private SemaphoreSlim IncomingSearchRequestSemaphore { get; set; }
         private IServiceProvider ServiceProvider { get; set; }
         private IServiceScopeFactory ServiceScopeFactory { get; set; }
@@ -2342,7 +2344,7 @@ namespace slskd
         private void Client_ExcludedSearchPhrasesReceived(object? sender, IReadOnlyCollection<string> e)
         {
             Log.Debug("Excluded search phrases: {Phrases}", string.Join(", ", e));
-            ExcludedSearchPhrases = e.ToList();
+            SearchExclusions.Replace(e);
         }
 
         private static string TransferCompositeKey(Soulseek.Transfer transfer)
@@ -2974,7 +2976,7 @@ namespace slskd
                 {
                     // append the list of excluded search phrases supplied by the server
                     // see https://github.com/jpdillingham/Soulseek.NET/issues/803
-                    var queryWithExclusionsApplied = new SearchQuery(terms: query.Terms, exclusions: query.Exclusions.Concat(ExcludedSearchPhrases).Distinct());
+                    var queryWithExclusionsApplied = new SearchQuery(terms: query.Terms, exclusions: query.Exclusions.Concat(SearchExclusions.Phrases).Distinct());
 
                     var results = await Shares.SearchAsync(queryWithExclusionsApplied, limit: OptionsMonitor.CurrentValue.Throttling.Search.Incoming.ResponseFileLimit);
 

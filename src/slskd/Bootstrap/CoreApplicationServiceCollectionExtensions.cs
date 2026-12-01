@@ -130,11 +130,14 @@ public static class CoreApplicationServiceCollectionExtensions
         services.AddSingleton<IShareTokenService, ShareTokenService>();
 
         // Register search providers for Scene ↔ Pod Bridging
+        services.AddSingleton<SoulseekSearchExclusions>();
         services.AddSingleton<slskd.Search.Providers.ISearchProvider>(sp =>
             new slskd.Search.Providers.SceneSearchProvider(
                 sp.GetRequiredService<ISoulseekClient>(),
                 sp.GetRequiredService<slskd.Common.Security.ISoulseekSafetyLimiter>(),
-                sp.GetRequiredService<ILogger<slskd.Search.Providers.SceneSearchProvider>>()));
+                sp.GetRequiredService<ILogger<slskd.Search.Providers.SceneSearchProvider>>(),
+                sp.GetRequiredService<IOptionsMonitor<slskd.Options>>(),
+                sp.GetRequiredService<SoulseekSearchExclusions>()));
         services.AddSingleton<slskd.Search.Providers.ISearchProvider>(sp =>
             new slskd.Search.Providers.PodSearchProvider(
                 sp.GetRequiredService<slskd.DhtRendezvous.Search.IMeshOverlaySearchService>(),
@@ -165,7 +168,8 @@ public static class CoreApplicationServiceCollectionExtensions
                 meshSearchService,
                 meshOverlaySearchService,
                 trafficObserver,
-                searchProviders);
+                searchProviders,
+                sp.GetRequiredService<SoulseekSearchExclusions>());
         });
 
         services.AddSingleton<IUsernameMatcher, RegexUsernameMatcher>();

@@ -25,15 +25,21 @@ public class SceneSearchProvider : ISearchProvider
     private readonly ISoulseekClient _soulseekClient;
     private readonly ISoulseekSafetyLimiter _safetyLimiter;
     private readonly ILogger<SceneSearchProvider> _logger;
+    private readonly IOptionsMonitor<Options>? _optionsMonitor;
+    private readonly SoulseekSearchExclusions? _searchExclusions;
 
     public SceneSearchProvider(
         ISoulseekClient soulseekClient,
         ISoulseekSafetyLimiter safetyLimiter,
-        ILogger<SceneSearchProvider> logger)
+        ILogger<SceneSearchProvider> logger,
+        IOptionsMonitor<Options>? optionsMonitor = null,
+        SoulseekSearchExclusions? searchExclusions = null)
     {
         _soulseekClient = soulseekClient ?? throw new ArgumentNullException(nameof(soulseekClient));
         _safetyLimiter = safetyLimiter ?? throw new ArgumentNullException(nameof(safetyLimiter));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _optionsMonitor = optionsMonitor;
+        _searchExclusions = searchExclusions;
     }
 
     public string Name => "scene";
@@ -57,7 +63,10 @@ public class SceneSearchProvider : ISearchProvider
             var responseLimit = request.ResponseLimit ?? 100;
             var fileLimit = request.FileLimit ?? 10000;
             var queryTexts = request.AllowSmartSoulseekFallback
-                ? new[] { request.SearchText }.Concat(SmartSearchFallback.CreateQueries(request.SearchText))
+                ? new[] { request.SearchText }.Concat(SmartSearchFallback.CreateQueries(
+                    request.SearchText,
+                    _optionsMonitor?.CurrentValue.Wishlist.SuppressedTerms,
+                    _searchExclusions?.Phrases))
                 : new[] { request.SearchText };
 
             foreach (var (queryText, queryIndex) in queryTexts.Select((text, index) => (text, index)))

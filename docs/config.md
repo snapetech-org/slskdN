@@ -364,6 +364,19 @@ Global slot and speed behave as a hard limit, additive across all groups. These 
 
 A change to slot limits requires an application restart to take effect, while speed limits can be adjusted at runtime.
 
+The optional Soulseek download limits below are available under
+`transfers.download` (also accepted as `global.download`). `slots_per_user`
+limits the number of outstanding requests to one peer, including files queued
+remotely and active transfers. `max_queued_bytes_per_user` budgets the requested
+file sizes for those same requests. A file larger than the budget may run on
+its own. Zero disables either per-peer limit.
+
+With `remote_queue_slots` set above zero, a file that is waiting on a peer
+releases its global slot and gets a slot again before starting the transfer.
+At most `slots + remote_queue_slots` requests can be outstanding across all
+peers. At zero, remotely queued files continue to hold their global slot.
+Files waiting for admission stay locally queued.
+
 | Command-Line             | Environment Variable         | Description                                      |
 | ------------------------ | ---------------------------- | ------------------------------------------------ |
 | `--upload-slots`         | `SLSKD_UPLOAD_SLOTS`         | The limit for the total number of upload slots   |
@@ -389,6 +402,9 @@ transfers:
     speed_limit: 1000 # kibibytes
   download:
     slots: 500
+    slots_per_user: 0
+    max_queued_bytes_per_user: 0
+    remote_queue_slots: 0
     speed_limit: 1000
     destination:
       subdirectory: '${SOURCE_DIRECTORY}'

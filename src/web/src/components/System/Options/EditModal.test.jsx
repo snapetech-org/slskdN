@@ -31,8 +31,23 @@ describe('EditModal', () => {
     vi.clearAllMocks();
     getYaml.mockResolvedValue('remote_configuration: true\n');
     getYamlLocation.mockResolvedValue('/etc/slskd/slskd.yml');
-    validateYaml.mockResolvedValue(null);
+    validateYaml.mockResolvedValue('');
     updateYaml.mockResolvedValue({});
+  });
+
+  it('saves changed YAML when validation returns an empty HTTP 200 body', async () => {
+    const onClose = vi.fn();
+    const yaml = 'soulseek:\n  username: example\n  password: example\n';
+    render(<EditModal onClose={onClose} open theme="dark" />);
+
+    fireEvent.change(await screen.findByLabelText('Options YAML'), {
+      target: { value: yaml },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(updateYaml).toHaveBeenCalledExactlyOnceWith({ yaml });
+    expect(screen.queryByText('The request failed. Try again.')).not.toBeInTheDocument();
   });
 
   it('does not save when the current validation response reports an error', async () => {

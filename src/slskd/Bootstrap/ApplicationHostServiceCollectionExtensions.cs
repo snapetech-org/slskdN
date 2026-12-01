@@ -156,7 +156,8 @@ public static class ApplicationHostServiceCollectionExtensions
                 connectionWatchdog, transferService, browseTracker, roomService,
                 userService, messagingService, shareService, searchService,
                 notificationService, relayService, applicationHub, logHub, transfersHub,
-                eventBus, eventService, sp, scopeFactory, nowPlayingService, trafficAccountingService);
+                eventBus, eventService, sp, scopeFactory, nowPlayingService, trafficAccountingService,
+                sp.GetRequiredService<slskd.Search.SoulseekSearchExclusions>());
             Log.Debug("[DI] Application singleton constructed successfully");
             return app;
         });

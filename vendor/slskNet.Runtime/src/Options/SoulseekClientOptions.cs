@@ -114,6 +114,10 @@ namespace Soulseek
         ///     <paramref name="listenPort"/>. This is useful when a transparent NAT or VPN forward
         ///     maps a public port to a different local listener port.
         /// </param>
+        /// <param name="maximumConcurrentDownloadsPerUser">The per-peer outstanding download request limit, or zero for unlimited.</param>
+        /// <param name="maximumQueuedDownloadBytesPerUser">The per-peer outstanding download bytes budget, or zero for unlimited.</param>
+        /// <param name="additionalRemoteDownloadQueueSlots">Extra outstanding requests allowed when remote queues release active slots.</param>
+        /// <param name="downloadRequestTimeout">The download request acknowledgement timeout in milliseconds, or -1 for no overall deadline.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the value supplied for <paramref name="listenPort"/> is not between 1024 and 65535.
         /// </exception>
@@ -155,7 +159,11 @@ namespace Soulseek
             Func<string, IPEndPoint, string, Task> enqueueDownload = null,
             Func<string, IPEndPoint, string, Task<int?>> placeInQueueResolver = null,
             bool raiseEventsAsynchronously = false,
-            int? advertisedListenPort = null)
+            int? advertisedListenPort = null,
+            int maximumConcurrentDownloadsPerUser = 0,
+            long maximumQueuedDownloadBytesPerUser = 0,
+            int additionalRemoteDownloadQueueSlots = 0,
+            int downloadRequestTimeout = -1)
         {
             EnableListener = enableListener;
             this.listenIPAddress = (listenIPAddress ?? IPAddress.Any).Snapshot();
@@ -218,6 +226,30 @@ namespace Soulseek
                 throw new ArgumentOutOfRangeException(nameof(maximumConcurrentDownloads), "Must be greater than or equal to one");
             }
 
+            if (maximumConcurrentDownloadsPerUser < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maximumConcurrentDownloadsPerUser));
+            }
+
+            if (maximumQueuedDownloadBytesPerUser < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maximumQueuedDownloadBytesPerUser));
+            }
+
+            if (additionalRemoteDownloadQueueSlots < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(additionalRemoteDownloadQueueSlots));
+            }
+
+            if (downloadRequestTimeout < -1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(downloadRequestTimeout));
+            }
+
+            MaximumConcurrentDownloadsPerUser = maximumConcurrentDownloadsPerUser;
+            MaximumQueuedDownloadBytesPerUser = maximumQueuedDownloadBytesPerUser;
+            AdditionalRemoteDownloadQueueSlots = additionalRemoteDownloadQueueSlots;
+            DownloadRequestTimeout = downloadRequestTimeout;
             MaximumDownloadSpeed = maximumDownloadSpeed;
 
             if (MaximumDownloadSpeed < 1)
@@ -365,6 +397,26 @@ namespace Soulseek
         ///     Gets the number of allowed concurrent downloads. (Default = int.MaxValue).
         /// </summary>
         public int MaximumConcurrentDownloads { get; }
+
+        /// <summary>
+        ///     Gets the outstanding download request limit per peer, or zero for unlimited.
+        /// </summary>
+        public int MaximumConcurrentDownloadsPerUser { get; }
+
+        /// <summary>
+        ///     Gets the outstanding requested bytes budget per peer, or zero for unlimited.
+        /// </summary>
+        public long MaximumQueuedDownloadBytesPerUser { get; }
+
+        /// <summary>
+        ///     Gets the extra outstanding requests allowed when remotely queued transfers do not occupy active slots.
+        /// </summary>
+        public int AdditionalRemoteDownloadQueueSlots { get; }
+
+        /// <summary>
+        ///     Gets the download request acknowledgement timeout in milliseconds, or -1 for no overall deadline.
+        /// </summary>
+        public int DownloadRequestTimeout { get; }
 
         /// <summary>
         ///     Gets the number of allowed concurrent searches. (Default = 2).
@@ -620,7 +672,11 @@ namespace Soulseek
                 enqueueDownload: enqueueDownload ?? EnqueueDownload,
                 placeInQueueResolver: placeInQueueResolver ?? PlaceInQueueResolver,
                 raiseEventsAsynchronously: RaiseEventsAsynchronously,
-                advertisedListenPort: advertisedListenPort ?? AdvertisedListenPort);
+                advertisedListenPort: advertisedListenPort ?? AdvertisedListenPort,
+                maximumConcurrentDownloadsPerUser: MaximumConcurrentDownloadsPerUser,
+                maximumQueuedDownloadBytesPerUser: MaximumQueuedDownloadBytesPerUser,
+                additionalRemoteDownloadQueueSlots: AdditionalRemoteDownloadQueueSlots,
+                downloadRequestTimeout: DownloadRequestTimeout);
         }
     }
 }

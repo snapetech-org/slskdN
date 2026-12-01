@@ -134,6 +134,17 @@ namespace Soulseek
             SearchSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentSearches, maxCount: Options.MaximumConcurrentSearches);
 
             GlobalDownloadSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentDownloads, maxCount: Options.MaximumConcurrentDownloads);
+            if (Options.AdditionalRemoteDownloadQueueSlots > 0)
+            {
+                var outstandingLimit = (int)Math.Min(int.MaxValue, (long)Options.MaximumConcurrentDownloads + Options.AdditionalRemoteDownloadQueueSlots);
+                OutstandingDownloadSemaphore = new SemaphoreSlim(outstandingLimit, outstandingLimit);
+            }
+
+            if (Options.MaximumConcurrentDownloadsPerUser > 0 || Options.MaximumQueuedDownloadBytesPerUser > 0)
+            {
+                PeerDownloadSlots = new DownloadPeerSlots(Options.MaximumConcurrentDownloadsPerUser, Options.MaximumQueuedDownloadBytesPerUser);
+            }
+
             GlobalUploadSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentUploads, maxCount: Options.MaximumConcurrentUploads);
 
             UserEndPointSemaphoreCleanupTimer = new System.Timers.Timer(300000); // 5 minutes
@@ -648,6 +659,11 @@ namespace Soulseek
         private ITokenBucket DownloadTokenBucket { get; }
         private SemaphoreSlim SearchSemaphore { get; }
         private SemaphoreSlim GlobalDownloadSemaphore { get; }
+
+        private SemaphoreSlim OutstandingDownloadSemaphore { get; }
+
+        private DownloadPeerSlots PeerDownloadSlots { get; }
+
         private SemaphoreSlim GlobalRecommendationsSemaphore { get; } = new SemaphoreSlim(1, 1);
         private SemaphoreSlim GlobalUploadSemaphore { get; }
         private IIOAdapter IOAdapter { get; set; } = new IOAdapter();
@@ -3519,6 +3535,7 @@ namespace Soulseek
                     SimilarUsersSemaphore.Dispose();
                     GlobalUploadSemaphore.Dispose();
                     GlobalDownloadSemaphore.Dispose();
+                    OutstandingDownloadSemaphore?.Dispose();
 
                     ServerConnection?.Dispose();
 
@@ -4029,6 +4046,9 @@ namespace Soulseek
 
             var transferStartRequestedWaitKey = new WaitKey(MessageCode.Peer.TransferRequest, download.Username, download.Filename);
             bool globalSemaphoreAcquired = false;
+            bool outstandingSlotAcquired = false;
+            IDisposable peerSlot = null;
+            CancellationTokenSource requestTimeout = null;
 
             Stream outputStream = null;
 
@@ -4036,31 +4056,49 @@ namespace Soulseek
             {
                 UpdateState(TransferStates.Queued | TransferStates.Locally);
 
-                // acquire the global download semaphore to ensure we aren't trying to process more than the total allotted
-                // concurrent downloads globally. if we hit this limit, downloads will stack up behind it and will be processed in
-                // a first-in-first-out manner.
+                // A busy peer cannot consume global admission while waiting for its own queue.
+                if (PeerDownloadSlots != null)
+                {
+                    peerSlot = await PeerDownloadSlots.AcquireAsync(username, size, cancellationToken).ConfigureAwait(false);
+                }
+
+                if (OutstandingDownloadSemaphore != null)
+                {
+                    await OutstandingDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    outstandingSlotAcquired = true;
+                }
+
                 await GlobalDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
                 globalSemaphoreAcquired = true;
-                Diagnostic.Debug($"Global download semaphore for file {GetDiagnosticLogValue(download.Filename)} to {username} acquired");
 
-                var endpoint = await GetUserEndPointAsync(username, cancellationToken).ConfigureAwait(false);
-                var peerConnection = await PeerConnectionManager.GetOrAddMessageConnectionAsync(username, endpoint, cancellationToken).ConfigureAwait(false);
+                // Local queue time is independent of the network acknowledgement deadline.
+                if (Options.DownloadRequestTimeout != Timeout.Infinite)
+                {
+                    requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    requestTimeout.CancelAfter(Options.DownloadRequestTimeout);
+                }
+
+                var requestToken = requestTimeout?.Token ?? cancellationToken;
+                var endpoint = await GetUserEndPointAsync(username, requestToken).ConfigureAwait(false);
+                var peerConnection = await PeerConnectionManager.GetOrAddMessageConnectionAsync(username, endpoint, requestToken).ConfigureAwait(false);
                 Diagnostic.Debug($"Fetched peer connection for download of {GetDiagnosticLogValue(download.Filename)} from {username} (id: {peerConnection.Id}, state: {peerConnection.State})");
 
                 // prepare two waits; one for the transfer response to confirm that our request is acknowledged and another for
                 // the eventual transfer request sent when the peer is ready to send the file. the response message should be
                 // returned immediately, while the request will be sent only when we've reached the front of the remote queue.
                 var transferRequestAcknowledged = Waiter.Wait<TransferResponse>(
-                    new WaitKey(MessageCode.Peer.TransferResponse, download.Username, download.Token), Options.PeerConnectionOptions.InactivityTimeout, cancellationToken);
+                    new WaitKey(MessageCode.Peer.TransferResponse, download.Username, download.Token), Options.PeerConnectionOptions.InactivityTimeout, requestToken);
                 var transferStartRequested = Waiter.WaitIndefinitely<TransferRequest>(transferStartRequestedWaitKey, cancellationToken);
 
                 // request the file
-                await peerConnection.WriteAsync(new TransferRequest(TransferDirection.Download, token, remoteFilename, filenameEncoding: GetRemotePathEncoding(username, remoteFilename)), cancellationToken).ConfigureAwait(false);
+                await peerConnection.WriteAsync(new TransferRequest(TransferDirection.Download, token, remoteFilename, filenameEncoding: GetRemotePathEncoding(username, remoteFilename)), requestToken).ConfigureAwait(false);
                 Diagnostic.Debug($"Wrote transfer request for download of {GetDiagnosticLogValue(download.Filename)} from {username} (id: {peerConnection.Id}, state: {peerConnection.State})");
 
                 UpdateState(TransferStates.Requested);
 
                 var transferRequestAcknowledgement = await transferRequestAcknowledged.ConfigureAwait(false);
+                requestTimeout?.Dispose();
+                requestTimeout = null;
                 Diagnostic.Debug($"Received transfer request ACK for download of {GetDiagnosticLogValue(download.Filename)} from {username}: allowed: {transferRequestAcknowledgement.IsAllowed}, message: {transferRequestAcknowledgement.Message} (token: {token})");
 
                 if (transferRequestAcknowledgement.IsAllowed)
@@ -4116,8 +4154,13 @@ namespace Soulseek
                 }
                 else
                 {
-                    // the download is remotely queued, so put it in the local queue.
                     UpdateState(TransferStates.Queued | TransferStates.Remotely);
+
+                    if (OutstandingDownloadSemaphore != null)
+                    {
+                        GlobalDownloadSemaphore.Release();
+                        globalSemaphoreAcquired = false;
+                    }
 
                     // wait for the peer to respond that they are ready to start the transfer
                     var transferStartRequest = await transferStartRequested.ConfigureAwait(false);
@@ -4157,6 +4200,12 @@ namespace Soulseek
                     }
 
                     download.RemoteToken = transferStartRequest.Token;
+
+                    if (!globalSemaphoreAcquired)
+                    {
+                        await GlobalDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+                        globalSemaphoreAcquired = true;
+                    }
 
                     UpdateState(TransferStates.Initializing);
 
@@ -4333,6 +4382,14 @@ namespace Soulseek
 
                 throw;
             }
+            catch (OperationCanceledException ex) when (requestTimeout?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+            {
+                var timeout = new TimeoutException("Timed out waiting for the peer to acknowledge the download request", ex);
+                download.Exception = timeout;
+                UpdateState(TransferStates.Completed | TransferStates.TimedOut);
+
+                throw timeout;
+            }
             catch (OperationCanceledException ex)
             {
                 download.Connection?.Disconnect("Transfer cancelled", ex);
@@ -4460,8 +4517,22 @@ namespace Soulseek
                         }
                     }
 
+                    if (outstandingSlotAcquired)
+                    {
+                        try
+                        {
+                            OutstandingDownloadSemaphore.Release();
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                            // The client has already shut down.
+                        }
+                    }
+
                     DownloadDictionary.TryRemove(download.Token, out _);
                     UniqueKeyDictionary.TryRemove(uniqueKey, out _);
+                    peerSlot?.Dispose();
+                    requestTimeout?.Dispose();
                 }
             }
         }
