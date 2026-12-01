@@ -1,39 +1,48 @@
-name: Validate relay privilege separation
+name: Validate repository security remediation
 on:
   push:
     branches: [codex/slskdn-dependency-validation-b2f3ca3]
 permissions:
   contents: read
 jobs:
-  relay:
+  backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Validate the packaged relay image and read-only status API
-        working-directory: src/slskdN.VpnAgent
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.100'
+      - run: python3 -m unittest discover -s scripts -p test_release_notes.py
+      - name: Run focused logging and QUIC tests
+        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --filter 'FullyQualifiedName~LoggingSanitizer|FullyQualifiedName~DhtRendezvous'
+      - name: Run all backend unit tests
+        run: dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release --no-build --no-restore
+  container-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check fresh volumes and explicit runtime identities
         run: |
           set -euo pipefail
-          docker build -f Dockerfile.relay -t slskdn-relay-check .
-          test "$(docker image inspect slskdn-relay-check --format '{{.Config.User}}')" = 11000:11000
-          sudo install -d -m 0700 /etc/slskdN-relay
-          sudo touch /etc/slskdN-relay/relay.env
-          sudo docker compose -f compose.relay.yml config --quiet
-          docker volume create --driver local --opt type=tmpfs --opt device=tmpfs --opt o=uid=0,gid=11000,mode=2750,size=1m,nosuid,nodev,noexec relay-status-test
-          docker run --rm -v relay-status-test:/status alpine:3.24 true &
-          docker run -d --name relay-status-fixture -v relay-status-test:/status alpine:3.24 sleep 120
-          wait
-          test_key="$(openssl rand -hex 32)"
-          generate_status() {
-            TEST_LOCAL_KEY="$test_key" STATUS_AGE="$1" python3 -c 'import os,hashlib,base64,json,datetime; now=datetime.datetime.now(datetime.UTC); key=base64.b64encode(hashlib.sha256(os.environ["TEST_LOCAL_KEY"].encode()).digest()).decode(); print(json.dumps(dict(sampledAt=(now-datetime.timedelta(seconds=int(os.environ["STATUS_AGE"]))).isoformat(),apiHost="127.0.0.1",publicIp="192.0.2.42",publicPort=50300,activeConnections=7,transport=dict(connected=True,rxBytes=22,txBytes=33,path="wireguard"),apiKeyDigests=[key])))' |
-              docker exec -i relay-status-fixture sh -ec 'umask 027; cat >/status/relay-status.json.next; mv /status/relay-status.json.next /status/relay-status.json'
-          }
-          generate_status 0
-          docker run -d --name relay-api-check --network host --cap-drop ALL --security-opt no-new-privileges:true --read-only -e SLSKDN_VPN_STATE_DIR=/status -e SLSKDN_RELAY_API_PORT=18718 -v relay-status-test:/status:ro slskdn-relay-check
-          curl --retry 5 --retry-connrefused --retry-delay 1 --fail --silent -H "X-API-Key: $test_key" http://127.0.0.1:18718/v1/slskdn/relay | jq -e '.connected and .activeConnections == 7 and .rxBytes == 22'
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-API-Key: invalid' http://127.0.0.1:18718/v1/slskdn/relay)" = 401
-          docker exec relay-api-check sh -ec 'test "$(id -u)" = 11000; test ! -w /status; test ! -e /etc/slskdN-relay/api-keys; grep -Eq "^CapEff:[[:space:]]+0+$" /proc/self/status'
-          generate_status 60
-          test "$(curl -s -o /dev/null -w '%{http_code}' -H "X-API-Key: $test_key" http://127.0.0.1:18718/v1/slskdn/relay)" = 503
+          {
+            printf 'FROM debian:bookworm-slim\nRUN apt-get update && apt-get install -y --no-install-recommends gosu tini\n'
+            sed -n '/^RUN groupadd --system slskdn/,/^$/p' Dockerfile
+            sed -n '/^COPY packaging\/docker\/slskdn-container-start /p' Dockerfile
+            printf 'RUN chmod 0755 /usr/local/bin/slskdn-container-start\n'
+            sed -n '/^USER slskdn$/p; /^ENTRYPOINT /p' Dockerfile
+          } > /tmp/launcher.Dockerfile
+          docker build -f /tmp/launcher.Dockerfile -t slskdn-test .
+          docker volume create slskdn-security-app
+          docker volume create slskdn-security-downloads
+          mkdir -p /tmp/slskdn-security-bind
+          sudo chown 1000:1000 /tmp/slskdn-security-bind
+          docker run --rm -v slskdn-security-app:/app -v slskdn-security-downloads:/downloads slskdn-test sh -ec 'test "$(id -u)" -ne 0; test -w /app; test -w /downloads; touch /app/state /downloads/file'
+          docker run --rm --user 1000:1000 -v /tmp/slskdn-security-bind:/app slskdn-test sh -ec 'test "$(id -u)" = 1000; test -w /app'
+          docker run --rm --user 0:0 -e PUID=1000 -e PGID=1000 -v /tmp/slskdn-security-bind:/app slskdn-test sh -ec 'test "$(id -u)" = 1000; test "$(id -g)" = 1000'
+          if docker run --rm --user 0:0 -e PUID=0 -v /tmp/slskdn-security-bind:/app slskdn-test true; then exit 1; fi

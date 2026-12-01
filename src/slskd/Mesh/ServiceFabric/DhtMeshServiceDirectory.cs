@@ -3,10 +3,10 @@
 // </copyright>
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using slskd.Common.Security;
 using slskd.Mesh;
 using slskd.Mesh.Dht;
 using slskd.Mesh.Transport;
+using LoggingSanitizer = slskd.Common.Security.LoggingSanitizer;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
