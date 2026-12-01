@@ -221,7 +221,9 @@ fi
 expect_literal packaging/cloudron/Dockerfile 'SLSKD_APP_DIR=/app/data'
 expect_literal packaging/cloudron/Dockerfile 'SLSKD_DOWNLOADS_DIR=/app/data/downloads'
 expect_literal packaging/cloudron/Dockerfile 'SLSKD_SHARED_DIR=/app/data/music'
-expect_literal packaging/cloudron/Dockerfile 'mkdir -p \"$SLSKD_DOWNLOADS_DIR\" \"$SLSKD_SHARED_DIR\"'
+expect_literal packaging/cloudron/Dockerfile 'ENTRYPOINT ["/usr/local/bin/slskdn-cloudron-start"]'
+expect_literal packaging/cloudron/start.sh 'exec gosu slskdn /usr/bin/tini'
+expect_literal packaging/cloudron/start.sh 'mkdir -p "$SLSKD_DOWNLOADS_DIR" "$SLSKD_SHARED_DIR"'
 
 reject_literal docs/build.md 'git tag build-main-'
 reject_literal docs/dev/release-checklist.md 'git tag build-main-'
@@ -584,6 +586,11 @@ bash packaging/scripts/validate-release-copy.sh
 
 STABLE_FORMULA_VERSION=$(extract_release_from_formula Formula/slskdn.rb)
 fail_if_empty "$STABLE_FORMULA_VERSION" "Stable Formula version"
+STABLE_FORMULA_URL=$(sed -n 's#^[[:space:]]*url "\([^"]*\)".*#\1#p' Formula/slskdn.rb | head -n 1)
+STABLE_FORMULA_TAG=$(extract_release_from_url "$STABLE_FORMULA_URL")
+if [[ "${STABLE_FORMULA_TAG#v}" != "$STABLE_FORMULA_VERSION" ]]; then
+  fail "Stable Formula release tag ${STABLE_FORMULA_TAG} does not match version ${STABLE_FORMULA_VERSION}"
+fi
 
 STABLE_FORMULA_LINUX_SHA=$(extract_stable_linux_sha Formula/slskdn.rb)
 fail_if_empty "$STABLE_FORMULA_LINUX_SHA" "Stable Formula Linux SHA"
@@ -597,7 +604,7 @@ fi
 HOME_URL_VERSIONS_COUNT=0
 while IFS= read -r homebrew_release; do
   ((HOME_URL_VERSIONS_COUNT += 1))
-  if [[ "$homebrew_release" != "$STABLE_FORMULA_VERSION" ]]; then
+  if [[ "$homebrew_release" != "$STABLE_FORMULA_TAG" ]]; then
     fail "Homebrew formula URL release (${homebrew_release}) does not match version ${HOMEBREW_VERSION}"
   fi
 done < <(sed -n "s#.*releases/download/\([^/]*\)/.*#\1#p" packaging/homebrew/Formula/slskdn.rb | grep -v '^$')
@@ -611,7 +618,7 @@ if [[ -z "$FLATPAK_URL" ]]; then
   fail "Could not extract Flatpak release URL"
 fi
 FLATPAK_RELEASE=$(extract_release_from_url "$FLATPAK_URL")
-if [[ "$FLATPAK_RELEASE" != "$STABLE_FORMULA_VERSION" ]]; then
+if [[ "$FLATPAK_RELEASE" != "$STABLE_FORMULA_TAG" ]]; then
   fail "Flatpak release ${FLATPAK_RELEASE} does not match stable Formula version ${STABLE_FORMULA_VERSION}"
 fi
 if ! grep -q "sha256: ${STABLE_FORMULA_LINUX_SHA}" packaging/flatpak/io.github.slskd.slskdn.yml; then
@@ -639,7 +646,7 @@ fi
 SNAP_SOURCE=$(sed -n 's#^[[:space:]]*source: \(.*\)#\1#p' packaging/snap/snapcraft.yaml | head -n 1)
 fail_if_empty "$SNAP_SOURCE" "Snap source"
 SNAP_RELEASE=$(extract_release_from_url "$SNAP_SOURCE")
-if [[ "$SNAP_RELEASE" != "$STABLE_FORMULA_VERSION" ]]; then
+if [[ "$SNAP_RELEASE" != "$STABLE_FORMULA_TAG" ]]; then
   fail "Snap source release ${SNAP_RELEASE} does not match stable Formula version ${STABLE_FORMULA_VERSION}"
 fi
 expect_literal packaging/snap/snapcraft.yaml "source-checksum: sha256/${STABLE_FORMULA_LINUX_SHA}"
@@ -717,16 +724,15 @@ if [[ -z "$CHOC_URL" ]]; then
   fail "Could not extract Chocolatey URL"
 fi
 CHOC_RELEASE=$(extract_release_from_url "$CHOC_URL")
-if [[ "$CHOC_RELEASE" != "$STABLE_FORMULA_VERSION" ]]; then
+if [[ "$CHOC_RELEASE" != "$STABLE_FORMULA_TAG" ]]; then
   fail "Chocolatey installer URL release ${CHOC_RELEASE} does not match stable Formula version ${STABLE_FORMULA_VERSION}"
 fi
 
-if [[ "$CHOC_URL" != "https://github.com/snapetech/slskdn/releases/download/${CHOC_VERSION}/slskdn-main-win-x64.zip" ]]; then
+if [[ "$CHOC_URL" != "https://github.com/snapetech/slskdn/releases/download/${STABLE_FORMULA_TAG}/slskdn-main-win-x64.zip" ]]; then
   fail "Chocolatey installer URL must match version ${CHOC_VERSION}"
 fi
 
 expect_literal packaging/chocolatey/slskdn.nuspec "<version>${CHOC_VERSION}</version>"
-expect_literal packaging/chocolatey/tools/chocolateyinstall.ps1 "releases/download/${CHOC_VERSION}/slskdn-main-win-x64.zip"
 
 CHOC_CHECKSUM=$(sed -n 's#^\$checksum\s*=\s*\"\([^\"]*\)\"#\1#p' packaging/chocolatey/tools/chocolateyinstall.ps1 | head -n 1)
 if [[ -z "${CHOC_CHECKSUM}" ]]; then

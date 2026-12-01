@@ -16,6 +16,8 @@ namespace slskd.Tests.Unit.Common.Security
         [Theory]
         [InlineData("\r", @"\r")]
         [InlineData("\n", @"\n")]
+        [InlineData("\0", @"\u0000")]
+        [InlineData("\b", @"\u0008")]
         [InlineData("\u000b", @"\v")]
         [InlineData("\u000c", @"\f")]
         [InlineData("\u0085", @"\u0085")]
@@ -23,6 +25,7 @@ namespace slskd.Tests.Unit.Common.Security
         [InlineData("\u2029", @"\u2029")]
         [InlineData("\u001b", @"\u001b")]
         [InlineData("\u009b", @"\u009b")]
+        [InlineData("\u202e", @"\u202e")]
         public void EscapesLogLineAndTerminalControlCharacters(string control, string escaped)
         {
             var input = $"first{control}second";

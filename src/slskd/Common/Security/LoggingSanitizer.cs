@@ -5,6 +5,7 @@ namespace slskd.Common.Security
 {
     using System;
     using System.Net;
+    using System.Text.RegularExpressions;
     /// <summary>
     ///     Provides log-forging protection for operator-facing values without changing the original values.
     /// </summary>
@@ -15,6 +16,10 @@ namespace slskd.Common.Security
     /// </remarks>
     public static class LoggingSanitizer
     {
+        private static readonly Regex LogControlCharacters = new(
+            @"[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
         /// <summary>
         ///     Formats a file path for logging without hiding operator-visible path context.
         /// </summary>
@@ -188,18 +193,15 @@ namespace slskd.Common.Security
 
         private static string EscapeForLog(string value)
         {
-            return value
+            var escaped = value
                 .Replace("\\", "\\\\")
                 .Replace("\r", "\\r")
                 .Replace("\n", "\\n")
                 .Replace("\t", "\\t")
                 .Replace("\u000b", "\\v")
-                .Replace("\u000c", "\\f")
-                .Replace("\u0085", "\\u0085")
-                .Replace("\u2028", "\\u2028")
-                .Replace("\u2029", "\\u2029")
-                .Replace("\u001b", "\\u001b")
-                .Replace("\u009b", "\\u009b");
+                .Replace("\u000c", "\\f");
+
+            return LogControlCharacters.Replace(escaped, match => $"\\u{(int)match.Value[0]:x4}");
         }
 
         /// <summary>
