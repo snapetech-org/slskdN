@@ -22,6 +22,9 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+
+## [2026113020-slskdn.355] — 2026-11-30
+
 - Test unattended Chocolatey installs and uninstalls on Windows before every package upload.
 
 - Fix Chocolatey downloads for releases with a leading v in the tag and support resubmitting a corrected package at the same version.
