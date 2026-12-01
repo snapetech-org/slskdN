@@ -34,6 +34,13 @@ require_app_dir_access() {
   fi
 }
 
+require_non_root_uid() {
+  if [[ "$1" =~ ^0+$ ]]; then
+    echo "slskdN error: the application cannot run as UID 0. Set PUID to a non-root user ID." >&2
+    exit 1
+  fi
+}
+
 if [ "$(id -u)" -ne 0 ]; then
   if [ -n "${PUID:-}" ] || [ -n "${PGID:-}" ]; then
     echo "slskdN error: do not combine Docker --user/user: with PUID or PGID." >&2
@@ -49,9 +56,12 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 if [ -z "${PUID:-}" ] && [ -z "${PGID:-}" ]; then
+  default_uid="$(id -u slskdn)"
+  require_non_root_uid "$default_uid"
+  default_owner="$default_uid:$(id -g slskdn)"
   mkdir -p "$app_dir"
-  if [ "$(stat -c '%u:%g' "$app_dir")" != "$(id -u slskdn):$(id -g slskdn)" ]; then
-    chown "$(id -u slskdn):$(id -g slskdn)" "$app_dir"
+  if [ "$(stat -c '%u:%g' "$app_dir")" != "$default_owner" ]; then
+    chown "$default_owner" "$app_dir"
   fi
   gosu slskdn test -r "$app_dir" && gosu slskdn test -w "$app_dir" || {
     echo "slskdN error: $app_dir must be readable and writable by slskdn." >&2
@@ -80,6 +90,7 @@ esac
 
 target_uid="${PUID:-1000}"
 target_gid="${PGID:-1000}"
+require_non_root_uid "$target_uid"
 
 if [ "$(getent group slskdn | cut -d: -f3)" != "$target_gid" ]; then
   groupmod --gid "$target_gid" --non-unique slskdn
@@ -96,7 +107,11 @@ if [ "$(stat -c '%u:%g' "$app_dir")" != "$target_uid:$target_gid" ]; then
 fi
 
 apply_strict_app_dir_permissions
-require_app_dir_access
+if ! gosu "$target_uid:$target_gid" test -r "$app_dir" || ! gosu "$target_uid:$target_gid" test -w "$app_dir"; then
+  echo "slskdN error: $app_dir must be readable and writable by $target_uid:$target_gid." >&2
+  echo "slskdN hint: fix the host directory ownership, group permissions, or ACL." >&2
+  exit 1
+fi
 warn_permissive_app_dir
 warn_ephemeral_app_dir
 exec gosu "$target_uid:$target_gid" "$@"

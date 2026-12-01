@@ -62,6 +62,8 @@ them.
 
 ### Recommended: `PUID` and `PGID`
 
+Use a non-root UID for `PUID`. The launcher rejects UID 0 before preparing the application directory.
+
 Set `PUID` and `PGID` to the host UID and GID that should own files created in
 the mounted directories:
 

@@ -213,8 +213,9 @@ This configuration, however, doesn't include any shared directories.
 
 First, you need to map each share to the container as a volume. Then each
 local directory within the container needs to be added to the configuration.
-The image starts as root only long enough to prepare the application directory
-and then drops to the built-in `slskdn` user. For bind-mount ownership and the
+The image starts as root only long enough to prepare the application directory,
+then runs both Tini and the daemon as the built-in `slskdn` user or the
+configured non-root identity. For bind-mount ownership and the
 mutually exclusive `PUID`/`PGID` and `user:` modes, see
 [Docker Download Permissions](docker-download-permissions.md).
 
