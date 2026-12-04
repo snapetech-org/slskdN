@@ -1,6 +1,6 @@
 name: Build on Tag
 
-# ng-runner-policy: public-hosted-v1
+# ng-runner-policy: public-and-private-v1
 
 # Dispatch from main with an existing v*, build-main-*, or build-dev-* source tag.
 
@@ -16,14 +16,18 @@ on:
         options: [release]
         required: true
       runner_pool:
-        description: GitHub-hosted public runner pool
+        description: Public release or private Apple silicon artifact recovery
         type: choice
-        options: [public]
+        options: [public, private]
         default: public
         required: true
       release_tag:
         description: Existing v*, build-main-*, or build-dev-* source tag on the default branch
         required: true
+        type: string
+      recovery_run:
+        description: Public build-on-tag run containing web-content for private Apple silicon recovery
+        required: false
         type: string
       retry_chocolatey:
         description: Retry the stable Chocolatey publisher
@@ -67,6 +71,127 @@ env:
 
 permissions: {}
 jobs:
+  recover-apple-arm64:
+    name: Recover Apple silicon archive
+    if: >-
+      github.repository == 'snapetech-org/slskdN' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'snapetech' &&
+      inputs.action == 'release' &&
+      inputs.runner_pool == 'private' &&
+      inputs.recovery_run != ''
+    runs-on: ${{ fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-main-run-{0}","gha-{0}-recover-apple-arm64"]}}', github.run_id)) }}
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_CLI_HOME: ${{ runner.temp }}/dotnet-home
+      NUGET_PACKAGES: ${{ runner.temp }}/nuget-packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify recovery source and web artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN: ${{ inputs.recovery_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(([0-9]{10})|([0-9]+\.[0-9]+\.[0-9]+))-slskdn\.[0-9]+$ ]]
+          [[ "$RECOVERY_RUN" =~ ^[1-9][0-9]*$ ]]
+          tag_sha=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
+          test "$tag_sha" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$tag_sha" origin/main
+          export TAG_SHA="$tag_sha"
+
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$RECOVERY_RUN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api" > "$RUNNER_TEMP/recovery-run.json"
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts?name=web-content" > "$RUNNER_TEMP/recovery-artifacts.json"
+          read -r artifact_id digest < <(python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          run = json.loads((temp / "recovery-run.json").read_text())
+          artifacts = json.loads((temp / "recovery-artifacts.json").read_text())["artifacts"]
+          title = "action:release:pool:public:tag:" + os.environ["RELEASE_TAG"]
+          if (
+              run["head_sha"] != os.environ["TAG_SHA"]
+              or run["head_branch"] != "main"
+              or run["event"] != "workflow_dispatch"
+              or run["path"] != ".github/workflows/build-on-tag.yml"
+              or run["display_title"] != title
+              or run["status"] != "completed"
+          ):
+              raise SystemExit("Recovery requires a completed public packaging run for this exact tag")
+          active = [item for item in artifacts if item["name"] == "web-content" and not item["expired"]]
+          if len(active) != 1:
+              raise SystemExit("Recovery requires one unexpired web-content artifact")
+          artifact, = active
+          digest = artifact.get("digest", "")
+          if not isinstance(artifact.get("id"), int) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              raise SystemExit("Invalid web artifact identity or digest")
+          print(artifact["id"], digest.removeprefix("sha256:"))
+          PY
+          )
+          archive="$RUNNER_TEMP/recovery-web.zip"
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "$archive"
+          printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 -c
+          unzip -q "$archive" -d src/slskd/wwwroot
+          test -s src/slskd/wwwroot/index.html
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7453dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build and verify native Apple silicon package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          version=${RELEASE_TAG#v}
+          dotnet_version="$version"
+          if [[ "$version" =~ ^([0-9]{10})-slskdn\.([0-9]+)$ ]]; then
+            dotnet_version="0.0.0-slskdn.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          fi
+          archive_dir="$PWD/publish-osx-arm64"
+          properties=(
+            -p:Version="$dotnet_version"
+            -p:InformationalVersion="$version"
+            -p:PackageVersion="$dotnet_version"
+          )
+          dotnet publish src/slskd/slskd.csproj -c Release -r osx-arm64 --self-contained true \
+            -o "$archive_dir" "${properties[@]}" -p:AllowMissingPrunePackageData=true
+          dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj -c Release -r osx-arm64 --self-contained true \
+            -o "$archive_dir/vpn-agent" "${properties[@]}" -p:PublishSingleFile=true
+          for document in README GETTING_STARTED manual-linux-wireguard external-tunnel windows-macos api-contract; do
+            cp "src/slskdN.VpnAgent/$document.md" "$archive_dir/vpn-agent/"
+          done
+          cp docs/self-hosted-relay-tester-guide.md "$archive_dir/vpn-agent/"
+          file -b "$archive_dir/slskd" | grep -F arm64
+          file -b "$archive_dir/vpn-agent/slskdN-vpn-agent" | grep -F arm64
+          "$archive_dir/slskd" --version | grep -F "$version"
+          (cd "$archive_dir" && zip -q -r ../slskdn-main-osx-arm64.zip .)
+          unzip -tq slskdn-main-osx-arm64.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: slskdn-main-osx-arm64
+          path: slskdn-main-osx-arm64.zip
+          retention-days: 30
+
   parse:
     name: Parse Tag
     if: >-

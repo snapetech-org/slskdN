@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+- Recover the Apple silicon release archive on the private MacBook runner when hosted capacity is unavailable, reusing the verified web build.
+
 ## [2026120417-slskdn.356] — 2026-12-04
 
 - Update `cross-spawn`, `minimatch`, and `ws` to resolve five dependency security advisories.

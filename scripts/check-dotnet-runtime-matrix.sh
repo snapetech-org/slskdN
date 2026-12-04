@@ -109,7 +109,7 @@ approved_tag_runner_labels = {
     "windows-latest",
 }
 tag_public_enabled = (
-    "options: [public]" in tag_text
+    "options: [public, private]" in tag_text
     and "inputs.runner_pool == 'public'" in tag_text
     and "github.ref == 'refs/heads/main'" in tag_text
     and tag_dispatch_only
@@ -120,6 +120,23 @@ if not ci_public_enabled:
     sys.exit(1)
 if not tag_public_enabled:
     print("build-on-tag.yml must restrict public runners to guarded main releases and the native runtime matrix", file=sys.stderr)
+    sys.exit(1)
+
+apple_recovery = re.search(r"(?ms)^  recover-apple-arm64:\n(.*?)(?=^  [\w-]+:\n|\Z)", tag_text)
+apple_selector = (
+    """${{ fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-main-run-{0}","gha-{0}-recover-apple-arm64"]}}', github.run_id)) }}"""
+)
+apple_guards = (
+    "github.repository == 'snapetech-org/slskdN'",
+    "github.event_name == 'workflow_dispatch'",
+    "github.ref == 'refs/heads/main'",
+    "github.actor == 'snapetech'",
+    "inputs.action == 'release'",
+    "inputs.runner_pool == 'private'",
+    "inputs.recovery_run != ''",
+)
+if not apple_recovery or not all(guard in apple_recovery.group(1) for guard in apple_guards):
+    print("Apple recovery requires a trusted main dispatch with a source run", file=sys.stderr)
     sys.exit(1)
 
 allowed_groups = {
@@ -147,6 +164,10 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
         block = "\n".join(block_lines)
         value = match.group("value").strip()
         if workflow.name == "build-on-tag.yml":
+            if value == apple_selector:
+                job = next(line for line in reversed(lines[:index]) if re.fullmatch(r"  [\w-]+:", line))
+                if job == "  recover-apple-arm64:":
+                    continue
             if "self-hosted" in block or '"group"' in block:
                 errors.append(f"{workflow.name}:{index + 1} must use GitHub-hosted public runners")
             elif value == "${{ matrix.public_runner }}" or value in approved_tag_runner_labels:
