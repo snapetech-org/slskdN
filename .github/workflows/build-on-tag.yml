@@ -88,9 +88,6 @@ jobs:
       contents: read
     env:
       RELEASE_TAG: ${{ inputs.release_tag }}
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-      DOTNET_CLI_HOME: ${{ runner.temp }}/dotnet-home
-      NUGET_PACKAGES: ${{ runner.temp }}/nuget-packages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,6 +148,15 @@ jobs:
           printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 -c
           unzip -q "$archive" -d src/slskd/wwwroot
           test -s src/slskd/wwwroot/index.html
+
+      - name: Use job-local SDK and package caches
+        shell: bash
+        run: |
+          {
+            printf 'DOTNET_INSTALL_DIR=%s/dotnet\n' "$RUNNER_TEMP"
+            printf 'DOTNET_CLI_HOME=%s/dotnet-home\n' "$RUNNER_TEMP"
+            printf 'NUGET_PACKAGES=%s/nuget-packages\n' "$RUNNER_TEMP"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7453dbd95d5b67886e73 # v6.1.0
         with:
