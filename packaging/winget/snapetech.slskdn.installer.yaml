@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: snapetech.slskdn
-PackageVersion: "2026113020.355"
+PackageVersion: "2026120417.356"
 InstallerType: zip
-ReleaseDate: 2026-12-01
+ReleaseDate: 2026-12-04
 NestedInstallerType: portable
 NestedInstallerFiles:
 - RelativeFilePath: slskd.exe
@@ -12,7 +12,7 @@ Commands:
 - slskdn
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/snapetech/slskdn/releases/download/v2026113020-slskdn.355/slskdn-main-win-x64.zip
-  InstallerSha256: 7839bc6cf9106ece5de13fe29d44315f47c2e1cc6eec3f6957fa0f0ac88cdb94
+  InstallerUrl: https://github.com/snapetech/slskdn/releases/download/v2026120417-slskdn.356/slskdn-main-win-x64.zip
+  InstallerSha256: 80d8f5251f7fe40dcd30a67712ed5277c8dd9d779bbd8a095c6b6c0e92bffad9
 ManifestType: installer
 ManifestVersion: 1.6.0
