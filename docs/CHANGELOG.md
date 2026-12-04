@@ -22,8 +22,6 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Build Apple silicon release packages on GitHub's macOS 26 hosted image.
-
 ## [2026120417-slskdn.356] — 2026-12-04
 
 - Update `cross-spawn`, `minimatch`, and `ws` to resolve five dependency security advisories.
