@@ -5,6 +5,9 @@ packages:
 # Delay newly published packages while registries and scanners surface
 # compromised releases, and reject releases with weaker publisher trust.
 minimumReleaseAge: 10080
+# Install the first patched version for GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh.
+minimumReleaseAgeExclude:
+  - 'cross-spawn@7.1.0'
 trustPolicy: no-downgrade
 # These exact legacy transitive versions predate npm provenance and are still
 # required by consumers that declare semver 6 and Node 20 types. Their npm
@@ -46,4 +49,6 @@ overrides:
   'source-map-js@<1.2.2': '1.2.2'
   'follow-redirects': '1.16.2'
   'zod@>=4.0.0 <4.6.6': '4.6.6'
-  'minimatch@>=7.0.0 <11.0.1': '11.0.1'
+  'minimatch@>=7.0.0 <11.0.9': '11.0.9'
+  'cross-spawn@>=7.0.0 <7.1.0': '7.1.0'
+  'ws@^7.0.0': '7.5.14'

@@ -258,8 +258,10 @@ public class TorIntegrationTests
         Assert.Equal("TorTransportPayload", payload);
     }
 
-    [Fact]
-    public async Task TorSocksDialer_DialAsync_ConsumesVariableLengthConnectResponse()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TorSocksDialer_DialAsync_ConsumesVariableLengthConnectResponse(bool enableStreamIsolation)
     {
         // Arrange
         var bindAddress = Encoding.ASCII.GetBytes(new string((char)'x', 24));
@@ -277,6 +279,7 @@ public class TorIntegrationTests
         {
             ConnectResponse = connectResponse,
             PostConnectPayload = "TorDialerPayload",
+            RequireAuth = enableStreamIsolation,
         };
         await mockServer.StartAsync();
 
@@ -285,6 +288,7 @@ public class TorIntegrationTests
             Enabled = true,
             SocksHost = "127.0.0.1",
             SocksPort = mockServer.Port,
+            EnableStreamIsolation = enableStreamIsolation,
         };
         var dialer = new TorSocksDialer(options, Mock.Of<ILogger<TorSocksDialer>>());
 
@@ -305,6 +309,34 @@ public class TorIntegrationTests
         // Assert - returned stream should start with payload, not leftover connect response bytes.
         var payload = Encoding.UTF8.GetString(readBuffer, 0, bytesRead);
         Assert.Equal("TorDialerPayload", payload);
+        Assert.Empty(mockServer.ServerErrors);
+    }
+
+    [Fact]
+    public async Task TorSocksDialer_DialAsync_RequiresAProxyThatSupportsStreamIsolation()
+    {
+        using var mockServer = new MockSocksServer();
+        await mockServer.StartAsync();
+
+        var options = new TorTransportOptions
+        {
+            Enabled = true,
+            SocksHost = "127.0.0.1",
+            SocksPort = mockServer.Port,
+            EnableStreamIsolation = true,
+        };
+        var dialer = new TorSocksDialer(options, Mock.Of<ILogger<TorSocksDialer>>());
+        var endpoint = new TransportEndpoint
+        {
+            TransportType = TransportType.TorOnionQuic,
+            Host = "abcdefghijklmnop.onion",
+            Port = 443,
+        };
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var error = await Assert.ThrowsAsync<Exception>(() => dialer.DialAsync(endpoint, cancellationToken: timeout.Token));
+
+        Assert.Equal("No acceptable SOCKS5 authentication method", error.Message);
         Assert.Empty(mockServer.ServerErrors);
     }
 

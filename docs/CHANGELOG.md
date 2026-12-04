@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+- Update `cross-spawn`, `minimatch`, and `ws` to resolve five dependency security advisories.
+- Require SOCKS5 username/password negotiation for Tor mesh connections that use stream isolation, and close the connection if negotiation fails.
 
 ## [2026113020-slskdn.355] — 2026-11-30
 

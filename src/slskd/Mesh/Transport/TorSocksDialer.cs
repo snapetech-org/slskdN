@@ -184,8 +184,6 @@ public class TorSocksDialer : ITransportDialer
             await tcpClient.ConnectAsync(_options.SocksHost, _options.SocksPort, cancellationToken);
 
             var stream = tcpClient.GetStream();
-            tcpClient = null; // Prevent disposal
-
             // Perform SOCKS5 handshake
             await PerformSocks5HandshakeAsync(stream, host, port, isolationKey, cancellationToken);
 
@@ -206,18 +204,11 @@ public class TorSocksDialer : ITransportDialer
             throw new Exception($"Invalid hostname for Tor connection: {host}. Only .onion addresses are allowed.");
         }
 
-        // SOCKS5 greeting - request authentication methods based on isolation key
-        byte[] greeting;
-        if (!string.IsNullOrEmpty(isolationKey))
-        {
-            // Request both no-auth and username/password methods
-            greeting = new byte[] { 0x05, 0x02, 0x00, 0x02 }; // Version 5, 2 methods: no auth (0x00), username/password (0x02)
-        }
-        else
-        {
-            // No authentication needed
-            greeting = new byte[] { 0x05, 0x01, 0x00 }; // Version 5, 1 method, no auth
-        }
+        // Tor uses SOCKS credentials to isolate streams. Require that method when isolation is requested.
+        const byte noAuthentication = 0x00;
+        const byte usernamePassword = 0x02;
+        var method = string.IsNullOrEmpty(isolationKey) ? noAuthentication : usernamePassword;
+        var greeting = new byte[] { 0x05, 0x01, method };
 
         await stream.WriteAsync(greeting, 0, greeting.Length, cancellationToken);
 
@@ -236,14 +227,14 @@ public class TorSocksDialer : ITransportDialer
             throw new Exception("No acceptable SOCKS5 authentication method");
         }
 
-        // Perform authentication if username/password was selected
-        if (selectedMethod == 0x02 && !string.IsNullOrEmpty(isolationKey))
-        {
-            await PerformUsernamePasswordAuthAsync(stream, isolationKey, cancellationToken);
-        }
-        else if (selectedMethod != 0x00)
+        if (selectedMethod != method)
         {
             throw new Exception($"Unsupported SOCKS5 authentication method: {selectedMethod:X2}");
+        }
+
+        if (!string.IsNullOrEmpty(isolationKey))
+        {
+            await PerformUsernamePasswordAuthAsync(stream, isolationKey, cancellationToken);
         }
 
         // SOCKS5 connect request
@@ -367,7 +358,7 @@ public class TorSocksDialer : ITransportDialer
             throw new Exception("SOCKS5 username/password authentication failed");
         }
 
-        _logger.LogDebug("SOCKS5 authentication successful for isolation key {IsolationKey}", isolationKey);
+        _logger.LogDebug("SOCKS5 stream isolation authentication succeeded");
     }
 
     private (string Username, string Password) GenerateCredentialsFromIsolationKey(string isolationKey)
