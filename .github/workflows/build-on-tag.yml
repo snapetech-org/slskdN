@@ -252,7 +252,7 @@ jobs:
           - runtime: osx-x64
             public_runner: macos-15-intel
           - runtime: osx-arm64
-            public_runner: macos-15
+            public_runner: macos-26
           - runtime: win-x64
             public_runner: windows-latest
     steps:

@@ -105,7 +105,7 @@ approved_tag_runner_labels = {
     "ubuntu-latest",
     "ubuntu-24.04-arm",
     "macos-15-intel",
-    "macos-15",
+    "macos-26",
     "windows-latest",
 }
 tag_public_enabled = (
