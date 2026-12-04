@@ -107,6 +107,23 @@ the notes again from the tagged source and validates them immediately before
 the GitHub release write. Both paths fail closed on missing titles/dates,
 missing or short highlights, and placeholder wording.
 
+### Apple silicon archive recovery
+
+If a public release run completed the other runtime archives but missed Apple
+silicon, keep the validated source tag and the successful archives. Confirm
+that the MacBook JIT worker has an available slot and that
+`build-on-tag.yml@refs/heads/main` is selected for the private Apple runner
+group. Dispatch **Build on Tag** from `main` with `action=release`,
+`runner_pool=private`, the existing stable tag, and `recovery_run` set to the
+completed public packaging run for that exact tag.
+
+The recovery job verifies the original web artifact and produces only
+`slskdn-main-osx-arm64.zip`. Combine it with the other five archives, the
+packaging files from the tag, and the generated release notes. Verify the
+Actions artifact digests, test each ZIP, and verify the complete release asset
+set and checksums before publishing. Dispatch only the downstream publishers
+that still need to run.
+
 ## Release-note contract
 
 User-facing, security, operational, and user-facing documentation changes add
