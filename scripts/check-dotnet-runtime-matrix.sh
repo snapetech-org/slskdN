@@ -124,7 +124,7 @@ if not tag_public_enabled:
 
 apple_recovery = re.search(r"(?ms)^  recover-apple-arm64:\n(.*?)(?=^  [\w-]+:\n|\Z)", tag_text)
 apple_selector = (
-    """${{ fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-main-run-{0}","gha-{0}-recover-apple-arm64"]}}', github.run_id)) }}"""
+    """${{ fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-recover-apple-arm64"]}}', github.run_id)) }}"""
 )
 apple_guards = (
     "github.repository == 'snapetech-org/slskdN'",
