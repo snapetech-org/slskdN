@@ -69,6 +69,11 @@ on:
         required: false
         default: false
         type: boolean
+      retry_homebrew:
+        description: Update the Homebrew tap for the existing release without re-running build/publishers
+        required: false
+        default: false
+        type: boolean
 
 env:
   DOTNET_VERSION: '11.0.100'
@@ -315,7 +320,7 @@ jobs:
         )
       ) &&
       (
-        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true)
+        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true && inputs.retry_homebrew != true)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -372,7 +377,7 @@ jobs:
         )
       ) &&
       (
-        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true)
+        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true && inputs.retry_homebrew != true)
       )
     runs-on: ${{ matrix.public_runner }}
     strategy:
@@ -1867,6 +1872,7 @@ jobs:
     name: Update Homebrew Tap (Main)
     needs: [parse, release-main]
     if: >-
+      always() &&
       (
         github.event_name != 'workflow_dispatch' ||
         (
@@ -1876,7 +1882,7 @@ jobs:
         )
       ) &&
       (
-        needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success')
+        needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success' || inputs.retry_homebrew == true)
       )
     runs-on: ubuntu-latest
     permissions:
