@@ -21,12 +21,6 @@ on:
         options: [public, private]
         default: public
         required: true
-      apple_pool:
-        description: Pool for the Apple silicon publish leg; hosted (public) or private JIT
-        type: choice
-        options: [hosted, private]
-        default: private
-        required: false
       release_tag:
         description: Existing v*, build-main-*, or build-dev-* source tag on the default branch
         required: true
@@ -67,6 +61,11 @@ on:
         type: boolean
       retry_nix:
         description: Retry the Nix metadata publisher
+        required: false
+        default: false
+        type: boolean
+      retry_announce:
+        description: Announce the existing release on Discord/Matrix without re-running build/publishers
         required: false
         default: false
         type: boolean
@@ -316,7 +315,7 @@ jobs:
         )
       ) &&
       (
-        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true)
+        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -373,9 +372,9 @@ jobs:
         )
       ) &&
       (
-        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true)
+        github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true)
       )
-    runs-on: ${{ matrix.runtime == 'osx-arm64' && inputs.apple_pool == 'private' && fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-publish-osx-arm64"]}}', github.run_id)) || matrix.public_runner }}
+    runs-on: ${{ matrix.public_runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -599,7 +598,7 @@ jobs:
         )
       ) &&
       (
-        needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success')
+        needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success' || inputs.retry_announce == true)
       )
     runs-on: ubuntu-latest
     permissions:
@@ -620,10 +619,16 @@ jobs:
           VERSION: ${{ needs.parse.outputs.version }}
           TRIGGER_TAG: ${{ inputs.release_tag || github.ref_name }}
           RELEASE_BODY: ${{ needs.release-main.outputs.release_body }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ -z "$DISCORD_PROJECT_WEBHOOK" ]]; then
             echo "DISCORD_RELEASE_WEBHOOK is not configured; skipping Discord announcement."
             exit 0
+          fi
+
+          if [ -z "$RELEASE_BODY" ]; then
+            echo "RELEASE_BODY is empty (release not created by this run); fetching it from the existing release."
+            RELEASE_BODY="$(gh release view "$TRIGGER_TAG" --json body --jq .body 2>/dev/null || true)"
           fi
 
           if ! (

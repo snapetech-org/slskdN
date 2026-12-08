@@ -168,12 +168,6 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
                 job = next(line for line in reversed(lines[:index]) if re.fullmatch(r"  [\w-]+:", line))
                 if job == "  recover-apple-arm64:":
                     continue
-            if "private-apple-builds" in block and "publish-osx-arm64" in block:
-                # Apple silicon publish leg routed to the private JIT Apple group,
-                # gated on apple_pool=private, with the same run-scoped labels.
-                if ('"group":"private-apple-builds"' in block and "ng-main-run-{0}" in block
-                        and "gha-{0}-publish-osx-arm64" in block and "github.run_id" in block):
-                    continue
             if "self-hosted" in block or '"group"' in block:
                 errors.append(f"{workflow.name}:{index + 1} must use GitHub-hosted public runners")
             elif value == "${{ matrix.public_runner }}" or value in approved_tag_runner_labels:

@@ -22,7 +22,7 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Build Apple silicon release packages on GitHub's macOS 26 hosted image, which remains schedulable after the macOS 15 arm64 pool stopped assigning runners; the Apple silicon publish leg can also be routed to the private JIT Apple runner (`apple_pool=private`, the default) when hosted capacity is exhausted.
+- Build Apple silicon release packages on GitHub's macOS 26 hosted image, and add a `retry_announce` build-on-tag input that re-runs only the Discord/Matrix release announcement without rebuilding or republishing packages.
 
 ## [2026120816-slskdn.357] — 2026-12-08
 
