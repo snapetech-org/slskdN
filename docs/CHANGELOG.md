@@ -22,7 +22,11 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Recover the Apple silicon release archive on the private MacBook runner when hosted capacity is unavailable, reusing the verified web build.
+## [2026120816-slskdn.357] — 2026-12-08
+
+- Recover the Apple silicon release archive on the private MacBook runner when hosted capacity is unavailable, reusing the verified web build from the public release run.
+- Security: raise transitive overrides to patched cross-spawn 7.1.1 and minimatch 11.0.10, clearing a command-injection advisory and a cache-key advisory reported against the workspace lockfile.
+- Update the web dependencies, including SignalR 11, jest-dom 8, Vite 8.4, Vitest 5.1.2, ESLint 10.16, and Node type definitions 26.6.11, and refresh the NuGet and GitHub Actions pins through Dependabot.
 
 ## [2026120417-slskdn.356] — 2026-12-04
 
