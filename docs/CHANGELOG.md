@@ -22,7 +22,7 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Build Apple silicon release packages on GitHub's macOS 26 hosted image, and add a `retry_announce` build-on-tag input that re-runs only the Discord/Matrix release announcement without rebuilding or republishing packages.
+- Build Apple silicon release packages on GitHub's macOS 26 hosted image, add a `retry_announce` build-on-tag input that re-runs only the Discord/Matrix release announcement without rebuilding or republishing packages, and evaluate the announcement with `always()` so manually recovered releases are announced too.
 
 ## [2026120816-slskdn.357] — 2026-12-08
 

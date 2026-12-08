@@ -589,6 +589,7 @@ jobs:
     name: Announce Main Release to Discord
     needs: [parse, release-main]
     if: >-
+      always() &&
       (
         github.event_name != 'workflow_dispatch' ||
         (
