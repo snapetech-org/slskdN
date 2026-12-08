@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+- Build Apple silicon release packages on GitHub's macOS 26 hosted image, which remains schedulable after the macOS 15 arm64 pool stopped assigning runners.
+
 ## [2026120816-slskdn.357] — 2026-12-08
 
 - Recover the Apple silicon release archive on the private MacBook runner when hosted capacity is unavailable, reusing the verified web build from the public release run.
