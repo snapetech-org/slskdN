@@ -1,6 +1,6 @@
 $toolsDir   = "$(Split-Path -parent $MyInvocation.MyCommand.Definition)"
-$url        = "https://github.com/snapetech/slskdn/releases/download/v2026120417-slskdn.356/slskdn-main-win-x64.zip"
-$checksum   = "80d8f5251f7fe40dcd30a67712ed5277c8dd9d779bbd8a095c6b6c0e92bffad9"
+$url        = "https://github.com/snapetech/slskdn/releases/download/v2026120816-slskdn.357/slskdn-main-win-x64.zip"
+$checksum   = "cc9fefeee5de0927f5238b10314b7a50f2fbdc4bdd7cb01f5d6ce2298cdf1a50"
 
 Install-ChocolateyZipPackage -PackageName 'slskdn' -Url $url -UnzipLocation $toolsDir -Checksum $checksum -ChecksumType 'sha256'
 

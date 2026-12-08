@@ -108,10 +108,10 @@ modules:
         install -Dm644 slskdn.metainfo.xml.in /app/share/metainfo/io.github.slskd.slskdn.metainfo.xml
         install -Dm644 slskdn.svg /app/share/icons/hicolor/scalable/apps/io.github.slskd.slskdn.svg
     sources:
-      # slskdN 2026120417-slskdn.356 Linux glibc x64 (snapetech; asset slskdn-main-linux-glibc-x64.zip)
+      # slskdN 2026120816-slskdn.357 Linux glibc x64 (snapetech; asset slskdn-main-linux-glibc-x64.zip)
       - type: archive
-        url: https://github.com/snapetech/slskdn/releases/download/v2026120417-slskdn.356/slskdn-main-linux-glibc-x64.zip
-        sha256: 7f0fda5ea74879536ecab2dd457754a85281c37bb68973a1e8a194a08f4f4fc1
+        url: https://github.com/snapetech/slskdn/releases/download/v2026120816-slskdn.357/slskdn-main-linux-glibc-x64.zip
+        sha256: 7f06dd1ba87141e59a4c429c209e15eac34f3fdbe7a26a744f10516ff482508c
 
       - type: file
         path: slskdn.desktop
