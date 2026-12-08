@@ -21,6 +21,12 @@ on:
         options: [public, private]
         default: public
         required: true
+      apple_pool:
+        description: Pool for the Apple silicon publish leg; hosted (public) or private JIT
+        type: choice
+        options: [hosted, private]
+        default: private
+        required: false
       release_tag:
         description: Existing v*, build-main-*, or build-dev-* source tag on the default branch
         required: true
@@ -369,7 +375,7 @@ jobs:
       (
         github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true)
       )
-    runs-on: ${{ matrix.public_runner }}
+    runs-on: ${{ matrix.runtime == 'osx-arm64' && inputs.apple_pool == 'private' && fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-publish-osx-arm64"]}}', github.run_id)) || matrix.public_runner }}
     strategy:
       fail-fast: false
       matrix:
