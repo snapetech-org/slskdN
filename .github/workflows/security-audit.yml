@@ -109,7 +109,7 @@ jobs:
           persist-credentials: false
 
       - name: Build the VPN relay container
-        run: docker build --tag slskdn-vpn-agent:security-audit --file Dockerfile .
+        run: docker build --tag slskdn-vpn-agent:security-audit --file Dockerfile.relay .
         working-directory: src/slskdN.VpnAgent
 
       - name: Install the latest Trivy release
