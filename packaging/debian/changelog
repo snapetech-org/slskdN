@@ -1,6 +1,6 @@
-slskdn (2026120816.slskdn.357-1) stable; urgency=medium
+slskdn (2026121014.slskdn.358-1) stable; urgency=medium
 
-  * Bump packaging metadata to stable release 2026120816-slskdn.357
+  * Bump packaging metadata to stable release 2026121014-slskdn.358
     (slskdn-main-linux-glibc-x64.zip)
 
  -- snapetech <slskdn@proton.me>  Mon, 23 Mar 2026 00:00:00 +0000
