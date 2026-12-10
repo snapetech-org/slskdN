@@ -1,0 +1,134 @@
+# ng-runner-policy: public-hosted-only-v1
+name: Security audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '57 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependencies:
+    name: Audit NuGet and npm dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.101'
+
+      - name: Set up pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.15.0'
+
+      - name: Audit all NuGet dependency graphs
+        run: python3 scripts/check-nuget-vulnerabilities.py
+
+      - name: Audit all npm dependencies
+        run: pnpm audit --audit-level high
+
+  container:
+    name: Scan the ${{ matrix.suffix }} release container
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            suffix: amd64
+          - platform: linux/arm64
+            suffix: arm64
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the release container
+        run: docker buildx build --platform "${{ matrix.platform }}" --load --tag "slskdn:security-audit-${{ matrix.suffix }}" --file Dockerfile .
+
+      - name: Install the latest Trivy release
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # pinned setup action
+        with:
+          version: latest
+          token: ${{ github.token }}
+
+      - name: Scan the release container
+        run: >-
+          trivy image --timeout 30m --severity HIGH,CRITICAL --ignore-unfixed
+          --exit-code 1 --format json --output "trivy-results-${{ matrix.suffix }}.json"
+          "slskdn:security-audit-${{ matrix.suffix }}"
+
+      - name: Retain the bounded scan report
+        if: always() && hashFiles('trivy-results-*.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-container-${{ matrix.suffix }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: trivy-results-${{ matrix.suffix }}.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  vpn-relay:
+    name: Scan the VPN relay container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the VPN relay container
+        run: docker build --tag slskdn-vpn-agent:security-audit --file Dockerfile .
+        working-directory: src/slskdN.VpnAgent
+
+      - name: Install the latest Trivy release
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # pinned setup action
+        with:
+          version: latest
+          token: ${{ github.token }}
+
+      - name: Scan the VPN relay container
+        run: >-
+          trivy image --timeout 30m --severity HIGH,CRITICAL --ignore-unfixed
+          --exit-code 1 --format json --output trivy-vpn-relay-results.json
+          slskdn-vpn-agent:security-audit
+
+      - name: Retain the bounded scan report
+        if: always() && hashFiles('trivy-vpn-relay-results.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-vpn-relay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: trivy-vpn-relay-results.json
+          if-no-files-found: warn
+          retention-days: 14

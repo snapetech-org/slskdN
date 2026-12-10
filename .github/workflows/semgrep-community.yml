@@ -1,23 +1,13 @@
-# ng-runner-policy: private-jit-only-v1
+# ng-runner-policy: public-hosted-only-v1
 name: Semgrep Community Edition
 
-run-name: ${{ format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) }}
-
 on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 8 * * 1'
   workflow_dispatch:
-
-    inputs:
-      action:
-        description: Run the private security scan
-        required: true
-        type: choice
-        options:
-          - scan
-      runner_pool:
-        description: Select the private ephemeral runner pool
-        required: true
-        type: choice
-        options: [private]
 permissions:
   contents: read
 
@@ -28,9 +18,7 @@ concurrency:
 jobs:
   semgrep:
     name: Semgrep CE (community rules)
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'private' && github.ref == 'refs/heads/main'
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-semgrep"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -52,7 +40,7 @@ jobs:
             -e SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
             -v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro \
             -v "$GITHUB_WORKSPACE:/src" -w /src semgrep/semgrep:latest \
-            semgrep scan --config p/default --metrics=off --jobs 2 \
+            semgrep scan --config p/default --metrics=off --jobs 2 --error \
               --json-output semgrep.json --sarif-output semgrep.sarif .
 
       - name: Report finding count

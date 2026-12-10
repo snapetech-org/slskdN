@@ -231,7 +231,7 @@ chocolatey_job = job_block(tag_workflow, "chocolatey-main")
 if "inputs.retry_chocolatey" not in chocolatey_job or "always()" not in chocolatey_job:
     raise SystemExit("Chocolatey recovery must run when selected and release-main is skipped")
 
-for job in ("performance-regression", "dependency-scanning", "container-scanning"):
+for job in ("performance-regression", "dependency-scanning"):
     match = re.search(rf"(?ms)^  {re.escape(job)}:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", enhancements)
     if not match:
         raise SystemExit(f"ci-enhancements.yml is missing {job}")
@@ -240,10 +240,11 @@ for job in ("performance-regression", "dependency-scanning", "container-scanning
 
 if "pnpm audit --prod --audit-level high || true" in enhancements:
     raise SystemExit("pnpm audit failures must not be suppressed")
-if not re.search(r"uses: aquasecurity/trivy-action@[0-9a-f]{40}", enhancements):
-    raise SystemExit("Trivy must be pinned to a full commit SHA")
-if not re.search(r"exit-code:\s*['\"]?1['\"]?", enhancements):
-    raise SystemExit("Trivy must fail on HIGH/CRITICAL findings")
+security_audit = texts["security-audit.yml"]
+if not re.search(r"uses: aquasecurity/setup-trivy@[0-9a-f]{40}", security_audit):
+    raise SystemExit("Trivy setup must be pinned to a full commit SHA")
+if "--exit-code 1" not in security_audit:
+    raise SystemExit("the release container scan must fail on HIGH/CRITICAL findings")
 PYTHON
 then
   printf 'CI action pinning or security scan policy checks failed\n' >&2

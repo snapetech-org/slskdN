@@ -145,6 +145,11 @@ allowed_groups = {
     "gvisor-sandbox",
     "public-fork-jit",
 }
+public_hosted_workflows = {
+    "security-audit.yml",
+    "semgrep-community.yml",
+    "trivy-filesystem.yml",
+}
 hosted_runner = re.compile(r"(?:ubuntu|windows|macos)-[A-Za-z0-9._-]+")
 errors = []
 
@@ -188,6 +193,19 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
             continue
 
         if hosted_runner.search(value) or hosted_runner.search(block):
+            if workflow.name in public_hosted_workflows:
+                workflow_text = "\n".join(lines)
+                if (
+                    "# ng-runner-policy: public-hosted-only-v1" in workflow_text.splitlines()[:2]
+                    and re.search(r"(?m)^permissions:\n  contents: read$", workflow_text)
+                    and re.search(r"(?m)^  pull_request:\s*$", workflow_text)
+                    and re.search(r"(?m)^  push:\n    branches: \[main\]$", workflow_text)
+                    and re.search(r"(?m)^  schedule:$", workflow_text)
+                    and not re.search(r"(?m)^  pull_request_target:", workflow_text)
+                ):
+                    continue
+                errors.append(f"{workflow.name}:{index + 1} violates its public hosted runner policy")
+                continue
             if (workflow.name == "ci.yml"
                     and "ubuntu-latest" in value
                     and "ng-shared-main-jit" in value

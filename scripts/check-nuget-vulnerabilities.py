@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when any first-party .NET project resolves a vulnerable NuGet package."""
+"""Fail when any shipped .NET project or vendored runtime resolves a vulnerable NuGet package."""
 
 from __future__ import annotations
 
@@ -11,7 +11,12 @@ from pathlib import Path
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-PROJECT_ROOTS = (REPOSITORY_ROOT / "src", REPOSITORY_ROOT / "tests", REPOSITORY_ROOT / "tools")
+PROJECT_ROOTS = (
+    REPOSITORY_ROOT / "src",
+    REPOSITORY_ROOT / "tests",
+    REPOSITORY_ROOT / "tools",
+    REPOSITORY_ROOT / "vendor/slskNet.Runtime/src",
+)
 PACKAGE_GROUPS = ("topLevelPackages", "transitivePackages")
 
 
@@ -153,7 +158,7 @@ def main() -> int:
             print(f"- {finding}", file=sys.stderr)
         return 1
 
-    print(f"No vulnerable NuGet packages found across {len(projects)} first-party projects.")
+    print(f"No vulnerable NuGet packages found across {len(projects)} shipped and vendored projects.")
     return 0
 
 

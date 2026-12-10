@@ -7,7 +7,8 @@ ENV SLSKD_APP_DIR=/app/data \
 
 COPY --chmod=0555 start.sh /usr/local/bin/slskdn-cloudron-start
 WORKDIR /slskd
-# Cloudron mounts /app/data as root on installation and after root-owned restores.
+# Cloudron mounts /app/data as root; the entrypoint fixes ownership then uses gosu to drop privileges.
+# nosemgrep: dockerfile.security.last-user-is-root.last-user-is-root -- startup fixes mounted ownership and the entrypoint immediately drops privileges.
 USER root
 ENTRYPOINT ["/usr/local/bin/slskdn-cloudron-start"]
 CMD ["./slskd"]

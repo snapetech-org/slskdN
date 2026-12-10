@@ -29,8 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOTNET_VERSION: '11.0.100'
-  NODE_VERSION: '22.23.4'
+  DOTNET_VERSION: '11.0.101'
+  NODE_VERSION: '26.15.0'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 permissions:

@@ -1,6 +1,6 @@
 # build static web content
 # note: pin this to amd64 to speed it up, it is prohibitively slow under QEMU
-FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS web
+FROM --platform=$BUILDPLATFORM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS web
 
 WORKDIR /slskd
 
@@ -19,7 +19,7 @@ RUN DISABLE_ESLINT_PLUGIN=true bash ./bin/build --web-only --skip-tests --versio
 # build, test, and publish application binaries
 # note: this needs to be pinned to an amd64 image in order to publish armv7 binaries
 # https://github.com/dotnet/dotnet-docker/issues/1537#issuecomment-615269150
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS publish
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS publish
 ARG TARGETPLATFORM
 ARG VERSION=0.0.1.65534-local
 
@@ -42,10 +42,12 @@ RUN bash ./bin/build --dotnet-only --skip-tests --version $VERSION
 RUN bash ./bin/publish --no-prebuild --platform $TARGETPLATFORM --version $VERSION --output ../../dist/${TARGETPLATFORM}
 
 # application
-FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.0-resolute@sha256:6d3e208d8f5ba599ad9e80c615b5c1a2e355fd903f585cb07342dde29441675a AS slskd
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute@sha256:e774335391e7f308817411c09dc2066faf8de8250b1a2ee9cd6611024e366e71 AS slskd
 ARG LIBMSQUIC_VERSION=2.4.18
 
-RUN apt-get update && apt-get install --no-install-recommends -y \
+RUN apt-get update \
+  && apt-get upgrade --no-install-recommends -y \
+  && apt-get install --no-install-recommends -y \
   ca-certificates \
   ffmpeg \
   gosu \

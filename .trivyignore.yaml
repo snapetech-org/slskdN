@@ -1,0 +1,6 @@
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - packaging/cloudron/Dockerfile
+    statement: Cloudron mounts app data as root; startup repairs ownership and then drops to the slskdn user with gosu.
+    expired_at: 2027-12-10

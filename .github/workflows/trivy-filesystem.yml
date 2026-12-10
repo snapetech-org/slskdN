@@ -1,23 +1,13 @@
-# ng-runner-policy: private-jit-only-v1
+# ng-runner-policy: public-hosted-only-v1
 name: Trivy filesystem scan
 
-run-name: ${{ format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) }}
-
 on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 8 * * 1'
   workflow_dispatch:
-
-    inputs:
-      action:
-        description: Run the private security scan
-        required: true
-        type: choice
-        options:
-          - scan
-      runner_pool:
-        description: Select the private ephemeral runner pool
-        required: true
-        type: choice
-        options: [private]
 permissions:
   contents: read
 
@@ -29,11 +19,10 @@ jobs:
   trivy:
     name: Trivy source, dependency, and configuration scan
     env:
+      TRIVY_EXIT_CODE: '1'
       TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'private' && github.ref == 'refs/heads/main'
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-trivy"]}}', github.run_id)) }}
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

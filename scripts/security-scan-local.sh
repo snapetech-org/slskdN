@@ -119,8 +119,11 @@ trivy_run() {
   printf -v scanner_list '%s,' "${scanners[@]}"
   scanner_list="${scanner_list%,}"
   args+=(fs --scanners "$scanner_list" --timeout "${TRIVY_TIMEOUT:-20m}" --severity HIGH,CRITICAL --ignore-unfixed --exit-code "${TRIVY_EXIT_CODE:-0}")
-  for dir in .git node_modules vendor target dist build coverage .venv; do args+=(--skip-dirs "$dir"); done
-  if (( ci_mode )); then args+=(--config= --ignorefile= --secret-config=); fi
+  for dir in .git node_modules vendor target dist build coverage .venv .tmp .kilo publish tests/slskd.Tests.Unit/.task-oidc-output; do args+=(--skip-dirs "$dir"); done
+  for dir in src/*/bin src/*/obj tests/*/bin tests/*/obj tools/*/bin tools/*/obj; do
+    [[ -d "$dir" ]] && args+=(--skip-dirs "$dir")
+  done
+  if (( ci_mode )); then args+=(--config= --ignorefile="$repo_root/.trivyignore.yaml" --secret-config=); fi
   if [[ "${TRIVY_OFFLINE:-0}" == 1 ]]; then args+=(--skip-db-update --skip-java-db-update --skip-check-update); fi
 
   echo "Trivy filesystem scan: scanners=$scanner_list"
