@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+## [2026121014-slskdn.358] — 2026-12-10
+
 - Build Apple silicon release packages on GitHub's macOS 26 hosted image, add `retry_announce` and `retry_homebrew` build-on-tag inputs that re-run only the Discord/Matrix announcement or Homebrew tap update without rebuilding or republishing packages, and evaluate those jobs with `always()` so manually recovered releases are announced and the tap is refreshed.
 - Security: patch the vulnerable .NET cryptography dependency, move .NET and Node build runtimes to current serviced releases, refresh Linux container packages, and add public PR, main, and weekly dependency, filesystem, Semgrep, and multi-architecture container scans.
 
