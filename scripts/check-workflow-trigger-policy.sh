@@ -218,14 +218,20 @@ for job, retry_input in {
     ):
         raise SystemExit(f"{job} must read source from the selected release tag during recovery")
 
-for job in ("build", "publish", "release-main", "announce-main", "homebrew-main"):
+for job in ("build", "publish", "release-main"):
     block = job_block(tag_workflow, job)
     if "github.event_name != 'workflow_dispatch'" not in block:
         raise SystemExit(f"{job} must be skipped during selected publisher recovery")
 
-for job in ("announce-main", "homebrew-main"):
-    if re.search(r"inputs\.retry_[a-z_]+", job_block(tag_workflow, job)):
-        raise SystemExit(f"{job} must not rerun during publisher recovery")
+for job, retry_input in {
+    "announce-main": "retry_announce",
+    "homebrew-main": "retry_homebrew",
+}.items():
+    block = job_block(tag_workflow, job)
+    if f"inputs.{retry_input} == true" not in block:
+        raise SystemExit(f"{job} must support its explicit publisher-recovery input")
+    if "needs.release-main.result == 'success'" not in block:
+        raise SystemExit(f"{job} must run automatically after a successful release")
 
 chocolatey_job = job_block(tag_workflow, "chocolatey-main")
 if "inputs.retry_chocolatey" not in chocolatey_job or "always()" not in chocolatey_job:
