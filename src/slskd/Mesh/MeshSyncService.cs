@@ -1282,7 +1282,10 @@ namespace slskd.Mesh
             _logger.LogDebug("[MESH] {Peer} requested chunk {Key} @ {Offset} len={Length}", SafeLogValue(fromUser), SafeLogValue(req.FlacKey), req.Offset, req.Length);
 
             var indexedPath = _pathResolver != null ? await _pathResolver.TryGetFilePathAsync(req.FlacKey, cancellationToken) : null;
-            var allowedRoots = _optionsMonitor?.CurrentValue.Shares.Directories ?? Array.Empty<string>();
+            var allowedRoots = (_optionsMonitor?.CurrentValue.Shares.Directories ?? Array.Empty<string>())
+                .Select(raw => new slskd.Shares.Share(raw))
+                .Where(share => !share.IsExcluded)
+                .Select(share => share.LocalPath);
             var path = indexedPath == null
                 ? null
                 : slskd.Common.Security.PathGuard.NormalizeAbsolutePathWithinRoots(indexedPath, allowedRoots);

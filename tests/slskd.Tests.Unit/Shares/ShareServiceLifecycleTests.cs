@@ -251,6 +251,45 @@ public class ShareServiceLifecycleTests
         }
     }
 
+    [Fact]
+    public async Task ResolveFileAsync_LocalIndexPathInsideAliasedShare_IsReturned()
+    {
+        var shareRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"slskdn-aliased-share-{Guid.NewGuid():N}");
+        var filename = System.IO.Path.Combine(shareRoot, "track.flac");
+        System.IO.Directory.CreateDirectory(shareRoot);
+        System.IO.File.WriteAllText(filename, "shared content");
+
+        var factory = new TestShareRepositoryFactory();
+        var optionsMonitor = new TestOptionsMonitor<Options>(new Options
+        {
+            Shares = new Options.SharesOptions
+            {
+                Directories = new[] { $"[Music]{shareRoot}", $"-{System.IO.Path.Combine(shareRoot, "playlists")}" },
+            },
+        });
+        var service = new ShareService(
+            new FileService(optionsMonitor),
+            factory,
+            optionsMonitor,
+            Mock.Of<IModerationProvider>(),
+            new TestShareScanner());
+        factory.Repositories["local"].FileInfo = (filename, 14);
+
+        try
+        {
+            var (host, resolvedFilename, size) = await service.ResolveFileAsync(@"Music\track.flac");
+
+            Assert.Equal(Program.LocalHostName, host);
+            Assert.Equal(filename, resolvedFilename);
+            Assert.Equal(14, size);
+        }
+        finally
+        {
+            service.Dispose();
+            System.IO.Directory.Delete(shareRoot, recursive: true);
+        }
+    }
+
     private static ShareService CreateService(
         TestShareRepositoryFactory factory,
         out TestShareScanner scanner,
