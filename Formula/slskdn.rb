@@ -2,20 +2,20 @@ class Slskdn < Formula
   desc "Unofficial slskd fork with batteries-included Soulseek features"
   homepage "https://github.com/snapetech/slskdn"
   license "AGPL-3.0-or-later"
-  version "2026121014-slskdn.358"
+  version "2026121415-slskdn.359"
   on_macos do
     on_arm do
-      url "https://github.com/snapetech/slskdn/releases/download/v2026121014-slskdn.358/slskdn-main-osx-arm64.zip"
-      sha256 "b108cbceedacb8dc96580dd1361790b6fbd37a1a864094ad1d9d3c437cbaaee1"
+      url "https://github.com/snapetech/slskdn/releases/download/v2026121415-slskdn.359/slskdn-main-osx-arm64.zip"
+      sha256 "4eb04da86a7864b40184eaf3f083065f8f3595e0739083da742034b4bcbdf2a9"
     end
     on_intel do
-      url "https://github.com/snapetech/slskdn/releases/download/v2026121014-slskdn.358/slskdn-main-osx-x64.zip"
-      sha256 "cde4357ed7453911bb2c5cd53010bf26c6a0f54efb93a5678961019268fc6ef2"
+      url "https://github.com/snapetech/slskdn/releases/download/v2026121415-slskdn.359/slskdn-main-osx-x64.zip"
+      sha256 "3f1c53bf0e248efbe84f8c5a4e408dfe2ce1f864003ea8ad46fbd516f30457df"
     end
   end
   on_linux do
-    url "https://github.com/snapetech/slskdn/releases/download/v2026121014-slskdn.358/slskdn-main-linux-glibc-x64.zip"
-    sha256 "a9f179b83024889faa9fc03566b40e9f42cca489e66b825ec91581bc14430170"
+    url "https://github.com/snapetech/slskdn/releases/download/v2026121415-slskdn.359/slskdn-main-linux-glibc-x64.zip"
+    sha256 "a15ee6633d3805d2b926d23bf61d5b5d6c636b5d96894b0245b5de149814bc54"
   end
   def install
     libexec.install Dir["*"]
