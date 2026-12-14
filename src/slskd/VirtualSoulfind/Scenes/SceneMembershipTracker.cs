@@ -108,7 +108,7 @@ public class SceneMembershipTracker : ISceneMembershipTracker
         try
         {
             ct.ThrowIfCancellationRequested();
-            metadata = MessagePack.MessagePackSerializer.Deserialize<SceneMetadata>(data, cancellationToken: ct);
+            metadata = MessagePack.MessagePackSerializer.Deserialize<SceneMetadata>(data);
             if (metadata == null)
             {
                 throw new InvalidOperationException("Deserialized metadata is null");

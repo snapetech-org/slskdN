@@ -138,8 +138,10 @@ public class MeshServicePublisher : BackgroundService
             // DHT key pattern: svc:<ServiceName>
             var dhtKey = $"svc:{serviceName}";
 
-            // Serialize the list of descriptors
-            var serialized = MessagePackSerializer.Serialize(descriptors, cancellationToken: cancellationToken);
+            // Serialization is synchronous in MessagePack v4; honor cancellation before and after it.
+            cancellationToken.ThrowIfCancellationRequested();
+            var serialized = MessagePackSerializer.Serialize(descriptors);
+            cancellationToken.ThrowIfCancellationRequested();
 
             // Check size limit
             if (serialized.Length > _options.MaxDhtValueBytes)
@@ -153,7 +155,9 @@ public class MeshServicePublisher : BackgroundService
                 var reduced = descriptors.Take(descriptors.Count / 2).ToList();
                 if (reduced.Any())
                 {
-                    serialized = MessagePackSerializer.Serialize(reduced, cancellationToken: cancellationToken);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    serialized = MessagePackSerializer.Serialize(reduced);
+                    cancellationToken.ThrowIfCancellationRequested();
                 }
                 else
                 {

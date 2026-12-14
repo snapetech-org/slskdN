@@ -451,14 +451,9 @@ namespace slskd.Shares
             {
                 // configured entries are raw share strings ("[alias]/path", "-/excluded/path");
                 // compare against their local paths, not the raw strings
-                var allowedRoots = OptionsMonitor.CurrentValue.Shares.Directories
-                    .Select(raw => new Share(raw))
-                    .Where(share => !share.IsExcluded)
-                    .Select(share => share.LocalPath);
-
-                var allowedFilename = PathGuard.NormalizeAbsolutePathWithinRoots(
+                var allowedFilename = SharePathGuard.NormalizeAbsolutePathWithinConfiguredShares(
                     resolvedFilename,
-                    allowedRoots);
+                    OptionsMonitor.CurrentValue.Shares.Directories);
                 if (allowedFilename != null)
                 {
                     Log.Debug("Resolved remote file to {ResolvedFilename} on local host", allowedFilename);

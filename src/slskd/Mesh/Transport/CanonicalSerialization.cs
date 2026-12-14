@@ -70,12 +70,8 @@ public static class CanonicalSerialization
             TimestampUnixMs = descriptor.TimestampUnixMs
         };
 
-        // Use MessagePack with canonical options
-        var options = MessagePackSerializerOptions.Standard
-            .WithSecurity(MessagePackSecurity.TrustedData) // We're controlling the input
-            .WithCompression(MessagePackCompression.None); // Ensure deterministic output
-
-        return MessagePackSerializer.Serialize(canonicalDescriptor, options);
+        // The default formatter emits an uncompressed representation with stable field order.
+        return MessagePackSerializer.Serialize(canonicalDescriptor, MessagePackSerializerOptions.Default);
     }
 
     /// <summary>
