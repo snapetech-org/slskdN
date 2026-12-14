@@ -26,6 +26,7 @@ For dev or build tags, use the same logical version string embedded in the tag.
 - Update NuGet dependencies, including AngleSharp, AWS S3, Serilog, and YamlDotNet.
 - Upgrade Microsoft.Bcl.Cryptography to 11.0.1 to include the fix for CVE-2026-128145.
 - Refresh frontend packages and synchronize the pnpm lockfile for reproducible frozen installs.
+- Publish OpenAPI documents for every API version exposed in the Swagger UI, including the fork's v1 endpoints.
 
 ## [2026121014-slskdn.358] — 2026-12-10
 

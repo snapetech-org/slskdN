@@ -34,6 +34,7 @@ using Microsoft.OpenApi;
 using Prometheus.DotNetRuntime;
 using Prometheus.SystemMetrics;
 using Serilog;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using slskd.Authentication;
 using slskd.Common.Security;
 using slskd.Core.API;
@@ -678,23 +679,6 @@ public static class WebServiceCollectionExtensions
                 // vs Soulseek.File both map to "File" by default, crashing Swagger generation).
                 options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
                 options.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
-                options.SwaggerDoc("v0", new OpenApiInfo
-                {
-                    Version = "v0",
-                    Title = "slskdN API",
-                    Description = "slskdN is an unofficial fork of slskd for the Soulseek community service network",
-                    Contact = new OpenApiContact
-                    {
-                        Name = "slskdN on GitHub",
-                        Url = new Uri("https://github.com/snapetech/slskdn"),
-                    },
-                    License = new OpenApiLicense
-                    {
-                        Name = "AGPL-3.0 license",
-                        Url = new Uri("https://github.com/snapetech/slskdn/blob/main/LICENSE"),
-                    },
-                });
-
                 // allow endpoints marked with multiple content types in [Produces] to generate properly
                 options.OperationFilter<ContentNegotiationOperationFilter>();
 
@@ -707,6 +691,8 @@ public static class WebServiceCollectionExtensions
                     Log.Warning($"Unable to find XML documentation in {xmlDocumentationFile}, Swagger will not include metadata");
                 }
             });
+
+            services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
         }
 
         return services;
