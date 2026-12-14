@@ -22,9 +22,10 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Enforce nested share exclusions during upload and mesh chunk path validation, including when stale index entries remain.
-
+- Fix uploads from aliased shares and ensure excluded directories are not treated as shared roots.
+- Update NuGet dependencies, including AngleSharp, AWS S3, Serilog, and YamlDotNet.
 - Upgrade MessagePack to 4.1.1, retain wire-compatible serialization, and use its safer default deserialization behavior.
+- Enforce nested share exclusions during upload and mesh chunk path validation, including when stale index entries remain.
 
 ## [2026121014-slskdn.358] — 2026-12-10
 
