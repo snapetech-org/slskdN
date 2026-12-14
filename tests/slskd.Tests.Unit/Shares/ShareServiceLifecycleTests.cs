@@ -252,19 +252,22 @@ public class ShareServiceLifecycleTests
     }
 
     [Fact]
-    public async Task ResolveFileAsync_LocalIndexPathInsideAliasedShare_IsReturned()
+    public async Task ResolveFileAsync_LocalIndexPathInsideAliasedShare_IsReturnedAndNestedExclusionRejected()
     {
         var shareRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"slskdn-aliased-share-{Guid.NewGuid():N}");
+        var excludedRoot = System.IO.Path.Combine(shareRoot, "playlists");
         var filename = System.IO.Path.Combine(shareRoot, "track.flac");
-        System.IO.Directory.CreateDirectory(shareRoot);
+        var excludedFilename = System.IO.Path.Combine(excludedRoot, "private.flac");
+        System.IO.Directory.CreateDirectory(excludedRoot);
         System.IO.File.WriteAllText(filename, "shared content");
+        System.IO.File.WriteAllText(excludedFilename, "excluded content");
 
         var factory = new TestShareRepositoryFactory();
         var optionsMonitor = new TestOptionsMonitor<Options>(new Options
         {
             Shares = new Options.SharesOptions
             {
-                Directories = new[] { $"[Music]{shareRoot}", $"-{System.IO.Path.Combine(shareRoot, "playlists")}" },
+                Directories = new[] { $"[Music]{shareRoot}", $"-{excludedRoot}" },
             },
         });
         var service = new ShareService(
@@ -273,10 +276,14 @@ public class ShareServiceLifecycleTests
             optionsMonitor,
             Mock.Of<IModerationProvider>(),
             new TestShareScanner());
-        factory.Repositories["local"].FileInfo = (filename, 14);
+        factory.Repositories["local"].FileInfo = (excludedFilename, 16);
 
         try
         {
+            await Assert.ThrowsAsync<NotFoundException>(
+                () => service.ResolveFileAsync(@"Music\playlists\private.flac"));
+
+            factory.Repositories["local"].FileInfo = (filename, 14);
             var (host, resolvedFilename, size) = await service.ResolveFileAsync(@"Music\track.flac");
 
             Assert.Equal(Program.LocalHostName, host);

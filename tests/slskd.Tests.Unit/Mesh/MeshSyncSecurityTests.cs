@@ -299,6 +299,69 @@ namespace slskd.Tests.Unit.Mesh
         }
 
         [Fact]
+        public async Task HandleReqChunkAsync_AllowsAliasedShareAndRejectsNestedExclusion()
+        {
+            var tempRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mesh-chunk-alias-" + Guid.NewGuid().ToString("N"));
+            var shareRoot = System.IO.Path.Combine(tempRoot, "share");
+            var excludedRoot = System.IO.Path.Combine(shareRoot, "playlists");
+            var sharedFilename = System.IO.Path.Combine(shareRoot, "track.flac");
+            var excludedFilename = System.IO.Path.Combine(excludedRoot, "private.flac");
+            System.IO.Directory.CreateDirectory(excludedRoot);
+            await System.IO.File.WriteAllBytesAsync(sharedFilename, new byte[] { 1, 2, 3, 4 });
+            await System.IO.File.WriteAllBytesAsync(excludedFilename, new byte[] { 5, 6, 7, 8 });
+
+            const string sharedKey = "1111111111111111";
+            const string excludedKey = "2222222222222222";
+            var pathResolver = new Mock<IFlacKeyToPathResolver>();
+            pathResolver.Setup(resolver => resolver.TryGetFilePathAsync(sharedKey, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(sharedFilename);
+            pathResolver.Setup(resolver => resolver.TryGetFilePathAsync(excludedKey, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(excludedFilename);
+            var optionsMonitor = new Mock<IOptionsMonitor<slskd.Options>>();
+            optionsMonitor.SetupGet(options => options.CurrentValue).Returns(new slskd.Options
+            {
+                Shares = new slskd.Options.SharesOptions
+                {
+                    Directories = new[] { $"[Music]{shareRoot}", $"-{excludedRoot}" },
+                },
+            });
+            var service = new MeshSyncService(
+                mockHashDb.Object,
+                mockCapabilities.Object,
+                mockSoulseekClient.Object,
+                mockMessageSigner.Object,
+                pathResolver: pathResolver.Object,
+                optionsMonitor: optionsMonitor.Object);
+            mockMessageSigner.Setup(signer => signer.VerifyMessage(It.IsAny<MeshMessage>())).Returns(true);
+
+            try
+            {
+                var sharedResponse = Assert.IsType<MeshRespChunkMessage>(await service.HandleMessageAsync("mesh-peer", new MeshReqChunkMessage
+                {
+                    FlacKey = sharedKey,
+                    Offset = 0,
+                    Length = 4,
+                }));
+                Assert.True(sharedResponse.Success);
+                Assert.Equal(new byte[] { 1, 2, 3, 4 }, Convert.FromBase64String(sharedResponse.DataBase64));
+
+                var excludedResponse = Assert.IsType<MeshRespChunkMessage>(await service.HandleMessageAsync("mesh-peer", new MeshReqChunkMessage
+                {
+                    FlacKey = excludedKey,
+                    Offset = 0,
+                    Length = 4,
+                }));
+                Assert.False(excludedResponse.Success);
+                Assert.Empty(excludedResponse.DataBase64);
+            }
+            finally
+            {
+                service.Dispose();
+                System.IO.Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+
+        [Fact]
         public async Task HandleMessageAsync_RejectsUnsignedMessage()
         {
             // Arrange

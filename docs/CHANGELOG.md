@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+- Enforce nested share exclusions during upload and mesh chunk path validation, including when stale index entries remain.
+
 - Upgrade MessagePack to 4.1.1, retain wire-compatible serialization, and use its safer default deserialization behavior.
 
 ## [2026121014-slskdn.358] — 2026-12-10
