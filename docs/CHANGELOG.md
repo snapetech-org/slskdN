@@ -22,12 +22,12 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
-- Fix uploads from aliased shares and ensure excluded directories are not treated as shared roots.
-- Update NuGet dependencies, including AngleSharp, AWS S3, Serilog, and YamlDotNet.
-- Upgrade MessagePack to 4.1.1, retain wire-compatible serialization, and use its safer default deserialization behavior.
-- Enforce nested share exclusions during upload and mesh chunk path validation, including when stale index entries remain.
-- Upgrade Microsoft.Bcl.Cryptography to 11.0.1 to include the fix for CVE-2026-128145.
-- Refresh frontend packages and synchronize the pnpm lockfile for reproducible frozen installs.
+## [v2026121415-slskdn.359] — 2026-12-14
+
+- Fix uploads from aliased shares and reject paths under nested exclusions during upload and mesh chunk access, even when stale index entries remain.
+- Upgrade MessagePack to 4.1.1, preserving v3 wire compatibility while applying stricter deserialization defaults.
+- Update Microsoft.Bcl.Cryptography to 11.0.1 to address CVE-2026-128145, a denial-of-service vulnerability in .NET cryptography.
+- Update NuGet, frontend, and GitHub Actions dependencies, with a synchronized pnpm lockfile for reproducible installs.
 
 ## [2026121014-slskdn.358] — 2026-12-10
 
