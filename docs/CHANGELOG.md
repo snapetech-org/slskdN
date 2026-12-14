@@ -4,31 +4,15 @@ All notable changes to slskdN are documented here. GitHub release pages use
 [`scripts/generate-release-notes.sh`](../scripts/generate-release-notes.sh),
 which prefers the matching version section below and otherwise falls back to
 the commit delta since the previous release tag. Tagged releases must never
-publish the rolling `## [Unreleased]` section.
-
-Feature and fix work belongs in `## [Unreleased]` when the commit lands. When a
-release is cut, move only the shipped bullets into the new versioned section so
-each release note reflects the delta from the previous release.
-
-Use headings in this form:
-
-```markdown
-## [<version>] — YYYY-MM-DD
-```
-
-For dev or build tags, use the same logical version string embedded in the tag.
-
----
-
-## [Unreleased]
-- Publish OpenAPI documents for every API version shown in Swagger UI, including the fork's v1 endpoints.
-- Export one OpenAPI JSON file for each configured API version from the command line.
-- Generate self-signed HTTPS certificates with ECDSA P-256 and give JWTs a stable user-name identifier while retaining unique token IDs. API-key identities use a `key:` namespace across HTTP and SignalR.
-- Extend `bin/lint` to check the Web UI alongside the .NET solution.
-- Add `bin/test` to run .NET and Web UI unit suites, with options to select a side or filter .NET tests.
+publish the rolling `## [Unreleased]
 
 ## [2026121415-slskdn.359] — 2026-12-14
 
+- Publish OpenAPI documents for every API version shown in Swagger UI, including the fork's v1 endpoints.
+- Add `--generate-openapi` to export one OpenAPI JSON document per API version without starting the network client.
+- Use stable usernames for JWT identity, namespace API-key identities as `key:<name>` across HTTP and SignalR, and generate self-signed HTTPS certificates with ECDSA P-256.
+- Extend `bin/lint` to include Web UI checks and add `bin/test` for .NET and Web UI test suites.
+- Document the 14-day default for disk-log retention.
 - Fix uploads from aliased shares and reject paths under nested exclusions during upload and mesh chunk access, even when stale index entries remain.
 - Upgrade MessagePack to 4.1.1, preserving v3 wire compatibility while applying stricter deserialization defaults.
 - Update Microsoft.Bcl.Cryptography to 11.0.1 to address CVE-2026-128145, a denial-of-service vulnerability in .NET cryptography.
