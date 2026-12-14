@@ -69,7 +69,11 @@ public class WebServiceCollectionExtensionsTests
         var jwt = new JwtSecurityToken(
             issuer: "issuer",
             audience: "audience",
-            claims: new[] { new Claim(ClaimTypes.Name, "operator") },
+            claims: new[]
+            {
+                new Claim(ClaimTypes.Name, "key:operator"),
+                new Claim(ClaimTypes.NameIdentifier, "key:operator"),
+            },
             notBefore: DateTime.UtcNow,
             expires: DateTime.UtcNow.AddMinutes(1),
             signingCredentials: new SigningCredentials(
@@ -79,7 +83,7 @@ public class WebServiceCollectionExtensionsTests
             .Setup(service => service.AuthenticateWithApiKey("configured-key", It.IsAny<IPAddress>()))
             .Returns(("operator", Role.Administrator, new[] { SlskdClaims.ScopeAll }));
         security
-            .Setup(service => service.GenerateJwt("operator", Role.Administrator, 1000, It.IsAny<string[]>()))
+            .Setup(service => service.GenerateJwt("key:operator", Role.Administrator, 1000, It.IsAny<string[]>()))
             .Returns(jwt);
 
         var services = new ServiceCollection();
