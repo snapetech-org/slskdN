@@ -21,6 +21,7 @@ For dev or build tags, use the same logical version string embedded in the tag.
 ---
 
 ## [Unreleased]
+- Publish OpenAPI documents for every API version exposed in the Swagger UI, including the fork's v1 endpoints.
 
 ## [v2026121415-slskdn.359] — 2026-12-14
 
