@@ -21,9 +21,10 @@ For dev or build tags, use the same logical version string embedded in the tag.
 ---
 
 ## [Unreleased]
-- Publish OpenAPI documents for every API version exposed in the Swagger UI, including the fork's v1 endpoints.
 
 ## [v2026121415-slskdn.359] — 2026-12-14
+
+- Publish OpenAPI documents for every API version shown in Swagger UI, including the fork's v1 endpoints.
 
 - Fix uploads from aliased shares and reject paths under nested exclusions during upload and mesh chunk access, even when stale index entries remain.
 - Upgrade MessagePack to 4.1.1, preserving v3 wire compatibility while applying stricter deserialization defaults.
