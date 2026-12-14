@@ -101,7 +101,7 @@ public class QuicOverlayClient : IOverlayClient, IAsyncDisposable
             }
 
             // Serialize envelope
-            var payload = MessagePackSerializer.Serialize(envelope, cancellationToken: CancellationToken.None);
+            var payload = MessagePackSerializer.Serialize(envelope);
             if (payload.Length > options.MaxDatagramBytes)
             {
                 logger.LogWarning("[Overlay-QUIC] Refusing to send oversized envelope size={Size}", payload.Length);

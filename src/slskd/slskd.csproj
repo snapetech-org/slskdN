@@ -9,7 +9,7 @@
   
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion>13.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <CodeAnalysisRuleSet>Properties\analysis.ruleset</CodeAnalysisRuleSet>
@@ -44,7 +44,7 @@
 
   <ItemGroup>
     <PackageReference Include="System.Reactive" Version="7.0.0" />
-    <PackageReference Include="MessagePack" Version="4.0.0" />
+    <PackageReference Include="MessagePack" Version="4.1.1" />
   </ItemGroup>
 
   <ItemGroup>

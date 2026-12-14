@@ -116,7 +116,7 @@ public class SecurityUtilsTests
     public void ParseMessagePackSafely_WithValidData_ReturnsObject()
     {
         // Arrange
-        var data = MessagePack.MessagePackSerializer.Serialize(new { test = "value" });
+        var data = MessagePack.MessagePackSerializer.Serialize(new Dictionary<string, string> { ["test"] = "value" });
 
         // Act
         var result = SecurityUtils.ParseMessagePackSafely<Dictionary<string, string>>(data);

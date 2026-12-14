@@ -56,7 +56,9 @@ public class MeshDhtClient : IMeshDhtClient
 
     public async Task PutAsync(string key, object? value, int ttlSeconds, CancellationToken ct = default)
     {
-        var payload = value as byte[] ?? MessagePackSerializer.Serialize(value, cancellationToken: ct);
+        ct.ThrowIfCancellationRequested();
+        var payload = value as byte[] ?? MessagePackSerializer.Serialize(value);
+        ct.ThrowIfCancellationRequested();
         var ttl = Math.Min(Math.Max(ttlSeconds, 60), 3600); // clamp 1m..1h
         await PutAsync(DeriveKey(key), payload, ttl, ct);
         logger.LogDebug("[MeshDHT] Put {Key} ttl={Ttl}s size={Size}", LoggingSanitizer.SanitizeExternalIdentifier(key), ttl, payload.Length);
