@@ -21,10 +21,13 @@ For dev or build tags, use the same logical version string embedded in the tag.
 ---
 
 ## [Unreleased]
+- Publish OpenAPI documents for every API version shown in Swagger UI, including the fork's v1 endpoints.
+- Export one OpenAPI JSON file for each configured API version from the command line.
+- Generate self-signed HTTPS certificates with ECDSA P-256 and give JWTs a stable user-name identifier while retaining unique token IDs. API-key identities use a `key:` namespace across HTTP and SignalR.
+- Extend `bin/lint` to check the Web UI alongside the .NET solution.
+- Add `bin/test` to run .NET and Web UI unit suites, with options to select a side or filter .NET tests.
 
 ## [v2026121415-slskdn.359] — 2026-12-14
-
-- Publish OpenAPI documents for every API version shown in Swagger UI, including the fork's v1 endpoints.
 
 - Fix uploads from aliased shares and reject paths under nested exclusions during upload and mesh chunk access, even when stale index entries remain.
 - Upgrade MessagePack to 4.1.1, preserving v3 wire compatibility while applying stricter deserialization defaults.

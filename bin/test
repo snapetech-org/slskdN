@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(cd -- "$script_dir/.." && pwd)
+
+run_dotnet=true
+run_web=true
+no_restore=false
+dotnet_filter=""
+
+while (($# > 0)); do
+  case "$1" in
+    -h|--help)
+      cat <<'USAGE'
+options:
+  -h, --help          show help
+  --dotnet-only       run .NET test projects only
+  --web-only          run Web UI unit tests only
+  --no-restore        pass --no-restore to dotnet test
+  --filter <expr>     filter .NET tests with a VSTest filter
+USAGE
+      exit 0
+      ;;
+    --dotnet-only)
+      run_web=false
+      shift
+      ;;
+    --web-only)
+      run_dotnet=false
+      shift
+      ;;
+    --no-restore)
+      no_restore=true
+      shift
+      ;;
+    --filter)
+      if (($# < 2)); then
+        echo '💥  --filter requires an expression' >&2
+        exit 2
+      fi
+      dotnet_filter=$2
+      shift 2
+      ;;
+    *)
+      echo "💥  unknown option: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ "$run_dotnet" == true ]]; then
+  dotnet_args=(--nologo)
+  if [[ "$no_restore" == true ]]; then
+    dotnet_args+=(--no-restore)
+  fi
+  if [[ -n "$dotnet_filter" ]]; then
+    dotnet_args+=(--filter "$dotnet_filter")
+  fi
+
+  echo $'\n🧪  dotnet test slskd.sln\n'
+  dotnet test "$repo_root/slskd.sln" "${dotnet_args[@]}"
+fi
+
+if [[ "$run_web" == true ]]; then
+  echo $'\n🧪  pnpm --dir src/web test\n'
+  pnpm --dir "$repo_root/src/web" test
+fi

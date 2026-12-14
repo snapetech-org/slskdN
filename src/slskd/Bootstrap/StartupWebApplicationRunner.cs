@@ -5,6 +5,7 @@
 namespace slskd.Bootstrap;
 
 using System;
+using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,9 @@ public sealed record StartupWebApplicationContext(
     string AppName,
     string DataDirectory,
     string XmlDocumentationFile,
-    int SoulseekMinorVersion);
+    int SoulseekMinorVersion,
+    bool GenerateOpenApi,
+    string OpenApiOutputDirectory);
 
 public static class StartupWebApplicationRunner
 {
@@ -85,6 +88,23 @@ public static class StartupWebApplicationRunner
             {
                 log.Fatal(diEx, "FAILED to build DI container");
                 throw;
+            }
+
+            if (context.GenerateOpenApi)
+            {
+                if (!optionsAtStartup.Feature.Swagger)
+                {
+                    throw new InvalidOperationException("OpenAPI generation requires the swagger feature to be enabled.");
+                }
+
+                var documents = StartupOpenApiExporter.Generate(
+                    app.Services,
+                    context.OpenApiOutputDirectory);
+                log.Information("Generated OpenAPI documents for {Versions} in {OutputDirectory}",
+                    string.Join(", ", documents.Keys),
+                    Path.GetFullPath(context.OpenApiOutputDirectory));
+                app.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                return;
             }
 
             app.RunSlskdStartupTasks(optionsAtStartup);

@@ -24,7 +24,13 @@ done
 if [ "$fix" == false ]; then
   echo $'\n🛠️  dotnet format --verbosity normal --verify-no-changes --no-restore --severity error\n'
   dotnet format --verbosity normal --verify-no-changes --no-restore --severity error --exclude vendor/slskNet.Runtime
+
+  echo $'\n🛠️  pnpm --dir src/web lint\n'
+  pnpm --dir src/web lint
 else
   echo $'\n🛠️  dotnet format --verbosity normal --no-restore --severity error\n'
   dotnet format --verbosity normal --no-restore --severity error --exclude vendor/slskNet.Runtime
+
+  echo $'\n🛠️  pnpm --dir src/web lint:fix\n'
+  pnpm --dir src/web lint:fix
 fi

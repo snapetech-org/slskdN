@@ -572,6 +572,8 @@ X-RateLimit-Reset: 1640995200
 
 When `feature.swagger` is enabled (the default), the application serves Swagger UI at `/swagger` and a JSON OpenAPI document for each API version listed in the UI. For example, `/swagger/v0/swagger.json` and `/swagger/v1/swagger.json` provide the version 0 and version 1 documents. This makes the contracts available to API clients and other tooling without relying on a manually maintained endpoint inventory.
 
+To export the versioned documents without starting the network client, run `dotnet run --project src/slskd -- --generate-openapi`. The command writes `v0.json`, `v1.json`, and one file for each other API version under `openapi/`; use `--openapi-output <directory>` to select another output directory. Swagger must be enabled in the application configuration.
+
 For API discovery without a running instance, use:
 
 1. **Source code**: Controllers in `src/slskd/**/API/**Controller.cs`

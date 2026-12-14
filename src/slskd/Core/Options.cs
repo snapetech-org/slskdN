@@ -173,6 +173,26 @@ namespace slskd
         public bool GenerateSecret { get; init; } = false;
 
         /// <summary>
+        ///     Gets a value indicating whether to generate one OpenAPI document per API version and exit.
+        /// </summary>
+        [Argument(default, "generate-openapi")]
+        [Description("generate one OpenAPI JSON document per API version and exit")]
+        [Obsolete("Used only for documentation; see Program for actual implementation")]
+        [JsonIgnore]
+        [YamlIgnore]
+        public bool GenerateOpenApi { get; init; } = false;
+
+        /// <summary>
+        ///     Gets the output directory for generated OpenAPI documents.
+        /// </summary>
+        [Argument(default, "openapi-output")]
+        [Description("directory for generated OpenAPI JSON documents")]
+        [Obsolete("Used only for documentation; see Program for actual implementation")]
+        [JsonIgnore]
+        [YamlIgnore]
+        public string OpenApiOutputDirectory { get; init; } = "openapi";
+
+        /// <summary>
         ///     Gets a value indicating whether the application should run in debug mode.
         /// </summary>
         [Argument('d', "debug")]

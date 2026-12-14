@@ -238,6 +238,12 @@ namespace slskd
         [Argument('k', "generate-secret", "generate random secret of the specified length")]
         private static int GenerateSecret { get; set; }
 
+        [Argument(default, "generate-openapi", "generate one OpenAPI JSON document per API version and exit")]
+        private static bool GenerateOpenApi { get; set; }
+
+        [Argument(default, "openapi-output", "directory for generated OpenAPI JSON documents")]
+        private static string OpenApiOutputDirectory { get; set; } = "openapi";
+
         [Argument('n', "no-logo", "suppress logo on startup")]
         private static bool NoLogo { get; set; }
 
@@ -396,7 +402,9 @@ namespace slskd
                     AppName,
                     DataDirectory,
                     XmlDocumentationFile,
-                    SoulseekMinorVersion),
+                    SoulseekMinorVersion,
+                    GenerateOpenApi,
+                    OpenApiOutputDirectory),
                 OptionsAtStartup,
                 Log,
                 Exit);

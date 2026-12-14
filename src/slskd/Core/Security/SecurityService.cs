@@ -179,7 +179,7 @@ namespace slskd
             {
                 new Claim(JwtRegisteredClaimNames.Jti, jti),
                 new Claim(ClaimTypes.Name, username),
-                new Claim(ClaimTypes.NameIdentifier, jti),
+                new Claim(ClaimTypes.NameIdentifier, username),
                 new Claim(ClaimTypes.Role, role.ToString()),
                 new Claim("name", username),
                 new Claim("iat", ((DateTimeOffset)issuedUtc).ToUnixTimeSeconds().ToString()),

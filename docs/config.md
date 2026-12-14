@@ -1149,6 +1149,8 @@ The JWT TTL option determines how long issued JWTs are valid, defaulting to 7 da
 
 API keys can be configured to allow for secure communication without requiring the caller to obtain a JWT by signing in with a username and password. Each key must be given a name and a key with a length between 16 and 255 characters (inclusive). Callers may then supply one of the configured keys in the `X-API-Key` header when making web requests. Remember that API keys are secrets, so keep them safe.
 
+Authenticated API-key identities are namespaced as `key:<name>` so they cannot collide with a JWT user's identity. Short-lived JWTs created for API-key SignalR connections keep the same namespaced identity and the key's configured scopes.
+
 Browser SignalR connections also support API-key authentication. The web UI
 passes the configured API key as a short-lived SignalR `access_token`; the
 server promotes it to a scoped JWT before hub authorization. This keeps live
@@ -1673,7 +1675,7 @@ instance_name: default
 
 ## Logging Options and Configurable Loggers
 
-By default, the application logs to console with colors enabled and writes a rolling log file under `/logs` in the application directory. Disk logs are retained for 30 days. Set `logger.disk` to `false` to disable them, or change `retention.logs` to adjust how many days are kept.
+By default, the application logs to console with colors enabled and writes a rolling log file under `/logs` in the application directory. Disk logs are retained for 14 days. Set `logger.disk` to `false` to disable them, or change `retention.logs` to adjust how many days are kept.
 
 Console colors can be disabled via typical application configuration described below, or by setting the environment variable `NO_COLOR` in accordance with https://no-color.org/.
 

@@ -97,9 +97,11 @@ namespace slskd.Authentication
 
                 // HARDENING-2026-04-20 H13: embed scopes as claims so RequireScopeAttribute can
                 // enforce per-endpoint restrictions without having to reach back into SecurityService.
+                var identityName = $"key:{key.Name}";
                 var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.Name, key.Name),
+                    new Claim(ClaimTypes.Name, identityName),
+                    new Claim(ClaimTypes.NameIdentifier, identityName),
                     new Claim(ClaimTypes.Role, key.Role.ToString()),
                 };
 

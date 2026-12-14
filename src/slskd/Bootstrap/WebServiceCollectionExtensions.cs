@@ -732,7 +732,7 @@ public static class WebServiceCollectionExtensions
         var (name, role, scopes) = service.AuthenticateWithApiKey(token, callerIpAddress: remoteIpAddress);
 
         // The API key is valid. Create a short-lived JWT while preserving its scopes.
-        return service.GenerateJwt(name, role, ttl: 1000, scopes: scopes).Serialize();
+        return service.GenerateJwt($"key:{name}", role, ttl: 1000, scopes: scopes).Serialize();
     }
 
     internal static string SelectAuthenticationScheme(HttpContext context)
