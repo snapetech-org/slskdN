@@ -24,6 +24,7 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 - Fix uploads from aliased shares and ensure excluded directories are not treated as shared roots.
 - Update NuGet dependencies, including AngleSharp, AWS S3, Serilog, and YamlDotNet.
+- Refresh frontend packages and synchronize the pnpm lockfile for reproducible frozen installs.
 
 ## [2026121014-slskdn.358] — 2026-12-10
 
