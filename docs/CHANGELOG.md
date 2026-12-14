@@ -22,6 +22,8 @@ For dev or build tags, use the same logical version string embedded in the tag.
 
 ## [Unreleased]
 
+- Fix uploads from aliased shares and ensure excluded directories are not treated as shared roots.
+- Update NuGet dependencies, including AngleSharp, AWS S3, Serilog, and YamlDotNet.
 - Upgrade Microsoft.Bcl.Cryptography to 11.0.1 to include the fix for CVE-2026-128145.
 
 ## [2026121014-slskdn.358] — 2026-12-10
