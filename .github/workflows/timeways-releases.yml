@@ -1,0 +1,29 @@
+name: Timeways release links
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch: {} # Read-only connectivity and release preview
+permissions:
+  contents: read
+concurrency:
+  group: timeways-release-links
+  cancel-in-progress: false
+jobs:
+  announce:
+    if: github.repository == 'snapetech-org/slskdN' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/timeways_releases.py
+            /scripts/test_timeways_releases.py
+      - run: python3 scripts/test_timeways_releases.py
+      - name: Check public releases (only scheduled runs post)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIMEWAYS_MATRIX_RELEASE_TOKEN: ${{ secrets.TIMEWAYS_MATRIX_RELEASE_TOKEN }}
+        run: python3 scripts/timeways_releases.py

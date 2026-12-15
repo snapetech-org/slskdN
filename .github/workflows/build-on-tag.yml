@@ -670,7 +670,6 @@ jobs:
           MATRIX_PROJECT_KEY: slskdn-main
           RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.parse.outputs.release_tag }}
           VERSION: ${{ needs.parse.outputs.version }}
-          TRIGGER_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
 
@@ -733,16 +732,15 @@ jobs:
               echo "Matrix previous-announcement redaction failed; continuing."
           fi
 
-          payload="$(jq -cn \
-            --arg body "🔋 slskdN stable release published\nVersion: ${VERSION}\nBuild tag: ${TRIGGER_TAG}\nRelease: ${RELEASE_URL}" \
-            --arg html "<p>🔋 slskdN stable release published<br>Version: <code>${VERSION}</code><br>Build tag: <code>${TRIGGER_TAG}</code><br>Release: <a href=\"${RELEASE_URL}\">${RELEASE_URL}</a></p><!-- ${marker} -->" \
-            '{
+          payload="$(jq -cn --arg title "slskdN $VERSION" --arg url "$RELEASE_URL" --arg marker "$marker" '
+            {
               msgtype: "m.text",
-              body: $body,
+              body: ($title + "\nRead the changelog: " + $url),
               format: "org.matrix.custom.html",
-              formatted_body: $html
-            }'
-          )"
+              formatted_body: ("<strong>" + ($title | @html) + "</strong><br><a href=\"" +
+                ($url | @html) + "\">Read the changelog</a><!-- " + $marker + " -->")
+            }
+          ')"
 
           txn_id="${MATRIX_PROJECT_KEY}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 

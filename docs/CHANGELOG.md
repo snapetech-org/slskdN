@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- Keep Timeways release announcements short with a link to the full notes on GitHub.
+
 - Credit upstream slskd contributors in the Chocolatey package and verify the release notes, icon and source link in the packed manifest before publishing.
 
 ## [2026121415-slskdn.359] — 2026-12-14
