@@ -4,7 +4,11 @@ All notable changes to slskdN are documented here. GitHub release pages use
 [`scripts/generate-release-notes.sh`](../scripts/generate-release-notes.sh),
 which prefers the matching version section below and otherwise falls back to
 the commit delta since the previous release tag. Tagged releases must never
-publish the rolling `## [Unreleased]
+publish the rolling unreleased notes.
+
+## [Unreleased]
+
+- Credit upstream slskd contributors in the Chocolatey package and verify the release notes, icon and source link in the packed manifest before publishing.
 
 ## [2026121415-slskdn.359] — 2026-12-14
 

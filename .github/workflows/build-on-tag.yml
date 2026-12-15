@@ -1660,7 +1660,7 @@ jobs:
             exit 1
           }
           Write-Host "Created $($nupkg.Name)"
-          & ../scripts/test-chocolatey-package.ps1 -PackageVersion $PackageVersion
+          & ../scripts/test-chocolatey-package.ps1 -PackageVersion $PackageVersion -ReleaseNotesUrl "https://github.com/${{ github.repository }}/releases/tag/$env:RELEASE_TAG"
 
           $packageEndpoint = "https://community.chocolatey.org/api/v2/package/slskdn/$PackageVersion"
           function Test-ChocolateyPackage {

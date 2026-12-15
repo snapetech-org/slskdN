@@ -1,9 +1,26 @@
 param(
     [Parameter(Mandatory)]
-    [string]$PackageVersion
+    [string]$PackageVersion,
+
+    [Parameter(Mandatory)]
+    [string]$ReleaseNotesUrl
 )
 
 $ErrorActionPreference = 'Stop'
+
+$archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD "slskdn.$PackageVersion.nupkg"))
+try {
+    $reader = [IO.StreamReader]::new($archive.GetEntry('slskdn.nuspec').Open())
+    try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+} finally {
+    $archive.Dispose()
+}
+$metadata = $manifest.package.metadata
+if ($metadata.id -ne 'slskdn' -or $metadata.version -ne $PackageVersion -or
+    $metadata.releaseNotes -ne $ReleaseNotesUrl -or $metadata.iconUrl -notlike 'https://cdn.jsdelivr.net/*' -or
+    $metadata.projectSourceUrl -ne "$($metadata.projectUrl)/tree/main") {
+    throw 'The packed slskdN metadata does not match the release'
+}
 
 choco install slskdn --version "$PackageVersion" --source "$PWD" --yes --no-progress
 if ($LASTEXITCODE -ne 0) {

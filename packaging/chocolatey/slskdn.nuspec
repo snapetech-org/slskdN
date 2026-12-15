@@ -4,7 +4,7 @@
     <id>slskdn</id>
     <version>2026121415-slskdn.359</version>
     <title>slskdN — Batteries-Included Soulseek Server</title>
-    <authors>snapetech</authors>
+    <authors>slskd contributors, SnapeTech</authors>
     <owners>slskdn</owners>
     <copyright>Copyright (c) slskdN Team and slskd Team</copyright>
     <projectUrl>https://github.com/snapetech-org/slskdN</projectUrl>
@@ -19,7 +19,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>slskdn soulseek p2p community-service content-sharing</tags>
     <summary>slskdN, an unofficial batteries-included fork of slskd</summary>
-    <description>slskdN is an unofficial fork of slskd with batteries-included Soulseek features: SongID, Discovery Graph, multi-source downloads, DHT mesh networking, auto-replace, wishlist, and security hardening.</description>
+    <description>slskdN is an unofficial fork of slskd that includes a Soulseek daemon, web interface, and REST API. This package installs the portable Windows x64 build. Follow the setup guide to configure your account and download directory, then open the web interface. Optional extensions have individual feature settings and maturity levels.</description>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

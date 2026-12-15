@@ -89,7 +89,7 @@ jobs:
           }
 
           Write-Host "Created $($nupkg.Name)"
-          & ../scripts/test-chocolatey-package.ps1 -PackageVersion $PackageVersion
+          & ../scripts/test-chocolatey-package.ps1 -PackageVersion $PackageVersion -ReleaseNotesUrl "https://github.com/$env:REPOSITORY/releases/tag/$env:RELEASE_TAG"
 
           if ($env:PUBLISH_ACTION -eq 'validate') {
             exit 0
