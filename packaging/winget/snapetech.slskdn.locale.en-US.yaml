@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
 PackageIdentifier: snapetech.slskdn
-PackageVersion: "2026121415.359"
+PackageVersion: "2026121617.360"
 PackageLocale: en-US
 Publisher: slskdN Team
 PublisherUrl: https://github.com/snapetech
@@ -27,9 +27,9 @@ Tags:
   - music
   - filesharing
 ReleaseNotes: |-
-  Stable Release 2026121415-slskdn.359
+  Stable Release 2026121617-slskdn.360
   
-  See https://github.com/snapetech/slskdn/releases/tag/v2026121415-slskdn.359 for details.
-ReleaseNotesUrl: https://github.com/snapetech/slskdn/releases/tag/v2026121415-slskdn.359
+  See https://github.com/snapetech/slskdn/releases/tag/v2026121617-slskdn.360 for details.
+ReleaseNotesUrl: https://github.com/snapetech/slskdn/releases/tag/v2026121617-slskdn.360
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

@@ -1,6 +1,6 @@
 name: slskdn
 base: core22
-version: '2026121415-slskdn.359'
+version: '2026121617-slskdn.360'
 summary: slskdN, an unofficial batteries-included fork of slskd
 description: |
   slskdN is an unofficial fork of slskd with batteries-included Soulseek features:
@@ -22,8 +22,8 @@ apps:
 parts:
   slskdn:
     plugin: dump
-    source: https://github.com/snapetech/slskdn/releases/download/v2026121415-slskdn.359/slskdn-main-linux-glibc-x64.zip
-    source-checksum: sha256/a15ee6633d3805d2b926d23bf61d5b5d6c636b5d96894b0245b5de149814bc54
+    source: https://github.com/snapetech/slskdn/releases/download/v2026121617-slskdn.360/slskdn-main-linux-glibc-x64.zip
+    source-checksum: sha256/f83f60cb6628b8c6126443f0ea1912a1331bb7cb5e78afa41fe1322a0abd1e5b
     stage-packages:
       - libicu70
       - libssl3
