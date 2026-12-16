@@ -1,3 +1,5 @@
+import BlindMix from './BlindMix';
+import TrackRepair from './TrackRepair';
 import LocalizedText from "../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps } from "../../lib/interfaceLocale";
 import { getApiErrorMessage } from '../../lib/apiErrorMessages';
@@ -36,7 +38,7 @@ export const normalizeAlbumCompletionAlbums = (payload) =>
         : [],
     }));
 
-const AlbumCompletionPanel = ({ disabled }) => {
+const AlbumCompletionPanel = ({ disabled, onSearch }) => {
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -76,6 +78,8 @@ const AlbumCompletionPanel = ({ disabled }) => {
         raised
       >
         <Header as="h4"><LocalizedText source={"Album completion status"} /></Header>
+      <BlindMix />
+        <TrackRepair disabled onSearch={onSearch} />
         <p><LocalizedText source={"Connect to the server to view album targets and track progress."} /></p>
       </Segment>
     );
@@ -107,6 +111,8 @@ const AlbumCompletionPanel = ({ disabled }) => {
         <p>
           <LocalizedText source={"No album targets yet. Resolve a MusicBrainz release or recording to start tracking completion."} /></p>
       )}
+      <BlindMix />
+      <TrackRepair disabled={disabled} onSearch={onSearch} />
       <div className="album-completion-list">
         {displayAlbums.map((album) => {
           const missingTracks = album.tracks.filter((track) => !track.complete);
@@ -158,6 +164,7 @@ const AlbumCompletionPanel = ({ disabled }) => {
                         key={`${album.releaseId}-${track.position}-${track.title}`}
                       >
                         <List.Content>
+                          {onSearch && track.title && <Button type="button" disabled={disabled} onClick={() => onSearch([album.artist, album.title, track.title].filter(Boolean).join(" ").slice(0, 240))}>Search this track</Button>}
                           <List.Header>
                             {track.position}. {track.title}
                             {track.matches?.length > 0 && (
