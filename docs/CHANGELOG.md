@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+## [2026121617-slskdn.360] — 2026-12-16
+
 - Recover mesh discovery when DHT bootstrap stalls. The service retries with the configured routers and keeps the overlay server running.
 - Limit each DHT announce wait to 30 seconds so a missing reply cannot block peer discovery, cleanup or status summaries (#458).
 - Update both semver dependency lines to fix a denial of service in range parsing.
