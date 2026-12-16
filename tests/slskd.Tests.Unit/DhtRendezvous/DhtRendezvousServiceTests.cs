@@ -22,6 +22,65 @@ using Xunit;
 public class DhtRendezvousServiceTests
 {
     [Fact]
+    public async Task Announce_StalledQueryReleasesCallerAndObservesLateFailure()
+    {
+        var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.False(await DhtRendezvousService.WaitForAnnounceAsync(
+            pending.Task, TimeSpan.Zero, CancellationToken.None));
+        Assert.False(pending.Task.IsCompleted);
+        pending.SetException(new InvalidOperationException("Late DHT failure"));
+        Assert.True(await DhtRendezvousService.WaitForAnnounceAsync(
+            Task.CompletedTask, TimeSpan.FromSeconds(1), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Announce_ShutdownInterruptsStalledQuery()
+    {
+        using var cts = new CancellationTokenSource();
+        var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wait = DhtRendezvousService.WaitForAnnounceAsync(pending.Task, TimeSpan.FromMinutes(1), cts.Token);
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
+        pending.SetResult();
+    }
+
+    [Fact]
+    public async Task Bootstrap_StalledRouterReplacesEngineWithoutRestartingOverlay()
+    {
+        var overlay = new Mock<IMeshOverlayServer>();
+        using var service = new DhtRendezvousService(
+            NullLogger<DhtRendezvousService>.Instance, overlay.Object, Mock.Of<IMeshOverlayConnector>(),
+            new MeshNeighborRegistry(NullLogger<MeshNeighborRegistry>.Instance),
+            new MeshPeerManager(NullLogger<MeshPeerManager>.Instance),
+            new DhtRendezvousOptions
+            {
+                Enabled = true,
+                DhtPort = 0,
+                BootstrapRouters = new[] { "127.0.0.1" },
+                ColdBootstrapTimeoutSeconds = 2,
+                BootstrapTimeoutSeconds = 2,
+            });
+        var field = typeof(DhtRendezvousService).GetField("_dhtEngine", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await service.StartAsync(timeout.Token);
+        while (field.GetValue(service) is null)
+        {
+            await Task.Delay(20, timeout.Token);
+        }
+
+        var original = Assert.IsType<DhtEngine>(field.GetValue(service));
+        while (field.GetValue(service) is not DhtEngine current || current == original)
+        {
+            await Task.Delay(20, timeout.Token);
+        }
+
+        Assert.True(original.Disposed);
+        overlay.Verify(server => server.StartAsync(It.IsAny<CancellationToken>()), Times.Once);
+        await service.StopAsync(timeout.Token);
+        Assert.Null(field.GetValue(service));
+    }
+
+    [Fact]
     public void CreateBootstrapRouters_UsesConfiguredHostsAndDefaultBittorrentPort()
     {
         var routers = DhtRendezvousService.CreateBootstrapRouters(

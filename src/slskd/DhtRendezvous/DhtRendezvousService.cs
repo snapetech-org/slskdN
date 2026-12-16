@@ -54,6 +54,8 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
     private readonly IOptions<MeshOptions>? _meshOptions;
     private readonly DataOverlayOptions _dataOverlayOptions;
     private Task? _activePeerDiscoveryTask;
+    private volatile Task? _stalledAnnounce;
+    private static readonly TimeSpan AnnounceTimeout = TimeSpan.FromSeconds(30);
     private volatile int _vpnAdvertisedOverlayPort = 0;
 
     // MonoTorrent DHT components
@@ -232,10 +234,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
                 // Initialize MonoTorrent DHT
                 await InitializeDhtAsync(cancellationToken).ConfigureAwait(false);
 
-                IsBeaconCapable = await StartOverlayServerIfPossibleAsync(cancellationToken).ConfigureAwait(false);
-
-                cancellationToken.ThrowIfCancellationRequested();
-                _startedAt = DateTimeOffset.UtcNow;
+                await InitializeOverlayAsync(cancellationToken).ConfigureAwait(false);
                 _logger.LogInformation("DHT rendezvous service initialization complete");
             }, CancellationToken.None).ConfigureAwait(false);
         }
@@ -332,65 +331,41 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             return;
         }
 
-        if (!_options.LanOnly)
-        {
-            // Wait for DHT initialization to complete (it's running in background from StartAsync)
-            _logger.LogInformation("Waiting for DHT initialization to complete...");
-            var initTimeout = TimeSpan.FromSeconds(60);
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-
-            while (_dhtEngine == null && sw.Elapsed < initTimeout && !stoppingToken.IsCancellationRequested)
-            {
-                await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
-            }
-
-            if (_dhtEngine == null)
-            {
-                _logger.LogWarning("DHT initialization did not complete within timeout, continuing anyway");
-                return;
-            }
-
-            // Cold public-DHT starts routinely need longer than warm saved-node starts.
-            var bootstrapTimeoutSeconds = GetBootstrapTimeoutSeconds(_options, _loadedSavedNodeTableBytes);
-            _logger.LogInformation(
-                "Waiting up to {TimeoutSeconds}s for DHT to bootstrap (savedNodeTableBytes={SavedNodeTableBytes}, lanOnly={LanOnly})...",
-                bootstrapTimeoutSeconds,
-                _loadedSavedNodeTableBytes,
-                _options.LanOnly);
-            var bootstrapTimeout = TimeSpan.FromSeconds(bootstrapTimeoutSeconds);
-            sw.Restart();
-
-            while (_dhtEngine?.State != DhtState.Ready && sw.Elapsed < bootstrapTimeout && !stoppingToken.IsCancellationRequested)
-            {
-                await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
-            }
-
-            if (_dhtEngine?.State == DhtState.Ready)
-            {
-                _logger.LogInformation("DHT bootstrapped successfully with {NodeCount} nodes", _dhtEngine.NodeCount);
-            }
-            else
-            {
-                _logger.LogWarning(
-                    "DHT bootstrap did not reach Ready within adaptive {TimeoutSeconds}s on UDP port {Port} (state: {State}, nodes: {Nodes}, savedNodeTableBytes: {SavedNodeTableBytes}, lanOnly: {LanOnly}). " +
-                    "Peer announce/discovery will stay disabled until bootstrap succeeds. If the DHT still has not reached Ready after this grace period, " +
-                    "verify that UDP port {Port} is reachable, forwarded, and allowed through the host firewall.",
-                    (int)bootstrapTimeout.TotalSeconds,
-                    _options.DhtPort,
-                    _dhtEngine?.State,
-                    _dhtEngine?.NodeCount ?? 0,
-                    _loadedSavedNodeTableBytes,
-                    _options.LanOnly,
-                    _options.DhtPort);
-            }
-
-        }
+        var bootstrap = System.Diagnostics.Stopwatch.StartNew();
+        var waitingForFirstReady = !_options.LanOnly;
 
         // Main loop
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
+                if (!_options.LanOnly)
+                {
+                    if (IsDhtRunning)
+                    {
+                        bootstrap.Reset();
+                        waitingForFirstReady = false;
+                    }
+                    else if (!bootstrap.IsRunning)
+                    {
+                        bootstrap.Start();
+                    }
+
+                    var timeout = GetBootstrapTimeoutSeconds(_options, _loadedSavedNodeTableBytes);
+                    if (bootstrap.Elapsed >= TimeSpan.FromSeconds(timeout) || _stalledAnnounce is { IsCompleted: false })
+                    {
+                        waitingForFirstReady = false;
+                        bootstrap.Restart();
+                        TryRestartDht();
+                    }
+
+                    if (waitingForFirstReady)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+                        continue;
+                    }
+                }
+
                 // Announce if beacon capable
                 if (!_options.LanOnly && IsBeaconCapable && ShouldAnnounce())
                 {
@@ -444,6 +419,69 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         base.Dispose();
     }
 
+    private async Task InitializeOverlayAsync(CancellationToken token)
+    {
+        IsBeaconCapable = await StartOverlayServerIfPossibleAsync(token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        _startedAt = DateTimeOffset.UtcNow;
+    }
+
+    private void TryRestartDht()
+    {
+        lock (_lifecycleSync)
+        {
+            if (!_backgroundServiceStarted || _backgroundInitializationCts is null ||
+                _backgroundInitializationTask is { IsCompleted: false } || _options.LanOnly ||
+                (IsDhtRunning && _stalledAnnounce is not { IsCompleted: false }))
+            {
+                return;
+            }
+
+            _logger.LogWarning("Restarting stalled DHT on UDP port {Port} (state: {State}, nodes: {Nodes}, announcePending: {Pending})",
+                _options.DhtPort, _dhtEngine?.State, DhtNodeCount, _stalledAnnounce is { IsCompleted: false });
+            var engine = DetachDhtEngineNoLock();
+            var listener = DetachDhtListenerNoLock();
+            _lastAnnounceTime = null;
+            _lastDiscoveryTime = null;
+            lock (_peerDiscoverySync)
+            {
+                _activePeerDiscoveryTask = null;
+            }
+
+            // StopAsync cancels and joins this task before releasing the transport.
+            _backgroundInitializationTask = RestartDhtAsync(engine, listener, _backgroundInitializationCts.Token);
+        }
+    }
+
+    private async Task RestartDhtAsync(DhtEngine? engine, IDhtListener? listener, CancellationToken token)
+    {
+        await Task.Yield();
+        try
+        {
+            listener?.Stop();
+            engine?.Dispose();
+            token.ThrowIfCancellationRequested();
+
+            // A stale saved table must not strand every subsequent attempt.
+            _loadedSavedNodeTableBytes = 0;
+            await StartEngineAsync(token, loadSavedNodes: false).ConfigureAwait(false);
+            if (_startedAt is null)
+            {
+                // Initial binding may have failed before the overlay was started.
+                await InitializeOverlayAsync(token).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // Service shutdown.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("DHT restart failed, will retry after bootstrap timeout. Exception: {Exception}",
+                LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
+        }
+    }
+
     private async Task InitializeDhtAsync(CancellationToken cancellationToken)
     {
         if (_options.LanOnly)
@@ -473,6 +511,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             return;
         }
 
+        await StartEngineAsync(cancellationToken, loadSavedNodes: true).ConfigureAwait(false);
+    }
+
+    private async Task StartEngineAsync(CancellationToken cancellationToken, bool loadSavedNodes)
+    {
         _logger.LogDebug("Initializing MonoTorrent DHT engine");
 
         DhtEngine? dhtEngine = null;
@@ -505,7 +548,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             var dhtStatePath = Path.Combine(Program.AppDirectory, "dht_nodes.bin");
             ReadOnlyMemory<byte> initialNodes = default;
 
-            if (File.Exists(dhtStatePath))
+            if (loadSavedNodes && File.Exists(dhtStatePath))
             {
                 try
                 {
@@ -967,16 +1010,40 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             : _options.EffectiveOverlayPort;
 
         _logger.LogDebug("Announcing to DHT (announce_peer) with overlay port {Port}", advertisedOverlayPort);
-        _lastAnnounceTime = DateTimeOffset.UtcNow;
 
         await _announceLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (dhtEngine != _dhtEngine || _stalledAnnounce is { IsCompleted: false })
+            {
+                return;
+            }
+
             // Announce sequentially to avoid issuing concurrent DHT traversals.
             foreach (var infoHash in new[] { MainInfohash, BackupInfohash1, BackupInfohash2 })
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                await dhtEngine.AnnounceAsync(infoHash, advertisedOverlayPort).ConfigureAwait(false);
+                var announce = AnnounceHashAsync(infoHash);
+                if (!await WaitForAnnounceAsync(announce, AnnounceTimeout, cancellationToken).ConfigureAwait(false))
+                {
+                    lock (_lifecycleSync)
+                    {
+                        if (dhtEngine == _dhtEngine)
+                        {
+                            _stalledAnnounce = announce;
+                        }
+                    }
+
+                    _logger.LogWarning("DHT announce timed out after {Seconds}s. Continuing peer discovery.", AnnounceTimeout.TotalSeconds);
+                    return;
+                }
+            }
+
+            _lastAnnounceTime = DateTimeOffset.UtcNow;
+
+            async Task AnnounceHashAsync(InfoHash hash)
+            {
+                await dhtEngine.AnnounceAsync(hash, advertisedOverlayPort).ConfigureAwait(false);
             }
         }
         finally
@@ -988,10 +1055,34 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             advertisedOverlayPort, 3);
     }
 
+    internal static async Task<bool> WaitForAnnounceAsync(Task announce, TimeSpan timeout, CancellationToken token)
+    {
+        try
+        {
+            await announce.WaitAsync(timeout, token).ConfigureAwait(false);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+        finally
+        {
+            // MonoTorrent has no cancellation parameter. Observe faults even after the caller leaves.
+            _ = announce.ContinueWith(static task => { _ = task.Exception; }, CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
+    }
+
     private Task StartPeerDiscoveryTask(DhtEngine dhtEngine)
     {
         lock (_peerDiscoverySync)
         {
+            if (dhtEngine != _dhtEngine)
+            {
+                return Task.CompletedTask;
+            }
+
             if (_activePeerDiscoveryTask is { IsCompleted: false })
             {
                 return _activePeerDiscoveryTask;
@@ -1271,6 +1362,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         dhtEngine.PeersFound -= OnPeersFound;
         dhtEngine.StateChanged -= OnDhtStateChanged;
         _dhtEngine = null;
+        _stalledAnnounce = null;
 
         return dhtEngine;
     }

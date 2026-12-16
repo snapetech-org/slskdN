@@ -8,6 +8,11 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- Recover mesh discovery when DHT bootstrap stalls. The service retries with the configured routers and keeps the overlay server running.
+- Limit each DHT announce wait to 30 seconds so a missing reply cannot block peer discovery, cleanup or status summaries (#458).
+- Update both semver dependency lines to fix a denial of service in range parsing.
+- Restore the runtime sync check by recording the local download and dependency changes in the vendored patch.
+
 - Keep Timeways release announcements short with a link to the full notes on GitHub.
 
 - Credit upstream slskd contributors in the Chocolatey package and verify the release notes, icon and source link in the packed manifest before publishing.
