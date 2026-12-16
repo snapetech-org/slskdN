@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+## [2026121618-slskdn.361] — 2026-12-16
+
 - Update MonoTorrent to upstream revision d66fb445 and keep DHT queries pending when a reply lacks a valid node ID. A later valid reply or timeout can now finish the query instead of stalling bootstrap or announcements (#458).
 - Retry Ubuntu package index downloads during Docker builds when a mirror is syncing. The build still rejects inconsistent package indexes.
 
