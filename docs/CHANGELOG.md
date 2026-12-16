@@ -13,6 +13,7 @@ publish the rolling unreleased notes.
 - Recover mesh discovery when DHT bootstrap stalls. The service retries with the configured routers and keeps the overlay server running.
 - Limit each DHT announce wait to 30 seconds so a missing reply cannot block peer discovery, cleanup or status summaries (#458).
 - Update both semver dependency lines to fix a denial of service in range parsing.
+- Remove the unused Pebble supervisor from the Docker image to address five Go standard-library vulnerabilities.
 - Restore the runtime sync check by recording the local download and dependency changes in the vendored patch.
 
 - Keep Timeways release announcements short with a link to the full notes on GitHub.

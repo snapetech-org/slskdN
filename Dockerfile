@@ -45,6 +45,7 @@ RUN bash ./bin/publish --no-prebuild --platform $TARGETPLATFORM --version $VERSI
 FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute@sha256:e774335391e7f308817411c09dc2066faf8de8250b1a2ee9cd6611024e366e71 AS slskd
 ARG LIBMSQUIC_VERSION=2.4.18
 
+# The base image ships Pebble, but our entrypoint uses tini. Drop the unused supervisor.
 RUN apt-get update \
   && apt-get upgrade --no-install-recommends -y \
   && apt-get install --no-install-recommends -y \
@@ -70,7 +71,9 @@ RUN apt-get update \
   && \
   apt-get install --no-install-recommends -y /tmp/libmsquic.deb \
   && \
-  find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec chmod a-s {} + \
+  rm -f /usr/bin/pebble \
+  && test ! -e /usr/bin/pebble \
+  && find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec chmod a-s {} + \
   && \
   rm -rf \
   /tmp/* \
