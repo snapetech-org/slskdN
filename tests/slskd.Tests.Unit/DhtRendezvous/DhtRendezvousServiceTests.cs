@@ -13,6 +13,7 @@ using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using MonoTorrent;
 using MonoTorrent.Dht;
+using MonoTorrent.Dht.Messages;
 using Moq;
 using slskd.DhtRendezvous;
 using slskd.Mesh;
@@ -21,6 +22,42 @@ using Xunit;
 
 public class DhtRendezvousServiceTests
 {
+    [Fact]
+    public async Task Bootstrap_MissingNodeIdDoesNotConsumePendingQuery()
+    {
+        using var router = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var port = ((IPEndPoint)router.Client.LocalEndPoint!).Port;
+        using var engine = new DhtEngine();
+        var factories = MonoTorrent.Factories.Default;
+        var listener = factories.CreateDhtListener(factories.CreateUdpListener(new IPEndPoint(IPAddress.Loopback, 0)));
+        await engine.SetListenerAsync(listener);
+        await engine.SetBootstrapRoutersAsync(new[] { new BootstrapRouter("127.0.0.1", port) });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await engine.StartAsync();
+        try
+        {
+            var packet = await router.ReceiveAsync(timeout.Token);
+            var query = KrpcMessage.Parse(packet.Buffer);
+            var missingId = KrpcMessageEncoder.EncodeFindNodeResponse(query.TransactionId, default, default);
+            var valid = KrpcMessageEncoder.EncodeFindNodeResponse(query.TransactionId, new byte[20], default);
+            await router.SendAsync(missingId, packet.RemoteEndPoint, timeout.Token);
+            await router.SendAsync(valid, packet.RemoteEndPoint, timeout.Token);
+
+            // With no additional nodes the traversal must finish in NotReady.
+            // Dropping the query after the first reply leaves it stuck in Initialising.
+            while (engine.State == DhtState.Initialising)
+            {
+                await Task.Delay(20, timeout.Token);
+            }
+
+            Assert.Equal(DhtState.NotReady, engine.State);
+        }
+        finally
+        {
+            await engine.StopAsync();
+        }
+    }
+
     [Fact]
     public async Task Announce_StalledQueryReleasesCallerAndObservesLateFailure()
     {

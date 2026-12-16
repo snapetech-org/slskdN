@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0</TargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseBitOps>true</UseBitOps>
+    <UseIListExtensions>true</UseIListExtensions>
+    <UseSimpleSpinLock>true</UseSimpleSpinLock>
+    <UseTorrentFileExtensions>true</UseTorrentFileExtensions>
+    <UseValueStopWatch>true</UseValueStopWatch>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GitInfo" />
+    <PackageReference Include="ReusableTasks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MonoTorrent.BEncoding\MonoTorrent.BEncoding.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -16,6 +16,7 @@ PROJECT_ROOTS = (
     REPOSITORY_ROOT / "tests",
     REPOSITORY_ROOT / "tools",
     REPOSITORY_ROOT / "vendor/slskNet.Runtime/src",
+    REPOSITORY_ROOT / "vendor/MonoTorrent/src",
 )
 PACKAGE_GROUPS = ("topLevelPackages", "transitivePackages")
 

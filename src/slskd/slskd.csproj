@@ -113,7 +113,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="11.0.0" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     <PackageReference Include="Mono.Nat" Version="3.0.4" />
-    <PackageReference Include="MonoTorrent" Version="3.9.0-alpha.unstable.rev0000" />
+    <ProjectReference Include="../../vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client.csproj" GlobalPropertiesToRemove="Version;InformationalVersion" />
+    <None Include="../../vendor/MonoTorrent/LICENSE" Link="licenses/MonoTorrent.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="OneOf" Version="3.0.271" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />
     <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />

@@ -21,7 +21,7 @@ public class MonoTorrentBitTorrentBackendTests
             "/tmp/slskdn-bt-cache",
             new PrivateTorrentModeOptions { PrivateOnly = true, DisableDht = false });
 
-        Assert.Null(settings.DhtEndPoint);
+        Assert.False(settings.EnableDht);
         Assert.False(settings.AllowLocalPeerDiscovery);
         Assert.False(settings.AutoSaveLoadMagnetLinkMetadata);
     }

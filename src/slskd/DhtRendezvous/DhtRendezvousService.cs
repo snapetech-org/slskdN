@@ -640,7 +640,8 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
                 quicDataBackendEndPoint);
         }
 
-        return MonoTorrent.Factories.Default.CreateDhtListener(new IPEndPoint(IPAddress.Any, dhtPort));
+        var factories = MonoTorrent.Factories.Default;
+        return factories.CreateDhtListener(factories.CreateUdpListener(new IPEndPoint(IPAddress.Any, dhtPort)));
     }
 
     internal static bool ShouldShareDhtPortWithQuic(DhtRendezvousOptions dhtOptions, OverlayOptions overlayOptions)

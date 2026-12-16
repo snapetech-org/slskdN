@@ -113,3 +113,4 @@ SECURITY-AUDIT*.md
 # Python bytecode cache from running scripts/*.py locally
 __pycache__/
 *.pyc
+/vendor/MonoTorrent/src/*/bin/

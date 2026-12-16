@@ -1,1 +1,2 @@
 vendor/slskNet.Runtime.patches/*.patch -whitespace
+vendor/MonoTorrent/src/** linguist-vendored -whitespace

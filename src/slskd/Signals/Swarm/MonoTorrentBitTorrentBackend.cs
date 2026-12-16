@@ -152,30 +152,26 @@ public sealed class MonoTorrentBitTorrentBackend : IBitTorrentBackend, IDisposab
 
     internal static EngineSettings BuildEngineSettings(string cacheDirectory, PrivateTorrentModeOptions? privateMode)
     {
-        var builder = new EngineSettingsBuilder
+        return EngineSettings.Create(new EngineSettings
         {
             CacheDirectory = cacheDirectory,
+            EnableDht = privateMode?.PrivateOnly != true && privateMode?.DisableDht != true,
 
             // Local peer discovery is engine-wide, so keep it off for all managers.
             // Private transfers use only explicit overlay/invite peer sources.
             AllowLocalPeerDiscovery = false,
             AutoSaveLoadMagnetLinkMetadata = false,
-        };
-
-        if (privateMode?.PrivateOnly == true || privateMode?.DisableDht == true)
-            builder.DhtEndPoint = null;
-
-        return builder.ToSettings();
+        });
     }
 
     internal static TorrentSettings BuildTorrentSettings(PrivateTorrentModeOptions? privateMode, bool forcePrivateOnly)
     {
         var privateOnly = forcePrivateOnly || privateMode?.PrivateOnly == true;
-        return new TorrentSettingsBuilder
+        return TorrentSettings.Create(new TorrentSettings
         {
             AllowDht = !privateOnly && privateMode?.DisableDht != true,
             AllowPeerExchange = !privateOnly && privateMode?.DisablePex != true,
-        }.ToSettings();
+        });
     }
 
     internal static MagnetLink ApplyPrivateMagnetPolicy(MagnetLink magnet, bool privateOnly)

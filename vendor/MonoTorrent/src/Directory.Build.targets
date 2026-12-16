@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+
+  <PropertyGroup>
+    <MonoTorrentReleaseSuffix Condition="Exists ('$(GitCommitsRelativeTo)\alpha.txt')">-alpha.unstable</MonoTorrentReleaseSuffix>
+    <MonoTorrentReleaseSuffix Condition="Exists ('$(GitCommitsRelativeTo)\beta.txt')">-beta</MonoTorrentReleaseSuffix>
+
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(GitInfoVersion) != ''">
+    <PackageReference Remove="GitInfo" />
+    <Compile Include="$(MSBuildThisFileDirectory)GitInfoHelper.cs" Link="Linked\%(FileName)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Update="Mono.Nat" Version="$(MonoNatVersion)" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Compile Condition="$(UseBigEndianBigInteger)" Include="$(MSBuildThisFileDirectory)BigEndianBigInteger.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseBitOps)" Include="$(MSBuildThisFileDirectory)BitOps.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseCache)" Include="$(MSBuildThisFileDirectory)ICacheable.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseCache)" Include="$(MSBuildThisFileDirectory)Cache.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseEnsureThreadPool)" Include="$(MSBuildThisFileDirectory)EnsureThreadPool.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseIListExtensions)" Include="$(MSBuildThisFileDirectory)IListExtensions.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseLogger)" Include="$(MSBuildThisFileDirectory)Logger.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseMainLoop)" Include="$(MSBuildThisFileDirectory)MainLoop.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseSemaphoreSlimExtensions)" Include="$(MSBuildThisFileDirectory)SemaphoreSlimExtensions.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Condition="$(UseSimpleSpinLock)" Include="$(MSBuildThisFileDirectory)SimpleSpinLock.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseThreadSwitcher)" Include="$(MSBuildThisFileDirectory)ThreadSwitcher.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseTorrentFileExtensions)" Include="$(MSBuildThisFileDirectory)TorrentFileExtensions.cs" Link="Linked\%(FileName)%(Extension)" />
+    <Compile Condition="$(UseValueStopWatch)" Include="$(MSBuildThisFileDirectory)ValueStopwatch.cs" Link="Linked\%(FileName)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Update="ReusableTasks" Version="$(ReusableTasksVersion)" />
+  </ItemGroup>
+
+  <!-- Build from the pinned snapshot without deriving MonoTorrent versions from the host repository. -->
+  <ItemGroup>
+    <ProjectReference Update="@(ProjectReference)" PrivateAssets="none" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AssemblyVersion>$(MonoTorrentABIVersion)</AssemblyVersion>
+    <Version>3.9.0-alpha.slskdn.18</Version>
+    <FileVersion>3.9.0.18</FileVersion>
+    <InformationalVersion>3.9.0-alpha.slskdn.18+d66fb445</InformationalVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

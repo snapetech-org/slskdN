@@ -46,7 +46,14 @@ FROM mcr.microsoft.com/dotnet/runtime-deps:11.0.1-resolute@sha256:e774335391e7f3
 ARG LIBMSQUIC_VERSION=2.4.18
 
 # The base image ships Pebble, but our entrypoint uses tini. Drop the unused supervisor.
-RUN apt-get update \
+# A mirror can temporarily publish an index that disagrees with its signed metadata.
+# Retry a fresh index without accepting stale lists or skipping integrity checks.
+RUN set -e; \
+  for delay in 5 15 30 0; do \
+    if apt-get -o APT::Update::Error-Mode=any update; then break; fi; \
+    if [ "$delay" = 0 ]; then exit 1; fi; \
+    sleep "$delay"; \
+  done \
   && apt-get upgrade --no-install-recommends -y \
   && apt-get install --no-install-recommends -y \
   ca-certificates \

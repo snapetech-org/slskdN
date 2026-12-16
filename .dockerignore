@@ -24,3 +24,6 @@ artifacts
 release
 releases
 packages
+
+vendor/MonoTorrent/src/*/bin
+vendor/MonoTorrent/src/*/obj

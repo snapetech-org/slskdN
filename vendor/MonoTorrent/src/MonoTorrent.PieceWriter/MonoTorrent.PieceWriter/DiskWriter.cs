@@ -1,0 +1,362 @@
+//
+// DiskWriter.cs
+//
+// Authors:
+//   Alan McGovern alan.mcgovern@gmail.com
+//
+// Copyright (C) 2006 Alan McGovern
+//
+// Permission is hereby granted, free of charge, to any person obtaining
+// a copy of this software and associated documentation files (the
+// "Software"), to deal in the Software without restriction, including
+// without limitation the rights to use, copy, modify, merge, publish,
+// distribute, sublicense, and/or sell copies of the Software, and to
+// permit persons to whom the Software is furnished to do so, subject to
+// the following conditions:
+// 
+// The above copyright notice and this permission notice shall be
+// included in all copies or substantial portions of the Software.
+// 
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+//
+
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+
+using Microsoft.Win32.SafeHandles;
+
+using ReusableTasks;
+
+namespace MonoTorrent.PieceWriter
+{
+    public class DiskWriter : IPieceWriter
+    {
+        class AllStreams
+        {
+            public ReusableSemaphore Locker = new ReusableSemaphore (1);
+            public List<StreamData> Streams = new List<StreamData> ();
+
+            public bool FileExists = false;
+        }
+
+        class StreamData
+        {
+            public ReusableSemaphore Locker = new ReusableSemaphore (1);
+            public FileAccess Access;
+            public long LastUsedStamp = Stopwatch.GetTimestamp ();
+            public SafeFileHandle? Stream;
+        }
+
+
+        static readonly int DefaultMaxOpenFiles = 196;
+
+        ReusableSemaphore Limiter { get; set; }
+
+        public int OpenFiles { get; private set; }
+
+        public int MaximumOpenFiles { get; private set; }
+
+        Dictionary<ITorrentManagerFile, AllStreams> Streams { get; }
+
+        public DiskWriter ()
+            : this (DefaultMaxOpenFiles)
+        {
+
+        }
+
+        public DiskWriter (int maxOpenFiles)
+        {
+            MaximumOpenFiles = maxOpenFiles;
+            Limiter = new ReusableSemaphore (8); // 8 concurrent disk writer threads? Should be enough?
+            Streams = new Dictionary<ITorrentManagerFile, AllStreams> ();
+        }
+
+        public async ReusableTask CloseAsync (ITorrentManagerFile file)
+        {
+            ThrowIfNoSyncContext ();
+
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            if (Streams.TryGetValue (file, out AllStreams? allStreams)) {
+                Streams.Remove (file);
+                using (await allStreams.Locker.EnterAsync ())
+                    await CloseAllAsync (allStreams);
+            }
+        }
+
+        async ReusableTask CloseAllAsync (AllStreams allStreams)
+        {
+            ThrowIfNoSyncContext ();
+
+            foreach (var data in allStreams.Streams) {
+                using (await data.Locker.EnterAsync ()) {
+                    data.Stream?.Dispose ();
+                    OpenFiles--;
+                }
+            }
+            allStreams.Streams.Clear ();
+        }
+
+        public async ReusableTask<bool> CreateAsync (ITorrentManagerFile file, FileCreationOptions options)
+        {
+            await new EnsureThreadPool ();
+
+            if (File.Exists (file.FullPath))
+                return false;
+
+            var parent = Path.GetDirectoryName (file.FullPath);
+            if (!string.IsNullOrEmpty (parent))
+                Directory.CreateDirectory (parent);
+
+            OpenOrCreateFile (file.FullPath, file.Length, FileAccess.Write, options).Dispose ();
+            return true;
+        }
+
+        SafeFileHandle OpenOrCreateFile (string filePath, long length, FileAccess access, FileCreationOptions options)
+        {
+            if (options == FileCreationOptions.PreferPreallocation) {
+                return File.OpenHandle (filePath, FileMode.OpenOrCreate, access, FileShare.ReadWrite | FileShare.Delete, FileOptions.None, length);
+            } else {
+                try {
+                    NtfsSparseFile.CreateSparse (filePath, length);
+                } catch {
+                    // who cares if we can't pre-allocate a sparse file. Try a regular file!
+                }
+                return File.OpenHandle (filePath, FileMode.OpenOrCreate, access, FileShare.ReadWrite | FileShare.Delete, FileOptions.None);
+            }
+        }
+
+        public ReusableTask<bool> ExistsAsync (ITorrentManagerFile file)
+        {
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            return ReusableTask.FromResult (File.Exists (file.FullPath));
+        }
+
+        public async ReusableTask FlushAsync (ITorrentManagerFile file)
+        {
+            ThrowIfNoSyncContext ();
+
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            if (Streams.TryGetValue (file, out AllStreams? allStreams)) {
+                using var releaser = await allStreams.Locker.EnterAsync ();
+
+                await new EnsureThreadPool ();
+                foreach (var data in allStreams.Streams) {
+                    using (await data.Locker.EnterAsync ())
+                        if (data.Access != FileAccess.Read)
+                            RandomAccess.FlushToDisk (data.Stream!);
+                }
+            }
+        }
+
+        public async ReusableTask<long?> GetLengthAsync (ITorrentManagerFile file)
+        {
+            await new EnsureThreadPool ();
+            var info = new FileInfo (file.FullPath);
+            return info.Exists ? info.Length : (long?) null;
+        }
+
+        public async ReusableTask MoveAsync (ITorrentManagerFile file, string newPath, bool overwrite)
+        {
+            ThrowIfNoSyncContext ();
+
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            if (!Streams.TryGetValue (file, out AllStreams? data)) {
+                Streams[file] = data = new AllStreams ();
+                data.FileExists = await ExistsAsync (file);
+            }
+
+            using var releaser = await data.Locker.EnterAsync ();
+            await CloseAllAsync (data).ConfigureAwait (false);
+
+            await new EnsureThreadPool ();
+            if (File.Exists (file.FullPath)) {
+                if (overwrite)
+                    File.Delete (newPath);
+
+                Directory.CreateDirectory (Path.GetDirectoryName (newPath)!);
+                File.Move (file.FullPath, newPath);
+            }
+        }
+
+        public async ReusableTask<int> ReadAsync (ITorrentManagerFile file, long offset, Memory<byte> buffer)
+        {
+            ThrowIfNoSyncContext ();
+
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            if (offset < 0 || offset + buffer.Length > file.Length)
+                throw new ArgumentOutOfRangeException (nameof (offset));
+
+            using (await Limiter.EnterAsync ()) {
+                (var reader, var releaser) = await GetOrCreateStreamAsync (file, FileAccess.Read).ConfigureAwait (false);
+                using (releaser)
+                    if (reader != null) {
+                        await new EnsureThreadPool ();
+                        return RandomAccess.Read (reader, buffer.Span, offset);
+                    }
+                return 0;
+            }
+        }
+
+        public async ReusableTask<bool> SetLengthAsync (ITorrentManagerFile file, long length)
+        {
+            await new EnsureThreadPool ();
+            var info = new FileInfo (file.FullPath);
+            if (!info.Exists)
+                return false;
+
+            (var writer, var releaser) = await GetOrCreateStreamAsync (file, FileAccess.ReadWrite);
+            using (releaser)
+                RandomAccess.SetLength (writer!, length);
+
+            return true;
+        }
+
+        public async ReusableTask WriteAsync (ITorrentManagerFile file, long offset, ReadOnlyMemory<byte> buffer)
+        {
+            ThrowIfNoSyncContext ();
+
+            if (file is null)
+                throw new ArgumentNullException (nameof (file));
+
+            if (offset < 0 || offset + buffer.Length > file.Length)
+                throw new ArgumentOutOfRangeException (nameof (offset));
+
+            using (await Limiter.EnterAsync ()) {
+                (var writer, var releaser) = await GetOrCreateStreamAsync (file, FileAccess.ReadWrite).ConfigureAwait (false);
+                using (releaser) {
+                    await new EnsureThreadPool ();
+                    RandomAccess.Write (writer!, buffer.Span, offset);
+                }
+            }
+        }
+
+        public ReusableTask SetMaximumOpenFilesAsync (int maximumOpenFiles)
+        {
+            MaximumOpenFiles = maximumOpenFiles;
+            return ReusableTask.CompletedTask;
+        }
+
+        async ReusableTask<(SafeFileHandle?, ReusableSemaphore.Releaser)> GetOrCreateStreamAsync (ITorrentManagerFile file, FileAccess access)
+        {
+            if (!Streams.TryGetValue (file, out AllStreams? allStreams)) {
+                allStreams = Streams[file] = new AllStreams ();
+                allStreams.FileExists = await ExistsAsync (file);
+            }
+
+            if (access == FileAccess.Read && !allStreams.FileExists)
+                return (default, default);
+
+            // If this completes synchronously we will want to swap threads before doing file manipulation later
+            // in the method. If we already have a cached FileStream we won't need to swap threads before returning it.
+            StreamData freshStreamData;
+            ReusableSemaphore.Releaser freshStreamDataReleaser;
+            using (await allStreams.Locker.EnterAsync ()) {
+                // We should check if the on-disk file needs truncation if this is the very first time we're opening it.
+                foreach (var existing in allStreams.Streams) {
+                    if (existing.Locker.TryEnter (out ReusableSemaphore.Releaser r)) {
+                        if (((access & FileAccess.Write) != FileAccess.Write) || (existing.Access & FileAccess.Write) == FileAccess.Write) {
+                            existing.LastUsedStamp = Stopwatch.GetTimestamp ();
+                            return (existing.Stream!, r);
+                        } else {
+                            r.Dispose ();
+                        }
+                    }
+                }
+
+                // Create the stream data and acquire the lock immediately, so any async invocation of MaybeRemoveOldestStream can't kill the stream. 
+                freshStreamData = new StreamData ();
+                freshStreamData.Access = access;
+                freshStreamDataReleaser = await freshStreamData.Locker.EnterAsync ();
+                allStreams.Streams.Add (freshStreamData);
+                OpenFiles++;
+                MaybeRemoveOldestStreams ();
+            }
+
+            // We're about to do file manipulation, so swap to a threadpool thread to avoid hanging the DiskIO loop.
+            await new EnsureThreadPool ();
+
+            if (!File.Exists (file.FullPath)) {
+                if (Path.GetDirectoryName (file.FullPath) is string parentDirectory)
+                    Directory.CreateDirectory (parentDirectory);
+            }
+            freshStreamData.Stream = OpenOrCreateFile (file.FullPath, file.Length, access, FileCreationOptions.PreferSparse);
+            allStreams.FileExists = true;
+            return (freshStreamData.Stream, freshStreamDataReleaser);
+        }
+
+        public void Dispose ()
+        {
+            foreach (var stream in Streams.Values) {
+                foreach (var v in stream.Streams)
+                    v.Stream?.Dispose ();
+            }
+
+            Streams.Clear ();
+            OpenFiles = 0;
+        }
+
+        void MaybeRemoveOldestStreams ()
+        {
+            while (MaximumOpenFiles != 0 && OpenFiles > MaximumOpenFiles) {
+                AllStreams? oldestAllStreams = null;
+                StreamData? oldestStream = null;
+                ITorrentManagerFile? oldestKey = null;
+
+                foreach (var keypair in Streams) {
+                    foreach (var stream in keypair.Value.Streams) {
+                        if (oldestStream == null || oldestStream.LastUsedStamp > stream.LastUsedStamp) {
+                            oldestStream = stream;
+                            oldestKey = keypair.Key;
+                            oldestAllStreams = keypair.Value;
+                        }
+                    }
+                }
+
+                if (oldestAllStreams != null && oldestStream != null && oldestKey != null) {
+                    OpenFiles--;
+                    oldestAllStreams.Streams.Remove (oldestStream);
+                    if (oldestAllStreams.Streams.Count == 0)
+                        Streams.Remove (oldestKey);
+                    AsyncDispose (oldestStream);
+                }
+            }
+        }
+
+        async void AsyncDispose(StreamData streamData)
+        {
+            using (await streamData.Locker.EnterAsync ().ConfigureAwait (false))
+                streamData.Stream?.Dispose ();
+        }
+
+        [Conditional ("DEBUG")]
+        void ThrowIfNoSyncContext ()
+        {
+            if (SynchronizationContext.Current is null)
+                throw new InvalidOperationException ();
+        }
+    }
+}
