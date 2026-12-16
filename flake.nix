@@ -10,7 +10,7 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        version = "2026121617-slskdn.360";
+        version = "2026121618-slskdn.361";
         
         # Helper function to build slskdn from a given version and sources
         mkSlskdn = { pname, version, sources }:
@@ -78,8 +78,8 @@
         
         stableSources = {
           "x86_64-linux" = {
-            url = "https://github.com/snapetech/slskdn/releases/download/v2026121617-slskdn.360/slskdn-main-linux-glibc-x64.zip";
-            sha256 = "sha256-+D9gy2YouMYSZEPw6hkSoTMbt8teeK+kH+EyKgq9Hls="; # x86_64-linux (glibc)
+            url = "https://github.com/snapetech/slskdn/releases/download/v2026121618-slskdn.361/slskdn-main-linux-glibc-x64.zip";
+            sha256 = "sha256-J9iTsSP6p05C8gdIi0kN7vrAXlR0sYk0ou2kQNUxtvk="; # x86_64-linux (glibc)
           };
           "aarch64-linux" = {
             url = "https://github.com/snapetech/slskdn/releases/download/${version}/slskdn-main-linux-glibc-arm64.zip";

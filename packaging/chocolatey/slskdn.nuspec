@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>slskdn</id>
-    <version>2026121617-slskdn.360</version>
+    <version>2026121618-slskdn.361</version>
     <title>slskdN — Batteries-Included Soulseek Server</title>
     <authors>slskd contributors, SnapeTech</authors>
     <owners>slskdn</owners>

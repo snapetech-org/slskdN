@@ -3,7 +3,7 @@ name: slskdn
 description: Unofficial slskd fork with batteries-included Soulseek, mesh, and discovery features
 type: application
 version: 0.1.0
-appVersion: "2026121617-slskdn.360"
+appVersion: "2026121618-slskdn.361"
 keywords:
   - p2p
   - mesh-networking
