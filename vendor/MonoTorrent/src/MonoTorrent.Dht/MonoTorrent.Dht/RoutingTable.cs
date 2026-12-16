@@ -37,7 +37,7 @@ namespace MonoTorrent.Dht
     {
         internal List<Bucket> Buckets { get; private set; }
 
-        public NodeId LocalNodeId { get; }
+        public readonly NodeId LocalNodeId;
 
         public bool NeedsBootstrap => CountNodes () < 4;
 

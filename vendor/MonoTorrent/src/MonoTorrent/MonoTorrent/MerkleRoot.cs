@@ -46,8 +46,9 @@ namespace MonoTorrent
         }
         readonly Storage Hash;
 
+        [System.Diagnostics.CodeAnalysis.UnscopedRef]
         public ReadOnlySpan<byte> Span
-            => MemoryMarshal.CreateReadOnlySpan (in Hash._element, StorageLength);
+            => Hash;
 
         public static MerkleRoot FromMemory (ReadOnlyMemory<byte> hash)
             => new MerkleRoot (hash.Span);

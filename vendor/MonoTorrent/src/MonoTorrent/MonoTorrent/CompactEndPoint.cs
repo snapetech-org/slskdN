@@ -108,29 +108,34 @@ namespace MonoTorrent
         /// <returns></returns>
         public static CompactEndPoint FromCompact(ReadOnlySpan<byte> buffer, AddressFamily family)
         {
-            CompactEndPoint result = new CompactEndPoint ();
+            return new CompactEndPoint (buffer, family);
+        }
+
+        CompactEndPoint (ReadOnlySpan<byte> buffer, AddressFamily family)
+        {
+            Span<byte> bytes = _data;
             if (family == AddressFamily.InterNetwork) {
-                buffer.Slice (0, 4).CopyTo (result.Span);
-                buffer.Slice (4, 2).CopyTo (result.Span.Slice (16, 2));
-                result.Span[18] = 0;
+                buffer.Slice (0, 4).CopyTo (bytes);
+                buffer.Slice (4, 2).CopyTo (bytes.Slice (16, 2));
+                bytes[18] = 0;
             } else if (family == AddressFamily.InterNetworkV6) {
-                buffer.Slice (0, 16).CopyTo (result.Span);
-                buffer.Slice (16, 2).CopyTo (result.Span.Slice (16, 2));
-                result.Span[18] = 1;
+                buffer.Slice (0, 16).CopyTo (bytes);
+                buffer.Slice (16, 2).CopyTo (bytes.Slice (16, 2));
+                bytes[18] = 1;
             } else {
                 throw new ArgumentException ("AddressFamily should be InterNetwork or InterNetworkV6", nameof (family));
             }
-            return result;
         }
 
+        [UnscopedRef]
         public ReadOnlySpan<byte> Address => Span.Slice (0, Family == AddressFamily.InterNetwork ? 4 : 16);
 
         public AddressFamily Family => _data[18] == 0 ? AddressFamily.InterNetwork : AddressFamily.InterNetworkV6;
 
         public ushort Port => BinaryPrimitives.ReadUInt16BigEndian (Span.Slice (16, 2));
 
-        Span<byte> Span
-            => MemoryMarshal.CreateSpan (ref Unsafe.AsRef (in _data._element), InlineArraySize);
+        [UnscopedRef]
+        ReadOnlySpan<byte> Span => _data;
 
         public CompactEndPoint (SocketAddress address)
         {

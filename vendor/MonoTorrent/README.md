@@ -15,6 +15,8 @@ build the same revision without fetching a moving branch.
 - Directory.Build.targets and GitInfoHelper.cs use fixed version metadata
   instead of inferring a MonoTorrent version from slskdN's Git history.
   Project references flow through to the application and tests.
+- NodeId, MerkleRoot and CompactEndPoint use compiler-sized inline array spans.
+  Endpoint writes are confined to the constructor.
 - The application includes the MIT notice in its output.
 
 ## Refreshing

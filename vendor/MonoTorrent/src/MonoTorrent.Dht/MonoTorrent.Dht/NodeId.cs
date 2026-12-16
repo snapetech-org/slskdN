@@ -57,8 +57,9 @@ namespace MonoTorrent.Dht
             return new NodeId (in d);
         }
 
+        [System.Diagnostics.CodeAnalysis.UnscopedRef]
         public ReadOnlySpan<byte> Span
-            => MemoryMarshal.CreateReadOnlySpan (in _data._element, StorageLength);
+            => _data;
 
         internal NodeId (BigEndianBigInteger value)
         {

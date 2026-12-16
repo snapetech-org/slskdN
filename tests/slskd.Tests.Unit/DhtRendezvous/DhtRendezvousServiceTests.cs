@@ -22,6 +22,22 @@ using Xunit;
 
 public class DhtRendezvousServiceTests
 {
+    [Theory]
+    [InlineData("127.0.0.1", 6)]
+    [InlineData("::1", 18)]
+    public void CompactEndpoint_RoundTripsNetworkBytes(string address, int length)
+    {
+        var ip = IPAddress.Parse(address);
+        var original = new CompactEndPoint(ip, 50300);
+        var bytes = new byte[length];
+        Assert.True(original.TryWriteBytes(bytes, out var written));
+        Assert.Equal(length, written);
+        var decoded = CompactEndPoint.FromCompact(bytes, ip.AddressFamily);
+        Assert.Equal(ip, new IPAddress(decoded.Address));
+        Assert.Equal(50300, decoded.Port);
+        Assert.Equal(original, decoded);
+    }
+
     [Fact]
     public async Task Bootstrap_MissingNodeIdDoesNotConsumePendingQuery()
     {
