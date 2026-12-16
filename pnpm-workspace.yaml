@@ -5,18 +5,16 @@ packages:
 # Delay newly published packages while registries and scanners surface
 # compromised releases, and reject releases with weaker publisher trust.
 minimumReleaseAge: 10080
-# Install the first patched version for GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh.
+# Exact security fixes for GHSA-rfgr-cjwv-66j6, GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh.
 minimumReleaseAgeExclude:
+  - 'semver@6.3.2'
+  - 'semver@7.8.6'
   - 'cross-spawn@7.1.0'
   - 'cross-spawn@7.1.1'
   - 'minimatch@11.0.10'
 trustPolicy: no-downgrade
-# These exact legacy transitive versions predate npm provenance and are still
-# required by consumers that declare semver 6 and Node 20 types. Their npm
-# signatures and lockfile integrity remain verified; newer versions continue
-# to be subject to the no-downgrade policy.
+# Node 20 types require this version, which predates npm provenance.
 trustPolicyExclude:
-  - 'semver@6.3.1'
   - 'undici-types@6.21.0'
 blockExoticSubdeps: true
 
@@ -36,6 +34,8 @@ patchedDependencies:
   react-fomantic-ui@3.0.0-beta.5: patches/react-fomantic-ui@3.0.0-beta.5.patch
 
 overrides:
+  'semver@>=6 <6.3.2': '6.3.2'
+  'semver@>=7 <7.8.6': '7.8.6'
   # Keep transitive releases outside the seven-day quarantine window.
   '@asamuzakjp/dom-selector': '10.0.3'
   'undici': '8.12.2'
