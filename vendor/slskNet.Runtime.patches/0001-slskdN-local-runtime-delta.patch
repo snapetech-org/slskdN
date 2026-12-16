@@ -1,0 +1,593 @@
+diff --git a/vendor/slskNet.Runtime/AGENTS.md b/vendor/slskNet.Runtime/AGENTS.md
+index 10678b791..ff3942528 100644
+--- a/vendor/slskNet.Runtime/AGENTS.md
++++ b/vendor/slskNet.Runtime/AGENTS.md
+@@ -20,4 +20,3 @@ These interaction rules are standard for all model interfaces used with this rep
+ 
+ - All build, test, scan, package, and release jobs must use compatible private ephemeral JIT runners. Do not use GitHub-hosted runners or hosted fallbacks. Missing private capacity is a provisioning blocker; keep the job queued or blocked.
+ - Preserve native OS and architecture. Public-fork code may run only on disposable VM-backed JIT runners with no secrets, minimal read access, and restricted egress. Do not widen trusted runner access.
+-- Disable CodeQL across snapetech-org repositories unless the user explicitly reverses this instruction. Remove CodeQL workflow invocations and uploads; do not reroute them.
+diff --git a/vendor/slskNet.Runtime/src/DownloadPeerSlots.cs b/vendor/slskNet.Runtime/src/DownloadPeerSlots.cs
+new file mode 100644
+index 000000000..fbc246ff5
+--- /dev/null
++++ b/vendor/slskNet.Runtime/src/DownloadPeerSlots.cs
+@@ -0,0 +1,135 @@
++// <copyright file="DownloadPeerSlots.cs" company="slskdN Team">
++//     Copyright (c) slskdN Team. All rights reserved.
++//     SPDX-License-Identifier: GPL-3.0-only
++// </copyright>
++
++namespace Soulseek
++{
++    using System;
++    using System.Collections.Generic;
++    using System.Threading;
++    using System.Threading.Tasks;
++
++    /// <summary>
++    ///     Accounts for requested files and their sizes independently for each peer.
++    /// </summary>
++    internal sealed class DownloadPeerSlots
++    {
++        private readonly object sync = new();
++        private readonly Dictionary<string, Peer> peers = new(StringComparer.OrdinalIgnoreCase);
++        private readonly int fileLimit;
++        private readonly long byteLimit;
++
++        internal DownloadPeerSlots(int fileLimit, long byteLimit)
++        {
++            this.fileLimit = fileLimit == 0 ? int.MaxValue : fileLimit;
++            this.byteLimit = byteLimit == 0 ? long.MaxValue : byteLimit;
++        }
++
++        internal async Task<IDisposable> AcquireAsync(string username, long size, CancellationToken cancellationToken)
++        {
++            cancellationToken.ThrowIfCancellationRequested();
++
++            // A single file larger than the configured budget can run alone.
++            var lease = new Lease(this, username, Math.Min(size, byteLimit));
++            Peer peer;
++            LinkedListNode<Lease> waiting;
++            lock (sync)
++            {
++                if (!peers.TryGetValue(username, out peer))
++                {
++                    peer = new Peer();
++                    peers.Add(username, peer);
++                }
++
++                waiting = peer.Waiting.AddLast(lease);
++                GrantWaiting(username, peer);
++            }
++
++            using (cancellationToken.Register(() => Cancel(waiting, peer)))
++            {
++                await lease.Ready.Task.ConfigureAwait(false);
++            }
++
++            return lease;
++        }
++
++        private void Cancel(LinkedListNode<Lease> waiting, Peer peer)
++        {
++            lock (sync)
++            {
++                // If admission has already won the race, disposal releases the lease.
++                if (waiting.List == null)
++                {
++                    return;
++                }
++
++                peer.Waiting.Remove(waiting);
++                waiting.Value.Ready.TrySetCanceled();
++                GrantWaiting(waiting.Value.Username, peer);
++            }
++        }
++
++        private void Release(Lease lease)
++        {
++            lock (sync)
++            {
++                var peer = peers[lease.Username];
++                peer.Files--;
++                peer.Bytes -= lease.Bytes;
++                GrantWaiting(lease.Username, peer);
++            }
++        }
++
++        private void GrantWaiting(string username, Peer peer)
++        {
++            while (peer.Waiting.First != null && peer.Files < fileLimit)
++            {
++                var next = peer.Waiting.First.Value;
++                if (next.Bytes > byteLimit - peer.Bytes)
++                {
++                    break;
++                }
++
++                peer.Waiting.RemoveFirst();
++                peer.Files++;
++                peer.Bytes += next.Bytes;
++                next.Ready.SetResult(true);
++            }
++
++            if (peer.Files == 0 && peer.Waiting.Count == 0)
++            {
++                peers.Remove(username);
++            }
++        }
++
++        private sealed class Peer
++        {
++            internal int Files { get; set; }
++
++            internal long Bytes { get; set; }
++
++            internal LinkedList<Lease> Waiting { get; } = new();
++        }
++
++        private sealed class Lease : IDisposable
++        {
++            private DownloadPeerSlots owner;
++
++            internal Lease(DownloadPeerSlots owner, string username, long bytes)
++            {
++                this.owner = owner;
++                Username = username;
++                Bytes = bytes;
++            }
++
++            internal string Username { get; }
++
++            internal long Bytes { get; }
++
++            internal TaskCompletionSource<bool> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
++
++            public void Dispose() => Interlocked.Exchange(ref owner, null)?.Release(this);
++        }
++    }
++}
+diff --git a/vendor/slskNet.Runtime/src/Options/SoulseekClientOptions.cs b/vendor/slskNet.Runtime/src/Options/SoulseekClientOptions.cs
+index 16430ab9d..56268de0c 100644
+--- a/vendor/slskNet.Runtime/src/Options/SoulseekClientOptions.cs
++++ b/vendor/slskNet.Runtime/src/Options/SoulseekClientOptions.cs
+@@ -114,6 +114,10 @@ namespace Soulseek
+         ///     <paramref name="listenPort"/>. This is useful when a transparent NAT or VPN forward
+         ///     maps a public port to a different local listener port.
+         /// </param>
++        /// <param name="maximumConcurrentDownloadsPerUser">The per-peer outstanding download request limit, or zero for unlimited.</param>
++        /// <param name="maximumQueuedDownloadBytesPerUser">The per-peer outstanding download bytes budget, or zero for unlimited.</param>
++        /// <param name="additionalRemoteDownloadQueueSlots">Extra outstanding requests allowed when remote queues release active slots.</param>
++        /// <param name="downloadRequestTimeout">The download request acknowledgement timeout in milliseconds, or -1 for no overall deadline.</param>
+         /// <exception cref="ArgumentOutOfRangeException">
+         ///     Thrown when the value supplied for <paramref name="listenPort"/> is not between 1024 and 65535.
+         /// </exception>
+@@ -155,7 +159,11 @@ namespace Soulseek
+             Func<string, IPEndPoint, string, Task> enqueueDownload = null,
+             Func<string, IPEndPoint, string, Task<int?>> placeInQueueResolver = null,
+             bool raiseEventsAsynchronously = false,
+-            int? advertisedListenPort = null)
++            int? advertisedListenPort = null,
++            int maximumConcurrentDownloadsPerUser = 0,
++            long maximumQueuedDownloadBytesPerUser = 0,
++            int additionalRemoteDownloadQueueSlots = 0,
++            int downloadRequestTimeout = -1)
+         {
+             EnableListener = enableListener;
+             this.listenIPAddress = (listenIPAddress ?? IPAddress.Any).Snapshot();
+@@ -218,6 +226,30 @@ namespace Soulseek
+                 throw new ArgumentOutOfRangeException(nameof(maximumConcurrentDownloads), "Must be greater than or equal to one");
+             }
+ 
++            if (maximumConcurrentDownloadsPerUser < 0)
++            {
++                throw new ArgumentOutOfRangeException(nameof(maximumConcurrentDownloadsPerUser));
++            }
++
++            if (maximumQueuedDownloadBytesPerUser < 0)
++            {
++                throw new ArgumentOutOfRangeException(nameof(maximumQueuedDownloadBytesPerUser));
++            }
++
++            if (additionalRemoteDownloadQueueSlots < 0)
++            {
++                throw new ArgumentOutOfRangeException(nameof(additionalRemoteDownloadQueueSlots));
++            }
++
++            if (downloadRequestTimeout < -1)
++            {
++                throw new ArgumentOutOfRangeException(nameof(downloadRequestTimeout));
++            }
++
++            MaximumConcurrentDownloadsPerUser = maximumConcurrentDownloadsPerUser;
++            MaximumQueuedDownloadBytesPerUser = maximumQueuedDownloadBytesPerUser;
++            AdditionalRemoteDownloadQueueSlots = additionalRemoteDownloadQueueSlots;
++            DownloadRequestTimeout = downloadRequestTimeout;
+             MaximumDownloadSpeed = maximumDownloadSpeed;
+ 
+             if (MaximumDownloadSpeed < 1)
+@@ -366,6 +398,26 @@ namespace Soulseek
+         /// </summary>
+         public int MaximumConcurrentDownloads { get; }
+ 
++        /// <summary>
++        ///     Gets the outstanding download request limit per peer, or zero for unlimited.
++        /// </summary>
++        public int MaximumConcurrentDownloadsPerUser { get; }
++
++        /// <summary>
++        ///     Gets the outstanding requested bytes budget per peer, or zero for unlimited.
++        /// </summary>
++        public long MaximumQueuedDownloadBytesPerUser { get; }
++
++        /// <summary>
++        ///     Gets the extra outstanding requests allowed when remotely queued transfers do not occupy active slots.
++        /// </summary>
++        public int AdditionalRemoteDownloadQueueSlots { get; }
++
++        /// <summary>
++        ///     Gets the download request acknowledgement timeout in milliseconds, or -1 for no overall deadline.
++        /// </summary>
++        public int DownloadRequestTimeout { get; }
++
+         /// <summary>
+         ///     Gets the number of allowed concurrent searches. (Default = 2).
+         /// </summary>
+@@ -620,7 +672,11 @@ namespace Soulseek
+                 enqueueDownload: enqueueDownload ?? EnqueueDownload,
+                 placeInQueueResolver: placeInQueueResolver ?? PlaceInQueueResolver,
+                 raiseEventsAsynchronously: RaiseEventsAsynchronously,
+-                advertisedListenPort: advertisedListenPort ?? AdvertisedListenPort);
++                advertisedListenPort: advertisedListenPort ?? AdvertisedListenPort,
++                maximumConcurrentDownloadsPerUser: MaximumConcurrentDownloadsPerUser,
++                maximumQueuedDownloadBytesPerUser: MaximumQueuedDownloadBytesPerUser,
++                additionalRemoteDownloadQueueSlots: AdditionalRemoteDownloadQueueSlots,
++                downloadRequestTimeout: DownloadRequestTimeout);
+         }
+     }
+ }
+diff --git a/vendor/slskNet.Runtime/src/Soulseek.csproj b/vendor/slskNet.Runtime/src/Soulseek.csproj
+index d7c7bf4a1..209747ef0 100644
+--- a/vendor/slskNet.Runtime/src/Soulseek.csproj
++++ b/vendor/slskNet.Runtime/src/Soulseek.csproj
+@@ -66,7 +66,7 @@
+     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
+     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.36.0.15337">
++    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+       <PrivateAssets>all</PrivateAssets>
+       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+     </PackageReference>
+diff --git a/vendor/slskNet.Runtime/src/SoulseekClient.cs b/vendor/slskNet.Runtime/src/SoulseekClient.cs
+index eb11af4af..1daaf9a3d 100644
+--- a/vendor/slskNet.Runtime/src/SoulseekClient.cs
++++ b/vendor/slskNet.Runtime/src/SoulseekClient.cs
+@@ -134,6 +134,17 @@ namespace Soulseek
+             SearchSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentSearches, maxCount: Options.MaximumConcurrentSearches);
+ 
+             GlobalDownloadSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentDownloads, maxCount: Options.MaximumConcurrentDownloads);
++            if (Options.AdditionalRemoteDownloadQueueSlots > 0)
++            {
++                var outstandingLimit = (int)Math.Min(int.MaxValue, (long)Options.MaximumConcurrentDownloads + Options.AdditionalRemoteDownloadQueueSlots);
++                OutstandingDownloadSemaphore = new SemaphoreSlim(outstandingLimit, outstandingLimit);
++            }
++
++            if (Options.MaximumConcurrentDownloadsPerUser > 0 || Options.MaximumQueuedDownloadBytesPerUser > 0)
++            {
++                PeerDownloadSlots = new DownloadPeerSlots(Options.MaximumConcurrentDownloadsPerUser, Options.MaximumQueuedDownloadBytesPerUser);
++            }
++
+             GlobalUploadSemaphore = new SemaphoreSlim(initialCount: Options.MaximumConcurrentUploads, maxCount: Options.MaximumConcurrentUploads);
+ 
+             UserEndPointSemaphoreCleanupTimer = new System.Timers.Timer(300000); // 5 minutes
+@@ -648,6 +659,11 @@ namespace Soulseek
+         private ITokenBucket DownloadTokenBucket { get; }
+         private SemaphoreSlim SearchSemaphore { get; }
+         private SemaphoreSlim GlobalDownloadSemaphore { get; }
++
++        private SemaphoreSlim OutstandingDownloadSemaphore { get; }
++
++        private DownloadPeerSlots PeerDownloadSlots { get; }
++
+         private SemaphoreSlim GlobalRecommendationsSemaphore { get; } = new SemaphoreSlim(1, 1);
+         private SemaphoreSlim GlobalUploadSemaphore { get; }
+         private IIOAdapter IOAdapter { get; set; } = new IOAdapter();
+@@ -3519,6 +3535,7 @@ namespace Soulseek
+                     SimilarUsersSemaphore.Dispose();
+                     GlobalUploadSemaphore.Dispose();
+                     GlobalDownloadSemaphore.Dispose();
++                    OutstandingDownloadSemaphore?.Dispose();
+ 
+                     ServerConnection?.Dispose();
+ 
+@@ -4029,6 +4046,9 @@ namespace Soulseek
+ 
+             var transferStartRequestedWaitKey = new WaitKey(MessageCode.Peer.TransferRequest, download.Username, download.Filename);
+             bool globalSemaphoreAcquired = false;
++            bool outstandingSlotAcquired = false;
++            IDisposable peerSlot = null;
++            CancellationTokenSource requestTimeout = null;
+ 
+             Stream outputStream = null;
+ 
+@@ -4036,31 +4056,49 @@ namespace Soulseek
+             {
+                 UpdateState(TransferStates.Queued | TransferStates.Locally);
+ 
+-                // acquire the global download semaphore to ensure we aren't trying to process more than the total allotted
+-                // concurrent downloads globally. if we hit this limit, downloads will stack up behind it and will be processed in
+-                // a first-in-first-out manner.
++                // A busy peer cannot consume global admission while waiting for its own queue.
++                if (PeerDownloadSlots != null)
++                {
++                    peerSlot = await PeerDownloadSlots.AcquireAsync(username, size, cancellationToken).ConfigureAwait(false);
++                }
++
++                if (OutstandingDownloadSemaphore != null)
++                {
++                    await OutstandingDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
++                    outstandingSlotAcquired = true;
++                }
++
+                 await GlobalDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+                 globalSemaphoreAcquired = true;
+-                Diagnostic.Debug($"Global download semaphore for file {GetDiagnosticLogValue(download.Filename)} to {username} acquired");
+ 
+-                var endpoint = await GetUserEndPointAsync(username, cancellationToken).ConfigureAwait(false);
+-                var peerConnection = await PeerConnectionManager.GetOrAddMessageConnectionAsync(username, endpoint, cancellationToken).ConfigureAwait(false);
++                // Local queue time is independent of the network acknowledgement deadline.
++                if (Options.DownloadRequestTimeout != Timeout.Infinite)
++                {
++                    requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++                    requestTimeout.CancelAfter(Options.DownloadRequestTimeout);
++                }
++
++                var requestToken = requestTimeout?.Token ?? cancellationToken;
++                var endpoint = await GetUserEndPointAsync(username, requestToken).ConfigureAwait(false);
++                var peerConnection = await PeerConnectionManager.GetOrAddMessageConnectionAsync(username, endpoint, requestToken).ConfigureAwait(false);
+                 Diagnostic.Debug($"Fetched peer connection for download of {GetDiagnosticLogValue(download.Filename)} from {username} (id: {peerConnection.Id}, state: {peerConnection.State})");
+ 
+                 // prepare two waits; one for the transfer response to confirm that our request is acknowledged and another for
+                 // the eventual transfer request sent when the peer is ready to send the file. the response message should be
+                 // returned immediately, while the request will be sent only when we've reached the front of the remote queue.
+                 var transferRequestAcknowledged = Waiter.Wait<TransferResponse>(
+-                    new WaitKey(MessageCode.Peer.TransferResponse, download.Username, download.Token), Options.PeerConnectionOptions.InactivityTimeout, cancellationToken);
++                    new WaitKey(MessageCode.Peer.TransferResponse, download.Username, download.Token), Options.PeerConnectionOptions.InactivityTimeout, requestToken);
+                 var transferStartRequested = Waiter.WaitIndefinitely<TransferRequest>(transferStartRequestedWaitKey, cancellationToken);
+ 
+                 // request the file
+-                await peerConnection.WriteAsync(new TransferRequest(TransferDirection.Download, token, remoteFilename, filenameEncoding: GetRemotePathEncoding(username, remoteFilename)), cancellationToken).ConfigureAwait(false);
++                await peerConnection.WriteAsync(new TransferRequest(TransferDirection.Download, token, remoteFilename, filenameEncoding: GetRemotePathEncoding(username, remoteFilename)), requestToken).ConfigureAwait(false);
+                 Diagnostic.Debug($"Wrote transfer request for download of {GetDiagnosticLogValue(download.Filename)} from {username} (id: {peerConnection.Id}, state: {peerConnection.State})");
+ 
+                 UpdateState(TransferStates.Requested);
+ 
+                 var transferRequestAcknowledgement = await transferRequestAcknowledged.ConfigureAwait(false);
++                requestTimeout?.Dispose();
++                requestTimeout = null;
+                 Diagnostic.Debug($"Received transfer request ACK for download of {GetDiagnosticLogValue(download.Filename)} from {username}: allowed: {transferRequestAcknowledgement.IsAllowed}, message: {transferRequestAcknowledgement.Message} (token: {token})");
+ 
+                 if (transferRequestAcknowledgement.IsAllowed)
+@@ -4116,9 +4154,14 @@ namespace Soulseek
+                 }
+                 else
+                 {
+-                    // the download is remotely queued, so put it in the local queue.
+                     UpdateState(TransferStates.Queued | TransferStates.Remotely);
+ 
++                    if (OutstandingDownloadSemaphore != null)
++                    {
++                        GlobalDownloadSemaphore.Release();
++                        globalSemaphoreAcquired = false;
++                    }
++
+                     // wait for the peer to respond that they are ready to start the transfer
+                     var transferStartRequest = await transferStartRequested.ConfigureAwait(false);
+ 
+@@ -4158,6 +4201,12 @@ namespace Soulseek
+ 
+                     download.RemoteToken = transferStartRequest.Token;
+ 
++                    if (!globalSemaphoreAcquired)
++                    {
++                        await GlobalDownloadSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
++                        globalSemaphoreAcquired = true;
++                    }
++
+                     UpdateState(TransferStates.Initializing);
+ 
+                     // respond to the peer that we are ready to accept the file but first, get a fresh connection (or maybe it's
+@@ -4333,6 +4382,14 @@ namespace Soulseek
+ 
+                 throw;
+             }
++            catch (OperationCanceledException ex) when (requestTimeout?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
++            {
++                var timeout = new TimeoutException("Timed out waiting for the peer to acknowledge the download request", ex);
++                download.Exception = timeout;
++                UpdateState(TransferStates.Completed | TransferStates.TimedOut);
++
++                throw timeout;
++            }
+             catch (OperationCanceledException ex)
+             {
+                 download.Connection?.Disconnect("Transfer cancelled", ex);
+@@ -4460,8 +4517,22 @@ namespace Soulseek
+                         }
+                     }
+ 
++                    if (outstandingSlotAcquired)
++                    {
++                        try
++                        {
++                            OutstandingDownloadSemaphore.Release();
++                        }
++                        catch (ObjectDisposedException)
++                        {
++                            // The client has already shut down.
++                        }
++                    }
++
+                     DownloadDictionary.TryRemove(download.Token, out _);
+                     UniqueKeyDictionary.TryRemove(uniqueKey, out _);
++                    peerSlot?.Dispose();
++                    requestTimeout?.Dispose();
+                 }
+             }
+         }
+diff --git a/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Client/DownloadAdmissionTests.cs b/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Client/DownloadAdmissionTests.cs
+new file mode 100644
+index 000000000..106797f99
+--- /dev/null
++++ b/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Client/DownloadAdmissionTests.cs
+@@ -0,0 +1,148 @@
++// <copyright file="DownloadAdmissionTests.cs" company="slskdN Team">
++//     Copyright (c) slskdN Team. All rights reserved.
++//     SPDX-License-Identifier: GPL-3.0-only
++// </copyright>
++
++namespace Soulseek.Tests.Unit.Client
++{
++    using System;
++    using System.IO;
++    using System.Net;
++    using System.Threading;
++    using System.Threading.Tasks;
++    using Moq;
++    using Soulseek.Messaging;
++    using Soulseek.Messaging.Messages;
++    using Soulseek.Network;
++    using Soulseek.Network.Tcp;
++    using Xunit;
++
++    public sealed class DownloadAdmissionTests
++    {
++        [Fact]
++        public async Task RemotelyQueuedDownloadReleasesGlobalSlotButStillCountsAgainstPeer()
++        {
++            var options = new SoulseekClientOptions(
++                maximumConcurrentDownloads: 1,
++                maximumConcurrentDownloadsPerUser: 1,
++                additionalRemoteDownloadQueueSlots: 1,
++                downloadRequestTimeout: 3_000);
++            var endpoint = new IPEndPoint(IPAddress.Loopback, 50000);
++            var conn = new Mock<IMessageConnection>();
++            conn.Setup(m => m.State).Returns(ConnectionState.Connected);
++            var connectionManager = new Mock<IPeerConnectionManager>();
++            connectionManager.Setup(m => m.GetOrAddMessageConnectionAsync(
++                    It.IsAny<string>(), It.IsAny<IPEndPoint>(), It.IsAny<CancellationToken>()))
++                .ReturnsAsync(conn.Object);
++
++            using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
++            using (var firstCancellation = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token))
++            using (var waiter = new Waiter(5_000))
++            using (var client = new SoulseekClient(
++                minorVersion: 9999, options: options, waiter: waiter,
++                serverConnection: conn.Object, peerConnectionManager: connectionManager.Object))
++            {
++                client.SetProperty("State", SoulseekClientStates.Connected | SoulseekClientStates.LoggedIn);
++
++                conn.Setup(m => m.WriteAsync(It.IsAny<IOutgoingMessage>(), It.IsAny<CancellationToken>()))
++                    .Callback<IOutgoingMessage, CancellationToken>((message, _) =>
++                    {
++                        if (message is UserAddressRequest address)
++                        {
++                            waiter.Complete(
++                                new WaitKey(MessageCode.Server.GetPeerAddress, address.Username),
++                                new UserAddressResponse(address.Username, endpoint));
++                        }
++                        else if (message is TransferRequest request)
++                        {
++                            var username = request.Token <= 2 ? "alice" : request.Token == 3 ? "bob" : "charlie";
++                            waiter.Complete(
++                                new WaitKey(MessageCode.Peer.TransferResponse, username, request.Token),
++                                new TransferResponse(request.Token, "Queued"));
++                        }
++                    })
++                    .Returns(Task.CompletedTask);
++
++                var firstQueued = NewSignal();
++                var secondQueued = NewSignal();
++                var otherPeerQueued = NewSignal();
++                var overCapacityQueued = NewSignal();
++
++                var first = Queue("alice", 1, firstQueued, firstCancellation.Token);
++                await firstQueued.Task.WaitAsync(deadline.Token);
++                var second = Queue("alice", 2, secondQueued, deadline.Token);
++                var otherPeer = Queue("bob", 3, otherPeerQueued, deadline.Token);
++                await otherPeerQueued.Task.WaitAsync(deadline.Token);
++                var overCapacity = Queue("charlie", 4, overCapacityQueued, deadline.Token);
++
++                Assert.Equal(TransferStates.Queued | TransferStates.Locally, client.DownloadDictionary[2].State);
++                Assert.Equal(TransferStates.Queued | TransferStates.Locally, client.DownloadDictionary[4].State);
++
++                firstCancellation.Cancel();
++                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
++                await overCapacityQueued.Task.WaitAsync(deadline.Token);
++                Assert.False(secondQueued.Task.IsCompleted);
++
++                deadline.Cancel();
++                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
++                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => otherPeer);
++                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => overCapacity);
++                Assert.Empty(client.DownloadDictionary);
++
++                Task<Transfer> Queue(string username, int token, TaskCompletionSource<bool> remotelyQueued, CancellationToken cancellationToken)
++                {
++                    return client.DownloadAsync(
++                        username, $"track-{token}.flac",
++                        () => Task.FromResult<Stream>(new MemoryStream()),
++                        size: 10, token: token,
++                        options: new TransferOptions(stateChanged: args =>
++                        {
++                            if (args.Transfer.State == (TransferStates.Queued | TransferStates.Remotely))
++                            {
++                                remotelyQueued.TrySetResult(true);
++                            }
++                        }),
++                        cancellationToken: cancellationToken);
++                }
++            }
++        }
++
++        [Fact]
++        public async Task PeerByteBudgetAllowsOversizeFileAloneAndRemovesCancelledWaiter()
++        {
++            var slots = new DownloadPeerSlots(fileLimit: 0, byteLimit: 100);
++            using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
++            using (var cancelled = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token))
++            using (var first = await slots.AcquireAsync("Alice", 60, deadline.Token))
++            {
++                var oversized = slots.AcquireAsync("alice", 200, cancelled.Token);
++                var next = slots.AcquireAsync("ALICE", 40, deadline.Token);
++                Assert.False(oversized.IsCompleted);
++                Assert.False(next.IsCompleted);
++                cancelled.Cancel();
++                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => oversized);
++                using (await next.WaitAsync(deadline.Token))
++                {
++                    var beyondBudget = slots.AcquireAsync("alice", 1, deadline.Token);
++                    Assert.False(beyondBudget.IsCompleted);
++                    deadline.Cancel();
++                    await Assert.ThrowsAnyAsync<OperationCanceledException>(() => beyondBudget);
++                }
++            }
++
++            using (await slots.AcquireAsync("Alice", 200, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)))
++            {
++                using (var cancelled = new CancellationTokenSource())
++                {
++                    var next = slots.AcquireAsync("Alice", 1, cancelled.Token);
++                    Assert.False(next.IsCompleted);
++                    cancelled.Cancel();
++                    await Assert.ThrowsAnyAsync<OperationCanceledException>(() => next);
++                }
++            }
++        }
++
++        private static TaskCompletionSource<bool> NewSignal()
++            => new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++    }
++}
