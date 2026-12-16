@@ -193,19 +193,26 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
             continue
 
         if hosted_runner.search(value) or hosted_runner.search(block):
-            if workflow.name in {"runtime-sync.yml", "timeways-releases.yml"}:
+            if workflow.name in {"runtime-sync.yml", "timeways-releases.yml", "sync-unraid-legacy-ghcr.yml"}:
+                aliases = workflow.name == "sync-unraid-legacy-ghcr.yml"
+                triggers = ["workflow_dispatch", "workflow_run"] if aliases else ["schedule", "workflow_dispatch"]
                 workflow_text = "\n".join(lines)
                 events = re.search(r"(?ms)^on:\n(.*?)(?=^[^ \n]|\Z)", workflow_text)
                 if (
                     value == "ubuntu-latest"
                     and "# ng-runner-policy: public-hosted-only-v1" in lines[:2]
                     and events is not None
-                    and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == ["schedule", "workflow_dispatch"]
+                    and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == triggers
+                    and (not aliases or (
+                        "github.event.workflow_run.head_repository.full_name == github.repository" in workflow_text
+                        and "github.event.workflow_run.head_branch == 'main'" in workflow_text
+                        and "github.event.workflow_run.conclusion == 'success'" in workflow_text
+                    ))
                     and re.search(r"(?m)^permissions:\n  contents: read\n(?=\S|\n)", workflow_text)
                     and "github.ref == 'refs/heads/main'" in workflow_text
                 ):
                     continue
-                errors.append(f"{workflow.name}:{index + 1} must use read-only hosted Linux for scheduled and manual maintenance")
+                errors.append(f"{workflow.name}:{index + 1} must use the approved hosted Linux maintenance triggers and permissions")
                 continue
             if workflow.name in public_hosted_workflows:
                 workflow_text = "\n".join(lines)

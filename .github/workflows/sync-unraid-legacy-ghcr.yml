@@ -1,12 +1,6 @@
-# ng-runner-policy: private-jit-only-v1
+# ng-runner-policy: public-hosted-only-v1
 name: Sync Unraid GHCR compatibility aliases
-
-
-run-name: >-
-  ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/') &&
-      format('action:{0}:pool:{1}:tag:{2}', inputs.action || 'sync', inputs.runner_pool || 'private', github.ref_name) ||
-      github.event_name == 'workflow_dispatch' &&
-      format('action:{0}:pool:{1}', inputs.action || 'sync', inputs.runner_pool || 'private') || format('action:publish:pool:private') }}
+run-name: 'action:publish:pool:public'
 on:
   workflow_dispatch:
     inputs:
@@ -16,9 +10,9 @@ on:
         options: [publish]
         required: true
       runner_pool:
-        description: Required private JIT runner pool
+        description: GitHub-hosted runner pool
         type: choice
-        options: [private]
+        options: [public]
         required: true
   workflow_run:
     workflows:
@@ -36,18 +30,15 @@ concurrency:
 jobs:
   sync:
     if: >-
+      github.repository == 'snapetech-org/slskdN' && github.ref == 'refs/heads/main' &&
       (
-        github.event_name != 'workflow_dispatch' ||
-        (
-          github.ref == 'refs/heads/main' &&
-          inputs.action == 'publish' &&
-          inputs.runner_pool == 'private'
-        )
-      ) &&
-      (
-        github.repository == 'snapetech-org/slskdN' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && startsWith(github.event.workflow_run.head_branch, 'build-main-')))
+        (github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && inputs.runner_pool == 'public') ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         startsWith(github.event.workflow_run.display_title, 'action:release:pool:public:tag:v'))
       )
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-sync"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -94,7 +85,11 @@ jobs:
 
           for alias in $ALIASES; do
             target_ref="${TARGET_IMAGE}:${alias}"
-            if ! create_output="$(docker buildx imagetools create --tag "$target_ref" "$source_ref" 2>&1)"; then
+            if [[ "$(digest_for "$target_ref" || true)" == "$expected_digest" ]]; then
+              echo "$target_ref already matches $expected_digest"
+              continue
+            fi
+            if ! create_output="$(docker buildx imagetools create --tag "$target_ref" "${SOURCE_IMAGE}@${expected_digest}" 2>&1)"; then
               printf 'Could not copy %s to %s:\n%s\n' "$source_ref" "$target_ref" "$create_output" >&2
               exit 1
             fi
