@@ -1,3 +1,4 @@
+# ng-runner-policy: public-hosted-only-v1
 name: Timeways release links
 on:
   schedule:
