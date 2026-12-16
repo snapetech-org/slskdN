@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+## [2026121619-slskdn.362] — 2026-12-16
+
 - Restore separate headings, wrapped folder paths and clearly spaced buttons in the Wishlist ignore dialog.
 - Count visible Wishlist matches after filters, user blocks and folder ignores. Refresh the latest counts when an ignore rule changes, and keep locked files separate.
 - Replace the progress bar with the final status when a transfer finishes. The recorded average speed remains visible.
