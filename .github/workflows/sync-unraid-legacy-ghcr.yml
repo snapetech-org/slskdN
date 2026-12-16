@@ -2,6 +2,8 @@
 name: Sync Unraid GHCR compatibility aliases
 run-name: 'action:publish:pool:public'
 on:
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -14,11 +16,6 @@ on:
         type: choice
         options: [public]
         required: true
-  workflow_run:
-    workflows:
-      - Build on Tag
-    types:
-      - completed
 
 permissions:
   contents: read
@@ -31,13 +28,8 @@ jobs:
   sync:
     if: >-
       github.repository == 'snapetech-org/slskdN' && github.ref == 'refs/heads/main' &&
-      (
-        (github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && inputs.runner_pool == 'public') ||
-        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-         github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' &&
-         github.event.workflow_run.head_repository.full_name == github.repository &&
-         startsWith(github.event.workflow_run.display_title, 'action:release:pool:public:tag:v'))
-      )
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && inputs.runner_pool == 'public'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
