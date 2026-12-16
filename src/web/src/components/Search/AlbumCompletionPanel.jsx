@@ -1,3 +1,4 @@
+import BlindMix from './BlindMix';
 import TrackRepair from './TrackRepair';
 import LocalizedText from "../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps } from "../../lib/interfaceLocale";
@@ -77,6 +78,7 @@ const AlbumCompletionPanel = ({ disabled, onSearch }) => {
         raised
       >
         <Header as="h4"><LocalizedText source={"Album completion status"} /></Header>
+      <BlindMix />
         <TrackRepair disabled onSearch={onSearch} />
         <p><LocalizedText source={"Connect to the server to view album targets and track progress."} /></p>
       </Segment>
@@ -109,6 +111,7 @@ const AlbumCompletionPanel = ({ disabled, onSearch }) => {
         <p>
           <LocalizedText source={"No album targets yet. Resolve a MusicBrainz release or recording to start tracking completion."} /></p>
       )}
+      <BlindMix />
       <TrackRepair disabled={disabled} onSearch={onSearch} />
       <div className="album-completion-list">
         {displayAlbums.map((album) => {
