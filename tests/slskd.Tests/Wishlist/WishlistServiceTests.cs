@@ -137,6 +137,8 @@ public class WishlistServiceTests
             return Task.FromResult(new List<SlskdSearch>());
         }
 
+        public Task UpdateWishlistCountsAsync(SlskdSearch search) => Task.CompletedTask;
+
         public void Update(SlskdSearch search)
         {
         }

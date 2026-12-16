@@ -37,7 +37,8 @@ import {
 } from '../../../lib/storage';
 import { getAllNotes } from '../../../lib/userNotes';
 import { getGroups } from '../../../lib/users';
-import { getDirectoryName, sleep } from '../../../lib/util';
+import { sleep } from '../../../lib/util';
+import { parseWishlistFilters, withoutIgnoredFolders } from '../../../lib/wishlistResults';
 import * as wishlistAPI from '../../../lib/wishlist';
 import ErrorSegment from '../../Shared/ErrorSegment';
 import DownloadDestinationSelector from '../../Shared/DownloadDestinationSelector';
@@ -52,7 +53,6 @@ import { toast } from 'react-toastify';
 import {
   Button,
   Checkbox,
-  Confirm,
   Dropdown,
   Form,
   Header,
@@ -302,18 +302,6 @@ const SearchDetail = ({
     };
   }, [search.wishlistItemId, localized]);
 
-  const isIgnoredWishlistFile = useCallback(
-    (username, filename) => {
-      const directory = getDirectoryName(filename).replaceAll('\\', '/').replace(/\/$/u, '');
-      return ignoredResults.some(
-        (rule) =>
-          rule.username.toLowerCase() === username.toLowerCase() &&
-          rule.directory.toLowerCase() === directory.toLowerCase(),
-      );
-    },
-    [ignoredResults],
-  );
-
   const handleIgnoreWishlistDirectory = async () => {
     const request = ignoreRequest;
     setIgnoreRequest(null);
@@ -450,26 +438,12 @@ const SearchDetail = ({
     const { field, order } = sortOptions[resultSort];
 
     const filters = parseFiltersFromString(resultFilters);
+    const alternatives = search.wishlistItemId ? parseWishlistFilters(resultFilters) : undefined;
 
     const filteredResults = results
       .filter((r) => !hiddenResults.includes(r.username))
       .filter((r) => !(hideBlockedUsers && includesUsername(blockedUsers, r.username)))
-      .map((response) => {
-        if (!search.wishlistItemId || ignoredResults.length === 0) return response;
-        const files = asArray(response.files).filter(
-          (file) => !isIgnoredWishlistFile(response.username, file.filename),
-        );
-        const lockedFiles = asArray(response.lockedFiles).filter(
-          (file) => !isIgnoredWishlistFile(response.username, file.filename),
-        );
-        return {
-          ...response,
-          fileCount: files.length,
-          files,
-          lockedFileCount: lockedFiles.length,
-          lockedFiles,
-        };
-      })
+      .map((response) => search.wishlistItemId ? withoutIgnoredFolders(response, ignoredResults) : response)
       .map((r) => {
         if (hideLocked) {
           return { ...r, lockedFileCount: 0, lockedFiles: [] };
@@ -477,7 +451,7 @@ const SearchDetail = ({
 
         return r;
       })
-      .map((response) => filterResponse({ filters, response }))
+      .map((response) => filterResponse({ alternatives, filters, response }))
       .filter((r) => r.fileCount + r.lockedFileCount > 0)
       .filter((r) => !(hideNoFreeSlots && !r.hasFreeUploadSlot));
 
@@ -511,7 +485,6 @@ const SearchDetail = ({
     search.searchText,
     userStats,
     qualitySignalVersion,
-    isIgnoredWishlistFile,
     search.wishlistItemId,
   ]);
 
@@ -1273,21 +1246,33 @@ const SearchDetail = ({
               userNote={userNotes[r.username]}
             />
           ))}
-        <Confirm
-          cancelButton={localized('Keep Result')}
-          confirmButton={localized('Ignore Folder')}
-          content={ignoreRequest
-            ? localized('Hide “{directory}” from {username} in every future run of this wishlist item? Other results from this user will remain visible.', {
-              directory: ignoreRequest.directory,
-              username: ignoreRequest.username,
-            })
-            : ''}
-          header={localized('Ignore Wishlist Folder')}
-          onCancel={() => setIgnoreRequest(null)}
-          onConfirm={handleIgnoreWishlistDirectory}
-          open={Boolean(ignoreRequest)}
-          size="small"
-        />
+        {ignoreRequest && (
+          <Modal
+            aria-labelledby="wishlist-ignore-title"
+            className="wishlist-ignore-dialog"
+            onClose={() => setIgnoreRequest(null)}
+            open
+            size="small"
+          >
+            <Modal.Header id="wishlist-ignore-title">{localized('Ignore Wishlist Folder')}</Modal.Header>
+            <Modal.Content>
+              <p>
+                {localized('Hide “{directory}” from {username} in every future run of this wishlist item? Other results from this user will remain visible.', {
+                  directory: ignoreRequest.directory,
+                  username: ignoreRequest.username,
+                })}
+              </p>
+            </Modal.Content>
+            <Modal.Actions>
+              <Button onClick={() => setIgnoreRequest(null)}>
+                {localized('Keep Result')}
+              </Button>
+              <Button negative onClick={handleIgnoreWishlistDirectory}>
+                {localized('Ignore Folder')}
+              </Button>
+            </Modal.Actions>
+          </Modal>
+        )}
         {loaded &&
           (remainingCount > 0 ? (
             <Popup

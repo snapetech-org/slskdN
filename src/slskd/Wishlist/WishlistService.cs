@@ -368,6 +368,7 @@ namespace slskd.Wishlist
             };
             context.WishlistIgnoredResults.Add(rule);
             await context.SaveChangesAsync();
+            await RefreshLatestHitsAsync(context, wishlistItemId);
             return rule;
         }
 
@@ -383,6 +384,7 @@ namespace slskd.Wishlist
 
             context.WishlistIgnoredResults.Remove(rule);
             await context.SaveChangesAsync();
+            await RefreshLatestHitsAsync(context, wishlistItemId);
         }
 
         /// <inheritdoc/>
@@ -862,12 +864,11 @@ namespace slskd.Wishlist
             item.LastSearchId = searchId;
             item.TotalSearchCount++;
             item.LastResponseCount = searchWithResponses?.ResponseCount ?? 0;
-            item.LastVisibleHitCount = hitStats.Visible;
-            item.LastHiddenLockedHitCount = hitStats.HiddenLocked;
-            item.LastFilteredOutHitCount = hitStats.FilteredOut;
-            item.LastIgnoredResultHitCount = hitStats.Ignored;
-            item.LastBlockedHitCount = hitStats.Blocked;
-            item.LastMatchCount = hitStats.Visible;
+            ApplyHitStats(item, hitStats);
+            if (searchWithResponses is { IsComplete: true } && searchWithResponses.Responses.Any())
+            {
+                searchWithResponses = await UpdateSearchCountsAsync(searchWithResponses, hitStats);
+            }
 
             await context.SaveChangesAsync(cancellationToken);
 
@@ -1519,6 +1520,53 @@ namespace slskd.Wishlist
                 candidate.Size);
         }
 
+        private async Task RefreshLatestHitsAsync(WishlistDbContext context, Guid wishlistItemId)
+        {
+            var item = await context.WishlistItems.FindAsync(wishlistItemId);
+            if (item?.LastSearchId is not Guid searchId)
+            {
+                return;
+            }
+
+            var search = await SearchService.FindAsync(
+                s => s.Id == searchId && s.WishlistItemId == wishlistItemId, includeResponses: true);
+            if (search is not { IsComplete: true } || !search.Responses.Any())
+            {
+                return;
+            }
+
+            var ignored = await context.WishlistIgnoredResults.Where(rule => rule.WishlistItemId == wishlistItemId).ToListAsync();
+            IReadOnlySet<string> blocked = UserBlockService == null
+                ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                : await UserBlockService.GetBlockedUsernamesAsync(CancellationToken.None);
+            var stats = CountWishlistHits(search, item.SearchText, item.Filter, ignored, blocked);
+            ApplyHitStats(item, stats);
+            await context.SaveChangesAsync();
+            await UpdateSearchCountsAsync(search, stats);
+        }
+
+        private static void ApplyHitStats(WishlistItem item, WishlistHitStats hitStats)
+        {
+            item.LastVisibleHitCount = hitStats.Visible;
+            item.LastHiddenLockedHitCount = hitStats.HiddenLocked;
+            item.LastFilteredOutHitCount = hitStats.FilteredOut;
+            item.LastIgnoredResultHitCount = hitStats.Ignored;
+            item.LastBlockedHitCount = hitStats.Blocked;
+            item.LastMatchCount = hitStats.Visible;
+        }
+
+        private async Task<SlskdSearch> UpdateSearchCountsAsync(SlskdSearch search, WishlistHitStats hits)
+        {
+            var summary = search with
+            {
+                FileCount = hits.Visible,
+                LockedFileCount = hits.HiddenLocked,
+                ResponseCount = hits.VisibleResponses,
+            };
+            await SearchService.UpdateWishlistCountsAsync(summary);
+            return summary;
+        }
+
         private static WishlistHitStats CountWishlistHits(
             SlskdSearch? search,
             string searchText,
@@ -1528,12 +1576,13 @@ namespace slskd.Wishlist
         {
             if (search?.Responses == null)
             {
-                return new WishlistHitStats(0, 0, 0, 0, 0);
+                return default;
             }
 
             var fileFilter = WishlistSearchPolicy.CreateResultFileFilter(
                 searchText,
                 CreateSearchResultFileFilter(filter));
+            var visibleResponses = 0;
             var visible = 0;
             var hiddenLocked = 0;
             var filteredOut = 0;
@@ -1542,6 +1591,7 @@ namespace slskd.Wishlist
 
             foreach (var response in search.Responses)
             {
+                var before = visible;
                 foreach (var file in response.Files)
                 {
                     if (!fileFilter(file))
@@ -1560,6 +1610,11 @@ namespace slskd.Wishlist
                     {
                         visible++;
                     }
+                }
+
+                if (visible > before)
+                {
+                    visibleResponses++;
                 }
 
                 foreach (var file in response.LockedFiles)
@@ -1583,7 +1638,7 @@ namespace slskd.Wishlist
                 }
             }
 
-            return new WishlistHitStats(visible, hiddenLocked, filteredOut, ignored, blocked);
+            return new WishlistHitStats(visible, hiddenLocked, filteredOut, ignored, blocked, visibleResponses);
         }
 
         internal static bool IsIgnored(
@@ -1746,7 +1801,7 @@ namespace slskd.Wishlist
             List<WishlistFilterClause> Clauses,
             HashSet<string> Exclude);
 
-        private readonly record struct WishlistHitStats(int Visible, int HiddenLocked, int FilteredOut, int Ignored, int Blocked);
+        private readonly record struct WishlistHitStats(int Visible, int HiddenLocked, int FilteredOut, int Ignored, int Blocked, int VisibleResponses);
 
         private readonly record struct WishlistGroupPlan(
             (string Username, string Dir) Key,

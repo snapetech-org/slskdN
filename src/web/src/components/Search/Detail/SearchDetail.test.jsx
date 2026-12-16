@@ -6,6 +6,7 @@ import SearchDetail, {
 } from './SearchDetail';
 import { buildAlbumCandidates } from '../../../lib/albumCandidatePicker';
 import { getResponses } from '../../../lib/searches';
+import { ignoreResult } from '../../../lib/wishlist';
 import { getGroups } from '../../../lib/users';
 import userEvent from '@testing-library/user-event';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -49,13 +50,14 @@ vi.mock('../../../lib/wishlist', () => ({
 }));
 vi.mock('../DiscoveryGraphModal', () => ({ default: () => null }));
 vi.mock('../Response', () => ({
-  default: ({ response, userGroup, userGroupLoading }) => (
+  default: ({ onIgnoreDirectory, response, userGroup, userGroupLoading }) => (
     <div
       data-group={userGroup || ''}
       data-group-loading={String(userGroupLoading)}
       data-testid="search-response"
     >
       {response.username}
+      {onIgnoreDirectory && <button onClick={() => onIgnoreDirectory('Metal/Album')}>Ignore for Wishlist</button>}
     </div>
   ),
 }));
@@ -155,6 +157,30 @@ describe('SearchDetail', () => {
       'hide that peer and folder from future runs of this wishlist item',
     );
     await waitFor(() => expect(getResponses).toHaveBeenCalledTimes(1));
+  });
+
+  it('renders the Wishlist ignore prompt with distinct actions and applies only on confirmation', async () => {
+    const user = userEvent.setup();
+    const rule = { directory: 'Metal/Album', username: 'alice' };
+    ignoreResult.mockResolvedValue({ ...rule, id: 'rule' });
+    getResponses.mockResolvedValue([{
+      fileCount: 1, files: [{ filename: 'Metal/Album/track.flac' }], hasFreeUploadSlot: true,
+      lockedFileCount: 0, lockedFiles: [], username: 'alice',
+    }]);
+    render(<SearchDetail {...createProps({ wishlistItemId: 'wish' })} />);
+    const trigger = await screen.findByText('Ignore for Wishlist');
+    await user.click(trigger);
+    const title = await screen.findByText('Ignore Wishlist Folder');
+    const dialog = title.closest('.ui.modal');
+    expect(title.closest('.header')).toBeInTheDocument();
+    expect(dialog.querySelector('.content')).toHaveTextContent('Metal/Album');
+    const actions = within(dialog.querySelector('.actions'));
+    await user.click(actions.getByRole('button', { name: 'Keep Result' }));
+    expect(ignoreResult).not.toHaveBeenCalled();
+    await user.click(trigger);
+    await user.click(await screen.findByRole('button', { name: 'Ignore Folder' }));
+    expect(ignoreResult).toHaveBeenCalledWith('wish', rule);
+    await waitFor(() => expect(screen.queryByTestId('search-response')).not.toBeInTheDocument());
   });
 
   it('saves a named result filter through an in-app dialog', async () => {

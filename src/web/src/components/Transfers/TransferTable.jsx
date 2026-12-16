@@ -149,7 +149,7 @@ const Row = React.memo(({ index, style, ...data }) => {
   const selected = selectedKeys.has(key);
   const inProgress = transfer.state === 'InProgress';
   const succeeded = isStateSucceeded(transfer.state);
-  const progressPercent = succeeded ? 100 : clampProgressPercent(transfer.percentComplete);
+  const progressPercent = clampProgressPercent(transfer.percentComplete);
   const averageSpeed = transfer.averageSpeed;
   const hasAverageSpeed = (inProgress || succeeded)
     && Number.isFinite(averageSpeed)
@@ -233,7 +233,7 @@ const Row = React.memo(({ index, style, ...data }) => {
             </div>
           )}
           {k === 'size' && <span>{formatSize(transfer)}</span>}
-          {k === 'progress' && (inProgress || succeeded) && (
+          {k === 'progress' && inProgress && (
             <div className="transfer-progress">
               <div className="transfer-progress-track">
                 <div className="transfer-progress-fill" style={{ width: `${progressPercent}%` }} />
@@ -242,7 +242,7 @@ const Row = React.memo(({ index, style, ...data }) => {
             </div>
           )}
           {/* Other states keep the pill here: it carries the queue position and, on hover, the failure reason */}
-          {k === 'progress' && !inProgress && !succeeded && (
+          {k === 'progress' && !inProgress && (
             <Popup
               content={transfer.exception ? getFailureReason(transfer.exception) || transfer.exception : null}
               disabled={!transfer.exception}

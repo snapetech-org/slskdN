@@ -143,6 +143,13 @@ describe('blocked users', () => {
 });
 
 describe('filterResponse', () => {
+  it('clears both counts when a response misses the minimum file count', () => {
+    const response = { fileCount: 1, files: [{}], lockedFileCount: 1, lockedFiles: [{}] };
+    expect(search.filterResponse({ filters: { minFilesInFolder: 3 }, response })).toMatchObject({
+      fileCount: 0, files: [], lockedFileCount: 0, lockedFiles: [],
+    });
+  });
+
   it('removes VBR files if "iscbr" is specified', () => {
     const response = {
       files: [

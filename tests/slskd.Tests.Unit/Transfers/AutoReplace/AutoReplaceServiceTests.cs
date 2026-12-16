@@ -689,6 +689,8 @@ public class AutoReplaceServiceTests
             return Task.FromResult(new List<SearchModel>());
         }
 
+        public Task UpdateWishlistCountsAsync(SearchModel search) => Task.CompletedTask;
+
         public void Update(SearchModel search)
         {
         }

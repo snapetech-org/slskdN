@@ -13,6 +13,7 @@ import {
   getWishlistRequestState,
   getRunnableWishlistRequests,
 } from '../../lib/acquisitionRequests';
+import { visibleWishlistResponses } from '../../lib/wishlistResults';
 import * as wishlistAPI from '../../lib/wishlist';
 import * as searchesAPI from '../../lib/searches';
 import * as optionsAPI from '../../lib/options';
@@ -111,7 +112,7 @@ const WishlistItemRow = ({
     setRunning(true);
     try {
       const result = await onRunSearch(item.id);
-      toast.success(interfaceText("Search completed with {responseCount} results", { "responseCount": (result.responseCount) }));
+      toast.success(interfaceText("Search completed with {responseCount} results", { "responseCount": (result.fileCount ?? result.responseCount) }));
     } catch (error) {
       toast.error(interfaceText("Search failed: {message}", { "message": getApiErrorMessage(error, { t: interfaceText }) }));
     } finally {
@@ -149,8 +150,11 @@ const WishlistItemRow = ({
     setExpandedSearchId(searchId);
     setLoadingResults(true);
     try {
-      const results = await searchesAPI.getResponses({ id: searchId });
-      setExpandedSearchResults(results);
+      const [results, rules] = await Promise.all([
+        searchesAPI.getResponses({ id: searchId }),
+        wishlistAPI.getIgnoredResults(item.id),
+      ]);
+      setExpandedSearchResults(visibleWishlistResponses(results, item.filter, rules));
     } catch (error) {
       toast.error(interfaceText("Failed to load results: {message}", { "message": getApiErrorMessage(error, { t: interfaceText }) }));
       setExpandedSearchResults([]);
@@ -527,7 +531,7 @@ const WishlistItemCard = ({
     setRunning(true);
     try {
       const result = await onRunSearch(item.id);
-      toast.success(interfaceText("Search completed with {responseCount} results", { "responseCount": (result.responseCount) }));
+      toast.success(interfaceText("Search completed with {responseCount} results", { "responseCount": (result.fileCount ?? result.responseCount) }));
     } catch (error) {
       toast.error(interfaceText("Search failed: {message}", { "message": getApiErrorMessage(error, { t: interfaceText }) }));
     } finally {
@@ -565,8 +569,11 @@ const WishlistItemCard = ({
     setExpandedSearchId(searchId);
     setLoadingResults(true);
     try {
-      const results = await searchesAPI.getResponses({ id: searchId });
-      setExpandedSearchResults(results);
+      const [results, rules] = await Promise.all([
+        searchesAPI.getResponses({ id: searchId }),
+        wishlistAPI.getIgnoredResults(item.id),
+      ]);
+      setExpandedSearchResults(visibleWishlistResponses(results, item.filter, rules));
     } catch (error) {
       toast.error(interfaceText("Failed to load results: {message}", { "message": getApiErrorMessage(error, { t: interfaceText }) }));
       setExpandedSearchResults([]);

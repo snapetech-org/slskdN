@@ -642,3 +642,14 @@
   );
   border: 1px solid var(--slskd-tertiary-border-color);
 }
+
+.ui.modal.wishlist-ignore-dialog > .content {
+  overflow-wrap: anywhere;
+}
+
+.ui.modal.wishlist-ignore-dialog > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}

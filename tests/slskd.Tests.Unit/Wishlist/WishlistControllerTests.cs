@@ -591,7 +591,8 @@ public class WishlistControllerTests : IDisposable
                     Id = itemId,
                     SearchText = "artist title",
                     State = SearchStates.Completed,
-                    ResponseCount = 1,
+                    ResponseCount = 2,
+                    WishlistItemId = itemId,
                     Responses =
                     [
                         new Response
@@ -611,6 +612,13 @@ public class WishlistControllerTests : IDisposable
                                 new slskd.Search.File { Filename = @"Music\Artist Title\Album\04 Locked Demo.flac", Size = 100 },
                             ],
                         },
+                        new Response
+                        {
+                            Username = "bob",
+                            FileCount = 1,
+                            Files = [new slskd.Search.File { Filename = @"Music\Artist Title\demo.flac", Size = 100 }],
+                            LockedFiles = [],
+                        },
                     ],
                 });
 
@@ -623,16 +631,32 @@ public class WishlistControllerTests : IDisposable
             Mock.Of<ISourceRankingService>(),
             Mock.Of<IDownloadService>());
 
-        await service.RunSearchAsync(itemId);
+        var result = await service.RunSearchAsync(itemId);
+        Assert.Equal(1, result.FileCount);
+        Assert.Equal(1, result.LockedFileCount);
+        Assert.Equal(1, result.ResponseCount);
+        Assert.Equal(2, result.Responses.Count());
 
         await using var verifyContext = _contextFactory.CreateDbContext();
         var item = await verifyContext.WishlistItems.FindAsync(itemId);
         Assert.NotNull(item);
         Assert.Equal(1, item.LastVisibleHitCount);
         Assert.Equal(1, item.LastHiddenLockedHitCount);
-        Assert.Equal(3, item.LastFilteredOutHitCount);
-        Assert.Equal(1, item.LastResponseCount);
+        Assert.Equal(4, item.LastFilteredOutHitCount);
+        Assert.Equal(2, item.LastResponseCount);
         Assert.Equal(item.LastVisibleHitCount, item.LastMatchCount);
+
+        var rule = await service.IgnoreResultAsync(itemId, "alice", @"Music\Artist Title\Album");
+        await verifyContext.Entry(item).ReloadAsync();
+        Assert.Equal(0, item.LastMatchCount);
+        Assert.Equal(2, item.LastIgnoredResultHitCount);
+        searchService.Verify(s => s.UpdateWishlistCountsAsync(It.Is<SlskdSearch>(
+            search => search.FileCount == 0 && search.LockedFileCount == 0 && search.ResponseCount == 0)), Times.Once);
+
+        await service.DeleteIgnoredResultAsync(itemId, rule.Id);
+        await verifyContext.Entry(item).ReloadAsync();
+        Assert.Equal(1, item.LastVisibleHitCount);
+        Assert.Equal(0, item.LastIgnoredResultHitCount);
     }
 
     [Fact]

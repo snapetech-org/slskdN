@@ -92,6 +92,9 @@ namespace slskd.Search
         /// <param name="search">The search to update.</param>
         void Update(Search search);
 
+        /// <summary>Update only the visible totals, preserving the original response payload for later filter changes.</summary>
+        Task UpdateWishlistCountsAsync(Search search);
+
         /// <summary>
         ///     Performs a search for the specified <paramref name="query"/> and <paramref name="scope"/>.
         /// </summary>
@@ -365,6 +368,27 @@ namespace slskd.Search
             lock (_searchPersistenceSync)
             {
                 PersistSearchIfPresent(search);
+            }
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateWishlistCountsAsync(Search search)
+        {
+            if (!search.IsComplete || search.WishlistItemId is null)
+            {
+                return;
+            }
+
+            using var context = ContextFactory.CreateDbContext();
+            var changed = await context.Searches
+                .Where(candidate => candidate.Id == search.Id && candidate.WishlistItemId == search.WishlistItemId)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(candidate => candidate.FileCount, search.FileCount)
+                    .SetProperty(candidate => candidate.LockedFileCount, search.LockedFileCount)
+                    .SetProperty(candidate => candidate.ResponseCount, search.ResponseCount));
+            if (changed > 0)
+            {
+                await ObserveSearchBroadcastAsync(SearchHub.BroadcastUpdateAsync(search), search.Id);
             }
         }
 

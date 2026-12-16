@@ -228,13 +228,13 @@ describe('TransferTable', () => {
     expect(numericHeaders).not.toContain('name');
   });
 
-  it('shows a full progress bar and the average speed for a completed transfer', () => {
+  it('replaces completed progress with the state pill and keeps the average speed', () => {
     const { container } = renderTable([completedTransfer]);
     const row = container.querySelector('.transfer-row:not(.transfer-header-row)');
 
     const progress = row.querySelector('[data-colkey="progress"]');
-    expect(progress.querySelector('.transfer-progress-fill').style.width).toBe('100%');
-    expect(progress.querySelector('.transfer-state-pill')).toBeNull();
+    expect(progress.querySelector('.transfer-progress')).toBeNull();
+    expect(progress.querySelector('.transfer-state-pill')).not.toBeNull();
 
     const speed = row.querySelector('[data-colkey="speed"] .transfer-speed-final');
     expect(speed).not.toBeNull();

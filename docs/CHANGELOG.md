@@ -8,6 +8,10 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- Restore separate headings, wrapped folder paths and clearly spaced buttons in the Wishlist ignore dialog.
+- Count visible Wishlist matches after filters, user blocks and folder ignores. Refresh the latest counts when an ignore rule changes, and keep locked files separate.
+- Replace the progress bar with the final status when a transfer finishes. The recorded average speed remains visible.
+
 ## [2026121618-slskdn.361] — 2026-12-16
 
 - Update MonoTorrent to upstream revision d66fb445 and keep DHT queries pending when a reply lacks a valid node ID. A later valid reply or timeout can now finish the query instead of stalling bootstrap or announcements (#458).

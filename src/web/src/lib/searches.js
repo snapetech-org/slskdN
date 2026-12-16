@@ -439,6 +439,7 @@ const filterFile = (file, filters) => {
 };
 
 export const filterResponse = ({
+  alternatives,
   filters = {
     exclude: [],
     extensions: [],
@@ -465,15 +466,14 @@ export const filterResponse = ({
 }) => {
   const { files = [], lockedFiles = [] } = response;
 
-  if (
-    response.fileCount + response.lockedFileCount <
-    filters.minFilesInFolder
-  ) {
-    return { ...response, files: [] };
-  }
-
+  const applicable = (alternatives ?? [filters]).filter(
+    (clause) => files.length + lockedFiles.length >= (clause.minFilesInFolder ?? 0),
+  );
   const filterFiles = (filesToFilter) =>
-    filesToFilter.filter((file) => filterFile(file, filters));
+    filesToFilter.filter((file) => applicable.some((clause) => (
+      (!alternatives || !clause.minBitRate || file.bitRate >= clause.minBitRate)
+      && filterFile(file, clause)
+    )));
 
   const filteredFiles = filterFiles(files);
   const filteredLockedFiles = filterFiles(lockedFiles);

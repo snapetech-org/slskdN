@@ -31,6 +31,50 @@ using Xunit;
 public class SearchServiceLifecycleTests
 {
     [Fact]
+    public async Task UpdateWishlistCountsAsync_PreservesResponsesForLaterRuleChanges()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<SearchDbContext>().UseSqlite(connection).Options;
+        var search = new slskd.Search.Search
+        {
+            Id = Guid.NewGuid(),
+            WishlistItemId = Guid.NewGuid(),
+            SearchText = "artist title",
+            Source = "wishlist",
+            State = SearchStates.Completed,
+            FileCount = 2,
+            LockedFileCount = 1,
+            ResponseCount = 1,
+            Responses = [new Response { Username = "peer", FileCount = 2, LockedFileCount = 1 }],
+        };
+        await using (var context = new SearchDbContext(options))
+        {
+            await context.Database.EnsureCreatedAsync();
+            context.Searches.Add(search);
+            await context.SaveChangesAsync();
+        }
+
+        using var service = new SearchService(
+            CreateSearchHub().Object,
+            new TestOptionsMonitor<slskd.Options>(new slskd.Options()),
+            Mock.Of<ISoulseekClient>(),
+            new SearchDbContextFactory(options),
+            Mock.Of<ISoulseekSafetyLimiter>());
+
+        await service.UpdateWishlistCountsAsync(search with
+        {
+            FileCount = 0, LockedFileCount = 0, ResponseCount = 0, Responses = [],
+        });
+        var summary = Assert.Single(await service.GetByWishlistItemIdAsync(search.WishlistItemId.Value));
+        Assert.Equal(0, summary.FileCount);
+        Assert.Equal(0, summary.LockedFileCount);
+        Assert.Equal(0, summary.ResponseCount);
+        var stored = await service.FindAsync(item => item.Id == search.Id, includeResponses: true);
+        Assert.Equal("peer", Assert.Single(stored!.Responses).Username);
+    }
+
+    [Fact]
     public void TryCancel_RemovesAndDisposesTrackedCancellationToken()
     {
         using var service = CreateService();

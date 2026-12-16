@@ -1203,6 +1203,8 @@ internal class StubSearchService : ISearchService
         return Task.FromResult(searches);
     }
 
+    public Task UpdateWishlistCountsAsync(global::slskd.Search.Search search) => Task.CompletedTask;
+
     public void Update(global::slskd.Search.Search search)
     {
         _searches[search.Id] = search;
