@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- Use pinned copies of Docker build tools from a public mirror so Docker Hub rate limits do not block image publishing and security scans.
+
 ## [2026121619-slskdn.362] — 2026-12-16
 
 - Restore separate headings, wrapped folder paths and clearly spaced buttons in the Wishlist ignore dialog.
