@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a capability or improvement for slskdN.
+title: "[Feature]: "
+labels:
+  - enhancement
+  - "type: feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues and Discussions for a similar request before posting. If you are requesting changes to experimental or feature-gated behavior, identify the exact feature and setting; see the [feature inventory](https://github.com/snapetech-org/slskdN/blob/main/FEATURE_INVENTORY.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or need would this address?
+      description: Describe the situation and who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like slskdN to do?
+      description: Describe the outcome you have in mind. This can be a rough idea.
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Area or component (if known)
+      description: For example, search, transfers, UI, API, integrations, mesh, networking, or packaging.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What do you use today, or what other approaches have you considered?

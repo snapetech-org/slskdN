@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and setup help
+    url: https://github.com/snapetech-org/slskdN/discussions
+    about: Ask questions and get community help in Discussions.
+  - name: Report a security vulnerability privately
+    url: https://github.com/snapetech-org/slskdN/security/advisories/new
+    about: Send sensitive security reports through GitHub Security Advisories, not a public issue.

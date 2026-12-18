@@ -1,0 +1,26 @@
+name: Documentation correction
+description: Report missing, unclear, or inaccurate slskdN documentation.
+title: "[Docs]: "
+labels:
+  - documentation
+  - "type: docs"
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Documentation page or section
+      description: Link the page or give its path in the repository.
+      placeholder: "For example, docs/ or README.md"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is missing, unclear, or inaccurate?
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: If you have one, describe or draft the change.

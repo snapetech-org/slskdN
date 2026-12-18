@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a bug or regression in slskdN.
+title: "[Bug]: "
+labels:
+  - bug
+  - "type: bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first if you can. Remove passwords, Soulseek credentials or usernames, API tokens, private IP addresses, and private file paths from public reports. Report vulnerabilities through the private [Security Advisory form](https://github.com/snapetech-org/slskdN/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: slskdN version or commit
+      description: Include the release version or commit you are running.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Platform and deployment method
+      description: Include OS/version, architecture, and whether you use Docker, a package, Kubernetes, or a source build.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: Describe the observed behavior and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Give the steps, or explain if the problem is intermittent or you cannot reproduce it reliably.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional details and redacted logs
+      description: Include relevant context or short log excerpts. Redact credentials, usernames, private IP addresses, and private paths.
+      render: shell
