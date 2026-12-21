@@ -28,7 +28,7 @@
     <!-- Use a fixed version for the core libraries so end-users can upgrade as desired -->
     <GitInfoVersion>2.0.34</GitInfoVersion>
     <ReusableTasksVersion>5.0.0</ReusableTasksVersion>
-    <MonoNatVersion>3.0</MonoNatVersion>
+    <MonoNatVersion>3.0.4</MonoNatVersion>
   </PropertyGroup>
 
   <!-- General build configuration -->
