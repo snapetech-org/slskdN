@@ -2374,6 +2374,15 @@ namespace slskd
             public int IntervalSeconds { get; init; } = 3600;
 
             /// <summary>
+            ///     Gets the minimum time between background searches for the same item, in seconds. Zero disables the cooldown.
+            /// </summary>
+            [Argument(default, "wishlist-item-cooldown")]
+            [EnvironmentVariable("WISHLIST_ITEM_COOLDOWN")]
+            [Description("minimum time between background searches for the same wishlist item in seconds; 0 to disable")]
+            [Range(0, int.MaxValue)]
+            public int ItemCooldownSeconds { get; init; } = 0;
+
+            /// <summary>
             ///     Gets a value indicating whether to auto-download matches by default.
             /// </summary>
             [Argument(default, "wishlist-auto-download")]
