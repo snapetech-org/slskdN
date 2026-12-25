@@ -15,6 +15,22 @@ Each wishlist item has the following properties:
 - **Max Results**: Maximum number of responses to accept per search
 - **Max Downloads**: Auto-disable after N successful downloads (leave blank for one-shot behavior)
 
+## Item Cooldown
+
+By default every enabled item is searched in every scheduler cycle. With a long
+list this means almost constant searching. Set `wishlist.item_cooldown_seconds`
+in `slskd.yml` to let each item rest after a search:
+
+~~~yaml
+wishlist:
+  item_cooldown_seconds: 604800 # 7 days
+~~~
+
+Background cycles skip items searched more recently than that. Items that have
+never been searched are picked up in the next cycle, and searches you start
+yourself always run. The time of the last search is stored with the item, so
+the cooldown survives restarts. The default, `0`, disables it.
+
 ## Auto-Disable Behavior
 
 When auto-download is enabled:
