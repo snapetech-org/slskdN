@@ -746,19 +746,40 @@ namespace slskd.Wishlist
             }
         }
 
+        /// <summary>
+        ///     Selects the enabled items a background cycle should search, least recently searched first.
+        ///     Items searched within the cooldown are left out; items never searched are always included.
+        /// </summary>
+        internal static IQueryable<WishlistItem> SelectDueItems(IQueryable<WishlistItem> items, int cooldownSeconds, DateTime utcNow)
+        {
+            var due = items.Where(w => w.Enabled);
+
+            if (cooldownSeconds > 0)
+            {
+                var searchedBefore = utcNow.AddSeconds(-cooldownSeconds);
+                due = due.Where(w => w.LastSearchedAt == null || w.LastSearchedAt <= searchedBefore);
+            }
+
+            return due
+                .OrderBy(w => w.LastSearchedAt ?? DateTime.MinValue)
+                .ThenBy(w => w.CreatedAt);
+        }
+
         private async Task ProcessWishlistItemsAsync(CancellationToken cancellationToken)
         {
             using var context = ContextFactory.CreateDbContext();
 
-            var enabledItems = await context.WishlistItems
-                .Where(w => w.Enabled)
-                .OrderBy(w => w.LastSearchedAt ?? DateTime.MinValue)
-                .ThenBy(w => w.CreatedAt)
+            var cooldownSeconds = OptionsMonitor.CurrentValue.Wishlist?.ItemCooldownSeconds ?? 0;
+            var enabledCount = await context.WishlistItems.CountAsync(w => w.Enabled, cancellationToken);
+            var dueItems = await SelectDueItems(context.WishlistItems, cooldownSeconds, DateTime.UtcNow)
                 .ToListAsync(cancellationToken);
 
-            Log.Information("Processing {Count} enabled wishlist items", enabledItems.Count);
+            Log.Information(
+                "Processing {Count} enabled wishlist items ({Resting} skipped by the item cooldown)",
+                dueItems.Count,
+                enabledCount - dueItems.Count);
 
-            foreach (var item in enabledItems)
+            foreach (var item in dueItems)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {

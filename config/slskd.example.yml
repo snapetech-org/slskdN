@@ -228,6 +228,7 @@
 #wishlist:
 #  enabled: true             # background wishlist searching; on by default
 #  interval_seconds: 3600    # delay between full wishlist scan cycles (min 300)
+#  item_cooldown_seconds: 0  # skip items searched more recently than this; 0 searches every item each cycle
 #  auto_download: false      # global default; per-item autoDownload overrides this
 #  max_results: 100
 #  suppressed_terms: [] # additional literal words or phrases for the smart Soulseek retry
