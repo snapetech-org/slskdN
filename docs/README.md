@@ -21,6 +21,7 @@ completed workstream notes, and incident reports live under
 
 ## 📘 User Guides
 
+- [What slskd needs before slskdN can disappear](FORK_RETIREMENT.md) - Why the fork exists, each condition for retiring it, and a language comparison
 - [OIDC Authentication](oidc-authentication.md) - Provider catalog, callback registration, verified-email admission, local roles, recovery, Apple flow, and troubleshooting
 - [Dashboard](dashboard.md) - Seven-day totals for successful downloads and uploads
 - [SongID and Discovery](songid-discovery.md) - Native identification and Discovery Graph workflows

@@ -98,7 +98,8 @@ application and may differ with configuration and installed tools.
 - [Contributing](CONTRIBUTING.md) — development and contribution guidance.
 - [API documentation](docs/api-documentation.md) — HTTP API reference.
 
-slskdN is an unofficial fork. The separate [slskr project](https://github.com/snapetech/slskr)
+slskdN is an unofficial fork. See [what slskd would need before it could
+retire](docs/FORK_RETIREMENT.md). The separate [slskr project](https://github.com/snapetech/slskr)
 is a Rust implementation; consult that repository for its own status and
 compatibility claims.
 
