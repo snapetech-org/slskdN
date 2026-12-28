@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- Update YamlDotNet to 18.1.2 to clear security advisory GHSA-r5w3-c3gf-w53h.
+
 - **Languages:** The web interface now offers 34 languages, adding 21 machine-drafted translations with right-to-left support for Persian and Hebrew.
 
 - Use pinned copies of Docker build tools from a public mirror so Docker Hub rate limits do not block image publishing and security scans.

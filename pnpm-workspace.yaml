@@ -52,5 +52,7 @@ overrides:
   'follow-redirects': '1.16.2'
   'zod@>=4.0.0 <4.6.6': '4.6.6'
   'minimatch@>=7.0.0 <11.0.10': '11.0.10'
+  # import-x needs the named exports of minimatch 10, which 11 removed.
+  'eslint-plugin-import-x>minimatch': '10.2.6'
   'cross-spawn@>=7.0.0 <7.1.1': '7.1.1'
   'ws@^7.0.0': '7.5.14'
