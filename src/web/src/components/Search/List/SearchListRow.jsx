@@ -4,7 +4,7 @@ import { buildDiscoveryGraph } from '../../../lib/discoveryGraph';
 import DiscoveryGraphModal from '../DiscoveryGraphModal';
 import * as searches from '../../../lib/searches';
 import { getApiErrorMessage } from '../../../lib/apiErrorMessages';
-import { useInterfaceLanguage } from '../../../lib/interfaceLocale';
+import { useInterfaceLanguage, interfaceLanguageDirection } from '../../../lib/interfaceLocale';
 import SearchActionIcon from './SearchActionIcon';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -80,7 +80,7 @@ const SearchListRow = ({
     <span dir={directionFor(source)} lang={languageFor(source)}>{t(source)}</span>
   );
   const localizedError = (error, fallback) => (
-    <span dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
+    <span dir={interfaceLanguageDirection(language)} lang={language}>
       {getApiErrorMessage(error, { t }, fallback)}
     </span>
   );

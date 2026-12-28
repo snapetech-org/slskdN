@@ -1,5 +1,9 @@
 # UI localization roadmap
 
+## December 2026: 34 languages
+
+The interface now offers English and 33 other languages. The 21 added here (it, nl, pl, pt-PT, ru, uk, tr, cs, hu, sv, da, nb, bg, fa, he, th, ms, bn, az, kk, uz) are machine-drafted and not yet reviewed by native speakers. Persian and Hebrew render right-to-left like Arabic. Counts and review notes below this section describe the earlier twelve catalogs.
+
 ## Current support and verified scope
 
 The React UI in `src/web/` has a browser-local interface-language selector and catalogs for twelve locales. Catalog values use English source strings as keys, fall back to English when a value is unavailable, and preserve user-provided content such as filenames, paths, usernames, room names, and protocol values. The follow-up audit routes reviewed app-owned API-error displays through stable-code mappings where available and translated generic fallbacks otherwise; server-supplied prose remains outside the UI.

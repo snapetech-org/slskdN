@@ -9,6 +9,8 @@ const sourceRoot = path.join(webRoot, 'src');
 const localeRoot = path.join(webRoot, 'public', 'locales');
 const localeIds = [
   'es', 'zh-Hans', 'hi', 'de', 'ja', 'fr', 'pt-BR', 'ar', 'ko', 'zh-Hant', 'vi', 'id',
+  'it', 'nl', 'pl', 'pt-PT', 'ru', 'uk', 'tr', 'cs', 'hu', 'sv', 'da',
+  'nb', 'bg', 'fa', 'he', 'th', 'ms', 'bn', 'az', 'kk', 'uz',
 ];
 const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
 const rawTechnicalJsxText = new Set([
@@ -189,7 +191,7 @@ describe('interface locale coverage', () => {
     expect(formatFailures()).toEqual([]);
   });
 
-  it('provides every fixed source reference in all twelve locale catalogs', () => {
+  it('provides every fixed source reference in every locale catalog', () => {
     const missing = [...new Map(references.map((reference) => [reference.source, reference])).values()]
       .flatMap(({ source, file, line }) => localeIds
         .filter((locale) => typeof localeCatalogs[locale][source] !== 'string' || !localeCatalogs[locale][source].trim())

@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Languages:** The web interface now offers 34 languages, adding 21 machine-drafted translations with right-to-left support for Persian and Hebrew.
+
 - Use pinned copies of Docker build tools from a public mirror so Docker Hub rate limits do not block image publishing and security scans.
 
 ## [2026121619-slskdn.362] — 2026-12-16

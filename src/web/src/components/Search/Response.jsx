@@ -1,5 +1,5 @@
 import LocalizedText from "../Shared/LocalizedText";
-import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../lib/interfaceLocale";
+import { interfaceText, interfaceTextProps, useInterfaceLanguage, interfaceLanguageDirection } from "../../lib/interfaceLocale";
 import * as discoveryGraph from '../../lib/discoveryGraph';
 import api from '../../lib/api';
 import * as searches from '../../lib/searches';
@@ -197,7 +197,7 @@ class Response extends Component {
   localizedErrorText = (error, fallback) => {
     const { language } = this.props.locale;
     return (
-      <span dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
+      <span dir={interfaceLanguageDirection(language)} lang={language}>
         {this.localizedError(error, fallback)}
       </span>
     );

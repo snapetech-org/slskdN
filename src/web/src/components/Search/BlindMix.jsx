@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { makeMix, openMix, listened } from './mixFormat';
+import LocalizedText from '../Shared/LocalizedText';
+import { useInterfaceLanguage } from '../../lib/interfaceLocale';
 function makeSlots() {
   return Array.from({ length: 5 }, () => ({ name: '', note: '', file: null }));
 }
@@ -8,6 +10,7 @@ export default function BlindMix() {
   const [mix, load] = useState(null);
   const [notice, say] = useState('');
   const [working, wait] = useState(false);
+  const { t } = useInterfaceLanguage();
   function change(i, patch) {
     set((old) =>
       old.map((entry, j) => (i === j ? { ...entry, ...patch } : entry)),
@@ -49,29 +52,26 @@ export default function BlindMix() {
           e.currentTarget.querySelector('audio')?.pause();
       }}
     >
-      <summary>Blind mixtape · five songs for a friend</summary>
+      <summary><LocalizedText source="Blind mixtape · five songs for a friend" /></summary>
       <p>
-        Pick a mix from a friend. Each dedication opens after you listen through
-        the song. Playback stays on this device.
+        <LocalizedText source="Pick a mix from a friend. Each dedication opens after you listen through the song. Playback stays on this device." />
       </p>
       <label>
-        Open a mixtape{' '}
+        <LocalizedText source="Open a mixtape" />{' '}
         <input type="file" accept=".ngmix" disabled={working} onChange={open} />
       </label>
       {mix && <Player tracks={mix} />}
-      <p role="status">{notice}</p>
+      <p role="status">{notice && t(notice)}</p>
       <details>
-        <summary>Make a five-song mix</summary>
+        <summary><LocalizedText source="Make a five-song mix" /></summary>
         <p>
-          The download includes the original audio, embedded tags, titles and
-          notes. Review them before sharing. The reveal is a surprise in the
-          player, not encryption.
+          <LocalizedText source="The download includes the original audio, embedded tags, titles and notes. Review them before sharing. The reveal is a surprise in the player, not encryption." />
         </p>
         {slots.map((slot, i) => (
           <fieldset key={i}>
-            <legend>Song {i + 1}</legend>
+            <legend><LocalizedText source="Song {number}" values={{ number: i + 1 }} /></legend>
             <label>
-              Audio{' '}
+              <LocalizedText source="Audio" />{' '}
               <input
                 type="file"
                 accept=".mp3,.flac,.ogg,.opus,.wav,.m4a,.aac"
@@ -86,7 +86,7 @@ export default function BlindMix() {
               />
             </label>
             <label>
-              Title to reveal{' '}
+              <LocalizedText source="Title to reveal" />{' '}
               <input
                 maxLength={200}
                 value={slot.name}
@@ -94,7 +94,7 @@ export default function BlindMix() {
               />
             </label>
             <label>
-              Why I chose it{' '}
+              <LocalizedText source="Why I chose it" />{' '}
               <textarea
                 maxLength={500}
                 value={slot.note}
@@ -108,7 +108,7 @@ export default function BlindMix() {
           disabled={slots.some((s) => !s.file || !s.name.trim())}
           onClick={pack}
         >
-          Download mixtape
+          <LocalizedText source="Download mixtape" />
         </button>
       </details>
     </details>
@@ -119,6 +119,7 @@ function Player({ tracks }) {
   const [heard, mark] = useState(0);
   const [note, say] = useState('');
   const ref = useRef(null);
+  const { t } = useInterfaceLanguage();
   const track = tracks[index];
   useEffect(() => {
     const el = ref.current;
@@ -133,13 +134,13 @@ function Player({ tracks }) {
   }, [track]);
   return (
     <section>
-      <h3>Song {index + 1} of 5</h3>
+      <h3><LocalizedText source="Song {number} of 5" values={{ number: index + 1 }} /></h3>
       <audio
         key={index}
         ref={ref}
         controls
         preload="metadata"
-        aria-label={'Mixtape song ' + (index + 1)}
+        aria-label={t('Mixtape song {number}', { number: index + 1 })}
         onError={() =>
           say(
             'Your browser cannot play this audio format. Try another browser.',
@@ -156,23 +157,23 @@ function Player({ tracks }) {
             );
         }}
       />
-      <p role="status">{note}</p>
+      <p role="status">{note && t(note)}</p>
       <div aria-live="polite">
-        {tracks.slice(0, heard).map((t, i) => (
+        {tracks.slice(0, heard).map((track, i) => (
           <p key={i}>
             <button type="button" onClick={() => select(i)}>
-              Play {i + 1} · {t.name}
+              <LocalizedText source="Play {number} · {title}" values={{ number: i + 1, title: track.name }} />
             </button>{' '}
-            {t.note}
+            {track.note}
           </p>
         ))}
       </div>
       {index < heard && index < 4 && (
         <button type="button" onClick={() => select(index + 1)}>
-          Next song
+          <LocalizedText source="Next song" />
         </button>
       )}
-      {heard === 5 && <p>All five dedications revealed.</p>}
+      {heard === 5 && <p><LocalizedText source="All five dedications revealed." /></p>}
     </section>
   );
 }

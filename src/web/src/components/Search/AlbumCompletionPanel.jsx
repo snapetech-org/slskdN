@@ -164,7 +164,7 @@ const AlbumCompletionPanel = ({ disabled, onSearch }) => {
                         key={`${album.releaseId}-${track.position}-${track.title}`}
                       >
                         <List.Content>
-                          {onSearch && track.title && <Button type="button" disabled={disabled} onClick={() => onSearch([album.artist, album.title, track.title].filter(Boolean).join(" ").slice(0, 240))}>Search this track</Button>}
+                          {onSearch && track.title && <Button type="button" disabled={disabled} onClick={() => onSearch([album.artist, album.title, track.title].filter(Boolean).join(" ").slice(0, 240))}><LocalizedText source="Search this track" /></Button>}
                           <List.Header>
                             {track.position}. {track.title}
                             {track.matches?.length > 0 && (

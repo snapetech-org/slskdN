@@ -1,4 +1,4 @@
-import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../lib/interfaceLocale";
+import { interfaceText, interfaceTextProps, useInterfaceLanguage, interfaceLanguageDirection } from "../../lib/interfaceLocale";
 import './Search.css';
 import {
   acquisitionProfiles,
@@ -307,7 +307,7 @@ const Searches = ({ server } = {}) => {
   const localizedError = (error_, fallback, translator = t, locale = language) => {
     const message = getApiErrorMessage(error_, { t: translator }, fallback);
     return (
-      <span dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
+      <span dir={interfaceLanguageDirection(locale)} lang={locale}>
         {message}
       </span>
     );

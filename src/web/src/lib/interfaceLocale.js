@@ -14,7 +14,34 @@ export const INTERFACE_LANGUAGE_OPTIONS = [
   { key: 'zh-Hant', text: '繁體中文 — Traditional Chinese', value: 'zh-Hant' },
   { key: 'vi', text: 'Tiếng Việt — Vietnamese', value: 'vi' },
   { key: 'id', text: 'Bahasa Indonesia — Indonesian', value: 'id' },
+  { key: 'it', text: 'Italiano — Italian', value: 'it' },
+  { key: 'nl', text: 'Nederlands — Dutch', value: 'nl' },
+  { key: 'pl', text: 'Polski — Polish', value: 'pl' },
+  { key: 'pt-PT', text: 'Português (Portugal) — European Portuguese', value: 'pt-PT' },
+  { key: 'ru', text: 'Русский — Russian', value: 'ru' },
+  { key: 'uk', text: 'Українська — Ukrainian', value: 'uk' },
+  { key: 'tr', text: 'Türkçe — Turkish', value: 'tr' },
+  { key: 'cs', text: 'Čeština — Czech', value: 'cs' },
+  { key: 'hu', text: 'Magyar — Hungarian', value: 'hu' },
+  { key: 'sv', text: 'Svenska — Swedish', value: 'sv' },
+  { key: 'da', text: 'Dansk — Danish', value: 'da' },
+  { key: 'nb', text: 'Norsk bokmål — Norwegian Bokmål', value: 'nb' },
+  { key: 'bg', text: 'Български — Bulgarian', value: 'bg' },
+  { key: 'fa', text: 'فارسی — Persian', value: 'fa' },
+  { key: 'he', text: 'עברית — Hebrew', value: 'he' },
+  { key: 'th', text: 'ไทย — Thai', value: 'th' },
+  { key: 'ms', text: 'Bahasa Melayu — Malay', value: 'ms' },
+  { key: 'bn', text: 'বাংলা — Bengali', value: 'bn' },
+  { key: 'az', text: 'Azərbaycanca — Azerbaijani', value: 'az' },
+  { key: 'kk', text: 'Қазақша — Kazakh', value: 'kk' },
+  { key: 'uz', text: 'Oʻzbekcha — Uzbek', value: 'uz' },
 ];
+
+const RTL_LANGUAGES = new Set(['ar', 'fa', 'he']);
+
+/** Writing direction for an interface or regional-format locale. */
+export const interfaceLanguageDirection = (language) =>
+  RTL_LANGUAGES.has(String(language).split('-')[0]) ? 'rtl' : 'ltr';
 
 const STORAGE_KEY = 'slskdn.interface-language';
 const supportedLanguages = new Set(INTERFACE_LANGUAGE_OPTIONS.map((option) => option.value));
@@ -38,7 +65,9 @@ const browserLanguage = () => {
     const normalized = candidate.toLowerCase();
     const base = normalized.split(/[-_]/)[0];
     if (base === 'zh') return /(?:hant|tw|hk|mo)/.test(normalized) ? 'zh-Hant' : 'zh-Hans';
-    if (base === 'pt') return 'pt-BR';
+    if (base === 'pt') return /^pt[-_]pt\b/.test(normalized) ? 'pt-PT' : 'pt-BR';
+    if (base === 'no' || base === 'nn') return 'nb';
+    if (base === 'iw') return 'he';
     if (supportedLanguages.has(base)) return base;
   }
   return 'en';
@@ -123,7 +152,7 @@ export const getInterfaceTextLanguage = (source, language) => {
 };
 
 export const getInterfaceTextDirection = (source, language) =>
-  getInterfaceTextLanguage(source, language) === 'ar' ? 'rtl' : 'ltr';
+  interfaceLanguageDirection(getInterfaceTextLanguage(source, language));
 
 const formatInterfaceText = (source, parameters = {}) => {
   if (typeof source !== 'string') return source;
@@ -144,7 +173,7 @@ export const interfaceTextProps = (source, parameters = {}) => {
   const text = formatInterfaceText(source, parameters);
   const unresolved = typeof text === 'string' && /\{[a-zA-Z][a-zA-Z0-9_]*\}/.test(text);
   const props = {
-    dir: translated && activeLanguage === 'ar' ? 'rtl' : 'ltr',
+    dir: translated ? interfaceLanguageDirection(activeLanguage) : 'ltr',
     lang: translated ? activeLanguage : 'en',
   };
   if (!unresolved) {

@@ -1,5 +1,5 @@
 import LocalizedText from "../Shared/LocalizedText";
-import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../lib/interfaceLocale";
+import { interfaceText, interfaceTextProps, useInterfaceLanguage, interfaceLanguageDirection } from "../../lib/interfaceLocale";
 import { getApiErrorMessage } from '../../lib/apiErrorMessages';
 import './Transfers.css';
 import * as autoReplaceLibrary from '../../lib/autoReplace';
@@ -923,7 +923,7 @@ const TransferManager = ({ direction, server = { isConnected: true } }) => {
             onChange={(_, data) => setSearchText(data.value)}
             placeholder={t('Filter by name or peer…')}
             lang={language}
-            dir={language === 'ar' ? 'rtl' : 'ltr'}
+            dir={interfaceLanguageDirection(language)}
             size="small"
             value={searchText}
           />
