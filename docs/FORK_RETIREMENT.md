@@ -42,11 +42,11 @@ container. We did not run downloads on the live Soulseek network. Most slskdN ad
 
 ## Languages
 
-slskd's web interface is English only. slskdN offers English and 12 other
-languages: Arabic, German, Spanish, French, Hindi, Indonesian, Japanese, Korean,
-Brazilian Portuguese, Vietnamese, and Simplified and Traditional Chinese. Each has
-all 5,702 messages, and 96% to 99% of them differ from the English. The rest are
-mostly names and short technical terms.
+slskd's web interface is English only. slskdN offers English and 33 other
+languages, including right-to-left Arabic, Persian and Hebrew. Each has all 5,738
+messages, and 96% to 98% of them differ from the English. The rest are mostly
+names and short technical terms. The translations added on 2026-12-28 are machine
+drafts that native speakers have not reviewed.
 
 A replacement would need a translated interface. slskd has no translation system
 to add one to today.
