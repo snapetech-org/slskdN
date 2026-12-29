@@ -26,6 +26,7 @@ namespace slskd.Core.API
     using System.IO;
     using System.Linq;
     using System.Reflection;
+    using System.Text.Json.Serialization;
     using System.Text.RegularExpressions;
     using Asp.Versioning;
     using Microsoft.AspNetCore.Authorization;
@@ -49,6 +50,15 @@ namespace slskd.Core.API
     public class OptionsController : ControllerBase
     {
         private const int MaxYamlValidationBytes = 1024 * 1024;
+        private static readonly object ConfigurationFileSync = new();
+
+        /// <summary>Request body for the narrowly scoped DHT discovery controls.</summary>
+        [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+        public sealed class DhtPolicyUpdateRequest
+        {
+            public bool? Enabled { get; set; }
+            public bool? LanOnly { get; set; }
+        }
 
         public OptionsController(
             OptionsAtStartup optionsAtStartup,
@@ -216,11 +226,10 @@ namespace slskd.Core.API
 
             try
             {
-                IOFile.Copy(Program.ConfigurationFile, $"{Program.ConfigurationFile}.bak", overwrite: true);
-
-                var tempFile = $"{Program.ConfigurationFile}.{Guid.NewGuid():N}.tmp";
-                IOFile.WriteAllText(tempFile, yaml);
-                IOFile.Move(tempFile, Program.ConfigurationFile, overwrite: true);
+                lock (ConfigurationFileSync)
+                {
+                    PersistConfigurationYaml(yaml);
+                }
 
                 if (OptionsSnapshot.Value.Flags.NoConfigWatch)
                 {
@@ -234,6 +243,112 @@ namespace slskd.Core.API
             {
                 Log.Error(ex, "Failed to update configuration file");
                 return StatusCode(500, "Failed to update configuration file");
+            }
+        }
+
+        /// <summary>
+        ///     Changes only the public DHT discovery switches. This deliberately remains available
+        ///     when broad remote YAML editing is disabled, so an administrator can turn off public
+        ///     discovery without granting the web UI access to rewrite unrelated configuration.
+        /// </summary>
+        [HttpPut]
+        [Route("dht-policy")]
+        [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)]
+        public IActionResult UpdateDhtPolicy([FromBody] DhtPolicyUpdateRequest request)
+        {
+            if (request is null || request.Enabled is null || request.LanOnly is null)
+            {
+                return BadRequest("DHT policy requires enabled and lanOnly boolean values");
+            }
+
+            if (string.IsNullOrWhiteSpace(Program.ConfigurationFile) || !IOFile.Exists(Program.ConfigurationFile))
+            {
+                return NotFound("Configuration file is unavailable");
+            }
+
+            try
+            {
+                lock (ConfigurationFileSync)
+                {
+                    var stream = new YamlStream();
+                    using (var reader = new StringReader(IOFile.ReadAllText(Program.ConfigurationFile)))
+                    {
+                        stream.Load(reader);
+                    }
+
+                    if (stream.Documents.Count != 1 || stream.Documents[0].RootNode is not YamlMappingNode root)
+                    {
+                        return BadRequest("Configuration must contain one YAML mapping");
+                    }
+
+                    var dhtKey = new YamlScalarNode("dht");
+                    if (root.Children.TryGetValue(dhtKey, out var existingDht) && existingDht is not YamlMappingNode)
+                    {
+                        return BadRequest("The dht configuration must be a YAML mapping");
+                    }
+
+                    var dht = existingDht as YamlMappingNode ?? new YamlMappingNode();
+                    dht.Children[new YamlScalarNode("enabled")] = new YamlScalarNode(request.Enabled.Value ? "true" : "false");
+                    dht.Children[new YamlScalarNode("lan_only")] = new YamlScalarNode(request.LanOnly.Value ? "true" : "false");
+                    root.Children[dhtKey] = dht;
+
+                    string updatedYaml;
+                    using (var writer = new StringWriter())
+                    {
+                        stream.Save(writer);
+                        updatedYaml = writer.ToString();
+                    }
+
+                    if (!TryValidateYaml(updatedYaml, out var error, out var detail))
+                    {
+                        Log.Warning("DHT policy update failed configuration validation: {Error}", error);
+                        return BadRequest(string.IsNullOrWhiteSpace(detail) ? error : $"{error}: {detail}");
+                    }
+
+                    PersistConfigurationYaml(updatedYaml);
+                }
+
+                if (OptionsSnapshot.Value.Flags.NoConfigWatch)
+                {
+                    StateMutator.SetValue(state => state with { PendingRestart = true });
+                }
+
+                return Ok();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Log.Warning(ex, "DHT policy update was blocked by read-only configuration storage");
+                return Conflict("Configuration storage is read-only or externally managed. Update the configuration source and redeploy the service.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to update DHT policy configuration");
+                return StatusCode(500, "Failed to update DHT policy configuration");
+            }
+        }
+
+        private static void PersistConfigurationYaml(string yaml)
+        {
+            var configurationFile = Program.ConfigurationFile;
+            IOFile.Copy(configurationFile, $"{configurationFile}.bak", overwrite: true);
+
+            var tempFile = $"{configurationFile}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                IOFile.WriteAllText(tempFile, yaml);
+                if (!OperatingSystem.IsWindows())
+                {
+                    IOFile.SetUnixFileMode(tempFile, IOFile.GetUnixFileMode(configurationFile));
+                }
+
+                IOFile.Move(tempFile, configurationFile, overwrite: true);
+            }
+            finally
+            {
+                if (IOFile.Exists(tempFile))
+                {
+                    IOFile.Delete(tempFile);
+                }
             }
         }
 

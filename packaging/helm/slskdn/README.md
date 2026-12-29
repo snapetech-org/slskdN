@@ -1,6 +1,6 @@
 # slskdn Helm Chart (Generic Kubernetes)
 
-Helm chart for [slskdN](https://github.com/snapetech/slskdn) on any Kubernetes cluster. No TrueCharts or TrueNAS-specific dependencies.
+Helm chart for [slskdN](https://github.com/snapetech-org/slskdN) on any Kubernetes cluster. No TrueCharts or TrueNAS-specific dependencies.
 
 ## Prerequisites
 
@@ -12,15 +12,17 @@ Helm chart for [slskdN](https://github.com/snapetech/slskdn) on any Kubernetes c
 
 ```bash
 # Add repo (when published) or install from path
-helm install slskdn ./packaging/helm/slskdn
+kubectl create secret generic slskdn-webui --from-file=password=./webui-password.txt
+helm install slskdn ./packaging/helm/slskdn \
+  --set webUiPassword.secretName=slskdn-webui
 
 # With a values file
 helm install slskdn ./packaging/helm/slskdn -f my-values.yaml
 
-# Override key options
+# Override non-secret options
 helm install slskdn ./packaging/helm/slskdn \
   --set env.SLSKD_SLSK_USERNAME=myuser \
-  --set env.SLSKD_SLSK_PASSWORD=mypass \
+  --set webUiPassword.secretName=slskdn-webui \
   --set image.tag=2026121619-slskdn.362
 ```
 
@@ -33,12 +35,15 @@ helm install slskdn ./packaging/helm/slskdn \
 | | `pullPolicy` | `IfNotPresent` | Pull policy |
 | **service** | `main.port` | `5030` | HTTP port |
 | | `https.enabled` | `false` | Expose HTTPS 5031 |
+| | `soulseek.enabled` | `true` | Expose the configured Soulseek TCP listen port (default 50300) |
+| | `dht.enabled` | `true` | Expose the public BitTorrent DHT rendezvous UDP port |
+| | `dht.port` | `50300` | DHT UDP service port; keep it aligned with `dht.dht_port` in the mounted `slskd.yml` |
 | **persistence** | `config.enabled` | `true` | PVC for `/app/config` |
 | | `config.size` | `1Gi` | Size (and optional `storageClass`) |
 | | `downloads` | `10Gi` | `/app/downloads` |
 | | `shares` | `10Gi` | `/app/shared`, mounted read-only by default |
 | | `incomplete` | `5Gi` | `/app/incomplete` |
-| **env** | `SLSKD_*` | (see `values.yaml`) | Soulseek, API, mesh, privacy, etc. |
+| **env** | supported `SLSKD_*` names | (see `values.yaml`) | Application and launcher settings |
 | **ingress** | `enabled` | `false` | Create Ingress |
 | | `hosts[].host` | `slskdn.local` | Host(s) and paths |
 | | `tls` | `[]` | TLS entries |
@@ -47,20 +52,34 @@ helm install slskdn ./packaging/helm/slskdn \
 | | `ingress.soulseek.from` | `[]` | Optional Soulseek source selectors |
 | | `egress.enabled` | `false` | Enable explicit egress policy |
 
-## Required env (override in `env` or via `--set`)
+`persistence.shares.readOnly` defaults to `true`. Setting it to `false` gives
+slskdN write access to the shared library; use that only when uploads or other
+features intentionally need to modify the source collection.
 
-- `SLSKD_SLSK_USERNAME` – Soulseek username
-- `SLSKD_SLSK_PASSWORD` – Soulseek password
+## Passwords
 
-Use a Secret and `env` / `envFrom` in a custom values file for production.
+Create Secrets before installing. The chart refuses installation until a Web UI
+password Secret is configured. The chart reads the password from the Secret at
+container start and never renders its value in the Deployment. `webUiPassword`
+and `soulseekPassword` use separate Secret names and keys.
+
+The chart pins the currently published application image. Newer builds with a
+temporary password still require a persistent Secret in this chart so upgrades
+and restarts retain the same login.
 
 ## Optional NetworkPolicy
 
 `networkPolicy.enabled` is off by default to avoid changing network behavior on
 clusters without a policy controller. When enabled, the chart creates an ingress
-policy for the Web UI and Soulseek listen port. Leave `from: []` to allow any
+policy for the Web UI, Soulseek and DHT ports. Leave `from: []` to allow any
 source to that port, or set Kubernetes `podSelector`, `namespaceSelector`, or
 `ipBlock` entries to restrict access.
+
+The Soulseek listener is a TCP service and public DHT rendezvous is UDP. The
+default Kubernetes Service type is `ClusterIP`. Choose suitable `NodePort` or
+`LoadBalancer` services and configure matching router forwards when remote
+peers must initiate connections. Do not route the Web UI publicly without a
+private, authenticated reverse proxy.
 
 Be careful with `networkPolicy.egress.enabled`: Soulseek clients need outbound
 TCP to the Soulseek server and remote peers, plus DNS if the cluster requires
@@ -75,5 +94,5 @@ helm uninstall slskdn
 
 ## Links
 
-- [slskdN](https://github.com/snapetech/slskdn)
+- [slskdN](https://github.com/snapetech-org/slskdN)
 - [slskd configuration](https://github.com/slskd/slskd/wiki/Configuration)

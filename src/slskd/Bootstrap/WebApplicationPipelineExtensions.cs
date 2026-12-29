@@ -404,13 +404,10 @@ public static class WebApplicationPipelineExtensions
                 Predicate = check => check.Tags.Contains("mesh"),
             }).AllowAnonymous();
 
-            // Simple readiness endpoint for E2E tests - just checks if server is listening
-            // This bypasses complex health checks that might hang during startup
-            endpoints.MapGet("/health/ready", async context =>
-            {
-                context.Response.StatusCode = 200;
-                await context.Response.WriteAsync("ready");
-            });
+            // Liveness and readiness confirm the HTTP pipeline is running without
+            // depending on remote Soulseek, DHT, or optional integration health.
+            endpoints.MapGet("/health/live", () => Results.Text("live")).AllowAnonymous();
+            endpoints.MapGet("/health/ready", () => Results.Text("ready")).AllowAnonymous();
 
             // Test-only route listing endpoint for E2E diagnostics
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SLSKDN_E2E_SHARE_ANNOUNCE")))

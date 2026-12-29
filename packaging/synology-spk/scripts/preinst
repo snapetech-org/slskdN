@@ -31,7 +31,7 @@ fi
 
 # Check if required ports are available
 check_port 5030 "slskdN Web UI"
-check_port 2234 "Soulseek Network"
+check_port 50300 "Soulseek Network"
 
 # Create package user if it doesn't exist
 if ! synouser --get "$PACKAGE_USER" >/dev/null 2>&1; then

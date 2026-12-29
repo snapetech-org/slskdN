@@ -1,232 +1,48 @@
-# Security Configuration Guide
+# Security configuration
 
-This document describes how to configure slskdN security features.
+Use the settings below to configure protections that are present in the
+daemon. The older examples in this guide described `appsettings.*` sections,
+security profiles, `NetworkGuard`, and `PeerReputation`; those examples do not
+configure slskdN and have been removed.
 
-## Quick Start
+## Web UI access
 
-Add a `Security` section to your `appsettings.yaml` or `appsettings.json`:
-
-### YAML (appsettings.yaml)
+Set a unique Web UI password before exposing the interface:
 
 ```yaml
-Security:
-  Enabled: true
-  Profile: Standard  # Minimal, Standard, Maximum, or Custom
-
-  NetworkGuard:
-    MaxConnectionsPerIp: 3
-    MaxGlobalConnections: 100
-    MaxMessagesPerMinute: 60
-    MaxMessageSize: 65536
-
-  ContentSafety:
-    VerifyMagicBytes: true
-    QuarantineSuspicious: true
-    BlockExecutables: true
-
-  PeerReputation:
-    Enabled: true
-    TrustedThreshold: 70
-    UntrustedThreshold: 20
+web:
+  authentication:
+    password: "replace-with-a-unique-password"
 ```
 
-### JSON (appsettings.json)
+`SLSKD_PASSWORD` can supply the same Web UI password. The variable takes
+precedence over YAML. This is separate from `soulseek.password`, which is used
+to sign in to Soulseek. Do not put either password in a public issue or support
+diagnostic.
 
-```json
-{
-  "Security": {
-    "Enabled": true,
-    "Profile": "Standard",
-    
-    "NetworkGuard": {
-      "Enabled": true,
-      "MaxConnectionsPerIp": 3,
-      "MaxGlobalConnections": 100,
-      "MaxMessagesPerMinute": 60,
-      "MaxMessageSize": 65536,
-      "MaxPendingRequestsPerIp": 10
-    },
+Bind the Web UI to loopback when it only needs local access. For remote use,
+restrict access with a trusted reverse proxy, firewall, and TLS. See the
+[reverse proxy guide](reverse_proxy.md) and [configuration reference](config.md).
 
-    "PathGuard": {
-      "Enabled": true,
-      "MaxPathLength": 512,
-      "MaxPathDepth": 20,
-      "BlockedExtensions": [".exe", ".bat", ".cmd", ".ps1"]
-    },
+## Shared files and downloads
 
-    "ContentSafety": {
-      "Enabled": true,
-      "VerifyMagicBytes": true,
-      "QuarantineSuspicious": true,
-      "QuarantineDirectory": "/var/lib/slskd/quarantine",
-      "BlockExecutables": true
-    },
+Share only directories you intend to expose to Soulseek peers. Give download
+destinations write access and mount library/share paths read-only where your
+platform supports it. Review the destination and collision behavior in
+[Transfer Operations](transfer-operations.md).
 
-    "PeerReputation": {
-      "Enabled": true,
-      "TrustedThreshold": 70,
-      "UntrustedThreshold": 20,
-      "PersistReputation": true
-    },
+## DHT discovery
 
-    "ViolationTracker": {
-      "Enabled": true,
-      "ViolationWindowMinutes": 60,
-      "ViolationsBeforeAutoBan": 5,
-      "AutoBansBeforePermanent": 3,
-      "BaseBanDurationMinutes": 60
-    },
+Public BitTorrent DHT rendezvous is enabled by default for mesh peer discovery.
+Public DHT nodes can observe the node's public IP address and advertised port.
+Open **System → Security & Trust → Policies** to turn discovery off or switch
+to LAN-only mode. This control remains available when broad remote YAML editing
+is disabled. See [Runtime Feature Gates and Network Defaults](runtime-feature-gating.md#dht-controls)
+for the exact network behavior.
 
-    "ParanoidMode": {
-      "Enabled": false,
-      "LogServerMessages": false,
-      "ValidateServerResponses": true,
-      "MaxSearchResults": 1000
-    },
+## Feature maturity
 
-    "PrivacyMode": {
-      "Enabled": false,
-      "MinimizeMetadata": true,
-      "UseGenericClientId": true,
-      "AvoidPublicRooms": false
-    },
-
-    "Events": {
-      "MaxEventsInMemory": 10000,
-      "MinLogSeverity": "Medium",
-      "PersistEvents": false
-    }
-  }
-}
-```
-
-## Security Profiles
-
-| Profile | Description |
-|---------|-------------|
-| **Minimal** | Only critical protections - path traversal, rate limiting |
-| **Standard** | Balanced protection - recommended for most users |
-| **Maximum** | All features enabled including paranoid mode |
-| **Custom** | Use individual settings for full control |
-
-## Network Guard
-
-Controls connection and message rate limiting.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `MaxConnectionsPerIp` | 3 | Max simultaneous connections from one IP |
-| `MaxGlobalConnections` | 100 | Max total connections |
-| `MaxMessagesPerMinute` | 60 | Rate limit per IP |
-| `MaxMessageSize` | 65536 | Max message size in bytes (64KB) |
-| `MaxPendingRequestsPerIp` | 10 | Max queued requests per IP |
-
-## Path Guard
-
-Prevents directory traversal attacks.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `MaxPathLength` | 512 | Maximum path length |
-| `MaxPathDepth` | 20 | Maximum directory depth |
-| `BlockedExtensions` | [list] | Extensions to block |
-
-## Content Safety
-
-Checks completed Soulseek, pod/mesh search, collection backfill, relay,
-multi-source, and VirtualSoulfind receives after their output streams close and
-before the receiver reports success. Alternate receive paths keep bytes in a
-staging directory and publish them only after policy accepts them. Dangerous
-executable signatures disguised as media are rejected. Known-type mismatches
-are quarantined by default. When the direct Soulseek pipeline rejects a file,
-its transfer and download request are marked failed; other receivers return or
-record their existing failure result.
-
-An empty `QuarantineDirectory` uses `<directories.downloads>/.quarantine`.
-Relative quarantine paths are resolved under the downloads root. Rejected
-outputs are moved there when `QuarantineSuspicious` is enabled and removed from
-their receive destination otherwise. Collection backfills preserve the
-manifest's filename when available; without a filename they use `.bin` rather
-than guessing an audio codec from `MediaKind`.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `Enabled` | true | Enable post-download signature checks |
-| `VerifyMagicBytes` | true | Check file magic bytes match extension |
-| `QuarantineSuspicious` | true | Quarantine mismatch warnings and rejected files |
-| `QuarantineDirectory` | "" | Absolute quarantine path or path relative to the downloads directory |
-| `BlockExecutables` | true | Reject executable signatures, including files with executable extensions |
-
-When `QuarantineSuspicious` is false, known-type mismatch warnings are logged
-and allowed into the normal destination. Files that fail verification or match
-a blocked executable signature are rejected and removed from incomplete
-storage. Dangerous executable signatures disguised as another file type remain
-rejected while signature scanning is active.
-
-## Peer Reputation
-
-Tracks peer behavior and reliability.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `TrustedThreshold` | 70 | Score above which peers are trusted |
-| `UntrustedThreshold` | 20 | Score below which peers are untrusted |
-| `PersistReputation` | true | Save reputation to disk |
-
-## Violation Tracker
-
-Auto-escalating bans for bad actors.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `ViolationWindowMinutes` | 60 | Time window for counting violations |
-| `ViolationsBeforeAutoBan` | 5 | Violations before auto-ban |
-| `AutoBansBeforePermanent` | 3 | Temp bans before permanent |
-| `BaseBanDurationMinutes` | 60 | Initial ban duration |
-
-## Paranoid Mode
-
-Extra validation for server interactions.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `LogServerMessages` | false | Log all server messages |
-| `ValidateServerResponses` | true | Validate server responses |
-| `MaxSearchResults` | 1000 | Max search results to accept |
-| `BlockedIpRanges` | [] | IP ranges to block |
-
-## Privacy Mode
-
-Minimize information disclosure.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `MinimizeMetadata` | true | Strip unnecessary metadata |
-| `UseGenericClientId` | true | Use generic client identifier |
-| `AvoidPublicRooms` | false | Don't auto-join public rooms |
-| `StripSharePaths` | false | Strip local paths from shares |
-
-## API Endpoints
-
-Security features expose a REST API for monitoring:
-
-```
-GET  /api/v0/security/dashboard     # Overview stats
-GET  /api/v0/security/events        # Recent events
-GET  /api/v0/security/bans          # Active bans
-POST /api/v0/security/bans/ip       # Ban an IP
-POST /api/v0/security/bans/username # Ban a username
-GET  /api/v0/security/reputation/{username}  # Get reputation
-```
-
-## Hardened Deployment
-
-For production deployments, see the included `etc/systemd/slskd-hardened.service` 
-for a systemd unit file with security sandboxing enabled.
-
-Key systemd features:
-- `NoNewPrivileges=yes`
-- `ProtectSystem=strict`
-- `ProtectHome=yes`
-- `PrivateTmp=yes`
-- `ReadWritePaths` restricted to data directories
+The feature inventory distinguishes implemented protections from experiments
+and design notes. Do not treat names such as “zero trust,” “reputation,”
+“paranoid,” or “anonymous” as guarantees unless the inventory marks the exact
+behavior implemented and verified.

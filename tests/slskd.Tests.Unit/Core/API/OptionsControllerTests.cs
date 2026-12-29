@@ -5,15 +5,25 @@ namespace slskd.Tests.Unit.Core.API;
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Moq;
 using slskd;
 using slskd.Core.API;
+using slskd.Core.Security;
+using YamlDotNet.RepresentationModel;
 using Xunit;
 
+[CollectionDefinition("Program Configuration Globals", DisableParallelization = true)]
+public sealed class ProgramConfigurationCollectionDefinition
+{
+}
+
+[Collection("Program Configuration Globals")]
 public class OptionsControllerTests
 {
     private static readonly HashSet<string> CredentialPropertyNames = new(StringComparer.Ordinal)
@@ -142,6 +152,87 @@ public class OptionsControllerTests
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal("YAML is required", badRequest.Value);
+    }
+
+    [Fact]
+    public void UpdateDhtPolicy_RequiresBothBooleanFields()
+    {
+        var controller = CreateController(remoteConfiguration: false);
+
+        var result = controller.UpdateDhtPolicy(new OptionsController.DhtPolicyUpdateRequest
+        {
+            Enabled = null,
+            LanOnly = false,
+        });
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("DHT policy requires enabled and lanOnly boolean values", badRequest.Value);
+    }
+
+    [Fact]
+    public void UpdateDhtPolicy_PersistsOnlyDhtSwitchesWhenRemoteYamlEditingIsDisabled()
+    {
+        var originalConfigurationFile = Program.ConfigurationFile;
+        var appDirectory = Path.Combine(Path.GetTempPath(), $"slskdn-dht-policy-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(appDirectory);
+        var configurationFile = Path.Combine(appDirectory, "slskd.yml");
+        const string originalYaml = "custom:\n  keep: preserved\ndht:\n  enabled: true\n  lan_only: false\n  dht_port: 50300\n";
+        File.WriteAllText(configurationFile, originalYaml);
+
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(configurationFile, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+
+        try
+        {
+            typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, configurationFile);
+            var controller = CreateController(remoteConfiguration: false);
+
+            var result = controller.UpdateDhtPolicy(new OptionsController.DhtPolicyUpdateRequest
+            {
+                Enabled = false,
+                LanOnly = true,
+            });
+
+            Assert.IsType<OkResult>(result);
+            var stream = new YamlStream();
+            using (var reader = new StringReader(File.ReadAllText(configurationFile)))
+            {
+                stream.Load(reader);
+            }
+
+            var root = Assert.IsType<YamlMappingNode>(stream.Documents[0].RootNode);
+            var dht = Assert.IsType<YamlMappingNode>(root.Children[new YamlScalarNode("dht")]);
+            Assert.Equal("false", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("enabled")]).Value);
+            Assert.Equal("true", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("lan_only")]).Value);
+            Assert.Equal("50300", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("dht_port")]).Value);
+            Assert.Contains("keep: preserved", File.ReadAllText(configurationFile));
+            Assert.Equal(originalYaml, File.ReadAllText($"{configurationFile}.bak"));
+
+            if (!OperatingSystem.IsWindows())
+            {
+                Assert.Equal(
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                    File.GetUnixFileMode(configurationFile));
+            }
+        }
+        finally
+        {
+            typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, originalConfigurationFile);
+            Directory.Delete(appDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void UpdateDhtPolicy_RequiresJwtAdministratorAuthorization()
+    {
+        var method = typeof(OptionsController).GetMethod(nameof(OptionsController.UpdateDhtPolicy))!;
+        var authorize = Assert.Single(method.GetCustomAttributes<AuthorizeAttribute>(inherit: true));
+
+        Assert.Equal(AuthPolicy.JwtOnly, authorize.Policy);
+        Assert.Equal(AuthRole.AdministratorOnly, authorize.Roles);
+        Assert.NotNull(typeof(OptionsController).GetCustomAttribute<ValidateCsrfForCookiesOnlyAttribute>(inherit: true));
     }
 
     [Fact]

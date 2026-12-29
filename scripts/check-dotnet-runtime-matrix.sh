@@ -193,6 +193,19 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
             continue
 
         if hosted_runner.search(value) or hosted_runner.search(block):
+            if workflow.name == "package-smoke.yml":
+                workflow_text = "\n".join(lines)
+                events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", workflow_text)
+                if (
+                    value == "ubuntu-latest"
+                    and "# ng-runner-policy: public-hosted-only-v1" in lines[:2]
+                    and events is not None
+                    and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == ["workflow_dispatch"]
+                    and re.search(r"(?m)^permissions:\n  contents: read$", workflow_text)
+                ):
+                    continue
+                errors.append(f"{workflow.name}:{index + 1} must keep package smoke on a read-only manual public route")
+                continue
             if workflow.name in {"runtime-sync.yml", "timeways-releases.yml", "sync-unraid-legacy-ghcr.yml"}:
                 workflow_text = "\n".join(lines)
                 events = re.search(r"(?ms)^on:\n(.*?)(?=^[^ \n]|\Z)", workflow_text)

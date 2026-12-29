@@ -188,7 +188,7 @@ describe('Network', () => {
     });
   });
 
-  it('explains zero-node DHT when LAN-only mode disables public bootstrap', async () => {
+  it('explains LAN-only DHT state and links to the in-app policy controls', async () => {
     slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
       backfill: {
         completedToday: 0,
@@ -214,13 +214,14 @@ describe('Network', () => {
     render(<Network theme="light" />);
 
     await waitFor(() => {
-      expect(screen.getByText('LAN-only DHT is isolated')).toBeInTheDocument();
+      expect(screen.getByText('LAN-only DHT')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('Connectivity diagnostics')).not.toBeInTheDocument();
     expect(
-      screen.getByText(/intentionally disables the public BitTorrent DHT engine/i),
+      screen.getByText('Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Policies' })).toHaveAttribute('href', '/system/policies#dht');
   });
 
   it('dismisses the public DHT notice with the keyboard and remembers the choice', async () => {
@@ -246,13 +247,33 @@ describe('Network', () => {
       ).not.toBeInTheDocument();
     });
 
-    expect(
-      window.localStorage.getItem('slskdn:ui:dht-public-exposure:consent-v1'),
-    ).toBe('acknowledged');
+    const consentKey = Array.from({ length: window.localStorage.length }, (_, index) =>
+      window.localStorage.key(index),
+    ).find((key) => key?.startsWith('slskdn:ui:dht-public-exposure:consent-v1:'));
+    expect(consentKey).toBeDefined();
+    expect(window.localStorage.getItem(consentKey)).toBe('true:false');
+  });
+
+  it('shows the public DHT notice before the DHT engine is ready', async () => {
+    slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
+      dht: {
+        dhtNodeCount: 0,
+        isEnabled: true,
+        isLanOnly: false,
+        isDhtRunning: false,
+      },
+      mesh: { connectedPeerCount: 0, warnings: [] },
+    });
+
+    render(<Network theme="light" />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Public DHT exposure notice')).toBeInTheDocument();
+    });
   });
 
   it('does not show the DHT exposure notice if already acknowledged', async () => {
-    window.localStorage.setItem('slskdn:ui:dht-public-exposure:consent-v1', 'acknowledged');
+    window.localStorage.setItem('slskdn:ui:dht-public-exposure:consent-v1:localhost%2F', 'true:false');
 
     render(<Network theme="light" />);
 
@@ -264,7 +285,7 @@ describe('Network', () => {
   });
 
   it('does not show connectivity diagnostics when DHT status has peers', async () => {
-    window.localStorage.setItem('slskdn:ui:dht-public-exposure:consent-v1', 'acknowledged');
+    window.localStorage.setItem('slskdn:ui:dht-public-exposure:consent-v1:localhost%2F', 'true:false');
     slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
       backfill: {
         completedToday: 0,

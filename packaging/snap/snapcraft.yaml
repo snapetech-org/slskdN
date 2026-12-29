@@ -22,7 +22,7 @@ apps:
 parts:
   slskdn:
     plugin: dump
-    source: https://github.com/snapetech/slskdn/releases/download/v2026121619-slskdn.362/slskdn-main-linux-glibc-x64.zip
+    source: https://github.com/snapetech-org/slskdN/releases/download/v2026121619-slskdn.362/slskdn-main-linux-glibc-x64.zip
     source-checksum: sha256/6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a
     stage-packages:
       - libicu70

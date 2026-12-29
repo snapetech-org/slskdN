@@ -120,7 +120,9 @@ test.use({ serviceWorkers: 'block' });
 test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   const harness = new MultiPeerHarness();
   let sharedFilePath = '';
+  let excludedFixtureDirectory = '';
   let sharedFilename = '';
+  let excludedFilename = '';
   let host: TestNode;
   let client: TestNode;
   let soulseekProxy: SoulseekPrivateMessageIdProxy | null = null;
@@ -132,6 +134,13 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     sharedFilename = ['slskdn-e2e-journey', process.pid, Date.now()].join('-') + '.jpg';
     sharedFilePath = path.join(musicFixtureDirectory, sharedFilename);
     await fs.copyFile(coverFixturePath, sharedFilePath);
+    excludedFilename = ['slskdn-e2e-excluded', process.pid, Date.now()].join('-') + '.txt';
+    excludedFixtureDirectory = path.join(
+      musicFixtureDirectory,
+      ['slskdn-e2e-excluded', process.pid, Date.now()].join('-'),
+    );
+    await fs.mkdir(excludedFixtureDirectory, { recursive: true });
+    await fs.writeFile(path.join(excludedFixtureDirectory, excludedFilename), 'excluded fixture');
 
     const hostPort = await findFreePort();
     let clientPort = await findFreePort();
@@ -144,6 +153,10 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         noConnect: false,
         radioMesh: true,
         scenePodBridge: false,
+        shareEntries: [
+          `[Journey]${musicFixtureDirectory}`,
+          `-${excludedFixtureDirectory}`,
+        ],
         soulseekServerAddress: soulseekEndpoint.address,
         soulseekServerPort: proxyPort,
         soulseekEndpointOverrides: { nodeB: clientPort },
@@ -170,6 +183,9 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       } finally {
         if (sharedFilePath) {
           await fs.rm(sharedFilePath, { force: true });
+        }
+        if (excludedFixtureDirectory) {
+          await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
         }
       }
     }
@@ -213,6 +229,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     const hostBrowseBody = await hostBrowse.text();
     expect(hostBrowse.ok(), hostBrowseBody).toBe(true);
     expect(hostBrowseBody).toContain(sharedFilename);
+    expect(hostBrowseBody).not.toContain(excludedFilename);
 
     const context = await browser.newContext({
       viewport: { height: 800, width: 320 },

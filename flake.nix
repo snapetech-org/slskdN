@@ -68,7 +68,7 @@
 
               meta = with pkgs.lib; {
                 description = "Unofficial slskd fork with batteries-included Soulseek features";
-                homepage = "https://github.com/snapetech/slskdn";
+                homepage = "https://github.com/snapetech-org/slskdN";
                 license = licenses.agpl3Plus;
                 platforms = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
               };
@@ -78,19 +78,19 @@
         
         stableSources = {
           "x86_64-linux" = {
-            url = "https://github.com/snapetech/slskdn/releases/download/v${version}/slskdn-main-linux-glibc-x64.zip";
+            url = "https://github.com/snapetech-org/slskdN/releases/download/v${version}/slskdn-main-linux-glibc-x64.zip";
             sha256 = "sha256-azCTtv39xsox26GNAoWLS+XDzoCiNwEEmAsn2Zwwfko="; # x86_64-linux (glibc)
           };
           "aarch64-linux" = {
-            url = "https://github.com/snapetech/slskdn/releases/download/v${version}/slskdn-main-linux-glibc-arm64.zip";
+            url = "https://github.com/snapetech-org/slskdN/releases/download/v${version}/slskdn-main-linux-glibc-arm64.zip";
             sha256 = "sha256-IIFKRhj53AYR/Wo8u9etlA0mYkD49jl+yYgqJCfUkns="; # aarch64-linux (glibc)
           };
           "x86_64-darwin" = {
-            url = "https://github.com/snapetech/slskdn/releases/download/v${version}/slskdn-main-osx-x64.zip";
+            url = "https://github.com/snapetech-org/slskdN/releases/download/v${version}/slskdn-main-osx-x64.zip";
             sha256 = "sha256-lAH7QM5RsW9pAG6JKYoY3t/yKbGREw4WXkpkDTaj/KU="; # x86_64-darwin
           };
           "aarch64-darwin" = {
-            url = "https://github.com/snapetech/slskdn/releases/download/v${version}/slskdn-main-osx-arm64.zip";
+            url = "https://github.com/snapetech-org/slskdN/releases/download/v${version}/slskdn-main-osx-arm64.zip";
             sha256 = "sha256-xJRN4unbw9zHfnq6P4rctIEAlNwYxdSL8k1/Zqeo15k="; # aarch64-darwin
           };
         };

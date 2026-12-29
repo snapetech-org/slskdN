@@ -19,6 +19,7 @@ export type NodeConfig = {
     ffmpegPath?: string;
     jwtTtlMilliseconds?: number;
     remoteFileManagement?: boolean;
+    shareEntries?: string[];
     soulseekServerAddress?: string;
     soulseekServerPort?: number;
     soulseekEndpointOverrides?: Record<string, number>;
@@ -472,11 +473,12 @@ export class SlskdnNode {
 
     // Note: YAML provider automatically prefixes with "slskd:" namespace, so DON'T wrap under slskd: here
     // If we wrap it, we'd get slskd:slskd:web:port instead of slskd:web:port
+    const shareEntries = this.config.flags?.shareEntries ?? shareDirectoriesAbsolute;
     const sharesYaml =
-      shareDirectoriesAbsolute.length > 0
+      shareEntries.length > 0
         ? `shares:
   directories:
-${shareDirectoriesAbsolute.map((dir) => `    - ${dir}`).join('\n')}`
+${shareEntries.map((entry) => `    - ${JSON.stringify(entry)}`).join('\n')}`
         : `shares:
   directories: []`;
     const noConnect = this.config.flags?.noConnect ?? process.env.SLSKDN_TEST_NO_CONNECT === 'true';

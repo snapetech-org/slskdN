@@ -100,7 +100,7 @@ ARG VERSION=0.0.1.65534-local
 ARG REVISION=0
 ARG BUILD_DATE
 
-HEALTHCHECK --interval=60s --timeout=3s --start-period=60m --retries=3 CMD wget -q -O - http://localhost:${SLSKD_HTTP_PORT}/health
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10m --retries=3 CMD wget -q -O - http://localhost:${SLSKD_HTTP_PORT}/health/ready
 
 ENV SHELL=/usr/bin/bash \
   DOTNET_EnableDiagnostics=0 \

@@ -74,6 +74,7 @@ failure=""
 resolved_version=""
 binary_path=""
 endpoint_status=""
+verification_depth="not-run"
 uninstall_status="not-run"
 start_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -112,6 +113,7 @@ cleanup() {
   "resolved_version": "$(json_escape "$resolved_version")",
   "binary_path": "$(json_escape "$binary_path")",
   "endpoint_status": "$(json_escape "$endpoint_status")",
+  "verification_depth": "$(json_escape "$verification_depth")",
   "uninstall_status": "$(json_escape "$uninstall_status")",
   "started_at": "$start_time",
   "finished_at": "$end_time",
@@ -179,6 +181,7 @@ smoke_binary() {
   echo "$out"
   [[ $rc -eq 0 ]] || die "version command failed for $binary_path"
   resolved_version="$out"
+  verification_depth="installed-binary-version"
   assert_version_reported "$out"
 }
 
@@ -263,13 +266,30 @@ install_container() {
   local version_rc=$?
   set -e
   echo "$version_out"
-  [[ $version_rc -eq 0 ]] && assert_version_reported "$version_out"
+  [[ $version_rc -eq 0 ]] || die "version command failed for container image $image:$registry_tag"
+  assert_version_reported "$version_out"
   started_container="package-smoke-$project-${channel//[^a-zA-Z0-9]/-}-$$"
-  run docker run -d --name "$started_container" --platform "$platform" "$image:$registry_tag"
-  sleep 5
-  run docker logs "$started_container"
+  local password_file="$tmp_dir/container.env" port="" mapping=""
+  local password
+  password="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+  printf 'SLSKD_PASSWORD=%s\n' "$password" >"$password_file"
+  chmod 0600 "$password_file"
+  docker run -d --name "$started_container" --platform "$platform" \
+    --publish 127.0.0.1::5030/tcp --env-file "$password_file" "$image:$registry_tag" >/dev/null
+  mapping="$(docker port "$started_container" 5030/tcp | head -1)"
+  [[ "$mapping" =~ :([0-9]+)$ ]] || die "container did not publish its Web UI port on loopback"
+  port="${BASH_REMATCH[1]}"
+  endpoint_status="not-ready"
+  for ((attempt=1; attempt<=60; attempt++)); do
+    endpoint_status="$(curl -fsS -o "$tmp_dir/health" -w "%{http_code}" "http://127.0.0.1:$port$HEALTH_PATH" || true)"
+    if [[ "$endpoint_status" == "200" ]]; then
+      break
+    fi
+    sleep 5
+  done
+  [[ "$endpoint_status" == "200" ]] || die "container Web UI health endpoint did not become ready (last HTTP status: ${endpoint_status:-none})"
+  verification_depth="container-web-health"
   resolved_version="$(docker image inspect "$image:$registry_tag" --format '{{index .RepoTags 0}} {{.Id}}')"
-  endpoint_status="container started"
   uninstall_status="container removed by cleanup"
 }
 
@@ -354,6 +374,7 @@ install_flatpak() {
   have flatpak-builder || die "flatpak-builder is required for Flatpak metadata smoke"
   run flatpak-builder --force-clean --disable-rofiles-fuse "$tmp_dir/flatpak-build" "$repo_root/$FLATPAK_MANIFEST"
   endpoint_status="flatpak manifest builds"
+  verification_depth="flatpak-build"
   uninstall_status="build dir removed"
 }
 
@@ -365,6 +386,7 @@ install_helm() {
   run helm upgrade --install "$project-smoke" "$repo_root/$HELM_CHART" --namespace "$ns" --set image.tag="$registry_tag" --wait --timeout 5m
   cleanup_cmds+=("helm uninstall '$project-smoke' --namespace '$ns'; kubectl delete namespace '$ns'")
   endpoint_status="helm rollout succeeded"
+  verification_depth="helm-rollout"
   uninstall_status="scheduled helm uninstall"
 }
 
@@ -376,12 +398,14 @@ install_unraid() {
   profile="$(xmllint --xpath 'normalize-space(string(/CommunityApplications/Profile))' "$repo_root/$UNRAID_PROFILE")"
   [[ -n "$profile" ]] || die "Unraid Community Apps profile must contain a non-empty Profile element"
   endpoint_status="unraid template and Community Apps profile valid"
+  verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
 
 install_proxmox_lxc() {
   bash -n "$repo_root/$PROXMOX_SCRIPT"
   endpoint_status="proxmox LXC script syntax valid"
+  verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
 
@@ -389,6 +413,7 @@ install_synology_spk() {
   [[ -d "$repo_root/$SYNOLOGY_SPK_DIR" ]] || die "Synology SPK dir not found"
   run bash "$repo_root/$SYNOLOGY_SPK_DIR/build-spk.sh" --help
   endpoint_status="synology SPK metadata/build script present"
+  verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
 

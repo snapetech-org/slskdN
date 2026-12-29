@@ -12,7 +12,7 @@ import {
   buildNetworkHealthScore,
   formatNetworkHealthReport,
 } from '../../../lib/networkHealthScore';
-import { getLocalStorageItem, setLocalStorageItem } from '../../../lib/storage';
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../../../lib/storage';
 import { ShrinkableButton } from '../../Shared';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -137,9 +137,27 @@ const Network = ({ theme }) => {
   const [syncing, setSyncing] = useState({});
   const [backfilling, setBackfilling] = useState(false);
   const [backfillProgress, setBackfillProgress] = useState(null);
-  const [dhtExposureAcknowledged, setDhtExposureAcknowledged] = useState(() => {
-    return getLocalStorageItem(DHT_EXPOSURE_CONSENT_KEY) === 'acknowledged';
-  });
+  const [dhtExposureAcknowledged, setDhtExposureAcknowledged] = useState(false);
+  const dhtIsEnabled = Boolean(stats?.dht?.isEnabled);
+  const dhtIsLanOnly = stats?.dht?.isLanOnly ?? stats?.dht?.lanOnly ?? false;
+  const locationScope = typeof window === 'undefined'
+    ? 'unknown'
+    : `${window.location.host}${window.location.pathname}`;
+  const dhtExposureConsentKey = `${DHT_EXPOSURE_CONSENT_KEY}:${encodeURIComponent(locationScope)}`;
+  const dhtExposureConfigurationKey = `${dhtIsEnabled}:${Boolean(dhtIsLanOnly)}`;
+
+  useEffect(() => {
+    if (!stats?.dht) return;
+    if (!dhtIsEnabled || dhtIsLanOnly) {
+      removeLocalStorageItem(dhtExposureConsentKey);
+      setDhtExposureAcknowledged(false);
+      return;
+    }
+
+    setDhtExposureAcknowledged(
+      getLocalStorageItem(dhtExposureConsentKey) === dhtExposureConfigurationKey,
+    );
+  }, [dhtExposureConfigurationKey, dhtExposureConsentKey, dhtIsEnabled, dhtIsLanOnly, stats?.dht]);
 
   const fetchData = useCallback(async () => {
     if (document.hidden || fetchInFlightRef.current) {
@@ -170,7 +188,7 @@ const Network = ({ theme }) => {
   }, []);
 
   const dismissDhtExposureConsent = () => {
-    setLocalStorageItem(DHT_EXPOSURE_CONSENT_KEY, 'acknowledged');
+    setLocalStorageItem(dhtExposureConsentKey, dhtExposureConfigurationKey);
     setDhtExposureAcknowledged(true);
   };
 
@@ -285,7 +303,6 @@ const Network = ({ theme }) => {
   const { backfill, capabilities, hashDb, mesh, swarmJobs } = stats;
   const obfuscation = capabilities?.obfuscation;
   const darkTheme = theme === 'dark';
-  const dhtIsLanOnly = stats?.dht?.isLanOnly ?? stats?.dht?.lanOnly ?? false;
   const dhtIsRunning = stats?.dht?.isDhtRunning ?? false;
   const dhtNodeCount = stats?.dht?.dhtNodeCount ?? 0;
   const dhtDiscoveredPeerCount =
@@ -315,7 +332,6 @@ const Network = ({ theme }) => {
   const shouldShowDhtExposureNotice =
     (stats?.dht?.isEnabled ?? false) &&
     !dhtIsLanOnly &&
-    dhtIsRunning &&
     !dhtExposureAcknowledged;
   const networkHealth = buildNetworkHealthScore({
     discoveredPeers,
@@ -368,11 +384,11 @@ const Network = ({ theme }) => {
           className="network-diagnostic-message"
           info
         >
-          <Message.Header><LocalizedText source={"LAN-only DHT is isolated"} /></Message.Header>
+          <Message.Header><LocalizedText source={"LAN-only DHT"} /></Message.Header>
           <p>
-            <LocalizedText source={"LAN-only mesh uses"} />{" "}<code>{'dht: { lan_only: true }'}</code><LocalizedText source={", so slskdN intentionally disables the public BitTorrent DHT engine. In this privacy mode,"} />{" "}<code>0</code> <LocalizedText source={"DHT nodes and"} />{" "}<code>0</code> <LocalizedText source={"discovered peers are expected, even when the overlay and DHT ports are open."} /></p>
-          <p>
-            <LocalizedText source={"To discover public slskdN peers through DHT rendezvous, set"} /><code>{'dht: { lan_only: false }'}</code> <LocalizedText source={"and restart. Keep LAN-only enabled if you want discovery limited to local or already-known private peers."} /></p>
+            <LocalizedText source={"Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths."} />
+          </p>
+          <a href="/system/policies#dht"><LocalizedText source={"Policies"} /></a>
         </Message>
       )}
       {shouldWarnAboutConnectivity && (

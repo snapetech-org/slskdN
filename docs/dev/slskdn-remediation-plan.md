@@ -1,6 +1,6 @@
 # slskdN remediation plan for Luna
 
-**Start here.** Work from the latest `snapetech-org/slskdN` main. Use the [84-item register](slskdn-remediation-register.md) to track implementation, verification and rollout. This document is a handoff, dated 2026-12-29. The implementation starts after this handoff.
+**Start here.** Work from the latest `snapetech-org/slskdN` main. Use the [84-item register](slskdn-remediation-register.md) to track implementation, verification and rollout. This plan was prepared on 2026-12-29; implementation is now underway in the shared checkout. The register records changes and evidence from this pass. Checkboxes stay open until each finding's full acceptance criteria are met.
 
 The [audit baseline](https://github.com/snapetech-org/slskdN/commit/22054faf9dc6fcf3bfd429fca105556b9f78e33f) contains the password and network hardening. The [release examined](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates that work. Compare against the latest release and channel digests again before recommending an upgrade. The audit recorded 45 confirmed gaps or limitations, 23 behaviors to verify and 16 opportunities. Confirmed gaps have high confidence at the audited revision. The value of the proposed follow-up tests and product changes has moderate confidence. Runtime impact remains unknown wherever the register asks for proof.
 

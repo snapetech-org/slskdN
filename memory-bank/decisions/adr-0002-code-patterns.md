@@ -717,7 +717,7 @@ Every dev and stable release MUST automatically update README.md installation li
     # Update README.md dev build section
     sed -i '/<!-- BEGIN_DEV_BUILD -->/,/<!-- END_DEV_BUILD -->/c\
     <!-- BEGIN_DEV_BUILD -->\
-    **[Development Build '"${TAG_NAME}"' →](https://github.com/snapetech/slskdn/releases/tag/'"${TAG_NAME}"')** \
+    **[Development Build '"${TAG_NAME}"' →](https://github.com/snapetech-org/slskdN/releases/tag/'"${TAG_NAME}"')** \
     \
     Version: `'"${VERSION}"'` | Branch: `experimental/multi-source-swarm` \
     \
@@ -748,7 +748,7 @@ Every dev and stable release MUST automatically update README.md installation li
 **⚠️ Unstable builds from experimental branches**
 
 <!-- BEGIN_DEV_BUILD -->
-**[Development Build dev-20251209-222346 →](https://github.com/snapetech/slskdn/releases/tag/dev-20251209-222346)**
+**[Development Build dev-20251209-222346 →](https://github.com/snapetech-org/slskdN/releases/tag/dev-20251209-222346)**
 
 Version: `0.24.1-dev-20251209-222346` | Branch: `experimental/multi-source-swarm`
 

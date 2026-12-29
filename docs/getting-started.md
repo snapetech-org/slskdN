@@ -47,7 +47,7 @@ sudo dnf install slskdn
 
 **Ubuntu/Debian (PPA):**
 ```bash
-sudo add-apt-repository ppa:snapetech/slskdn
+sudo add-apt-repository ppa:keefshape/slskdn
 sudo apt update
 sudo apt install slskdn
 ```
@@ -113,11 +113,11 @@ port mappings.
 
 ### Manual Installation
 
-1. **Download the latest release** from [GitHub Releases](https://github.com/snapetech/slskdn/releases)
+1. **Download the latest release** from [GitHub Releases](https://github.com/snapetech-org/slskdN/releases)
 2. **Extract the archive** to your desired location
 3. **Run the executable**:
-   - Linux/macOS: `./slskdn`
-   - Windows: `slskdn.exe`
+   - Linux/macOS: `./slskd`
+   - Windows: `slskd.exe`
 
 ### Building from Source
 
@@ -163,9 +163,10 @@ Set a specific reachable IP when remote HTTPS access is intentional.
 For inbound peer connections, allow TCP and UDP separately through the
 firewall or router. Omitting a UDP forward can limit inbound traffic while
 outbound discovery continues. To stop public discovery, turn on **LAN-only
-DHT** in **System → Security & Trust → Policies → Search and Network Policy**.
-Select **Save YAML** and restart. If the controls are read-only, use the
-[YAML instructions](runtime-feature-gating.md#dht-controls).
+DHT** in **System → Security & Trust → Policies → Search and Network Policy**
+and select **Save YAML**. This narrow control works while full remote YAML
+editing is disabled. Restart if Network status does not reflect the new choice
+after configuration reload. To stop rendezvous entirely, turn off DHT.
 
 With the VPN agent, the provider's public forwarded port may differ from the
 local listener port. The agent keeps the local socket bound and advertises
@@ -431,7 +432,7 @@ See [Pods, Rooms, And Messages](pods-and-rooms.md) for the full policy.
 
 3. **Community Support**:
    - [Discord](https://discord.gg/5PyXBfvS6T)
-   - [GitHub Issues](https://github.com/snapetech/slskdn/issues)
+   - [GitHub Issues](https://github.com/snapetech-org/slskdN/issues)
 
 4. **Documentation**:
    - [Configuration Reference](config.md)

@@ -51,7 +51,7 @@ Then: V2-P1 (Foundation) → V2-P2 → ...
 **Depends on**: T-SF07 (Metrics/observability)
 **Blocks**: V2-P1 (Foundation)
 
-### Repo: `https://github.com/snapetech/slskdn`
+### Repo: `https://github.com/snapetech-org/slskdN`
 ### Branch: `experimental/multi-source-swarm`
 
 You are working on the VirtualSoulfind v2 design. In this task, you'll generalize the **core** so it can support multiple content domains (Music, GenericFile, etc.), without breaking existing behavior.
@@ -245,7 +245,7 @@ Before finishing:
 **Depends on**: T-VC01
 **Blocks**: V2-P1 (Foundation)
 
-### Repo: `https://github.com/snapetech/slskdn`
+### Repo: `https://github.com/snapetech-org/slskdN`
 ### Branch: `experimental/multi-source-swarm`
 
 You just introduced a domain-neutral core (T-VC01). Now you will move **music-specific logic** into a dedicated `Music` domain adapter, without breaking functionality.
@@ -386,7 +386,7 @@ Ensure semantics unchanged.
 **Depends on**: T-VC02
 **Blocks**: None (but validates domain architecture)
 
-### Repo: `https://github.com/snapetech/slskdn`
+### Repo: `https://github.com/snapetech-org/slskdN`
 ### Branch: `experimental/multi-source-swarm`
 
 Now you'll add a **minimal, non-music** domain: `GenericFile`.
@@ -542,7 +542,7 @@ Add tests:
 **Depends on**: T-VC03, H-08 (Soulseek caps)
 **Blocks**: V2-P4 (Backend Implementations)
 
-### Repo: `https://github.com/snapetech/slskdn`
+### Repo: `https://github.com/snapetech-org/slskdN`
 ### Branch: `experimental/multi-source-swarm`
 
 Now you will wire `ContentDomain` through the planner and backends, and enforce that **Soulseek is only used for the Music domain**.

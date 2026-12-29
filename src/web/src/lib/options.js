@@ -27,3 +27,7 @@ export const validateYaml = async ({ yaml }) => {
 export const updateYaml = async ({ yaml }) => {
   return (await api.put('/options/yaml', JSON.stringify(yaml))).data;
 };
+
+export const updateDhtPolicy = async ({ enabled, lanOnly }) => {
+  return (await api.put('/options/dht-policy', { enabled, lanOnly })).data;
+};

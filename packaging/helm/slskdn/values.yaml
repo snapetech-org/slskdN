@@ -15,6 +15,19 @@ service:
   https:
     enabled: false
     port: 5031
+  soulseek:
+    enabled: true
+    port: 50300
+  dht:
+    enabled: true
+    port: 50300
+
+webUiPassword:
+  secretName: ""
+  secretKey: password
+soulseekPassword:
+  secretName: ""
+  secretKey: password
 
 # Persistence (PVCs; no hostPath)
 persistence:
@@ -41,36 +54,16 @@ env:
   DOTNET_BUNDLE_EXTRACT_BASE_DIR: "/tmp/.net"
   SLSKD_APP_DIR: "/app/config"
   SLSKD_SLSK_USERNAME: ""
-  SLSKD_SLSK_PASSWORD: ""
   SLSKD_HTTP_PORT: "5030"
+  SLSKD_HTTP_ADDRESS: "0.0.0.0"
+  SLSKD_HTTPS_PORT: "5031"
   SLSKD_UMASK: "0007"
   SLSKD_SHARED_DIR: "/app/shared"
   SLSKD_DOWNLOADS_DIR: "/app/downloads"
   SLSKD_INCOMPLETE_DIR: "/app/incomplete"
-  SLSKD_WEBUI: "true"
-  SLSKD_WEBUI_HTTPS: "false"
-  SLSKD_SLSK_LISTEN_PORT: "2234"
-  SLSKD_API_KEYS: ""
-  SLSKD_API_REQUIRE_KEYS: "false"
-  SLSKD_MESH_ENABLED: "false"
-  SLSKD_MESH_PEER_ID: ""
-  SLSKD_MESH_PARENT: ""
-  SLSKD_MESH_NETWORK_NAME: ""
-  SLSKD_MESH_NETWORK_PASSWORD: ""
-  SLSKD_PODCORE_ENABLED: "false"
-  SLSKD_PODCORE_PEER_ID: ""
-  SLSKD_PODCORE_NETWORK_NAME: ""
-  SLSKD_TRANSPORTS_TOR_ENABLED: "false"
-  SLSKD_TRANSPORTS_I2P_ENABLED: "false"
-  SLSKD_TRANSPORTS_RELAY_ENABLED: "false"
-  SLSKD_PRIVACY_ENABLED: "false"
-  SLSKD_PRIVACY_MESSAGE_PADDING: "false"
-  SLSKD_PRIVACY_TIMING_OBFUSCATION: "false"
-  SLSKD_PRIVACY_MESSAGE_BATCHING: "false"
-  SLSKD_GLOBAL_UPLOAD_SPEED_LIMIT: "0"
-  SLSKD_GLOBAL_DOWNLOAD_SPEED_LIMIT: "0"
-  SLSKD_LOG_LEVEL: "info"
-  SLSKD_LOG_FILTER: ""
+  SLSKD_SLSK_LISTEN_PORT: "50300"
+  SLSKD_UPLOAD_SPEED_LIMIT: "0"
+  SLSKD_DOWNLOAD_SPEED_LIMIT: "0"
 
 # Pod
 podSecurityContext:
@@ -133,6 +126,9 @@ networkPolicy:
       enabled: true
       from: []
     soulseek:
+      enabled: true
+      from: []
+    dht:
       enabled: true
       from: []
   egress:

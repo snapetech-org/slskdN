@@ -109,8 +109,15 @@ export SLSKDN_TEST_KEEP_ARTIFACTS=1
 
 ## Troubleshooting
 
-### Build errors (API/type drift)
-As of 2026-01, this project has ~30 build errors (ObfuscatedTransportIntegration, ModerationIntegration, TorIntegration, PerformanceBenchmarks; types/options renamed or missing: WebSocketOptions, HttpTunnelOptions, Obfs4Options, MeekOptions, IContentBackend, ContentDescriptor.Filename, PlanStatus.Success, TestContext, etc.). `dotnet test` at solution root and `./bin/build --dotnet-only` will fail at the Integration step until tests are aligned with current slskd APIs. See `docs/dev/40-fixes-plan.md` § Deferred.
+### Build status
+The former note below described an API-drift snapshot from January 2026. It is
+not current build evidence and must not be used to claim that this project
+currently compiles or fails. The current checkout's integration project has
+not been built in this remediation pass. Run `dotnet test
+tests/slskd.Tests.Integration/slskd.Tests.Integration.csproj -c Release` after
+restoring dependencies and record the exact commit and result here. The .NET
+restore in this pass was blocked before tests could run; see the remediation
+register for the reason and other verification limits.
 
 ### Soulfind Not Found
 1. Check `SOULFIND_PATH` environment variable

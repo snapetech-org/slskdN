@@ -42,19 +42,19 @@ describe('diagnosticBundle', () => {
       generatedAt: '2026-04-30T20:10:00.000Z',
       location: {
         hash: '#mesh',
-        host: 'example.invalid:5030',
-        pathname: '/system/info',
+        host: 'UNIQUE_PRIVATE_HOST_8a4377:5030',
+        pathname: '/UNIQUE_PRIVATE_ROUTE_8a4377',
         protocol: 'http:',
       },
       options: {
         directories: {
-          downloads: '/fixture/downloads',
+          downloads: '/home/UNIQUE_LOCAL_PATH_8a4377/downloads',
         },
         shares: {
-          directories: ['/fixture/music'],
+          directories: ['/home/UNIQUE_LOCAL_PATH_8a4377/music'],
         },
         soulseek: {
-          username: 'fixture_user',
+          username: 'UNIQUE_SOULSEEK_USERNAME_8a4377',
           password: 'plaintext',
         },
         web: {
@@ -67,18 +67,21 @@ describe('diagnosticBundle', () => {
         apiToken: 'abc',
         connected: true,
         user: {
-          username: 'fixture_user',
+          username: 'UNIQUE_SOULSEEK_USERNAME_8a4377',
         },
       },
     });
 
     expect(bundle).toContain('generatedAt: 2026-04-30T20:10:00.000Z');
-    expect(bundle).toContain('username: fixture_user');
+    expect(bundle).not.toContain('UNIQUE_SOULSEEK_USERNAME_8a4377');
+    expect(bundle).not.toContain('UNIQUE_LOCAL_PATH_8a4377');
+    expect(bundle).not.toContain('UNIQUE_PRIVATE_HOST_8a4377');
+    expect(bundle).not.toContain('UNIQUE_PRIVATE_ROUTE_8a4377');
     expect(bundle).toContain('setupHealth:');
     expect(bundle).toContain('readiness: Ready');
     expect(bundle).toContain('score: 100');
-    expect(bundle).toContain('password: "[redacted]"');
-    expect(bundle).toContain('apiToken: "[redacted]"');
+    expect(bundle).not.toContain('password:');
+    expect(bundle).not.toContain('apiToken:');
     expect(bundle).not.toContain('plaintext');
     expect(bundle).not.toContain('secret-api-key');
   });

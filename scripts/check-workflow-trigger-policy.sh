@@ -53,9 +53,8 @@ ci_enhancements_workflow="$repo_root/.github/workflows/ci-enhancements.yml"
 # runners; private JIT routes remain available in the CI workflow when selected.
 
 upstream_access_workflow="$repo_root/.github/workflows/check-upstream-access.yml"
-if rg -q '^\s*workflow_dispatch:' "$upstream_access_workflow" ||
-  ! rg -Fq "if: github.event_name == 'schedule'" "$upstream_access_workflow"; then
-  printf '.github/workflows/check-upstream-access.yml write workflow must not run from a manually selected ref\n' >&2
+if [ -e "$upstream_access_workflow" ]; then
+  printf '.github/workflows/check-upstream-access.yml must remain retired; list-read access is not posting-access evidence\n' >&2
   failed=1
 fi
 

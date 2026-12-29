@@ -1,15 +1,13 @@
 {{- if .Values.ingress.main.enabled }}
-apiVersion: {{ include "tc.v1.common.apiVersion" . }}
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "tc.v1.common.lib.chart.names.fullname" . }}
+  name: {{ include "slskdn.fullname" . }}
   labels:
-    {{- include "tc.v1.common.lib.metadata.allLabels" . | nindent 4 }}
-  annotations:
-    {{- include "tc.v1.common.lib.metadata.allAnnotations" . | nindent 4 }}
+    {{- include "slskdn.labels" . | nindent 4 }}
 spec:
-  {{- if .Values.ingress.main.ingressClassName }}
-  ingressClassName: {{ .Values.ingress.main.ingressClassName }}
+  {{- with .Values.ingress.main.ingressClassName }}
+  ingressClassName: {{ . | quote }}
   {{- end }}
   rules:
     {{- range .Values.ingress.main.hosts }}
@@ -17,25 +15,23 @@ spec:
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
+          - path: {{ .path | quote }}
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ include "tc.v1.common.lib.chart.names.fullname" $ }}
+                name: {{ include "slskdn.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.main.ports.main.port }}
+                  name: http
           {{- end }}
     {{- end }}
-  {{- if .Values.ingress.main.tls }}
+  {{- with .Values.ingress.main.tls }}
   tls:
-    {{- range .Values.ingress.main.tls }}
+    {{- range . }}
     - hosts:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: {{ .secretName | quote }}
     {{- end }}
   {{- end }}
 {{- end }}
-
-

@@ -130,7 +130,7 @@ download_asset() {
   local release_tag="$1"
   local asset_name="$2"
   local destination="$3"
-  local url="https://github.com/snapetech/slskdn/releases/download/${release_tag}/${asset_name}"
+  local url="https://github.com/snapetech-org/slskdN/releases/download/${release_tag}/${asset_name}"
 
   if wget -q -O "$destination" "$url"; then
     echo "$url"
@@ -144,7 +144,7 @@ download_asset() {
 download_checksums() {
   local release_tag="$1"
   local destination="$2"
-  local url="https://github.com/snapetech/slskdn/releases/download/${release_tag}/SHA256SUMS.txt"
+  local url="https://github.com/snapetech-org/slskdN/releases/download/${release_tag}/SHA256SUMS.txt"
 
   wget -q -O "$destination" "$url"
 }
@@ -211,9 +211,25 @@ install_dotnet_runtime() {
   apt-get install -y -qq wget ca-certificates unzip gpg
 
   if [ "$feed" = "microsoft" ]; then
-    wget -qO /etc/apt/trusted.gpg.d/microsoft.asc https://packages.microsoft.com/keys/microsoft.asc
+    local signing_key_url expected_fingerprint keyring signing_key fingerprint
+    signing_key_url="https://packages.microsoft.com/keys/microsoft.asc"
+    expected_fingerprint="BC528686B50D79E339D3721CEB3E94ADBE1229CF"
+    if [ "$repo_id" = "debian" ] && dpkg --compare-versions "$repo_version" ge "13"; then
+      signing_key_url="https://packages.microsoft.com/keys/microsoft-2025.asc"
+      expected_fingerprint="AA86F75E427A19DD33346403EE4D7792F748182B"
+    fi
+    signing_key="$(wget -qO- "$signing_key_url")"
+    fingerprint="$(printf '%s\n' "$signing_key" | gpg --batch --show-keys --with-colons | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')"
+    if [ "$fingerprint" != "$expected_fingerprint" ]; then
+      echo "Unable to verify the Microsoft package signing key." >&2
+      return 1
+    fi
+    keyring=/etc/apt/keyrings/slskdn-microsoft.gpg
+    install -d -m 0755 /etc/apt/keyrings
+    printf '%s\n' "$signing_key" | gpg --batch --yes --dearmor -o "$keyring"
+    chmod 0644 "$keyring"
     local repo="https://packages.microsoft.com/${repo_id}/${repo_version}/prod"
-    echo "deb [arch=$(dpkg --print-architecture)] ${repo} ${codename} main" > /etc/apt/sources.list.d/microsoft.list
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] ${repo} ${codename} main" > /etc/apt/sources.list.d/slskdn-microsoft.list
     apt-get update -qq
   elif ! apt-cache show aspnetcore-runtime-11.0 >/dev/null 2>&1; then
     local ppa_key=45A3F127159BE9E5017811C62125B164E8E5D3FA

@@ -1,6 +1,6 @@
 # slskdN - Synology Package Center (SPK)
 
-Install slskdN, an unofficial fork of slskd, on Synology NAS devices through Package Center. Features advanced VPN and mesh networking capabilities for secure, private decentralized community services.
+Install slskdN, an unofficial fork of slskd, on Synology NAS devices through Package Center. The package uses the daemon's standard Web UI, API, Soulseek, and documented extension settings.
 
 ## Installation
 
@@ -13,7 +13,7 @@ Install slskdN, an unofficial fork of slskd, on Synology NAS devices through Pac
 
 ### Installing the Package
 
-1. **Download the SPK file** from the [slskdN releases page](https://github.com/snapetech/slskdn/releases)
+1. **Download the SPK file** from the [slskdN releases page](https://github.com/snapetech-org/slskdN/releases)
 2. **Open Package Center** on your Synology DSM
 3. **Click "Manual Install"** (top right)
 4. **Upload the SPK file** (`slskdn.spk`)
@@ -25,7 +25,7 @@ After installation:
 
 1. **Start slskdN**: Package Center → Installed → slskdN → Run
 2. **Access Web UI**: Open http://your-nas-ip:5030
-3. **Create Account**: Set up admin username/password
+3. **Set Web UI credentials**: Configure a unique Web UI password before allowing remote access
 4. **Configure Soulseek**: Enter your Soulseek credentials
 5. **Set Up Shares**: Configure shared folders
 
@@ -47,6 +47,18 @@ sudo vi /var/packages/slskdn/shares/slskdn/config/slskd.yml
 ```
 
 Then restart the package from Package Center.
+
+On first start, the daemon writes a temporary Web UI password with owner-only
+permissions. Read it through DSM SSH with:
+
+```sh
+sudo cat /var/packages/slskdn/shares/slskdn/config/security/initial-web-password.txt
+```
+
+For a password that survives restarts, replace the blank
+`web.authentication.password` value in the same file, then restart the
+package. The current configuration keys are `soulseek.listen_port`,
+`directories.downloads`, `directories.incomplete`, and `shares.directories`.
 
 ### Directory Structure
 
@@ -78,7 +90,7 @@ Then restart the package from Package Center.
 ### Accessing Web UI
 
 - **URL**: http://your-nas-ip:5030
-- **Default credentials**: Set during first run
+  - **Credentials**: Use the configured Web UI account and password
 - **Features**:
   - Search and access community content
   - Manage shared community resources
@@ -87,7 +99,7 @@ Then restart the package from Package Center.
 
 ### Soulseek Network
 
-- **Listen Port**: 2234 (TCP)
+- **Listen Port**: 50300 (TCP Soulseek and UDP public DHT)
 - **Web UI Port**: 5030 (HTTP)
 - **Firewall**: Automatically configured if enabled
 
@@ -165,14 +177,14 @@ system:
 3. **Check port conflicts**:
    ```bash
    netstat -tln | grep :5030
-   netstat -tln | grep :2234
+   netstat -tln | grep :50300
    ```
 
 ### Cannot Connect to Soulseek
 
 - Verify username/password in configuration
 - Check network connectivity
-- Ensure ports 2234 and 5030 are not blocked
+- Ensure TCP port 50300, UDP port 50300, and Web UI port 5030 are available
 - Try different Soulseek listen port
 
 ### Storage Issues
@@ -246,111 +258,28 @@ It fails if the payload does not contain an executable `slskd`.
 
 ## Security
 
-### Firewall
-
-The package automatically configures firewall rules if DSM firewall is enabled.
-
-### Access Control
-
-- Web UI access can be restricted to specific IP ranges
-- API access can be secured with API keys
-- File sharing permissions follow DSM shared folder permissions
-
-### Data Protection
-
-- Configuration files are stored with restrictive permissions
-- Logs are rotated and can be configured for privacy
-- No sensitive data is exposed in DSM interfaces
+The package does not configure DSM firewall rules or claim to make the Web UI
+private. Set a unique Web UI password before allowing remote access. Restrict
+the Web UI with DSM firewall rules or a trusted reverse proxy, and check the
+package's configuration and share permissions after installation. Public DHT
+discovery is enabled by default and is described below.
 
 ## Advanced Features
 
-### Mesh Networking (Experimental)
+### DHT discovery
 
-Enable decentralized peer discovery:
-
-```yaml
-mesh:
-  enabled: true
-  peerId: ""  # Auto-generated
-```
-
-### API Access
-
-Access REST API with authentication:
-
-```yaml
-security:
-  apiKeys:
-    - "your-secure-api-key"
-  requireApiKey: true
-```
-
-### VPN & Mesh Networking
-
-slskdN includes advanced VPN features for secure private networking:
-
-#### Pod-Based VPN
-
-Create encrypted tunnels between trusted peers:
-
-```yaml
-# Enable pod-core VPN functionality
-podcore:
-  enabled: true
-  peerId: ""  # Auto-generated unique identifier
-```
-
-#### Mesh Overlay Network
-
-Enable decentralized peer discovery:
-
-```yaml
-mesh:
-  enabled: true
-  networkName: "my-private-network"
-  networkPassword: "secure-password"
-  peerId: ""  # Auto-generated
-```
-
-#### Anonymous Transports
-
-Route traffic through privacy networks:
-
-```yaml
-transports:
-  tor:
-    enabled: true  # Route through Tor
-  i2p:
-    enabled: false  # Alternative: I2P network
-  relay:
-    enabled: false  # Use trusted relays
-```
-
-#### Privacy Layer
-
-Protect against traffic analysis:
-
-```yaml
-privacy:
-  enabled: true
-  messagePadding: true    # Prevent size-based analysis
-  timingObfuscation: true # Add random delays
-  messageBatching: true   # Batch messages together
-```
-
-#### VPN Usage
-
-1. **Enable VPN features** in configuration
-2. **Create or join a pod** through the web UI
-3. **Configure port forwarding** to access remote services
-4. **Set up secure tunnels** between pod members
-
-VPN tunnels provide encrypted, authenticated connections allowing secure access to services without exposing them to the public internet.
+Public BitTorrent DHT rendezvous is enabled by default for mesh peer discovery.
+Public DHT nodes can observe the node's public IP address and advertised port.
+Use **System → Security & Trust → Policies** to select LAN-only discovery or
+turn DHT rendezvous off. This narrow administrator control is available while
+broad remote YAML editing is disabled. See the
+[DHT control guide](https://github.com/snapetech-org/slskdN/blob/main/docs/runtime-feature-gating.md#dht-controls)
+for exact network behavior.
 
 ## Support
 
-- **Documentation**: https://github.com/snapetech/slskdn#readme
-- **Issues**: https://github.com/snapetech/slskdn/issues
+- **Documentation**: https://github.com/snapetech-org/slskdN#readme
+- **Issues**: https://github.com/snapetech-org/slskdN/issues
 - **Upstream slskd**: https://github.com/slskd/slskd
 - **Synology Forums**: Community support
 - **Soulseek Forums**: Network-specific help

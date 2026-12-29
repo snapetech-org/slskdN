@@ -1,5 +1,5 @@
-# ng-runner-policy: private-jit-only-v1
-name: Package Smoke Validation (disabled)
+# ng-runner-policy: public-hosted-only-v1
+name: Package Smoke Validation
 
 on:
   workflow_dispatch:
@@ -8,9 +8,14 @@ on:
         description: "Release tag/version to validate"
         required: true
       channel:
+        type: choice
         description: "Package channel to validate"
         required: true
         default: "github-archive"
+        options:
+          - github-archive
+          - container-ghcr
+          - container-dockerhub
       arch:
         description: "Target architecture label"
         required: true
@@ -21,8 +26,8 @@ permissions:
 
 jobs:
   package-smoke:
-    if: false
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-package-smoke"]}}', github.run_id)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install smoke dependencies

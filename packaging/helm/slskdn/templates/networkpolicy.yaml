@@ -18,10 +18,10 @@ spec:
     {{- if .Values.networkPolicy.ingress.web.enabled }}
     - ports:
         - protocol: TCP
-          port: {{ .Values.service.main.port }}
+          port: {{ .Values.env.SLSKD_HTTP_PORT | int }}
         {{- if .Values.service.https.enabled }}
         - protocol: TCP
-          port: {{ .Values.service.https.port }}
+          port: {{ .Values.env.SLSKD_HTTPS_PORT | int }}
         {{- end }}
       {{- with .Values.networkPolicy.ingress.web.from }}
       from:
@@ -33,6 +33,15 @@ spec:
         - protocol: TCP
           port: {{ .Values.env.SLSKD_SLSK_LISTEN_PORT | int }}
       {{- with .Values.networkPolicy.ingress.soulseek.from }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.networkPolicy.ingress.dht.enabled }}
+    - ports:
+        - protocol: UDP
+          port: 50300
+      {{- with .Values.networkPolicy.ingress.dht.from }}
       from:
         {{- toYaml . | nindent 8 }}
       {{- end }}

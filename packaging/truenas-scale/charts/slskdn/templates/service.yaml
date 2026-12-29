@@ -1,23 +1,33 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "tc.v1.common.lib.chart.names.fullname" . }}
+  name: {{ include "slskdn.fullname" . }}
   labels:
-    {{- include "tc.v1.common.lib.metadata.allLabels" . | nindent 4 }}
+    {{- include "slskdn.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type | default "ClusterIP" }}
   ports:
-    - port: {{ .Values.service.main.ports.main.port }}
-      targetPort: {{ .Values.service.main.ports.main.targetPort }}
-      protocol: {{ .Values.service.main.ports.main.protocol }}
-      name: main
+    - name: http
+      port: {{ .Values.service.main.ports.main.port }}
+      targetPort: http
+      protocol: TCP
     {{- if .Values.service.https.enabled }}
-    - port: {{ .Values.service.https.ports.https.port }}
-      targetPort: {{ .Values.service.https.ports.https.targetPort }}
-      protocol: {{ .Values.service.https.ports.https.protocol }}
-      name: https
+    - name: https
+      port: {{ .Values.service.https.ports.https.port }}
+      targetPort: https
+      protocol: TCP
+    {{- end }}
+    {{- if .Values.service.soulseek.enabled }}
+    - name: soulseek
+      port: {{ .Values.service.soulseek.port }}
+      targetPort: soulseek
+      protocol: TCP
+    {{- end }}
+    {{- if .Values.service.dht.enabled }}
+    - name: dht
+      port: {{ .Values.service.dht.port }}
+      targetPort: dht
+      protocol: UDP
     {{- end }}
   selector:
-    {{- include "tc.v1.common.lib.metadata.selectorLabels" . | nindent 4 }}
-
-
+    {{- include "slskdn.selectorLabels" . | nindent 4 }}

@@ -29,9 +29,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -42,7 +42,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026092900-slskdn.329.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -79,9 +79,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -92,7 +92,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026092820-slskdn.328.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -129,9 +129,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -142,7 +142,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026092818-slskdn.327.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -179,9 +179,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -192,7 +192,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026092816-slskdn.326.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -229,9 +229,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -242,7 +242,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Initial Cloudron community package for slskdN 2026092517-slskdn.325.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -279,9 +279,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -292,7 +292,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026093002-slskdn.331.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -329,9 +329,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -342,7 +342,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026100421-slskdn.338.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -379,9 +379,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -392,7 +392,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026113020-slskdn.355.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -429,9 +429,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -442,7 +442,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026121014-slskdn.358.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",
@@ -479,9 +479,9 @@
           "localstorage": {}
         },
         "manifestVersion": 2,
-        "website": "https://github.com/snapetech/slskdn",
-        "documentationUrl": "https://github.com/snapetech/slskdn#readme",
-        "packageUrl": "https://github.com/snapetech/slskdn",
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
         "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
         "tags": [
           "music",
@@ -492,7 +492,7 @@
         "minBoxVersion": "10.0.0",
         "changelog": "* Cloudron community package for slskdN 2026121415-slskdn.359.",
         "mediaLinks": [
-          "https://raw.githubusercontent.com/snapetech/slskdN/main/packaging/cloudron/screenshot.png"
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
         ],
         "packagerName": "Snapetech",
         "packagerUrl": "https://github.com/snapetech",

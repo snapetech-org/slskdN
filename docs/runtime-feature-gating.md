@@ -162,8 +162,10 @@ Ordinary Soulseek search and transfers work with public discovery turned off.
 
 1. Sign in as an administrator and open **System → Security & Trust → Policies**.
 2. Under **Search and Network Policy**, choose the settings below.
-3. Select **Save YAML**, wait for confirmation, then restart the daemon or
-   container. Check **System → Overview → Network** after startup.
+3. Change the discovery switches and select **Save YAML**. This narrow control
+   works while broad remote YAML editing is disabled. Check **System → Overview
+   → Network** after configuration reload. Restart the daemon or container if
+   the active network state does not change.
 
 | Desired behavior | Enable DHT rendezvous | LAN-only DHT |
 | --- | --- | --- |
@@ -176,13 +178,18 @@ announcements. In this mode, the public node count stays at zero. Other
 transports can still connect to known peers. Dismissing the public exposure
 notice only hides it in that browser.
 
-### If the controls are read-only
+### For managed configuration
 
-[Remote configuration](config.md#remote-configuration) is off by default.
-You can leave it off. To use LAN-only mode, edit the active `slskd.yml` on
-the host. Add the following section or update the existing `dht` keys, then
-restart slskdN. To avoid public discovery on first launch, prepare the file
-before starting.
+[Remote configuration](config.md#remote-configuration) is off by default and
+only gates broad YAML edits. The Policies screen can still save the two DHT
+discovery switches through an administrator-only endpoint. For first-launch
+policy or a deployment where environment variables or a package manager own
+configuration, edit the source configuration before starting the daemon.
+The live control updates the YAML file atomically. If that file is a read-only
+ConfigMap, Secret, bind mount, or package-managed file, the endpoint reports
+that the source is externally managed; change that source and redeploy. A
+command-line or environment setting that overrides the YAML value must also be
+changed at its source.
 
 ```yaml
 dht:

@@ -73,7 +73,12 @@ jobs:
       - name: Install packaging check dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq ripgrep
+          sudo apt-get install -y jq ripgrep python3-yaml
+
+      - name: Set up Helm
+        uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.17.3
 
       - name: Verify install permissions and package integrity
         run: |
@@ -84,10 +89,12 @@ jobs:
           bash scripts/test-flatpak-launcher.sh
           bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
           bash packaging/scripts/validate-packaging-metadata.sh
+          python3 scripts/check-helm-config-bindings.py
+          bash scripts/check-route-inventory.sh
       - name: Exercise security, discovery and reconnect policies
         run: |
           dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
-            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~ConnectionWatchdogTests'
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests'
           bash scripts/test-web-login.sh
       - name: Verify Web UI controls and localization
         run: |
@@ -138,18 +145,31 @@ jobs:
           version: latest
           token: ${{ github.token }}
 
+      - name: Capture full-severity container report
+        run: >-
+          trivy image --timeout 30m --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          --exit-code 0 --format json --output "trivy-full-${{ matrix.suffix }}.json"
+          "slskdn:security-audit-${{ matrix.suffix }}"
+
       - name: Scan the release container
         run: >-
           trivy image --timeout 30m --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --format json --output "trivy-results-${{ matrix.suffix }}.json"
+          --exit-code 1 --format json --output "trivy-gate-${{ matrix.suffix }}.json"
           "slskdn:security-audit-${{ matrix.suffix }}"
 
-      - name: Retain the bounded scan report
-        if: always() && hashFiles('trivy-results-*.json') != ''
+      - name: Record scanner and vulnerability database metadata
+        if: always()
+        run: trivy --version > "trivy-version-${{ matrix.suffix }}.txt"
+
+      - name: Retain full and blocking scan reports
+        if: always() && hashFiles('trivy-full-*.json', 'trivy-gate-*.json', 'trivy-version-*.txt') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trivy-container-${{ matrix.suffix }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: trivy-results-${{ matrix.suffix }}.json
+          path: |
+            trivy-full-${{ matrix.suffix }}.json
+            trivy-gate-${{ matrix.suffix }}.json
+            trivy-version-${{ matrix.suffix }}.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -178,14 +198,28 @@ jobs:
       - name: Scan the VPN relay container
         run: >-
           trivy image --timeout 30m --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --format json --output trivy-vpn-relay-results.json
+          --exit-code 1 --format json --output trivy-vpn-relay-gate.json
           slskdn-vpn-agent:security-audit
 
-      - name: Retain the bounded scan report
-        if: always() && hashFiles('trivy-vpn-relay-results.json') != ''
+      - name: Capture full-severity relay report
+        if: always()
+        run: >-
+          trivy image --timeout 30m --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          --exit-code 0 --format json --output trivy-vpn-relay-full.json
+          slskdn-vpn-agent:security-audit
+
+      - name: Record scanner and vulnerability database metadata
+        if: always()
+        run: trivy --version > trivy-vpn-relay-version.txt
+
+      - name: Retain full and blocking relay reports
+        if: always() && hashFiles('trivy-vpn-relay-*.json', 'trivy-vpn-relay-version.txt') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trivy-vpn-relay-${{ github.run_id }}-${{ github.run_attempt }}
-          path: trivy-vpn-relay-results.json
+          path: |
+            trivy-vpn-relay-full.json
+            trivy-vpn-relay-gate.json
+            trivy-vpn-relay-version.txt
           if-no-files-found: warn
           retention-days: 14

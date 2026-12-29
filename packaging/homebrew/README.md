@@ -43,20 +43,14 @@ Open http://localhost:5030 in your browser.
 1. **Create Account**: Set up an admin username and password
 2. **Configure Soulseek**: Enter your Soulseek network credentials
 3. **Set Up Shares**: Configure folders to share with other users
-4. **Optional VPN Setup**: Configure pod-based VPN for secure private networking
+4. **Optional network features**: Review mesh and DHT behavior before enabling extensions
 5. **Start Using**: Search for and download files!
 
-### VPN Setup (Optional)
-
-The VPN features allow you to create secure, private networks between trusted peers:
-
-1. **Enable VPN features** in the configuration or environment variables
-2. **Create or join a pod** through the web UI at Settings → Pods
-3. **Configure VPN gateway** settings for pod-based tunneling
-4. **Set up port forwarding** to access remote services securely
-5. **Configure privacy layer** options for enhanced anonymity
-
-VPN tunnels provide encrypted, authenticated connections allowing secure access to services without exposing them to the public internet.
+Public DHT is enabled by default for mesh peer discovery and can reveal the
+node's public IP address and port to DHT participants. It is not an anonymity
+feature. Use **System → Security & Trust → Policies** to select LAN-only DHT or
+disable DHT discovery. The narrow control works without enabling broad remote
+YAML editing.
 
 ## Configuration
 
@@ -85,8 +79,10 @@ You can override configuration using environment variables:
 # Set custom web UI port
 export SLSKD_HTTP_PORT=8080
 
-# Enable HTTPS (requires certificate configuration)
-export SLSKD_WEBUI_HTTPS=true
+# Keep the Web UI on the local machine unless a reverse proxy is configured
+export SLSKD_HTTP_ADDRESS=127.0.0.1
+
+# Set SLSKD_NO_HTTPS=false and configure web.https.certificate in YAML
 
 # Set Soulseek listen port
 export SLSKD_SLSK_LISTEN_PORT=2235
@@ -105,105 +101,35 @@ export SLSKD_DOWNLOADS_DIR="/path/to/downloads"
 soulseek:
   username: "your_soulseek_username"
   password: "your_soulseek_password"
-  listen:
-    port: 2234
-  connection:
-    timeout: 10000
+  listen_port: 50300
 ```
 
 ### Web UI Settings
 
 ```yaml
 web:
-  enabled: true
   port: 5030
+  address: 127.0.0.1
   https:
-    enabled: false
-    certificate:
-      pfx: "/path/to/cert.pfx"
-      password: "cert_password"
+    disabled: true
 ```
 
 ### Security Settings
 
-```yaml
-security:
-  apiKeys:
-    - "your-secure-api-key"
-  requireApiKey: false
-```
+Use the documented `web.authentication` settings for the Web UI password and
+API keys. See the [authentication reference](../../docs/config.md#authentication).
 
-### VPN & Mesh Networking
-
-slskdN includes advanced VPN features for secure private networking:
-
-#### Pod-Based VPN
-
-Create encrypted tunnels between trusted peers:
+### Public DHT discovery
 
 ```yaml
-# Enable pod-core VPN functionality
-podcore:
+dht:
   enabled: true
-  peerId: ""  # Auto-generated unique identifier
+  lan_only: false
 ```
 
-#### Mesh Overlay Network
-
-Enable decentralized peer discovery:
-
-```yaml
-mesh:
-  enabled: true
-  networkName: "my-private-network"
-  networkPassword: "secure-password"
-  peerId: ""  # Auto-generated
-```
-
-#### Anonymous Transports
-
-Route traffic through privacy networks:
-
-```yaml
-transports:
-  tor:
-    enabled: true  # Route through Tor
-  i2p:
-    enabled: false  # Alternative: I2P network
-  relay:
-    enabled: false  # Use trusted relays
-```
-
-#### Privacy Layer
-
-Protect against traffic analysis:
-
-```yaml
-privacy:
-  enabled: true
-  messagePadding: true    # Prevent size-based analysis
-  timingObfuscation: true # Add random delays
-  messageBatching: true   # Batch messages together
-```
-
-#### VPN Environment Variables
-
-```bash
-# Enable VPN features
-export SLSKD_PODCORE_ENABLED=true
-export SLSKD_MESH_ENABLED=true
-export SLSKD_TRANSPORTS_TOR_ENABLED=true
-export SLSKD_PRIVACY_ENABLED=true
-```
-
-### Legacy Mesh Features (Advanced)
-
-```yaml
-mesh:
-  enabled: false  # Set to true for basic mesh features
-  peerId: ""      # Auto-generated if empty
-  parent: ""      # Parent mesh node (optional)
-```
+Set `lan_only: true` to skip public bootstrap, lookup, and announce. Set
+`enabled: false` to stop DHT rendezvous. Other enabled transports can still
+connect to known peers.
 
 ## Troubleshooting
 
@@ -284,7 +210,7 @@ the repository's `global.json` before building.
 
 ```bash
 # Clone repository
-git clone https://github.com/snapetech/slskdn.git
+git clone https://github.com/snapetech-org/slskdN.git
 cd slskdn
 
 # Build for macOS
@@ -311,21 +237,17 @@ When new releases are available, update the formula:
 
 ## Features
 
-slskdN includes many advanced community service features:
+slskdN includes these documented workflows:
 
-- **Pod-Scoped VPN**: Secure private networking for trusted community groups
-- **Multi-source content delivery**: Efficient peer-to-peer content distribution
-- **Web UI**: Modern web interface for easy management and VPN configuration
-- **API**: RESTful API for automation and community service integration
-- **Privacy features**: Tor/I2P transport support with traffic analysis protection
-- **Enterprise security**: Certificate pinning, rate limiting, comprehensive threat mitigation
-- **Mesh networking**: Decentralized peer discovery and community communication
-- **Anonymous transports**: WebSocket, HTTP tunnel, Obfs4, Meek protocol support
+- Soulseek search, browsing, and file transfers through the Web UI and API
+- Public or LAN-only DHT rendezvous for mesh peer discovery
+- Optional mesh, pod, and VPN-agent workflows with maturity described in the feature inventory
+- Web UI authentication, HTTPS, and API-key controls
 
 ## Support
 
-- **Documentation**: https://github.com/snapetech/slskdn#readme
-- **Issues**: https://github.com/snapetech/slskdn/issues
+- **Documentation**: https://github.com/snapetech-org/slskdN#readme
+- **Issues**: https://github.com/snapetech-org/slskdN/issues
 - **Upstream slskd**: https://github.com/slskd/slskd
 - **Discussions**: GitHub Discussions
 - **Soulseek Forums**: Community support

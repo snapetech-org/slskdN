@@ -47,9 +47,12 @@ completed workstream notes, and incident reports live under
 - [Music Discovery Federation Plan](design/music-discovery-federation-plan.md) - Planned mesh/social discovery features without backup or mirroring scope
 
 ### Security
+- [Security policy](../SECURITY.md) - private vulnerability reporting and supported versions
+- [Security configuration](security-configuration.md) - supported operator controls and their boundaries
 - [Security Implementation Specs](SECURITY_IMPLEMENTATION_SPECS.md) - Detailed security feature specifications
 - [CSRF Testing Guide](security/CSRF_TESTING_GUIDE.md) - CSRF protection testing and validation
-- [Documentation Audit - Security Claims](archive/audits/DOCUMENTATION_AUDIT_SECURITY_CLAIMS.md) - Security claims review
+- [Security Non-Goals](security/security-non-goals.md) - explicit limits on security and anonymity claims
+- [Scan Policy](security/scan-policy.md) - blocking thresholds, full-severity evidence and exception records
 
 ## 🔧 Implementation Guides
 

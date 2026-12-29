@@ -8,7 +8,7 @@ TC: true
 image:
   repository: ghcr.io/snapetech-org/slskdn
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: "2026121619-slskdn.362"
 
 # Service configuration
 service:
@@ -17,7 +17,7 @@ service:
       main:
         port: 5030
         targetPort: 5030
-        protocol: HTTP
+        protocol: TCP
   # Optional: HTTPS service
   https:
     enabled: false
@@ -26,7 +26,13 @@ service:
         enabled: true
         port: 5031
         targetPort: 5031
-        protocol: HTTPS
+        protocol: TCP
+  soulseek:
+    enabled: true
+    port: 50300
+  dht:
+    enabled: true
+    port: 50300
 
 # Persistence configuration
 persistence:
@@ -34,26 +40,26 @@ persistence:
     enabled: true
     mountPath: /app/config
     type: hostPath
-    hostPath: "{{ .Values.hostPath }}/config"
+    hostPath: ""
   downloads:
     enabled: true
     mountPath: /app/downloads
     type: hostPath
-    hostPath: "{{ .Values.hostPath }}/downloads"
+    hostPath: ""
   shares:
     enabled: true
     mountPath: /app/shared
     type: hostPath
-    hostPath: "{{ .Values.hostPath }}/shared"
+    hostPath: ""
     readOnly: true
   incomplete:
     enabled: true
     mountPath: /app/incomplete
     type: hostPath
-    hostPath: "{{ .Values.hostPath }}/incomplete"
+    hostPath: ""
 
 # Host path configuration (required for TrueNAS SCALE)
-hostPath: "/mnt/{{ .Release.Namespace }}/slskdn"
+hostPath: "/mnt/slskdn"
 
 # Environment variables
 env:
@@ -61,8 +67,9 @@ env:
   SLSKD_APP_DIR: "/app/config"
   # Basic configuration
   SLSKD_SLSK_USERNAME: ""
-  SLSKD_SLSK_PASSWORD: ""
   SLSKD_HTTP_PORT: "5030"
+  SLSKD_HTTP_ADDRESS: "0.0.0.0"
+  SLSKD_HTTPS_PORT: "5031"
   SLSKD_UMASK: "0007"
 
   # Data directories
@@ -71,46 +78,31 @@ env:
   SLSKD_INCOMPLETE_DIR: "/app/incomplete"
 
   # Web UI
-  SLSKD_WEBUI: "true"
-  SLSKD_WEBUI_HTTPS: "false"
 
   # Soulseek network
-  SLSKD_SLSK_LISTEN_PORT: "2234"
+  SLSKD_SLSK_LISTEN_PORT: "50300"
 
   # Security
-  SLSKD_API_KEYS: ""
-  SLSKD_API_REQUIRE_KEYS: "false"
 
   # Mesh configuration (VPN networking)
-  SLSKD_MESH_ENABLED: "false"
-  SLSKD_MESH_PEER_ID: ""
-  SLSKD_MESH_PARENT: ""
-  SLSKD_MESH_NETWORK_NAME: ""
-  SLSKD_MESH_NETWORK_PASSWORD: ""
 
   # VPN/Pod configuration
-  SLSKD_PODCORE_ENABLED: "false"
-  SLSKD_PODCORE_PEER_ID: ""
-  SLSKD_PODCORE_NETWORK_NAME: ""
 
   # Tor/I2P configuration for VPN
-  SLSKD_TRANSPORTS_TOR_ENABLED: "false"
-  SLSKD_TRANSPORTS_I2P_ENABLED: "false"
-  SLSKD_TRANSPORTS_RELAY_ENABLED: "false"
 
   # Privacy layer (traffic analysis protection)
-  SLSKD_PRIVACY_ENABLED: "false"
-  SLSKD_PRIVACY_MESSAGE_PADDING: "false"
-  SLSKD_PRIVACY_TIMING_OBFUSCATION: "false"
-  SLSKD_PRIVACY_MESSAGE_BATCHING: "false"
 
   # Performance
-  SLSKD_GLOBAL_UPLOAD_SPEED_LIMIT: "0"
-  SLSKD_GLOBAL_DOWNLOAD_SPEED_LIMIT: "0"
+  SLSKD_UPLOAD_SPEED_LIMIT: "0"
+  SLSKD_DOWNLOAD_SPEED_LIMIT: "0"
 
   # Logging
-  SLSKD_LOG_LEVEL: "info"
-  SLSKD_LOG_FILTER: ""
+webUiPassword:
+  secretName: ""
+  secretKey: password
+soulseekPassword:
+  secretName: ""
+  secretKey: password
 
 # Pod configuration
 podOptions:

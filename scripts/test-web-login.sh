@@ -51,6 +51,8 @@ login() {
   if [[ "$2" == 200 ]]; then jq -e '.token | length > 0' "$work/result" >/dev/null; fi
 }
 start slskd
+[[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/live")" == live ]]
+[[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/ready")" == ready ]]
 [[ "$(stat -c '%a' "$secret")" == 600 ]]
 temporary="$(cat "$secret")"
 [[ "$temporary" =~ ^[0-9A-F]{48}$ ]]

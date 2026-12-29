@@ -1,8 +1,8 @@
 <h1 align="center">slskdN</h1>
 <p align="center"><strong>A web interface and daemon for Soulseek file sharing</strong></p>
 <p align="center">
-  <a href="https://github.com/snapetech/slskdn/releases">Releases</a> ·
-  <a href="https://github.com/snapetech/slskdn/issues">Issues</a> ·
+  <a href="https://github.com/snapetech-org/slskdN/releases">Releases</a> ·
+  <a href="https://github.com/snapetech-org/slskdN/issues">Issues</a> ·
   <a href="https://discord.gg/5PyXBfvS6T">Community</a>
 </p>
 
@@ -52,7 +52,7 @@ Verify the installer and release checksums before running them.
 To install slskdN as a system service, run the stable installer as an administrator.
 
 ```bash
-curl -fsSLO https://github.com/snapetech/slskdn/releases/latest/download/install-linux-release.sh
+curl -fsSLO https://github.com/snapetech-org/slskdN/releases/latest/download/install-linux-release.sh
 sudo bash install-linux-release.sh
 ```
 

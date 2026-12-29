@@ -6,6 +6,6 @@ tag="${1:?release tag required}"
 archive="$(mktemp)"
 trap 'rm -f -- "$archive"' EXIT
 curl --fail --silent --show-error --location --proto '=https' --retry 3 \
-  "https://github.com/snapetech/slskdn/archive/refs/tags/$tag.tar.gz" -o "$archive"
+  "https://github.com/snapetech-org/slskdN/archive/refs/tags/$tag.tar.gz" -o "$archive"
 tar -tzf "$archive" >/dev/null
 sha256sum "$archive" | awk '{print $1}'

@@ -9,6 +9,7 @@ import YAML from 'yaml';
 
 vi.mock('../../../lib/options', () => ({
   getYaml: vi.fn(),
+  updateDhtPolicy: vi.fn(),
   updateYaml: vi.fn(),
 }));
 
@@ -28,21 +29,60 @@ describe('AdminPolicies', () => {
   });
 
   it.each([
-    ['Use LAN-only DHT rendezvous', { lan_only: true }],
-    ['Enable DHT rendezvous', { enabled: false }],
+    ['Use LAN-only DHT rendezvous', { enabled: true, lanOnly: true }],
+    ['Enable DHT rendezvous', { enabled: false, lanOnly: false }],
   ])('writes only the requested DHT switch for %s', async (label, change) => {
     const user = userEvent.setup();
-    const existing = { dht: { bootstrap_routers: ['example.test'] }, custom: { keep: true } };
-    optionsApi.getYaml.mockResolvedValue(YAML.stringify(existing));
+    optionsApi.updateDhtPolicy.mockResolvedValue({});
     renderPolicies();
     expect(screen.getByLabelText('Enable DHT rendezvous')).toBeChecked();
     expect(screen.getByLabelText('Use LAN-only DHT rendezvous')).not.toBeChecked();
     await user.click(screen.getByLabelText(label));
     await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith(change));
+    expect(optionsApi.getYaml).not.toHaveBeenCalled();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+  });
+
+  it('writes only the changed policy field and preserves other YAML values', async () => {
+    const user = userEvent.setup();
+    const existing = {
+      custom: { keep: true },
+      dht: { dht_port: 4999, announce_interval_seconds: 77 },
+      transfers: { upload: { slots: 20, speed_limit: 333 } },
+    };
+    optionsApi.getYaml.mockResolvedValue(YAML.stringify(existing));
+    optionsApi.updateYaml.mockResolvedValue({});
+    renderPolicies({ transfers: { upload: { slots: 20, speedLimit: 11 } } });
+
+    await user.clear(screen.getByLabelText('Global upload slots'));
+    await user.type(screen.getByLabelText('Global upload slots'), '22');
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+
     await waitFor(() => expect(optionsApi.updateYaml).toHaveBeenCalledTimes(1));
     expect(YAML.parse(optionsApi.updateYaml.mock.calls[0][0].yaml)).toEqual({
-      ...existing, dht: { ...existing.dht, ...change },
+      ...existing,
+      transfers: { upload: { slots: 22, speed_limit: 333 } },
     });
+  });
+
+  it('lets an administrator turn off public discovery when broad YAML editing is disabled and another policy is incomplete', async () => {
+    const user = userEvent.setup();
+    optionsApi.updateDhtPolicy.mockResolvedValue({});
+    render(<AdminPolicies options={{ remoteConfiguration: false, blacklist: { enabled: true } }} />);
+
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
+    await user.click(screen.getByLabelText('Enable DHT rendezvous'));
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+
+    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      enabled: false,
+      lanOnly: false,
+    }));
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
+    expect(optionsApi.getYaml).not.toHaveBeenCalled();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
   });
 
   it('surfaces the broad operator policy groups without exposing configured secrets', () => {
@@ -149,28 +189,26 @@ describe('AdminPolicies', () => {
     expect(saved.integrations.scripts.local.run.command).toBe('./hook.sh');
     expect(saved.transfers.download.auto_replace_stuck).toBe(true);
     expect(saved.scheduled_limits).toBeUndefined();
-    expect(saved.transfers.upload.scheduled_limits.enabled).toBe(false);
-    expect(saved.transfers.download.scheduled_limits.enabled).toBe(false);
-    expect(saved.filters.search_retention.max_age_days).toBe(30);
-    expect(saved.filters.search_retention.max_count).toBe(1000);
-    expect(saved.filters.search_retention.cleanup_interval_seconds).toBe(86400);
+    expect(saved.transfers?.upload?.scheduled_limits).toBeUndefined();
+    expect(saved.transfers?.download?.scheduled_limits).toBeUndefined();
+    expect(saved.filters.search_retention).toBeUndefined();
     expect(saved.filters.download.exclude).toEqual([
       'acapella',
       'instrumental',
       'a cappella',
     ]);
     expect(saved.features).toBeUndefined();
-    expect(saved.feature.scene_pod_bridge).toBe(false);
+    expect(saved.feature).toBeUndefined();
     expect(saved.web.enforce_security).toBe(true);
     expect(saved.web.authentication.jwt.key).toBe('new-jwt-secret');
     expect(saved.web.authentication.api_keys.automation.key).toBe(
       'new-api-key-secret',
     );
     expect(saved.dht.lan_only).toBe(true);
-    expect(saved.dht.dht_port).toBe(50300);
+    expect(saved.dht.dht_port).toBeUndefined();
     expect(saved.dht.bootstrap_routers).toBeUndefined();
     expect(saved.shares.probe_media_attributes).toBe(false);
-    expect(saved.retention.logs).toBe(14);
+    expect(saved.retention).toBeUndefined();
   });
 
   it('requires a key value before saving a new API key policy', async () => {
@@ -339,8 +377,8 @@ web:
     const saved = YAML.parse(optionsApi.updateYaml.mock.calls[0][0].yaml);
 
     expect(saved.auto_replace.size_threshold_percent).toBe(0);
-    expect(saved.transfers.download.auto_replace_threshold).toBeUndefined();
-    expect(saved.transfers.download.auto_replace_interval).toBeUndefined();
+    expect(saved.transfers?.download?.auto_replace_threshold).toBeUndefined();
+    expect(saved.transfers?.download?.auto_replace_interval).toBeUndefined();
     expect(saved.web.authentication.api_keys).toBeUndefined();
     expect(saved.throttling.search.incoming.concurrency).toBe(12);
   });
@@ -422,13 +460,14 @@ web:
     ).toBeInTheDocument();
   });
 
-  it('keeps save disabled when remote configuration is off', () => {
+  it('keeps general save disabled when remote configuration is off until a DHT switch changes', async () => {
+    const user = userEvent.setup();
     render(<AdminPolicies options={{ remoteConfiguration: false }} />);
 
-    expect(
-      screen.getByText(/Remote configuration is disabled/),
-    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
+
+    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeEnabled();
   });
 
   it('allows saving when HTTPS uses the generated certificate', () => {

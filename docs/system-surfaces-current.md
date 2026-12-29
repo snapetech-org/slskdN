@@ -1,6 +1,6 @@
 # Current API surface inventory
 
-Generated: 2026-10-22T15:12:21Z
+Generated: 2026-12-29T22:29:56Z
 
 This inventory is generated from controller attributes. It is intended for parity/security review, not as a replacement for Swagger or integration tests.
 
@@ -52,7 +52,7 @@ Route bucket policy: new web-consumed JSON APIs should be versioned. Non-version
 | `src/slskd/Core/API/Controllers/ApplicationController.cs` | `"api/v{version:apiVersion}/[controller]"` | versioned | [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] | yes | yes | 9 |
 | `src/slskd/Core/API/Controllers/LogsController.cs` | `"api/v{version:apiVersion}/[controller]"` | versioned | [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] | yes | no | 4 |
 | `src/slskd/Core/API/Controllers/NetworkController.cs` | `"api/v{version:apiVersion}/network"` | versioned | [Authorize(Policy = AuthPolicy.Any)] | yes | no | 1 |
-| `src/slskd/Core/API/Controllers/OptionsController.cs` | `"api/v{version:apiVersion}/[controller]"<br>"startup"<br>"debug"<br>"yaml/location"<br>"yaml"<br>"yaml"<br>"yaml/validate"` | versioned | [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] | yes | no | 8 |
+| `src/slskd/Core/API/Controllers/OptionsController.cs` | `"api/v{version:apiVersion}/[controller]"<br>"startup"<br>"debug"<br>"yaml/location"<br>"yaml"<br>"yaml"<br>"dht-policy"<br>"yaml/validate"` | versioned | [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] | yes | no | 9 |
 | `src/slskd/Core/API/Controllers/ServerController.cs` | `"api/v{version:apiVersion}/[controller]"<br>""<br>""<br>""` | versioned | [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] [Authorize(Policy = AuthPolicy.Any)] | yes | no | 3 |
 | `src/slskd/Core/API/Controllers/SessionController.cs` | `"api/v{version:apiVersion}/[controller]"<br>""<br>"enabled"<br>"oidc/enabled"<br>"oidc"<br>""<br>""` | versioned | [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] | yes | yes | 6 |
 | `src/slskd/Destinations/API/Controllers/DestinationsController.cs` | `"api/v{version:apiVersion}/[controller]"` | versioned | [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any)] [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)] | yes | no | 3 |
@@ -165,8 +165,8 @@ None found.
 
 - src/slskd/Core/API/Controllers/ApplicationController.cs
   - 71:        [HttpGet]
-  - 82:        [HttpDelete]
-  - 104:        [HttpPut]
+  - 82:        [HttpDelete] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.
+  - 104:        [HttpPut] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.
   - 129:        [HttpGet("version")]
   - 140:        [HttpGet("build")]
   - 141:        [AllowAnonymous]
@@ -175,16 +175,16 @@ None found.
   - 180:        [HttpPost("dump")]
   - 245:        [HttpPost("loopback")]
 - src/slskd/Core/API/Controllers/SessionController.cs
-  - 73:        [HttpGet]
-  - 88:        [HttpGet]
-  - 90:        [AllowAnonymous]
-  - 100:        [HttpGet]
-  - 102:        [AllowAnonymous]
-  - 118:        [HttpGet]
-  - 120:        [AllowAnonymous]
-  - 157:        [HttpDelete]
-  - 185:        [HttpPost]
-  - 187:        [AllowAnonymous]
+  - 74:        [HttpGet]
+  - 89:        [HttpGet]
+  - 91:        [AllowAnonymous]
+  - 101:        [HttpGet]
+  - 103:        [AllowAnonymous]
+  - 119:        [HttpGet]
+  - 121:        [AllowAnonymous]
+  - 157:        [HttpDelete] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- DELETE is non-simple; cookie auth is covered by ValidateCsrfForCookiesOnly.
+  - 184:        [HttpPost] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- Controller-level Consumes(application/json) and ValidateCsrfForCookiesOnly block simple cross-site form login.
+  - 186:        [AllowAnonymous]
 - src/slskd/Identity/API/ProfileController.cs
   - 40:    [HttpGet("me")]
   - 51:    [HttpPut("me")]
@@ -250,7 +250,7 @@ None found.
   - 41:    [HttpPost("authorize")]
   - 58:    [HttpGet("callback")]
   - 59:    [AllowAnonymous]
-  - 90:    [HttpDelete]
+  - 90:    [HttpDelete] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.
 - src/slskd/Streaming/MeshStreamsController.cs
   - 42:    [HttpPost("tickets")]
   - 77:    [HttpGet("{ticket}")]

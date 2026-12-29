@@ -4,7 +4,7 @@ The compiled StartOS wrapper is published at
 https://github.com/snapetech/slskdn-startos.
 
 - Package ID: `slskdn`
-- Image: `docker.io/snapetech/slskdn:2026092517-slskdn.325`
+- Image: `docker.io/snapetech/slskdn:2026121619-slskdn.362`
 - Web UI: TCP `5030`
 - Soulseek/mesh: TCP and UDP `50300`
 - Persistent data: `/app`, `/downloads`, `/music`

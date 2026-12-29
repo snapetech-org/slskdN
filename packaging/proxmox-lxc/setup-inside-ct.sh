@@ -131,7 +131,7 @@ download_asset() {
   local zip_name="$2"
   local destination="$3"
 
-  local url="https://github.com/snapetech/slskdn/releases/download/${release_tag}/${zip_name}"
+  local url="https://github.com/snapetech-org/slskdN/releases/download/${release_tag}/${zip_name}"
   if wget -q -O "$destination" "$url"; then
     echo "$url"
   else
@@ -142,7 +142,7 @@ download_asset() {
 download_checksums() {
   local release_tag="$1"
   local destination="$2"
-  local url="https://github.com/snapetech/slskdn/releases/download/${release_tag}/SHA256SUMS.txt"
+  local url="https://github.com/snapetech-org/slskdN/releases/download/${release_tag}/SHA256SUMS.txt"
 
   wget -q -O "$destination" "$url"
 }

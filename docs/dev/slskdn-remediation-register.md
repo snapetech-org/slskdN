@@ -20,6 +20,53 @@ Use the checkboxes below only after meeting the acceptance criteria. Replace “
 | [W10](#w10) Release and channel verification | 2 | 2 | 0 | 0 |
 | **Total** | **84** | **35** | **45** | **4** |
 
+## Current implementation pass — 2026-12-29
+
+The states below reflect the current implementation pass. A checked item met
+its full register acceptance criteria. “In progress” means code or docs are in
+the tree but at least one stated acceptance check is still outstanding. Items
+still marked “Open” have not received a substantive implementation in this
+pass. Current count: **5 verified, 36 in progress, 43 open**. Do not count
+source edits as runtime or release evidence.
+
+### Local evidence
+
+- Web focused suite: **61 tests passed** across Network, AdminPolicies, Info,
+  diagnostic bundle, setup-health and locale coverage; all 33 locale catalogs
+  now include the connected-but-not-logged-in status. ESLint passed for the
+  changed UI components and libraries.
+- Full Web unit suite: **211 files and 1,371 tests passed** with one worker.
+  The first parallel attempt lost a worker to `SIGKILL`; the serial run passed.
+- Chart render checks: both Helm charts pass lint and default, HTTPS, Secret,
+  read-only, custom-port and DHT-disabled assertions. The generic chart also
+  passes the public-DHT NetworkPolicy assertion.
+- Packaging metadata and release-copy validator passed.
+- Linux installer safety, Microsoft .NET source mapping and systemd permission
+  matrix passed.
+- CSRF markers, configuration drift, release asset matrix, workflow YAML,
+  workflow trigger policy, remediation commands and .NET runtime matrix passed.
+- API route inventory passed after fixtures verified line-number-only changes
+  normalize away while changed HTTP methods, route templates and authorization
+  annotations remain visible.
+- E2E TypeScript check passed; browser journeys were not run.
+- `git diff --check` passed.
+
+### Not established in this pass
+
+- Backend unit tests did not run. `dotnet restore` was stopped by automatic
+  approval review after it unexpectedly attempted a cloud metadata endpoint;
+  no workaround was attempted.
+- The local production Web build did not complete: this checkout's pnpm links
+  resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
+  guard rejects imports outside the repository. Offline relinking could not
+  proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
+  tarball. A normal in-repository or hosted-runner build is still required.
+- No Kubernetes server-side dry-run, package installation, public package
+  smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
+  soak was performed.
+- No new release was published. The current `.362` release does not have the
+  provenance attestation added for future release assets.
+
 ## Find a task by priority
 
 **P1** — [F01](#f01) · [F02](#f02) · [F03](#f03) · [F04](#f04) · [F05](#f05) · [F06](#f06) · [F07](#f07) · [F08](#f08) · [F09](#f09) · [F10](#f10) · [F11](#f11) · [F12](#f12) · [F13](#f13) · [F14](#f14) · [F15](#f15) · [F23](#f23) · [F24](#f24) · [F25](#f25) · [F26](#f26) · [F27](#f27) · [F28](#f28) · [F31](#f31) · [F35](#f35) · [F36](#f36) · [F37](#f37) · [F41](#f41) · [F42](#f42) · [F44](#f44) · [F45](#f45) · [F47](#f47) · [F48](#f48) · [F56](#f56) · [F57](#f57) · [F58](#f58) · [F71](#f71)
@@ -42,7 +89,7 @@ The sole failing check generated a stale route inventory diff. Removing generate
 
 **Evidence** — [`scripts/check-route-inventory.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/check-route-inventory.sh) · [`scripts/generate-route-inventory.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/generate-route-inventory.sh) · [`docs/system-surfaces-current.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/system-surfaces-current.md)
 
-- [ ] Open · F58
+- [x] Verified — normalization fixtures ignore timestamp, line-number and nosemgrep noise while rejecting changed verb, route template and authorization annotations; `bash scripts/check-route-inventory.sh` passes · F58
 
 ### F56
 
@@ -54,7 +101,7 @@ The latest push has Security audit and CodeQL success. The release checklist sep
 
 **Evidence** — [Security audit](https://github.com/snapetech-org/slskdN/actions/runs/52609186678) · [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52609186068) · [`.github/workflows/ci.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/ci.yml) · [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`scripts/create-release-tag.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/create-release-tag.sh)
 
-- [ ] Open · F56
+- [ ] Open — exact-commit full CI and release-readiness evidence have not run · F56
 
 ### F59
 
@@ -102,7 +149,7 @@ A scheduled workflow uses an issues list read to infer posting access, then sear
 
 **Evidence** — [`.github/workflows/check-upstream-access.yml#L35`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/check-upstream-access.yml#L35) · [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md)
 
-- [ ] Open · F62
+- [x] Verified — the invalid inference workflow is retired and `bash scripts/check-workflow-trigger-policy.sh` fails if it returns · F62
 
 ### F63
 
@@ -114,7 +161,7 @@ Latest logs report 541 selected backend tests, 47 UI tests, 3 message mapper tes
 
 **Evidence** — [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`.github/workflows/security-audit.yml#L89`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L89) · [`packaging/scripts/run-release-gate.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-gate.sh) · [`packaging/scripts/run-release-integration-smoke.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-integration-smoke.sh)
 
-- [ ] Open · F63
+- [ ] In progress — migration, lifecycle and alias regressions were added to trusted selections; backend and browser suites have not run end-to-end here · F63
 
 ### F64
 
@@ -126,7 +173,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [ ] Open · F64
+- [ ] In progress — blocking thresholds and exception fields are documented; a current full-severity report with scanner/database versions is pending · F64
 
 ### F65
 
@@ -138,7 +185,7 @@ Status says the app build is warning-clean. The latest regression log has 2,356 
 
 **Evidence** — [`docs/status.md#L64`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md#L64) · [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`src/slskd/slskd.csproj#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj#L24)
 
-- [ ] Open · F65
+- [ ] In progress — the stale warning-clean statement is corrected; a fresh analyzer baseline and changed-code warning gate remain · F65
 
 
 ## W02
@@ -155,7 +202,7 @@ The catalog calls .325 current, binds the daemon to all interfaces, publishes 50
 
 **Evidence** — [`packaging/catalogs/compose.yaml#L3`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/compose.yaml#L3) · [`packaging/catalogs/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/README.md) · [Issue 325](https://github.com/snapetech-org/slskdN/issues/325) · [Docker ports](https://docs.docker.com/engine/network/port-publishing/)
 
-- [ ] Open · F02
+- [ ] In progress — Compose now requires a unique `SLSKD_PASSWORD`, binds the Web UI to loopback and keeps TCP/UDP peer ports separate; a separate-host exposure test is pending · F02
 
 ### F09
 
@@ -179,7 +226,7 @@ README asks users to verify the installer but the command block goes directly fr
 
 **Evidence** — [`README.md#L49`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L49) · [`packaging/linux/install-from-release.sh#L147`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L147) · [`.github/workflows/build-on-tag.yml#L545`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L545)
 
-- [ ] Open · F11
+- [ ] In progress — installer instructions verify provenance and checksums, and the next release workflow emits attestations; `.362` is not retroactively attested and mismatch execution is not yet evidenced · F11
 
 ### F12
 
@@ -191,7 +238,7 @@ One Linux path places a Microsoft key in trusted.gpg.d without a per-source sign
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L213`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L213)
 
-- [ ] Open · F12
+- [ ] In progress — both Microsoft key paths are fingerprint-checked and scoped to `signed-by`; installer safety tests cover source behavior, while fresh distro upgrade qualification remains · F12
 
 ### F13
 
@@ -203,7 +250,7 @@ Getting Started names ppa:snapetech/slskdn while the smoke configuration names p
 
 **Evidence** — [`docs/getting-started.md#L50`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md#L50) · [`packaging/smoke/project.env#L18`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env#L18)
 
-- [ ] Open · F13
+- [ ] In progress — docs and smoke metadata use one PPA source; fresh-image install and live signing identity verification remain · F13
 
 ### F14
 
@@ -215,7 +262,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
-- [ ] Open · F14
+- [ ] In progress — smoke requires `--version` and documents launcher names; archive-entry checks for all six downloads remain · F14
 
 ### F23
 
@@ -227,7 +274,7 @@ The diagnostic bundle redacts sensitive keys, yet its test explicitly preserves 
 
 **Evidence** — [`src/web/src/lib/diagnosticBundle.js#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/diagnosticBundle.js#L47) · [`src/web/src/lib/diagnosticBundle.test.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/diagnosticBundle.test.js) · [`.github/ISSUE_TEMPLATE/01-bug-report.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/01-bug-report.yml)
 
-- [ ] Open · F23
+- [ ] In progress — the public bundle uses an allowlist and synthetic identity/path/host markers are absent in focused tests; downloaded-file browser verification remains · F23
 
 ### F24
 
@@ -239,7 +286,7 @@ The security configuration guide directs operators to appsettings files and enab
 
 **Evidence** — [`docs/security-configuration.md#L7`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security-configuration.md#L7) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/config.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/config.md)
 
-- [ ] Open · F24
+- [ ] In progress — the security guide now describes implemented controls and non-goals; config drift validation passes, while runtime proof for every claimed control remains · F24
 
 ### F25
 
@@ -251,7 +298,7 @@ Homebrew, Synology and TrueNAS copy advertises anonymous transports or enhanced 
 
 **Evidence** — [`packaging/homebrew/README.md#L57`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/homebrew/README.md#L57) · [`packaging/synology-spk/scripts/postinst#L183`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L183) · [`packaging/truenas-scale/charts/slskdn/README.md#L63`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/README.md#L63) · [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md)
 
-- [ ] Open · F25
+- [ ] In progress — obsolete Tor, I2P, privacy-layer and obfuscated-transport setup pages were withdrawn, and package copy was narrowed; all installer prompts and external store listings still need review · F25
 
 ### F34
 
@@ -263,7 +310,7 @@ The issue template links private reporting. No standard SECURITY.md appears in t
 
 **Evidence** — [`.github/ISSUE_TEMPLATE/config.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/config.yml) · [`docs/SECURITY-GUIDELINES.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/SECURITY-GUIDELINES.md) · [`docs/SECURITY_KEY_ROTATION.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/SECURITY_KEY_ROTATION.md)
 
-- [ ] Open · F34
+- [ ] In progress — `SECURITY.md` and a scan policy are present, and the contributor copyright terms were corrected; GitHub private reporting availability and response handling remain unverified · F34
 
 ### F71
 
@@ -275,7 +322,7 @@ The root CHANGELOG.md still describes .NET 10 and private-only runners as unrele
 
 **Evidence** — [`CHANGELOG.md#L9`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/CHANGELOG.md#L9) · [`docs/CHANGELOG.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md) · [`global.json`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/global.json) · [`.github/workflows/security-audit.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml)
 
-- [ ] Open · F71
+- [x] Verified — both changelog entry points announce the Web UI password migration, the canonical history remains intact, and `bash packaging/scripts/validate-packaging-metadata.sh` passes · F71
 
 ### F72
 
@@ -287,7 +334,7 @@ A relative-link scan of 103 top-level documents and package READMEs found one mi
 
 **Evidence** — [`docs/README.md#L52`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/README.md#L52) · [`docs/security/implemented-security.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/implemented-security.md) · [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md)
 
-- [ ] Open · F72
+- [ ] In progress — the broken security link now targets existing docs; repository-wide relative link and anchor validation remains · F72
 
 ### F75
 
@@ -299,7 +346,7 @@ NOTICE, README and several manifests already say unofficial fork. The similar na
 
 **Evidence** — [`NOTICE`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/NOTICE) · [`packaging/winget/snapetech.slskdn.locale.en-US.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/winget/snapetech.slskdn.locale.en-US.yaml) · [`packaging/cloudron/CloudronManifest.json`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/cloudron/CloudronManifest.json) · [`packaging/debian/control`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/control)
 
-- [ ] Open · F75
+- [ ] In progress — publisher/fork identity and support wording were corrected across core docs and several manifests; Cloudron raw links now target the canonical repository; every install channel still needs a final copy sweep · F75
 
 
 ## W03
@@ -405,7 +452,7 @@ The chart inserts HTTP and HTTPS directly into Service.spec.ports[].protocol. Ku
 
 **Evidence** — [`packaging/truenas-scale/charts/slskdn/values.yaml#L19`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml#L19) · [`packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12) · [Kubernetes Service](https://kubernetes.io/docs/reference/kubernetes-api/core/service-v1/)
 
-- [ ] Open · F03
+- [ ] In progress — both charts render TCP Service protocols and pass local lint/render checks; Kubernetes server-side validation is pending · F03
 
 ### F04
 
@@ -417,7 +464,7 @@ Both chart values files list the same 32 SLSKD names. 23 have no matching litera
 
 **Evidence** — [`packaging/helm/slskdn/values.yaml#L39`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L39) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101)
 
-- [ ] Open · F04
+- [ ] In progress — chart environment names now have source binding checks and defaults align with the daemon; effective option behavior in a running deployment remains unverified · F04
 
 ### F05
 
@@ -429,7 +476,7 @@ The Helm guide puts a Soulseek password in a command argument. Both deployment t
 
 **Evidence** — [`packaging/helm/slskdn/README.md#L20`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/README.md#L20) · [`packaging/helm/slskdn/templates/deployment.yaml#L37`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/deployment.yaml#L37) · [`packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35)
 
-- [ ] Open · F05
+- [ ] In progress — Helm and TrueNAS render Web UI and Soulseek passwords as Secret references; package-wide credential lifecycle checks remain · F05
 
 ### F15
 
@@ -441,7 +488,7 @@ The template and installer use soulseek.listen.port and directories.shared. The 
 
 **Evidence** — [`packaging/synology-spk/scripts/postinst#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L42) · [`packaging/synology-spk/conf/slskd.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/conf/slskd.yml) · [`packaging/synology-spk/scripts/common#L133`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/common#L133) · [`config/slskd.example.yml#L520`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/config/slskd.example.yml#L520)
 
-- [ ] Open · F15
+- [ ] In progress — Synology YAML and TCP/UDP firewall rules use the daemon schema and port 50300; metadata validation passes, while DSM install/upgrade tests remain · F15
 
 ### F16
 
@@ -453,7 +500,7 @@ Both Services publish web ports only. Chart defaults choose 2234 for Soulseek wh
 
 **Evidence** — [`packaging/helm/slskdn/templates/service.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/service.yaml) · [`packaging/truenas-scale/charts/slskdn/templates/service.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/service.yaml) · [`packaging/helm/slskdn/values.yaml#L52`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L52)
 
-- [ ] Open · F16
+- [ ] In progress — both chart Services expose Soulseek TCP and DHT UDP at 50300 by default, and render checks pass; NAT/advertised endpoint verification remains · F16
 
 ### F17
 
@@ -465,7 +512,7 @@ Both deployment templates apply default true to a Boolean readOnly field. Helm t
 
 **Evidence** — [`packaging/helm/slskdn/templates/deployment.yaml#L60`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/deployment.yaml#L60) · [`packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L54`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L54) · [Helm defaults](https://helm.sh/docs/chart_template_guide/function_list/)
 
-- [ ] Open · F17
+- [x] Verified — both charts render omitted/default `true`, explicit `true`, and explicit `false`; the docs warn that `false` grants write access. `python3 scripts/check-helm-config-bindings.py` passed · F17
 
 ### F68
 
@@ -494,7 +541,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] Open · F35
+- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing; a backend persistence/permission test is added, but .NET tests and fresh-install runtime verification remain · F35
 
 ### F36
 
@@ -506,7 +553,7 @@ The form computes a global missing-fields list. The save button checks that list
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L350`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L350) · [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718)
 
-- [ ] Open · F36
+- [ ] In progress — DHT-only changes bypass unrelated form validation and the focused UI suite passes; preserving a simultaneous invalid draft needs an explicit assertion · F36
 
 ### F37
 
@@ -518,7 +565,7 @@ The special case applies only to enabled and LAN-only. A combined edit follows a
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L558`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L558) · [Issue 277](https://github.com/snapetech-org/slskdN/issues/277) · [Issue 314](https://github.com/snapetech-org/slskdN/issues/314) · [Issue 318](https://github.com/snapetech-org/slskdN/issues/318) · [Issue 427](https://github.com/snapetech-org/slskdN/issues/427)
 
-- [ ] Open · F37
+- [ ] In progress — general policy saves write changed paths only and focused UI tests pass; comments/defaults and restart round-trips still need runtime verification · F37
 
 ### F38
 
@@ -530,7 +577,7 @@ The UI reads several DHT aliases, then writes canonical dht keys. It fetches cur
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L191`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L191) · [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs)
 
-- [ ] Open · F38
+- [ ] In progress — the UI fetches current YAML and writes canonical DHT keys; stale-tab conflict and casing/alias round-trip tests remain · F38
 
 ### F39
 
@@ -542,7 +589,7 @@ Network hides its public notice until stats show a running DHT. IsDhtRunning mea
 
 **Evidence** — [`src/web/src/components/System/Network/index.jsx#L316`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L316) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180)
 
-- [ ] Open · F39
+- [ ] In progress — the public-mode notice is driven by configured policy rather than DHT readiness and dismissal is scoped; restart/active-state browser coverage remains · F39
 
 ### F40
 
@@ -554,7 +601,7 @@ The UI says LAN-only DHT is isolated and refers to trusted local peers. Document
 
 **Evidence** — [`src/web/src/components/System/Network/index.jsx#L371`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L371) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] Open · F40
+- [ ] In progress — public DHT and LAN-only wording was narrowed to discovery scope; each other transport and known-peer display still needs behavior verification · F40
 
 ### F41
 
@@ -566,7 +613,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] Open · F41
+- [ ] Open — no browser test with outbound counters yet · F41
 
 ### F42
 
@@ -578,7 +625,7 @@ Issue 458 describes a 4.6-day stall. Main bounds announcement waits and has a st
 
 **Evidence** — [Issue 458](https://github.com/snapetech-org/slskdN/issues/458) · [Issue 209](https://github.com/snapetech-org/slskdN/issues/209) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101)
 
-- [ ] Open · F42
+- [ ] In progress — existing recovery code and test coverage remain; the backend suite has not run in this workspace and the five-day soak is still outstanding · F42
 
 ### F43
 
@@ -614,7 +661,7 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 **Evidence** — [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md)
 
-- [ ] Open · F73
+- [ ] In progress — the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure; README, Docker and feature-gate docs cover pre-launch and in-app opt-out, while the remaining package-channel copy audit is pending · F73
 
 
 ## W06
@@ -643,7 +690,7 @@ SystemOverview selects Connected when isConnected is true, before testing isLogg
 
 **Evidence** — [`src/web/src/components/System/Info/SystemOverview.jsx#L6`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Info/SystemOverview.jsx#L6) · [`src/web/src/lib/setupHealthCheck.js#L105`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/setupHealthCheck.js#L105)
 
-- [ ] Open · F45
+- [ ] In progress — overview and setup checks distinguish connecting and authenticated login; stale, retry and delayed-event paths still need end-to-end coverage · F45
 
 ### F46
 
@@ -667,7 +714,7 @@ Issue 436 concerned an upstream database missing StartOffset after migration. A 
 
 **Evidence** — [Issue 436](https://github.com/snapetech-org/slskdN/issues/436) · [`tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs) · [`docs/migrations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/migrations.md)
 
-- [ ] Open · F47
+- [ ] In progress — migration tests are added to the trusted test selection; restore/test execution and packaged snapshot promotion remain · F47
 
 ### F48
 
@@ -679,7 +726,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [ ] Open · F48
+- [ ] In progress — the two-peer journey now includes an aliased share with a nested excluded subtree and passes E2E type-check; actual browser transfer execution remains · F48
 
 ### F49
 
@@ -756,7 +803,7 @@ The GitHub package-smoke job has a literal false condition. Its README points to
 
 **Evidence** — [`.github/workflows/package-smoke-disabled.yml#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/package-smoke-disabled.yml#L24) · [`packaging/smoke/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/README.md)
 
-- [ ] Open · F06
+- [ ] In progress — a manual public package-smoke workflow replaces the disabled workflow; no published package run has completed · F06
 
 ### F07
 
@@ -768,7 +815,7 @@ The package driver labels Synology, Proxmox and Unraid metadata-only, Flatpak bu
 
 **Evidence** — [`packaging/smoke/package-smoke#L188`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L188) · [`packaging/smoke/package-smoke#L353`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L353)
 
-- [ ] Open · F07
+- [ ] In progress — smoke output distinguishes metadata, build, container startup and readiness depth; public package receipts remain pending · F07
 
 ### F08
 
@@ -780,7 +827,7 @@ StartOS instructions and Co-op Cloud reference .325, Cloudron builds on .359, Tr
 
 **Evidence** — [`packaging/startos/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/startos/README.md) · [`packaging/coop-cloud/slskdn/compose.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/coop-cloud/slskdn/compose.yml) · [`packaging/cloudron/Dockerfile`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/cloudron/Dockerfile) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`packaging/unraid/slskdn.xml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/unraid/slskdn.xml)
 
-- [ ] Open · F08
+- [ ] In progress — repository pins now point to the latest observed stable release `.362`; a dated digest and channel qualification report is pending · F08
 
 ### F10
 
@@ -804,7 +851,7 @@ Docker permits a 60-minute startup grace period. The package smoke defaults to /
 
 **Evidence** — [`Dockerfile#L103`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L103) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`src/slskd/Bootstrap/WebApplicationPipelineExtensions.cs#L401`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Bootstrap/WebApplicationPipelineExtensions.cs#L401)
 
-- [ ] Open · F18
+- [ ] In progress — anonymous `/health/live` and `/health/ready` routes are used by probes and smoke config; cold-start and large-library measurements remain · F18
 
 ### F19
 
@@ -893,7 +940,7 @@ It leads with 34 languages but later describes twelve catalogs and an older supp
 
 **Evidence** — [`docs/localization-roadmap.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/localization-roadmap.md) · [`src/web/src/lib/interfaceLocaleCoverage.test.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/interfaceLocaleCoverage.test.js)
 
-- [ ] Open · F77
+- [ ] In progress — the roadmap now reports 34 languages, 33 non-English catalogs and 5,739 source keys; the locale coverage test passes. Native-speaker review and long-string/plural/RTL screenshot coverage remain · F77
 
 ### F78
 
@@ -1030,7 +1077,7 @@ Of 340 historical records, 329 say Verified, 10 Accepted and one Fixed. Six Acce
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`src/web/src/components/Shared/Footer.jsx#L16`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/Shared/Footer.jsx#L16) · [`packaging/scripts/update-stable-release-metadata.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/update-stable-release-metadata.sh)
 
-- [ ] Open · F74
+- [x] Verified — active slskdN links use `snapetech-org/slskdN`; current package metadata rejects old-owner Cloudron and Unraid links, `bash scripts/check-fork-main-branch-links.sh` passes, and remaining old-owner strings are separate wrapper repositories or historical/test fixtures · F74
 
 ### F83
 
@@ -1071,7 +1118,7 @@ The warning is in Unreleased and a new append-only fragment. The validator requi
 
 **Evidence** — [`docs/CHANGELOG.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md) · [`scripts/validate-release-notes.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/validate-release-notes.sh) · [`scripts/release_notes.py`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/release_notes.py) · [`.github/workflows/build-on-tag.yml#L551`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L551)
 
-- [ ] Open · F57
+- [ ] In progress — the password change is announced in Unreleased; versioned release notes and external announcement are release-time work · F57
 
 ### F01
 

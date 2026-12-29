@@ -88,6 +88,22 @@ describe('setupHealthCheck', () => {
     });
   });
 
+  it('treats a connected transport without an authenticated login as disconnected', () => {
+    const summary = buildSetupHealthChecks({
+      state: {
+        server: {
+          isConnected: true,
+          isLoggedIn: false,
+        },
+      },
+    });
+
+    expect(summary.checks.find((item) => item.area === 'Soulseek session')).toMatchObject({
+      status: 'fail',
+      summary: 'Not connected',
+    });
+  });
+
   it('recognizes current integration and API key collection shapes', () => {
     const summary = buildSetupHealthChecks({
       options: {

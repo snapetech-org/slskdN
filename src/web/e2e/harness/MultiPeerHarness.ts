@@ -25,6 +25,7 @@ export class MultiPeerHarness {
       ffmpegPath?: string;
       jwtTtlMilliseconds?: number;
       remoteFileManagement?: boolean;
+      shareEntries?: string[];
       soulseekServerAddress?: string;
       soulseekServerPort?: number;
       soulseekEndpointOverrides?: Record<string, number>;

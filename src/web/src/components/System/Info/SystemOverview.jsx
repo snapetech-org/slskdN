@@ -5,14 +5,22 @@ import { Header, Icon, Label } from 'semantic-ui-react';
 
 const getConnectionStatus = (server) => {
   if (!server) return { color: 'grey', label: interfaceText("Waiting for status") };
-  if (server.isConnected || server.IsConnected) {
-    return { color: 'green', label: interfaceText("Connected") };
-  }
   if (
     server.isConnecting || server.IsConnecting ||
     server.isLoggingIn || server.IsLoggingIn
   ) {
     return { color: 'yellow', label: interfaceText("Connecting") };
+  }
+  if (server.isLoggedIn === true || server.IsLoggedIn === true) {
+    return { color: 'green', label: interfaceText("Connected") };
+  }
+  if ((server.isConnected || server.IsConnected) &&
+      (server.isLoggedIn === false || server.IsLoggedIn === false)) {
+    return { color: 'yellow', label: interfaceText("Connected, not logged in") };
+  }
+  // Preserve older state payloads that expose only the connected flag.
+  if (server.isConnected || server.IsConnected) {
+    return { color: 'green', label: interfaceText("Connected") };
   }
 
   return { color: 'red', label: interfaceText("Disconnected") };

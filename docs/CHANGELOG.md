@@ -19,6 +19,8 @@ publish the rolling unreleased notes.
 - **LAN-only mode.** Allow an empty router list and preserve the requested UDP bind when interface enumeration is restricted.
 - **DHT controls.** Network links to the policy switches. Changing only a DHT switch preserves unrelated settings. Public discovery stays on by default.
 
+- **Security and deployment corrections.** Public diagnostic export uses a safe field allowlist; DHT opt-out is available to administrators even when general remote YAML editing is disabled; Helm installs require a Kubernetes Secret for the Web UI password; package smoke checks exercise container readiness; and new release assets receive GitHub build provenance attestations. Existing releases are not retroactively attested.
+
 - **Network setup:** Clarify that public DHT discovery is on by default, how to disable it in Policies or YAML, and which TCP and UDP ports to map. Docker examples now keep the Web UI local and shared libraries read-only.
 
 - **Languages:** Missing, English and incorrect interface text in many languages has been filled in or corrected with machine-drafted translations.

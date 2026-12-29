@@ -1,8 +1,8 @@
 <h1 align="center">slskdN</h1>
 <p align="center"><strong>A web interface and daemon for Soulseek file sharing</strong></p>
 <p align="center">
-  <a href="https://github.com/snapetech/slskdn/releases">Releases</a> ·
-  <a href="https://github.com/snapetech/slskdn/issues">Issues</a> ·
+  <a href="https://github.com/snapetech-org/slskdN/releases">Releases</a> ·
+  <a href="https://github.com/snapetech-org/slskdN/issues">Issues</a> ·
   <a href="https://discord.gg/5PyXBfvS6T">Community</a>
 </p>
 
@@ -47,14 +47,29 @@ Back up the service, configuration and data before migrating. For a separate
 trial, use [Docker](docs/docker.md) with its own data directory and host ports.
 The installers on `main` stop before migrating unrecognized installations unless
 you set `SLSKDN_MIGRATE_FROM_SLSKD=1`. Older release installers may skip that check.
-Verify the installer and release checksums before running them.
-
-To install slskdN as a system service, run the stable installer as an administrator.
+New release assets are attested by the guarded `Build on Tag` workflow. These
+commands select the latest release, download the installer and checksum list,
+verify the installer against the workflow attestation and then check its
+release checksum before running it:
 
 ```bash
-curl -fsSLO https://github.com/snapetech/slskdn/releases/latest/download/install-linux-release.sh
-sudo bash install-linux-release.sh
+set -euo pipefail
+RELEASE_TAG="$(gh release view --repo snapetech-org/slskdN --json tagName --jq .tagName)"
+gh release download "$RELEASE_TAG" \
+  --repo snapetech-org/slskdN \
+  --pattern install-linux-release.sh \
+  --pattern SHA256SUMS.txt
+gh attestation verify ./install-linux-release.sh \
+  --repo snapetech-org/slskdN \
+  --source-ref refs/heads/main \
+  --signer-workflow snapetech-org/slskdN/.github/workflows/build-on-tag.yml
+sha256sum --check --ignore-missing SHA256SUMS.txt
+sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
 ```
+
+Releases published before this workflow change do not have an attestation and
+will fail the verification command. Do not run those installer assets based
+only on a checksum file downloaded from the same release.
 
 The installer configures the system service. See the [setup guide](docs/getting-started.md)
 for configuration and first-login steps.

@@ -42,8 +42,14 @@ describe('SystemOverview', () => {
   });
 
   it('does not report disconnected while the Soulseek session is still connecting', () => {
-    render(<SystemOverview state={{ server: { IsLoggingIn: true } }} />);
+    render(<SystemOverview state={{ server: { IsConnected: true, IsLoggingIn: true } }} />);
 
     expect(screen.getByTestId('system-overview')).toHaveTextContent('Connecting');
+  });
+
+  it('does not report a connected socket as an authenticated Soulseek session', () => {
+    render(<SystemOverview state={{ server: { IsConnected: true, IsLoggedIn: false } }} />);
+
+    expect(screen.getByTestId('system-overview')).toHaveTextContent('Connected, not logged in');
   });
 });

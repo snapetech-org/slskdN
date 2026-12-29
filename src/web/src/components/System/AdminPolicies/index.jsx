@@ -323,11 +323,20 @@ const AdminPolicies = ({ options = {} }) => {
     getOption(options, 'remoteConfiguration', 'RemoteConfiguration'),
   );
   const [form, setForm] = useState(() => buildForm(options));
+  const [savedDhtPolicy, setSavedDhtPolicy] = useState(() => {
+    const initial = buildForm(options);
+    return { dhtEnabled: initial.dhtEnabled, dhtLanOnly: initial.dhtLanOnly };
+  });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
-    setForm(buildForm(options));
+    const current = buildForm(options);
+    setForm(current);
+    setSavedDhtPolicy({
+      dhtEnabled: current.dhtEnabled,
+      dhtLanOnly: current.dhtLanOnly,
+    });
   }, [options]);
 
   useEffect(() => {
@@ -339,6 +348,11 @@ const AdminPolicies = ({ options = {} }) => {
   const update = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
+
+  const original = { ...buildForm(options), ...savedDhtPolicy };
+  const changedFormKeys = Object.keys(form).filter((key) => form[key] !== original[key]);
+  const dhtOnlyChanged = changedFormKeys.length > 0 &&
+    changedFormKeys.every((key) => ['dhtEnabled', 'dhtLanOnly'].includes(key));
 
   const apiKeyDraftStarted = !form.apiKeyConfiguredName && (
     form.apiKeyName.trim() ||
@@ -412,219 +426,142 @@ const AdminPolicies = ({ options = {} }) => {
     setMessage(null);
 
     try {
-      const yaml = await optionsApi.getYaml();
-      const document = YAML.parseDocument(yaml || '{}');
-      if (document.errors.length) throw document.errors[0];
-
-      // A privacy toggle alone must not persist unrelated effective settings or secrets.
-      const original = buildForm(options);
-      const changed = Object.keys(form).filter((key) => form[key] !== original[key]);
-      if (changed.length && changed.every((key) => ['dhtEnabled', 'dhtLanOnly'].includes(key))) {
-        if (changed.includes('dhtEnabled')) document.setIn(['dht', 'enabled'], form.dhtEnabled);
-        if (changed.includes('dhtLanOnly')) document.setIn(['dht', 'lan_only'], form.dhtLanOnly);
-        await optionsApi.updateYaml({ yaml: document.toString() });
-        setMessage({
-          positive: true,
-          text: interfaceText("Policy settings saved to YAML. Restart-signalled options still require a daemon restart."),
+      if (dhtOnlyChanged) {
+        await optionsApi.updateDhtPolicy({
+          enabled: form.dhtEnabled,
+          lanOnly: form.dhtLanOnly,
         });
+        setSavedDhtPolicy({
+          dhtEnabled: form.dhtEnabled,
+          dhtLanOnly: form.dhtLanOnly,
+        });
+        setMessage(null);
         return;
       }
 
-      if (form.webhookName.trim()) {
+      const yaml = await optionsApi.getYaml();
+      const document = YAML.parseDocument(yaml || '{}');
+      if (document.errors.length) throw document.errors[0];
+      const setChanged = (field, path, value) => {
+        if (changedFormKeys.includes(field)) document.setIn(path, value);
+      };
+      const setOptionalChanged = (field, path) => {
+        if (changedFormKeys.includes(field)) setOptionalNumber(document, path, form[field]);
+      };
+
+      if (form.webhookName.trim() && changedFormKeys.some((key) =>
+        ['webhookName', 'webhookEvents', 'webhookUrl', 'webhookIgnoreCertificateErrors', 'webhookTimeout', 'webhookRetryAttempts'].includes(key))) {
         const base = ['integrations', 'webhooks', form.webhookName.trim()];
-        document.setIn([...base, 'on'], parseLines(form.webhookEvents));
-        document.setIn([...base, 'call', 'url'], form.webhookUrl.trim());
-        document.setIn(
-          [...base, 'call', 'ignore_certificate_errors'],
-          form.webhookIgnoreCertificateErrors,
-        );
-        document.setIn([...base, 'timeout'], toNumber(form.webhookTimeout, 5000));
-        document.setIn([...base, 'retry', 'attempts'], toNumber(form.webhookRetryAttempts, 1));
+        const newWebhook = changedFormKeys.includes('webhookName');
+        if (newWebhook || changedFormKeys.includes('webhookEvents')) document.setIn([...base, 'on'], parseLines(form.webhookEvents));
+        if (newWebhook || changedFormKeys.includes('webhookUrl')) document.setIn([...base, 'call', 'url'], form.webhookUrl.trim());
+        if (newWebhook || changedFormKeys.includes('webhookIgnoreCertificateErrors')) document.setIn([...base, 'call', 'ignore_certificate_errors'], form.webhookIgnoreCertificateErrors);
+        if (newWebhook || changedFormKeys.includes('webhookTimeout')) document.setIn([...base, 'timeout'], toNumber(form.webhookTimeout, 5000));
+        if (newWebhook || changedFormKeys.includes('webhookRetryAttempts')) document.setIn([...base, 'retry', 'attempts'], toNumber(form.webhookRetryAttempts, 1));
       }
 
-      if (form.scriptName.trim()) {
+      if (form.scriptName.trim() && changedFormKeys.some((key) =>
+        ['scriptName', 'scriptEvents', 'scriptCommand', 'scriptExecutable', 'scriptArgs'].includes(key))) {
         const base = ['integrations', 'scripts', form.scriptName.trim()];
-        document.setIn([...base, 'on'], parseLines(form.scriptEvents));
-        document.setIn([...base, 'run', 'command'], form.scriptCommand.trim());
-        document.setIn([...base, 'run', 'executable'], form.scriptExecutable.trim());
-        document.setIn([...base, 'run', 'args'], form.scriptArgs.trim());
+        const newScript = changedFormKeys.includes('scriptName');
+        if (newScript || changedFormKeys.includes('scriptEvents')) document.setIn([...base, 'on'], parseLines(form.scriptEvents));
+        if (newScript || changedFormKeys.includes('scriptCommand')) document.setIn([...base, 'run', 'command'], form.scriptCommand.trim());
+        if (newScript || changedFormKeys.includes('scriptExecutable')) document.setIn([...base, 'run', 'executable'], form.scriptExecutable.trim());
+        if (newScript || changedFormKeys.includes('scriptArgs')) document.setIn([...base, 'run', 'args'], form.scriptArgs.trim());
       }
 
-      document.setIn(['transfers', 'upload', 'slots'], toNumber(form.uploadSlots, 20));
-      document.setIn(
-        ['transfers', 'upload', 'speed_limit'],
-        toNumber(form.uploadSpeedLimit, 0),
-      );
-      document.setIn(['transfers', 'download', 'slots'], toNumber(form.downloadSlots, 500));
-      document.setIn(
-        ['transfers', 'download', 'speed_limit'],
-        toNumber(form.downloadSpeedLimit, 0),
-      );
-      document.setIn(
-        ['transfers', 'download', 'retry', 'incomplete'],
-        form.downloadRetryIncomplete,
-      );
-      document.setIn(
-        ['transfers', 'download', 'retry', 'attempts'],
-        toNumber(form.downloadRetryAttempts, 1),
-      );
-      document.setIn(
-        ['transfers', 'download', 'retry', 'delay'],
-        toNumber(form.downloadRetryDelay, 5000),
-      );
-      document.setIn(
-        ['transfers', 'download', 'retry', 'max_delay'],
-        toNumber(form.downloadRetryMaxDelay, 60000),
-      );
-      document.setIn(['transfers', 'download', 'auto_replace_stuck'], form.autoReplaceStuck);
-      document.setIn(['auto_replace', 'interval_seconds'], toNumber(form.autoReplaceInterval, 300));
-      document.setIn(
-        ['auto_replace', 'size_threshold_percent'],
-        Number.parseFloat(form.autoReplaceThreshold) || 0,
-      );
-      document.setIn(['auto_replace', 'max_retries'], toNumber(form.autoReplaceMaxRetries, 3));
-      document.setIn(
-        ['transfers', 'upload', 'scheduled_limits', 'enabled'],
-        form.uploadScheduledLimitsEnabled,
-      );
-      document.setIn(
-        ['transfers', 'download', 'scheduled_limits', 'enabled'],
-        form.downloadScheduledLimitsEnabled,
-      );
+      setChanged('uploadSlots', ['transfers', 'upload', 'slots'], toNumber(form.uploadSlots, 20));
+      setChanged('uploadSpeedLimit', ['transfers', 'upload', 'speed_limit'], toNumber(form.uploadSpeedLimit, 0));
+      setChanged('downloadSlots', ['transfers', 'download', 'slots'], toNumber(form.downloadSlots, 500));
+      setChanged('downloadSpeedLimit', ['transfers', 'download', 'speed_limit'], toNumber(form.downloadSpeedLimit, 0));
+      setChanged('downloadRetryIncomplete', ['transfers', 'download', 'retry', 'incomplete'], form.downloadRetryIncomplete);
+      setChanged('downloadRetryAttempts', ['transfers', 'download', 'retry', 'attempts'], toNumber(form.downloadRetryAttempts, 1));
+      setChanged('downloadRetryDelay', ['transfers', 'download', 'retry', 'delay'], toNumber(form.downloadRetryDelay, 5000));
+      setChanged('downloadRetryMaxDelay', ['transfers', 'download', 'retry', 'max_delay'], toNumber(form.downloadRetryMaxDelay, 60000));
+      setChanged('autoReplaceStuck', ['transfers', 'download', 'auto_replace_stuck'], form.autoReplaceStuck);
+      setChanged('autoReplaceInterval', ['auto_replace', 'interval_seconds'], toNumber(form.autoReplaceInterval, 300));
+      setChanged('autoReplaceThreshold', ['auto_replace', 'size_threshold_percent'], Number.parseFloat(form.autoReplaceThreshold) || 0);
+      setChanged('autoReplaceMaxRetries', ['auto_replace', 'max_retries'], toNumber(form.autoReplaceMaxRetries, 3));
+      setChanged('uploadScheduledLimitsEnabled', ['transfers', 'upload', 'scheduled_limits', 'enabled'], form.uploadScheduledLimitsEnabled);
+      setChanged('downloadScheduledLimitsEnabled', ['transfers', 'download', 'scheduled_limits', 'enabled'], form.downloadScheduledLimitsEnabled);
 
-      document.setIn(['web', 'enforce_security'], form.enforceSecurity);
-      document.setIn(['web', 'allow_remote_no_auth'], form.allowRemoteNoAuth);
-      document.setIn(['web', 'authentication', 'disabled'], form.noAuth);
-      document.setIn(['web', 'authentication', 'jwt', 'ttl'], toNumber(form.jwtTtl, 3600000));
-      if (form.jwtKey.trim()) {
+      setChanged('enforceSecurity', ['web', 'enforce_security'], form.enforceSecurity);
+      setChanged('allowRemoteNoAuth', ['web', 'allow_remote_no_auth'], form.allowRemoteNoAuth);
+      setChanged('noAuth', ['web', 'authentication', 'disabled'], form.noAuth);
+      setChanged('jwtTtl', ['web', 'authentication', 'jwt', 'ttl'], toNumber(form.jwtTtl, 3600000));
+      if (changedFormKeys.includes('jwtKey') && form.jwtKey.trim()) {
         document.setIn(['web', 'authentication', 'jwt', 'key'], form.jwtKey.trim());
       }
-      if (form.apiKeyName.trim()) {
+      if (form.apiKeyName.trim() && changedFormKeys.some((key) =>
+        ['apiKeyName', 'apiKeyValue', 'apiKeyRole', 'apiKeyCidr', 'apiKeyScopes'].includes(key))) {
         const base = ['web', 'authentication', 'api_keys', form.apiKeyName.trim()];
         const existingKey = document.getIn([...base, 'key']);
         if (form.apiKeyValue.trim() || (typeof existingKey === 'string' && existingKey.trim())) {
-          if (form.apiKeyValue.trim()) {
+          if (changedFormKeys.includes('apiKeyValue') && form.apiKeyValue.trim()) {
             document.setIn([...base, 'key'], form.apiKeyValue.trim());
           }
-          document.setIn([...base, 'role'], form.apiKeyRole);
-          document.setIn([...base, 'cidr'], form.apiKeyCidr.trim());
-          document.setIn([...base, 'scopes'], form.apiKeyScopes.trim() || '*');
+          if (changedFormKeys.includes('apiKeyName') || changedFormKeys.includes('apiKeyRole')) document.setIn([...base, 'role'], form.apiKeyRole);
+          if (changedFormKeys.includes('apiKeyName') || changedFormKeys.includes('apiKeyCidr')) document.setIn([...base, 'cidr'], form.apiKeyCidr.trim());
+          if (changedFormKeys.includes('apiKeyName') || changedFormKeys.includes('apiKeyScopes')) document.setIn([...base, 'scopes'], form.apiKeyScopes.trim() || '*');
         }
       }
-      document.setIn(
-        ['web', 'authentication', 'passthrough', 'allowed_cidrs'],
-        form.passthroughCidrs.trim(),
-      );
-      document.setIn(['web', 'https', 'disabled'], form.httpsDisabled);
-      document.setIn(['web', 'https', 'port'], toNumber(form.httpsPort, 5031));
-      document.setIn(['web', 'https', 'force'], form.forceHttps);
-      document.setIn(['web', 'https', 'certificate', 'pfx'], form.httpsCertificatePfx.trim());
-      if (form.httpsCertificatePassword.trim()) {
+      setChanged('passthroughCidrs', ['web', 'authentication', 'passthrough', 'allowed_cidrs'], form.passthroughCidrs.trim());
+      setChanged('httpsDisabled', ['web', 'https', 'disabled'], form.httpsDisabled);
+      setChanged('httpsPort', ['web', 'https', 'port'], toNumber(form.httpsPort, 5031));
+      setChanged('forceHttps', ['web', 'https', 'force'], form.forceHttps);
+      setChanged('httpsCertificatePfx', ['web', 'https', 'certificate', 'pfx'], form.httpsCertificatePfx.trim());
+      if (changedFormKeys.includes('httpsCertificatePassword') && form.httpsCertificatePassword.trim()) {
         document.setIn(
           ['web', 'https', 'certificate', 'password'],
           form.httpsCertificatePassword.trim(),
         );
       }
-      document.setIn(['web', 'rate_limiting', 'enabled'], form.rateLimitEnabled);
-      document.setIn(['web', 'rate_limiting', 'api_permit_limit'], toNumber(form.rateLimitApi, 200));
-      document.setIn(
-        ['web', 'rate_limiting', 'api_window_seconds'],
-        toNumber(form.rateLimitApiWindow, 60),
-      );
-      document.setIn(
-        ['web', 'rate_limiting', 'federation_permit_limit'],
-        toNumber(form.rateLimitFederation, 30),
-      );
-      document.setIn(
-        ['web', 'rate_limiting', 'federation_window_seconds'],
-        toNumber(form.rateLimitFederationWindow, 60),
-      );
-      document.setIn(
-        ['web', 'rate_limiting', 'mesh_gateway_permit_limit'],
-        toNumber(form.rateLimitMesh, 60),
-      );
-      document.setIn(
-        ['web', 'rate_limiting', 'mesh_gateway_window_seconds'],
-        toNumber(form.rateLimitMeshWindow, 60),
-      );
+      setChanged('rateLimitEnabled', ['web', 'rate_limiting', 'enabled'], form.rateLimitEnabled);
+      setChanged('rateLimitApi', ['web', 'rate_limiting', 'api_permit_limit'], toNumber(form.rateLimitApi, 200));
+      setChanged('rateLimitApiWindow', ['web', 'rate_limiting', 'api_window_seconds'], toNumber(form.rateLimitApiWindow, 60));
+      setChanged('rateLimitFederation', ['web', 'rate_limiting', 'federation_permit_limit'], toNumber(form.rateLimitFederation, 30));
+      setChanged('rateLimitFederationWindow', ['web', 'rate_limiting', 'federation_window_seconds'], toNumber(form.rateLimitFederationWindow, 60));
+      setChanged('rateLimitMesh', ['web', 'rate_limiting', 'mesh_gateway_permit_limit'], toNumber(form.rateLimitMesh, 60));
+      setChanged('rateLimitMeshWindow', ['web', 'rate_limiting', 'mesh_gateway_window_seconds'], toNumber(form.rateLimitMeshWindow, 60));
 
-      document.setIn(['filters', 'search', 'request'], parseLines(form.searchFilterRequest));
-      setDownloadExclusionsInYaml(document, form.downloadFilterExclude);
-      document.setIn(['filters', 'search_retention', 'max_age_days'], toNumber(form.searchRetentionMaxAgeDays, 30));
-      document.setIn(['filters', 'search_retention', 'max_count'], toNumber(form.searchRetentionMaxCount, 1000));
-      document.setIn(['filters', 'search_retention', 'cleanup_interval_seconds'], toNumber(form.searchRetentionCleanupInterval, 86400));
-      document.setIn(['blacklist', 'enabled'], form.blacklistEnabled);
-      document.setIn(['blacklist', 'file'], form.blacklistFile.trim());
-      document.setIn(['dht', 'enabled'], form.dhtEnabled);
-      document.setIn(['dht', 'lan_only'], form.dhtLanOnly);
-      document.setIn(['dht', 'overlay_port'], toNumber(form.dhtOverlayPort, 50305));
-      document.setIn(['dht', 'dht_port'], toNumber(form.dhtPort, 50300));
+      setChanged('searchFilterRequest', ['filters', 'search', 'request'], parseLines(form.searchFilterRequest));
+      if (changedFormKeys.includes('downloadFilterExclude')) setDownloadExclusionsInYaml(document, form.downloadFilterExclude);
+      setChanged('searchRetentionMaxAgeDays', ['filters', 'search_retention', 'max_age_days'], toNumber(form.searchRetentionMaxAgeDays, 30));
+      setChanged('searchRetentionMaxCount', ['filters', 'search_retention', 'max_count'], toNumber(form.searchRetentionMaxCount, 1000));
+      setChanged('searchRetentionCleanupInterval', ['filters', 'search_retention', 'cleanup_interval_seconds'], toNumber(form.searchRetentionCleanupInterval, 86400));
+      setChanged('blacklistEnabled', ['blacklist', 'enabled'], form.blacklistEnabled);
+      setChanged('blacklistFile', ['blacklist', 'file'], form.blacklistFile.trim());
+      setChanged('dhtEnabled', ['dht', 'enabled'], form.dhtEnabled);
+      setChanged('dhtLanOnly', ['dht', 'lan_only'], form.dhtLanOnly);
+      setChanged('dhtOverlayPort', ['dht', 'overlay_port'], toNumber(form.dhtOverlayPort, 50305));
+      setChanged('dhtPort', ['dht', 'dht_port'], toNumber(form.dhtPort, 50300));
       if (form.dhtBootstrapRouters !== original.dhtBootstrapRouters) {
         const routers = parseLines(form.dhtBootstrapRouters);
         if (routers.length) document.setIn(['dht', 'bootstrap_routers'], routers);
         else document.deleteIn(['dht', 'bootstrap_routers']);
       }
-      document.setIn(
-        ['dht', 'announce_interval_seconds'],
-        toNumber(form.dhtAnnounceIntervalSeconds, 900),
-      );
-      document.setIn(['feature', 'scene_pod_bridge'], form.featureScenePodBridge);
-      document.setIn(['rescue_mode', 'enabled'], form.rescueModeEnabled);
-      document.setIn(
-        ['rescue_mode', 'max_queue_time_seconds'],
-        toNumber(form.rescueModeMaxQueueSeconds, 1800),
-      );
-      document.setIn(
-        ['throttling', 'search', 'incoming', 'concurrency'],
-        toNumber(form.searchIncomingConcurrency, 10),
-      );
-      document.setIn(
-        ['throttling', 'search', 'incoming', 'circuit_breaker'],
-        toNumber(form.searchIncomingCircuitBreaker, 500),
-      );
-      document.setIn(
-        ['throttling', 'search', 'incoming', 'response_file_limit'],
-        toNumber(form.searchIncomingResponseFileLimit, 500),
-      );
+      setChanged('dhtAnnounceIntervalSeconds', ['dht', 'announce_interval_seconds'], toNumber(form.dhtAnnounceIntervalSeconds, 900));
+      setChanged('featureScenePodBridge', ['feature', 'scene_pod_bridge'], form.featureScenePodBridge);
+      setChanged('rescueModeEnabled', ['rescue_mode', 'enabled'], form.rescueModeEnabled);
+      setChanged('rescueModeMaxQueueSeconds', ['rescue_mode', 'max_queue_time_seconds'], toNumber(form.rescueModeMaxQueueSeconds, 1800));
+      setChanged('searchIncomingConcurrency', ['throttling', 'search', 'incoming', 'concurrency'], toNumber(form.searchIncomingConcurrency, 10));
+      setChanged('searchIncomingCircuitBreaker', ['throttling', 'search', 'incoming', 'circuit_breaker'], toNumber(form.searchIncomingCircuitBreaker, 500));
+      setChanged('searchIncomingResponseFileLimit', ['throttling', 'search', 'incoming', 'response_file_limit'], toNumber(form.searchIncomingResponseFileLimit, 500));
 
-      setOptionalNumber(document, ['retention', 'search'], form.retentionSearch);
-      document.setIn(['retention', 'events'], toNumber(form.eventsRetention, 30));
-      document.setIn(['retention', 'logs'], toNumber(form.logRetention, 14));
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'upload', 'succeeded'],
-        form.retentionUploadSucceeded,
-      );
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'upload', 'errored'],
-        form.retentionUploadErrored,
-      );
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'upload', 'cancelled'],
-        form.retentionUploadCancelled,
-      );
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'download', 'succeeded'],
-        form.retentionDownloadSucceeded,
-      );
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'download', 'errored'],
-        form.retentionDownloadErrored,
-      );
-      setOptionalNumber(
-        document,
-        ['retention', 'transfers', 'download', 'cancelled'],
-        form.retentionDownloadCancelled,
-      );
-      setOptionalNumber(document, ['retention', 'files', 'complete'], form.fileCompleteRetention);
-      setOptionalNumber(document, ['retention', 'files', 'incomplete'], form.fileIncompleteRetention);
-      document.setIn(['shares', 'probe_media_attributes'], form.shareProbeMediaAttributes);
-      document.setIn(['shares', 'cache', 'workers'], toNumber(form.shareCacheWorkers, 4));
-      setOptionalNumber(document, ['shares', 'cache', 'retention'], form.shareCacheRetention);
+      setOptionalChanged('retentionSearch', ['retention', 'search']);
+      setChanged('eventsRetention', ['retention', 'events'], toNumber(form.eventsRetention, 30));
+      setChanged('logRetention', ['retention', 'logs'], toNumber(form.logRetention, 14));
+      setOptionalChanged('retentionUploadSucceeded', ['retention', 'transfers', 'upload', 'succeeded']);
+      setOptionalChanged('retentionUploadErrored', ['retention', 'transfers', 'upload', 'errored']);
+      setOptionalChanged('retentionUploadCancelled', ['retention', 'transfers', 'upload', 'cancelled']);
+      setOptionalChanged('retentionDownloadSucceeded', ['retention', 'transfers', 'download', 'succeeded']);
+      setOptionalChanged('retentionDownloadErrored', ['retention', 'transfers', 'download', 'errored']);
+      setOptionalChanged('retentionDownloadCancelled', ['retention', 'transfers', 'download', 'cancelled']);
+      setOptionalChanged('fileCompleteRetention', ['retention', 'files', 'complete']);
+      setOptionalChanged('fileIncompleteRetention', ['retention', 'files', 'incomplete']);
+      setChanged('shareProbeMediaAttributes', ['shares', 'probe_media_attributes'], form.shareProbeMediaAttributes);
+      setChanged('shareCacheWorkers', ['shares', 'cache', 'workers'], toNumber(form.shareCacheWorkers, 4));
+      setOptionalChanged('shareCacheRetention', ['shares', 'cache', 'retention']);
 
       await optionsApi.updateYaml({ yaml: document.toString() });
       setForm((current) => ({
@@ -664,14 +601,6 @@ const AdminPolicies = ({ options = {} }) => {
         <p>
           <LocalizedText source={"Guided YAML controls for operator policies that are otherwise easy to miss in raw configuration."} /></p>
       </Segment>
-
-      {!remoteConfiguration && (
-        <Message
-          info
-          size="small"
-        >
-          <LocalizedText source={"Remote configuration is disabled. These controls show the settings shape, but YAML saving is disabled until remote configuration is enabled."} /></Message>
-      )}
 
       {message && (
         <Message
@@ -1412,7 +1341,7 @@ const AdminPolicies = ({ options = {} }) => {
                     <Checkbox
                       aria-label={interfaceText("Enable DHT rendezvous")}
                       checked={form.dhtEnabled}
-                      disabled={!remoteConfiguration || saving}
+                      disabled={saving}
                       label={interfaceText("Enable DHT rendezvous")}
                       onChange={(_, { checked }) =>
                         update('dhtEnabled', Boolean(checked))
@@ -1428,7 +1357,7 @@ const AdminPolicies = ({ options = {} }) => {
                     <Checkbox
                       aria-label={interfaceText("Use LAN-only DHT rendezvous")}
                       checked={form.dhtLanOnly}
-                      disabled={!remoteConfiguration || saving}
+                      disabled={saving}
                       label={interfaceText("LAN-only DHT")}
                       onChange={(_, { checked }) =>
                         update('dhtLanOnly', Boolean(checked))
@@ -1715,7 +1644,7 @@ const AdminPolicies = ({ options = {} }) => {
           content={interfaceText("Persist the policy settings above to YAML. This does not test webhooks, run scripts, contact peers, restart the daemon, or mutate downloads.")}
           trigger={
             <Button
-              disabled={!remoteConfiguration || missing.length > 0}
+              disabled={(!remoteConfiguration && !dhtOnlyChanged) || (!dhtOnlyChanged && missing.length > 0)}
               icon
               labelPosition="left"
               loading={saving}

@@ -520,6 +520,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     outputs:
       release_body: ${{ steps.release-body.outputs.release_body }}
     steps:
@@ -572,6 +574,11 @@ jobs:
           body_path: release/RELEASE_NOTES.md
           prerelease: false
           files: release/*
+
+      - name: Attest published release assets
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        with:
+          subject-path: release/*
 
       - name: Export release body
         id: release-body
@@ -1924,7 +1931,7 @@ jobs:
           cat > Formula/slskdn.rb <<EOF
           class Slskdn < Formula
             desc "Unofficial slskd fork with batteries-included Soulseek features"
-            homepage "https://github.com/snapetech/slskdn"
+            homepage "https://github.com/snapetech-org/slskdN"
             license "AGPL-3.0-or-later"
             version "${VERSION}"
             url "https://github.com/${{ github.repository }}/releases/download/${TAG}/slskdn-main-linux-glibc-x64.zip"

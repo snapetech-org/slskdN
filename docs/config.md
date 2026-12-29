@@ -910,7 +910,7 @@ soulseek:
 
 With the default `obfuscation.listen_port: 0`, obfuscated peer/distributed/transfer connections are accepted on the same TCP socket as `soulseek.listen_port` -- there's nothing extra to forward. On each accepted connection, slskdN reads the first bytes and tests whether they form a plausible plain init frame; if not, it treats them as the start of an obfuscated frame. Set `obfuscation.listen_port` to an explicit nonzero value only if you need obfuscated connections to arrive on a dedicated port instead.
 
-Mesh-DHT and overlay privacy uses the separate `security.adversarial` transport options. Those options can prefer Tor, I2P, WebSocket tunnel, HTTP tunnel, obfs4, or meek for slskdN mesh paths while falling back to normal mesh routing when private/obfuscated transports are unavailable. They do not wrap the official Soulseek server connection or change the separate public BitTorrent DHT rendezvous layer.
+Mesh-DHT and overlay transport selection uses the separate `security.adversarial` options. The code has experimental Tor, I2P, WebSocket tunnel, HTTP tunnel, obfs4, and meek paths for selected mesh operations, with normal-route fallback when an alternate transport is unavailable. This is not a complete privacy or censorship-resistance guarantee: it does not wrap the official Soulseek server connection or the separate public BitTorrent DHT rendezvous layer. Public DHT remains on by default and can expose the node's public IP and port. The older setup pages in [`docs/anonymity`](anonymity/privacy-layer-user-guide.md) have been withdrawn because their examples and claims were not qualified.
 
 ## Soulseek Mesh Rendezvous and Capability Handshakes
 
@@ -945,7 +945,7 @@ so formats .JPG/.JPEG, .GIF, and .BMP are advised.
 #### **YAML**
 ```yaml
 soulseek:
-  description: "A slskdN user. Unofficial fork of slskd: https://github.com/snapetech/slskdn"
+  description: "A slskdN user. Unofficial fork of slskd: https://github.com/snapetech-org/slskdN"
   picture: path/to/slsk-profile-picture.jpg
 ```
 

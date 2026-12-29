@@ -8,14 +8,26 @@ spec:
   type: {{ .Values.service.type }}
   ports:
     - port: {{ .Values.service.main.port }}
-      targetPort: http
+      targetPort: {{ .Values.env.SLSKD_HTTP_PORT | int }}
       protocol: TCP
       name: http
     {{- if .Values.service.https.enabled }}
     - port: {{ .Values.service.https.port }}
-      targetPort: https
+      targetPort: {{ .Values.env.SLSKD_HTTPS_PORT | int }}
       protocol: TCP
       name: https
+    {{- end }}
+    {{- if .Values.service.soulseek.enabled }}
+    - port: {{ .Values.service.soulseek.port }}
+      targetPort: soulseek
+      protocol: TCP
+      name: soulseek
+    {{- end }}
+    {{- if .Values.service.dht.enabled }}
+    - port: {{ .Values.service.dht.port }}
+      targetPort: dht
+      protocol: UDP
+      name: dht
     {{- end }}
   selector:
     {{- include "slskdn.selectorLabels" . | nindent 4 }}

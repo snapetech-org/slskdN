@@ -103,6 +103,9 @@ export const buildSetupHealthChecks = ({ options = {}, state = {} } = {}) => {
     ['Web', 'RemoteConfiguration'],
   ]);
   const soulseekConnected = getPath(state, [
+    ['server', 'isLoggedIn'],
+    ['server', 'IsLoggedIn'],
+    ['Server', 'IsLoggedIn'],
     ['connected'],
     ['isConnected'],
     ['server', 'connected'],

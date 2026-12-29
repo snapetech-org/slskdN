@@ -45,11 +45,14 @@ describe('DiagnosticBundleModal', () => {
 
     expect(screen.getByText('Redacted support snapshot')).toBeInTheDocument();
     const bundle = screen.getByLabelText('Redacted diagnostic bundle');
-    expect(bundle.value).toContain('label: fixture-provider');
     expect(bundle.value).toContain('setupHealth:');
     expect(bundle.value).toContain('readiness: Ready');
-    expect(bundle.value).toContain('apiKey: "[redacted]"');
-    expect(bundle.value).toContain('sessionToken: "[redacted]"');
+    expect(bundle.value).not.toContain('fixture-provider');
+    expect(bundle.value).not.toContain('/fixture/downloads');
+    expect(bundle.value).not.toContain('/fixture/music');
+    expect(bundle.value).not.toContain('fixture_user');
+    expect(bundle.value).not.toContain('apiKey');
+    expect(bundle.value).not.toContain('sessionToken');
     expect(bundle.value).not.toContain('secret-key');
     expect(bundle.value).not.toContain('secret-api-key');
     expect(bundle.value).not.toContain('secret-token');

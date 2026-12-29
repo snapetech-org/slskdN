@@ -1,87 +1,168 @@
-apiVersion: {{ include "tc.v1.common.apiVersion" . }}
+{{- if empty .Values.webUiPassword.secretName }}
+{{- fail "webUiPassword.secretName is required. Create a Kubernetes Secret for the Web UI password before installing." }}
+{{- end }}
+{{- $base := trimSuffix "/" .Values.hostPath }}
+{{- if not (hasPrefix "/" $base) }}
+{{- fail "hostPath must be an absolute path on the TrueNAS host." }}
+{{- end }}
+{{- $configHostPath := .Values.persistence.config.hostPath | default (printf "%s/config" $base) }}
+{{- $downloadsHostPath := .Values.persistence.downloads.hostPath | default (printf "%s/downloads" $base) }}
+{{- $sharesHostPath := .Values.persistence.shares.hostPath | default (printf "%s/shared" $base) }}
+{{- $incompleteHostPath := .Values.persistence.incomplete.hostPath | default (printf "%s/incomplete" $base) }}
+{{- range list $configHostPath $downloadsHostPath $sharesHostPath $incompleteHostPath }}
+{{- if not (hasPrefix "/" .) }}
+{{- fail "Every enabled persistence hostPath override must be absolute." }}
+{{- end }}
+{{- end }}
+apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "tc.v1.common.lib.chart.names.fullname" . }}
+  name: {{ include "slskdn.fullname" . }}
   labels:
-    {{- include "tc.v1.common.lib.metadata.allLabels" . | nindent 4 }}
+    {{- include "slskdn.labels" . | nindent 4 }}
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      {{- include "tc.v1.common.lib.metadata.selectorLabels" . | nindent 6 }}
+      {{- include "slskdn.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "tc.v1.common.lib.metadata.selectorLabels" . | nindent 8 }}
-      annotations:
-        {{- include "tc.v1.common.lib.metadata.allAnnotations" . | nindent 8 }}
+        {{- include "slskdn.selectorLabels" . | nindent 8 }}
     spec:
-      {{- include "tc.v1.common.lib.controller.pod" . | nindent 6 }}
+      automountServiceAccountToken: false
+      {{- with .Values.podOptions.dnsPolicy }}
+      dnsPolicy: {{ . }}
+      {{- end }}
+      {{- with .Values.securityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
-        - name: {{ include "tc.v1.common.lib.chart.names.fullname" . }}
+        - name: {{ include "slskdn.name" . }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
-              containerPort: 5030
+              containerPort: {{ .Values.env.SLSKD_HTTP_PORT | int }}
               protocol: TCP
             {{- if .Values.service.https.enabled }}
             - name: https
-              containerPort: 5031
+              containerPort: {{ .Values.env.SLSKD_HTTPS_PORT | int }}
               protocol: TCP
+            {{- end }}
+            {{- if .Values.service.soulseek.enabled }}
+            - name: soulseek
+              containerPort: {{ .Values.env.SLSKD_SLSK_LISTEN_PORT | int }}
+              protocol: TCP
+            {{- end }}
+            {{- if .Values.service.dht.enabled }}
+            - name: dht
+              containerPort: 50300
+              protocol: UDP
             {{- end }}
           env:
             {{- range $key, $value := .Values.env }}
-            {{- if $value }}
+            {{- if and $value (not (has $key (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
+            - name: SLSKD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webUiPassword.secretName | quote }}
+                  key: {{ .Values.webUiPassword.secretKey | quote }}
+            {{- with .Values.soulseekPassword.secretName }}
+            - name: SLSKD_SLSK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.soulseekPassword.secretKey | quote }}
+                  optional: true
+            {{- end }}
           volumeMounts:
             {{- if .Values.persistence.config.enabled }}
             - name: config
-              mountPath: /app/config
+              mountPath: {{ .Values.persistence.config.mountPath | quote }}
             {{- end }}
             {{- if .Values.persistence.downloads.enabled }}
             - name: downloads
-              mountPath: /app/downloads
+              mountPath: {{ .Values.persistence.downloads.mountPath | quote }}
             {{- end }}
             {{- if .Values.persistence.shares.enabled }}
             - name: shares
-              mountPath: /app/shared
-              readOnly: {{ .Values.persistence.shares.readOnly | default true }}
+              mountPath: {{ .Values.persistence.shares.mountPath | quote }}
+              readOnly: {{ .Values.persistence.shares.readOnly }}
             {{- end }}
             {{- if .Values.persistence.incomplete.enabled }}
             - name: incomplete
-              mountPath: /app/incomplete
+              mountPath: {{ .Values.persistence.incomplete.mountPath | quote }}
             {{- end }}
-          {{- include "tc.v1.common.lib.controller.resources" . | nindent 10 }}
-          {{- include "tc.v1.common.lib.controller.probe" . | nindent 10 }}
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 120
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
       volumes:
         {{- if .Values.persistence.config.enabled }}
         - name: config
           hostPath:
-            path: {{ .Values.persistence.config.hostPath }}
+            path: {{ $configHostPath | quote }}
             type: DirectoryOrCreate
         {{- end }}
         {{- if .Values.persistence.downloads.enabled }}
         - name: downloads
           hostPath:
-            path: {{ .Values.persistence.downloads.hostPath }}
+            path: {{ $downloadsHostPath | quote }}
             type: DirectoryOrCreate
         {{- end }}
         {{- if .Values.persistence.shares.enabled }}
         - name: shares
           hostPath:
-            path: {{ .Values.persistence.shares.hostPath }}
+            path: {{ $sharesHostPath | quote }}
             type: DirectoryOrCreate
         {{- end }}
         {{- if .Values.persistence.incomplete.enabled }}
         - name: incomplete
           hostPath:
-            path: {{ .Values.persistence.incomplete.hostPath }}
+            path: {{ $incompleteHostPath | quote }}
             type: DirectoryOrCreate
         {{- end }}
-
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

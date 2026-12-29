@@ -1,6 +1,6 @@
 services:
   app:
-    image: docker.io/snapetech/slskdn:2026092517-slskdn.325
+    image: docker.io/snapetech/slskdn:2026121415-slskdn.359
     environment:
       SLSKD_HTTP_ADDRESS: 0.0.0.0
       SLSKD_HTTP_PORT: "5030"
@@ -10,6 +10,7 @@ services:
       SLSKD_DOWNLOADS_DIR: /downloads
       SLSKD_SHARED_DIR: /music
       SLSKD_UMASK: "0022"
+      SLSKD_PASSWORD: ${SLSKD_PASSWORD:?Set a unique Web UI password in the deployment environment}
     volumes:
       - slskdn_app:/app
       - slskdn_downloads:/downloads
@@ -35,7 +36,7 @@ services:
         - "traefik.http.routers.${STACK_NAME}.rule=Host(`${DOMAIN}`${EXTRA_DOMAINS})"
         - "traefik.http.routers.${STACK_NAME}.entrypoints=web-secure"
         - "traefik.http.routers.${STACK_NAME}.tls.certresolver=${LETS_ENCRYPT_ENV}"
-        - "coop-cloud.${STACK_NAME}.version=2026092517-slskdn.325"
+        - "coop-cloud.${STACK_NAME}.version=2026121415-slskdn.359"
 
 volumes:
   slskdn_app:

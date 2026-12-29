@@ -130,7 +130,8 @@ setup_firewall() {
         synofirewall --add-rule packages "$PACKAGE_NAME" tcp 5030 5030 2>/dev/null || true
 
         # Allow Soulseek port
-        synofirewall --add-rule packages "$PACKAGE_NAME" tcp 2234 2234 2>/dev/null || true
+        synofirewall --add-rule packages "$PACKAGE_NAME" tcp 50300 50300 2>/dev/null || true
+        synofirewall --add-rule packages "$PACKAGE_NAME" udp 50300 50300 2>/dev/null || true
 
         log_step "Firewall rules configured"
     else
@@ -144,7 +145,8 @@ cleanup_firewall() {
 
         # Remove rules
         synofirewall --delete-rule packages "$PACKAGE_NAME" tcp 5030 5030 2>/dev/null || true
-        synofirewall --delete-rule packages "$PACKAGE_NAME" tcp 2234 2234 2>/dev/null || true
+        synofirewall --delete-rule packages "$PACKAGE_NAME" tcp 50300 50300 2>/dev/null || true
+        synofirewall --delete-rule packages "$PACKAGE_NAME" udp 50300 50300 2>/dev/null || true
 
         log_step "Firewall rules removed"
     fi

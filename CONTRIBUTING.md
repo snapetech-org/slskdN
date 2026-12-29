@@ -3,17 +3,17 @@
 When contributing to this repository, please first discuss the change you wish to make via issue,
 email, or any other method with the owners of this repository before making a change. 
 
-We don't maintain a Contributor License Agreement (CLA) but we do require that anyone that wishes to contribute agrees to the following:
-
-* You have the right to assign the copyright of your contribution.
-* By making your contribution, you are giving up copyright of your contribution.
-
-This application is released under the [AGPL 3.0](LICENSE) license, and no single individual or entity owns
-or will ever own the copyright.
+We do not require a Contributor License Agreement (CLA). Contributors retain
+copyright in their own contributions unless they separately sign a written
+assignment. By submitting a contribution for inclusion, you confirm that you
+have the right to contribute it and agree that the project may distribute it
+under the repository's [AGPL-3.0-or-later license](LICENSE). Existing upstream
+copyright notices remain in place; this contribution policy does not transfer
+or replace them.
 
 ## slskdn Fork Attribution Policy
 
-[slskdN](https://github.com/snapetech/slskdn) is an unofficial fork of [slskd/slskd](https://github.com/slskd/slskd). We maintain the following copyright attribution policy:
+[slskdN](https://github.com/snapetech-org/slskdN) is an unofficial fork of [slskd/slskd](https://github.com/slskd/slskd). We maintain the following copyright attribution policy:
 
 ### Existing Files (from upstream slskd)
 Files that exist in the upstream repository retain their original copyright:
@@ -57,6 +57,16 @@ When creating new files, use the slskdn Team copyright header. When modifying ex
 
 If the pull request needs an update, use `git fetch` and rebase or merge `origin/main` into your branch, then push the updated branch.
 
+### Validation for fork pull requests
+
+A maintainer with repository write access can request the read-only public
+validation by applying both `action:ci` and `pool:public` labels to a pull
+request from a fork targeting `main`. The workflow runs on an isolated,
+disposable worker, checks out without persisting credentials, and receives no
+repository write token. Reapply the labels after pushing a new head commit so
+the updated SHA is validated. `pool:hybrid` is reserved for a maintainer who
+has confirmed the job needs the private validation route.
+
 ## Environment Setup
 
 You'll need [.NET 11.0](https://dotnet.microsoft.com/en-us/download) to build and run the back end (slskd), and you'll
@@ -82,7 +92,7 @@ You're free to use whichever development tools you prefer.  If you don't yet hav
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/snapetech/slskdn.git
+   git clone https://github.com/snapetech-org/slskdN.git
    cd slskdn
    ```
 
@@ -351,7 +361,7 @@ Before submitting a PR, ensure:
 ## Getting Help
 
 - **Discord**: [Join our Discord](https://discord.gg/5PyXBfvS6T)
-- **GitHub Issues**: [Open an issue](https://github.com/snapetech/slskdn/issues)
+- **GitHub Issues**: [Open an issue](https://github.com/snapetech-org/slskdN/issues)
 - **Documentation**: See [docs/README.md](docs/README.md)
 
 ---

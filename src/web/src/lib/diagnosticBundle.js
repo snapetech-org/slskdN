@@ -44,34 +44,44 @@ export const buildDiagnosticBundle = ({
     options,
     state,
   });
+  const web = options.web || options.Web || {};
+  const https = web.https || web.Https || web.HTTPS || {};
+  const authentication = web.authentication || web.Authentication || {};
+  const rateLimiting = web.rateLimiting || web.rate_limiting || web.RateLimiting || {};
+  const dht = options.dht || options.dhtRendezvous || options.DhtRendezvous || {};
   const bundle = {
     browser: {
       language: browser?.language,
       platform: browser?.platform,
-      userAgent: browser?.userAgent,
     },
     generatedAt,
     location: {
-      hash: location?.hash,
-      host: location?.host,
-      pathname: location?.pathname,
       protocol: location?.protocol,
     },
-    options: redactDiagnosticValue(options),
+    options: {
+      dht: {
+        enabled: Boolean(dht.enabled ?? dht.Enabled),
+        lanOnly: Boolean(dht.lanOnly ?? dht.lan_only ?? dht.LanOnly),
+      },
+      web: {
+        authenticationDisabled: Boolean(authentication.disabled ?? authentication.Disabled),
+        httpsDisabled: Boolean(https.disabled ?? https.Disabled),
+        rateLimitingEnabled: Boolean(rateLimiting.enabled ?? rateLimiting.Enabled),
+      },
+    },
     setupHealth: {
       checks: setupHealth.checks.map((item) => ({
-        action: item.action,
         area: item.area,
         group: item.group,
         status: item.status,
-        summary: item.summary,
       })),
-      nextSteps: setupHealth.nextSteps,
       readiness: setupHealth.readiness,
       score: setupHealth.score,
       totals: setupHealth.totals,
     },
-    state: redactDiagnosticValue(state),
+    state: {
+      connected: Boolean(state.connected),
+    },
   };
 
   return YAML.stringify(bundle, {

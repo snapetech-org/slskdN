@@ -1,3 +1,6 @@
+{{- if empty .Values.webUiPassword.secretName }}
+{{- fail "webUiPassword.secretName is required. Create a Kubernetes Secret for the Web UI password before installing." }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,17 +30,44 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.main.port }}
+              containerPort: {{ .Values.env.SLSKD_HTTP_PORT | int }}
               protocol: TCP
             {{- if .Values.service.https.enabled }}
             - name: https
-              containerPort: {{ .Values.service.https.port }}
+              containerPort: {{ .Values.env.SLSKD_HTTPS_PORT | int }}
               protocol: TCP
+            {{- end }}
+            {{- if .Values.service.soulseek.enabled }}
+            - name: soulseek
+              containerPort: {{ .Values.env.SLSKD_SLSK_LISTEN_PORT | int }}
+              protocol: TCP
+            {{- end }}
+            {{- if .Values.service.dht.enabled }}
+            - name: dht
+              containerPort: 50300
+              protocol: UDP
             {{- end }}
           env:
             {{- range $k, $v := .Values.env }}
+            {{- if and $v (not (has $k (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
             - name: {{ $k }}
               value: {{ $v | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.webUiPassword.secretName }}
+            - name: SLSKD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.webUiPassword.secretKey | quote }}
+            {{- end }}
+            {{- with .Values.soulseekPassword.secretName }}
+            - name: SLSKD_SLSK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.soulseekPassword.secretKey | quote }}
+                  optional: true
             {{- end }}
           volumeMounts:
             {{- if .Values.tmpVolumes.enabled }}
@@ -57,7 +87,7 @@ spec:
             {{- if .Values.persistence.shares.enabled }}
             - name: shares
               mountPath: /app/shared
-              readOnly: {{ .Values.persistence.shares.readOnly | default true }}
+              readOnly: {{ .Values.persistence.shares.readOnly }}
             {{- end }}
             {{- if .Values.persistence.incomplete.enabled }}
             - name: incomplete
@@ -71,18 +101,24 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 120
           livenessProbe:
             httpGet:
-              path: /
+              path: /health/live
               port: http
-            initialDelaySeconds: 30
-            periodSeconds: 10
-            timeoutSeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /
+              path: /health/ready
               port: http
-            initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3
       volumes:
