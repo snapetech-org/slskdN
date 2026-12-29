@@ -7,8 +7,13 @@ SongID, Discovery Graph, mesh and multi-source downloads have separate maturity 
 
 Public DHT discovery is on by default. Other peers can learn your IP and port.
 Select LAN-only DHT or disable rendezvous in System policies and restart.
-Keep existing libraries read-only, use a separate download location and set
-a unique Web UI password before upgrading.
+Keep existing libraries read-only and use a separate download location.
+
+**Web UI login.** Before upgrading, set a unique password using the
+`SLSKD_PASSWORD` environment variable or `web.authentication.password` in `slskd.yml`.
+Existing custom passwords keep working. With a missing, blank or legacy
+`slskd` password, each restart generates a new password. See
+[first login and recovery](https://github.com/snapetech-org/slskdN/blob/__COMMIT__/docs/getting-started.md#first-run).
 
 ### Installation
 

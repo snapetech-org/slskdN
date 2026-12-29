@@ -93,6 +93,7 @@ scoop install slskdn
 ```bash
 docker run -d \
   --name slskdn \
+  -e SLSKD_PASSWORD \
   -p 127.0.0.1:5030:5030 \
   -p 50300:50300/tcp \
   -p 50300:50300/udp \
@@ -103,6 +104,8 @@ docker run -d \
   ghcr.io/snapetech-org/slskdn:latest
 ```
 
+Export `SLSKD_PASSWORD` privately before running this command for a persistent
+Web UI login. Otherwise, see [First Run](#first-run) for the temporary password.
 Use writable host directories for app data and downloads. Omit the read-only
 `/shares` mount if you have no library to share. The Web UI is available on
 the Docker host. See [Docker deployment](docker.md) for remote access and
@@ -137,9 +140,13 @@ See [Building from Source](build.md) for detailed instructions.
    directory. Keep the configuration and password file private, including on
    Windows where the file inherits the parent directory permissions.
 
-**Upgrading from an older build** — Set `SLSKD_PASSWORD` or
-`web.authentication.password` before the upgrade to avoid losing automated
-access. Older builds with a shared default need that change too. HTTP and
+**Upgrading from an older build** — If you still use the default, set a unique
+password using the `SLSKD_PASSWORD` environment variable or the
+`web.authentication.password` key in `slskd.yml` before upgrading.
+An existing custom password keeps working. YAML overrides the environment,
+so update or remove an old password in `slskd.yml` first. Recreate Docker
+containers after changing their environment. Update any integrations that
+use the old password. Leave `SLSKD_SLSK_PASSWORD` unchanged. HTTP and
 HTTPS now both follow `web.address`. Native installs default to loopback.
 Set a specific reachable IP when remote HTTPS access is intentional.
 

@@ -4,7 +4,10 @@ The application is highly configurable while coming out of the box with sensible
 
 The defaults that have been chosen should cover the vast majority of users. Still, deployments on low spec hardware (such as a single-board computer or a shared system) should monitor resource usage and adjust as necessary.
 
-Credentials (username and password) for the Soulseek network are the only required configuration, but it is advised to also change the credentials for the Web UI.
+Your Soulseek account and Web UI login use separate credentials. For a Web UI
+password that survives restarts, set the `SLSKD_PASSWORD` environment variable or edit
+`web.authentication.password` in `slskd.yml`. See [Authentication](#authentication)
+for first login and recovery.
 
 # Sources
 
@@ -1179,7 +1182,7 @@ Please also note that using API key authentication without HTTPS is **NOT RECOMM
 | ---------------- | -------------------------- | --------------------------------------------------- |
 | `-X\|--no-auth`  | `SLSKD_NO_AUTH`            | Determines whether authentication is to be disabled |
 | `-u\|--username` | `SLSKD_USERNAME`           | The username for the web UI                         |
-| `-p\|--password` | `SLSKD_PASSWORD`           | The password for the web UI                         |
+| `-p\|--password` | `SLSKD_PASSWORD`           | Persistent Web UI password. Missing, blank or `slskd` generates a temporary password on each start. |
 | `--jwt-key`      | `SLSKD_JWT_KEY`            | The secret key used to sign JWTs                    |
 | `--jwt-ttl`      | `SLSKD_JWT_TTL`            | The TTL (duration) of JWTs, in milliseconds         |
 

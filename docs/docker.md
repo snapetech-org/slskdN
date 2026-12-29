@@ -17,13 +17,25 @@ in `/srv/slskdn/app/slskd.yml` on the host for the example below.
 This example keeps the Web UI on the Docker host. For remote administration,
 use a trusted reverse proxy or SSH tunnel and set a unique Web UI password.
 Use a private directory writable by the container user for `/app`.
-For builds with generated passwords, read `/app/data/security/initial-web-password.txt`
-inside the running container. Set `web.authentication.password` in the private
-configuration file for a persistent login. See [first login](getting-started.md#first-run).
 Never share `/app` or put downloads inside your read-only collection.
+
+**Before upgrading**, keep your existing unique Web UI password or set one
+using `SLSKD_PASSWORD`. If you use the command below, export that variable
+privately in your shell first. Docker passes it through by name. If you use
+Compose, add `SLSKD_PASSWORD` to the service's `environment` list and recreate
+the container. A value in `/app/slskd.yml` under `web.authentication.password`
+overrides the environment variable. Update or remove a legacy value there.
+Update integrations that use the old Web UI password. `SLSKD_SLSK_PASSWORD`
+is for your separate Soulseek account.
+
+If the effective Web UI password is missing, blank or `slskd`, each start
+generates a new one. For the example below, run
+`docker exec slskd cat /app/data/security/initial-web-password.txt` in a
+private terminal. See [first login](getting-started.md#first-run).
 
 ```shell
 docker run -d \
+  -e SLSKD_PASSWORD \
   -p 127.0.0.1:5030:5030 \
   -p 127.0.0.1:5031:5031 \
   -p 50300:50300/tcp \
