@@ -17,10 +17,11 @@ from pathlib import Path
 lines = [line.strip() for line in Path(sys.argv[1]).read_text().splitlines()]
 if "app-id: tech.snape.slskdN" not in lines:
     raise SystemExit("Unexpected Flatpak ID")
-permissions = [line for line in lines if "--filesystem=" in line]
+permissions = [line for line in lines[lines.index("finish-args:")+1:lines.index("modules:")]
+               if line and not line.startswith("#")]
 expected = ["xdg-download/slskdn:create", "xdg-music:ro", "xdg-documents:ro", "xdg-pictures:ro", "xdg-videos:ro"]
-if sorted(permissions) != sorted("- --filesystem=" + x for x in expected):
-    raise SystemExit("Unexpected Flatpak filesystem permissions")
+if sorted(permissions) != sorted(["- --share=network"] + ["- --filesystem=" + x for x in expected]):
+    raise SystemExit("Unexpected Flatpak sandbox permissions")
 PYTHON
 if command -v ruby >/dev/null; then
   ruby -e 'require "yaml"; YAML.load_file(ARGV.fetch(0))' "$manifest"

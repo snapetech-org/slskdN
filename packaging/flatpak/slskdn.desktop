@@ -1,11 +1,11 @@
 [Desktop Entry]
 Name=slskdN
-Comment=Unofficial slskd fork with batteries-included Soulseek features
+Comment=Unofficial slskd fork for Soulseek search and transfers
 Exec=slskdn-wrapper
 Icon=tech.snape.slskdN
 Terminal=false
 Type=Application
 Categories=Network;FileTransfer;P2P;
-Keywords=soulseek;p2p;community-service;decentralized;vpn;mesh-networking;privacy;
+Keywords=soulseek;p2p;mesh-networking;
 StartupWMClass=slskdn
 X-Flatpak=tech.snape.slskdN

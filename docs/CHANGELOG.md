@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Flatpak.** Fresh profiles get a unique persistent Web UI password in the private YAML file. The wrapper restricts administration to local HTTP, including on migrated profiles. The builder verifies the bundled runtime and Web UI, and stops if the bundle export fails.
+
 - **Login and network access.** Set a unique Web UI password before upgrading. Blank and legacy passwords now use a per-start credential in `data/security/initial-web-password.txt` under the app directory. HTTPS follows the HTTP bind address. Invalid addresses stop startup.
 - **Dependency security.** Use the core RDF package for WebID parsing, dropping the unused full-text engine affected by [GHSA-m739-f9cm-66x2](https://github.com/advisories/GHSA-m739-f9cm-66x2).
 - **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](../packaging/flatpak/README.md) covers the new app ID and read-only media folders.

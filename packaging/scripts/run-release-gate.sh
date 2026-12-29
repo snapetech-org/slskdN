@@ -11,6 +11,7 @@ bash scripts/check-linux-installer-safety.sh
 bash scripts/check-systemd-permission-matrix.sh
 bash scripts/check-path-containment.sh
 bash scripts/check-flatpak-manifest-structure.sh
+bash scripts/test-flatpak-launcher.sh
 bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
 python3 scripts/check-nuget-vulnerabilities.py
 python3 scripts/test_release_notes.py

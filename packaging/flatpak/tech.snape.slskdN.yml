@@ -4,13 +4,6 @@ runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 command: slskdn-wrapper
 
-# Build configuration
-build-options:
-  cflags: -O2 -g
-  cxxflags: -O2 -g
-  env:
-    V: "1"
-
 # Runtime requirements
 finish-args:
   # Network access for Soulseek, mesh networking, and web features
@@ -25,19 +18,6 @@ finish-args:
 
 # Modules to build
 modules:
-  # .NET runtime (11.0 for slskdN)
-  - name: dotnet
-    buildsystem: simple
-    build-commands:
-      - |
-        mkdir -p /app/dotnet /app/bin
-        cp -r . /app/dotnet/
-        ln -sf /app/dotnet/dotnet /app/bin/dotnet
-    sources:
-      - type: archive
-        url: https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.0/dotnet-runtime-11.0.0-linux-x64.tar.gz
-        sha512: d0846e7ad4a6b07fe3fb7c033a381e6938ec16afbe0b7f7454ff2f9b58247cbbc35758cc785af424385c4572c801060cbd656a822ef624f4907d3cc10a16a080
-
   # slskdN application
   - name: slskdn
     buildsystem: simple
@@ -52,14 +32,18 @@ modules:
         # Install slskdN (from slskdn-main-linux-glibc-x64.zip: slskd, slskd.dll, deps, wwwroot)
         cp -a . /app/lib/slskdn/
         chmod +x /app/lib/slskdn/slskd
+        # The release is self-contained. Refuse incomplete or mismatched archives.
+        test -s /app/lib/slskdn/libhostfxr.so
+        test -s /app/lib/slskdn/libcoreclr.so
+        grep -Eq '"tfm"[[:space:]]*:[[:space:]]*"net11[.]0"' /app/lib/slskdn/slskd.runtimeconfig.json
+        test -s /app/lib/slskdn/wwwroot/index.html
 
         # Create wrapper script
         cat > /app/bin/slskdn-wrapper << 'EOF'
         #!/bin/bash
-        set -e
+        set -euo pipefail
 
         # Set up directories
-        export DOTNET_ROOT=/app/dotnet
         export SLSKD_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/slskdn/slskd.yml"
         umask 077
         download_dir="$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")"
@@ -71,19 +55,22 @@ modules:
         mkdir -p "$SLSKD_DOWNLOADS_DIR"
         mkdir -p "$SLSKD_INCOMPLETE_DIR"
 
-        # Generate default config if it doesn't exist
-        if [ ! -f "$SLSKD_CONFIG" ]; then
-            cat > "$SLSKD_CONFIG" << DEFAULT_CONFIG
-        directories:
-          incomplete: "$SLSKD_INCOMPLETE_DIR"
-          downloads: "$SLSKD_DOWNLOADS_DIR"
+        # Protect first login even for older release archives. Never overwrite a migrated config.
+        if [ ! -e "$SLSKD_CONFIG" ]; then
+            password="$(od -An -N24 -tx1 /dev/urandom | tr -d '[:space:]')"
+            [[ "$password" =~ ^[0-9a-f]{48}$ ]]
+            ( set -C
+              cat > "$SLSKD_CONFIG" << DEFAULT_CONFIG
         web:
-          url_base: /
-          content_path: wwwroot
+          address: 127.0.0.1
+          authentication:
+            password: "$password"
         DEFAULT_CONFIG
+            )
+            unset password
         fi
 
-        exec /app/lib/slskdn/slskd --config "$SLSKD_CONFIG"
+        exec /app/lib/slskdn/slskd --config "$SLSKD_CONFIG" --http-address 127.0.0.1 --no-https
         EOF
         chmod +x /app/bin/slskdn-wrapper
 

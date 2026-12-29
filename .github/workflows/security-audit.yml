@@ -70,12 +70,18 @@ jobs:
         with:
           node-version: '26.15.0'
 
+      - name: Install packaging check dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq ripgrep
+
       - name: Verify install permissions and package integrity
         run: |
           bash scripts/check-linux-installer-safety.sh
           bash scripts/check-systemd-permission-matrix.sh
           bash scripts/check-path-containment.sh
           bash scripts/check-flatpak-manifest-structure.sh
+          bash scripts/test-flatpak-launcher.sh
           bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
           bash packaging/scripts/validate-packaging-metadata.sh
       - name: Exercise security, discovery and reconnect policies

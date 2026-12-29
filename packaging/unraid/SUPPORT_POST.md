@@ -71,7 +71,7 @@ Set a unique Web UI password before the first login. When upgrading an installed
 2. Choose an Unraid share and directory for Downloads.
 3. Optionally choose a read-only Unraid share and directory for Music Library.
 4. Open the web UI at http://YOUR_UNRAID_IP:5030.
-5. Change the default web UI credentials.
+5. Sign in as slskd with the unique Web UI password you chose in the template.
 6. Configure the Soulseek account and shared folders.
 7. Check the TCP and UDP mappings for inbound peer connections.
 
