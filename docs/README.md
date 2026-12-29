@@ -76,6 +76,7 @@ completed workstream notes, and incident reports live under
 - [Player Quality Audit](dev/player-quality-audit.md) - Runtime evidence and remaining player completion work
 - [Player Resource Measurement](dev/player-resource-measurement.md) - Isolated native CPU/memory protocol and evidence boundaries
 - [Testing Policy](dev/testing-policy.md) - Required validation policy
+- [slskdN remediation plan](dev/slskdn-remediation-plan.md) and [84-item register](dev/slskdn-remediation-register.md) - December 2026 audit follow-up
 - [Release Checklist](dev/release-checklist.md) - Release validation and packaging checklist
 
 ## 🔍 Additional Resources
