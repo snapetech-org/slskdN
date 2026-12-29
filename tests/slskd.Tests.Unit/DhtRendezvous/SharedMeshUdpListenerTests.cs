@@ -216,17 +216,18 @@ public class SharedMeshUdpListenerTests
         var payload = new byte[] { 0x96, 0xa4, 0x70 };
         var targetEndpoint = listener.LocalEndPoint;
 
-        // Retry sending the malformed datagram until the listener has logged it.
-        // The listener's receive loop may not have reached ReceiveAsync yet when
-        // Start() returns, so the first UDP datagram may be lost.
+        // Information is emitted before the debug entry. Wait for two completed
+        // decode attempts so the snapshot also exercises the rate limit.
+        static bool IsDecodeLog(LogEntry entry) =>
+            entry.Level == LogLevel.Debug &&
+            entry.Message.Contains("Failed to decode malformed overlay datagram", StringComparison.Ordinal);
+
         await WaitUntilAsync(
             async () =>
             {
                 await client.SendAsync(payload, targetEndpoint);
 
-                return logger.Entries.ToArray().Any(entry =>
-                    entry.Level == LogLevel.Information &&
-                    entry.Message.Contains("Dropped malformed overlay datagram", StringComparison.Ordinal));
+                return logger.Entries.Count(IsDecodeLog) >= 2;
             },
             TimeSpan.FromSeconds(10),
             pollIntervalMs: 50);
@@ -237,10 +238,8 @@ public class SharedMeshUdpListenerTests
             entry.Message.Contains("Dropped malformed overlay datagram", StringComparison.Ordinal));
         Assert.Contains("Dropped malformed overlay datagram", information.Message, StringComparison.Ordinal);
         Assert.Null(information.Exception);
-        var debugEntries = logEntries
-            .Where(entry => entry.Level == LogLevel.Debug && entry.Message.Contains("Failed to decode malformed overlay datagram", StringComparison.Ordinal))
-            .ToArray();
-        Assert.NotEmpty(debugEntries);
+        var debugEntries = logEntries.Where(IsDecodeLog).ToArray();
+        Assert.True(debugEntries.Length >= 2);
         foreach (var debug in debugEntries)
         {
             Assert.Contains("exception:", debug.Message, StringComparison.Ordinal);
