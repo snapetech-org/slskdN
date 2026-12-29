@@ -166,7 +166,8 @@ DHT, and the mesh overlay transfer path, see [DHT and Mesh Architecture](DHT_MES
   messages
 
 ### Mesh Overlay Network
-- Public BitTorrent DHT rendezvous discovers mesh endpoints; the separate mesh DHT stores bounded metadata and service records over mesh connections
+- Public BitTorrent DHT rendezvous is enabled by default and discovers mesh endpoints. [Change discovery in Policies or YAML](runtime-feature-gating.md#dht-controls).
+- The separate mesh DHT stores metadata and service records over mesh connections.
 - QUIC/UDP with TLS encryption
 - Certificate pinning for security
 - Rendezvous and relay capabilities

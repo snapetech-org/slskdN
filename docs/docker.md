@@ -5,20 +5,36 @@ You'll need to [install Docker](https://docs.docker.com/get-docker/) first.
 Next, you'll need to make a few choices:
 
 * The HTTP and/or HTTPS ports for the slskd web UI (defaults 5030 and 5031)
-* The port for incoming connections from the Soulseek network (default 50300)
+* The peer ports (TCP and UDP both default to 50300)
 * The directory for the slskd application data
 
-For most users, a quick start will be all that is needed:
+**Public BitTorrent DHT discovery is on by default.** Other peers can learn
+your public IP address and mesh port. Docker port mappings control inbound
+connections. Removing a UDP mapping still allows outbound discovery. To
+disable public discovery before the first start, [set LAN-only mode](runtime-feature-gating.md#dht-controls)
+in `/srv/slskdn/app/slskd.yml` on the host for the example below.
+
+This example keeps the Web UI on the Docker host. For remote administration,
+use a trusted reverse proxy or SSH tunnel and set a unique Web UI password.
+Use a directory writable by the container user for `/app`.
 
 ```shell
 docker run -d \
-  -p <HTTP port>:5030 \
-  -p <HTTPS port>:5031 \
-  -p <listen port>:50300 \
-  -v <path/to/application/data>:/app \
+  -p 127.0.0.1:5030:5030 \
+  -p 127.0.0.1:5031:5031 \
+  -p 50300:50300/tcp \
+  -p 50300:50300/udp \
+  -v /srv/slskdn/app:/app \
   --name slskd \
   ghcr.io/snapetech-org/slskdn:latest
 ```
+
+TCP carries Soulseek and mesh connections. UDP carries public DHT, overlay
+control and QUIC. To change discovery after installation, open **System →
+Security & Trust → Policies → Search and Network Policy** as an administrator.
+Turn on **LAN-only DHT** or turn off **Enable DHT rendezvous**, then select
+**Save YAML** and restart the container. See [DHT controls](runtime-feature-gating.md#dht-controls)
+if editing is disabled or the configuration is mounted read-only.
 
 The Docker image includes the core runtime tools used by the built-in media and
 SongID paths: `ffmpeg`/`ffprobe`, `yt-dlp`, Chromaprint `fpcalc`, and
@@ -213,7 +229,7 @@ See [Docker Download Permissions](docker-download-permissions.md) for the
 recommended numeric `user:` setup, legacy `PUID`/`PGID` migration, host ownership and
 ACL examples, and verification commands.
 
-This configuration, however, doesn't include any shared directories.
+## Sharing an existing library
 
 First, you need to map each share to the container as a volume. Then each
 local directory within the container needs to be added to the configuration.
@@ -224,20 +240,21 @@ user access to the writable host directories. For migration examples, see
 
 In the following example, assume that the slskd application directory is
 `/srv/slskdn/app` on the Docker host, and that `/srv/media/music` and
-`/srv/media/audiobooks` will be shared.
-
-
-For this scenario, the `docker run` command would be:
+`/srv/media/audiobooks` will be shared read-only. Download into a separate
+writable directory under `/app` or mount a dedicated download directory.
+The following examples enable remote configuration for the Policies editor.
+Omit `SLSKD_REMOTE_CONFIGURATION=true` if you manage YAML on the host.
 
 ```shell
 docker run -d \
-  -p 5030:5030 \
-  -p 5031:5031 \
-  -p 50300:50300 \
+  -p 127.0.0.1:5030:5030 \
+  -p 127.0.0.1:5031:5031 \
+  -p 50300:50300/tcp \
+  -p 50300:50300/udp \
   -e SLSKD_REMOTE_CONFIGURATION=true \
   -v /srv/slskdn/app:/app \
-  -v /srv/media/music:/music \
-  -v /srv/media/audiobooks:/ebooks \
+  -v /srv/media/music:/music:ro \
+  -v /srv/media/audiobooks:/ebooks:ro \
   --user 1000:1000 \
   --name slskd \
   ghcr.io/snapetech-org/slskdn:latest
@@ -253,13 +270,14 @@ services:
     environment:
       - SLSKD_REMOTE_CONFIGURATION=true
     ports:
-      - 5030:5030/tcp
-      - 5031:5031/tcp
-      - 50300:50300/tcp
+      - "127.0.0.1:5030:5030/tcp"
+      - "127.0.0.1:5031:5031/tcp"
+      - "50300:50300/tcp"
+      - "50300:50300/udp"
     volumes:
       - /srv/slskdn/app:/app:rw
-      - /srv/media/music:/music:rw
-      - /srv/media/audiobooks:/ebooks:rw
+      - /srv/media/music:/music:ro
+      - /srv/media/audiobooks:/ebooks:ro
     image: ghcr.io/snapetech-org/slskdn:latest
 ```
 The YAML configuration file would contain:
@@ -281,13 +299,14 @@ You can achieve the same configuration by setting the `SLSKD_SHARED_DIR` environ
 
 ```shell
 docker run -d \
-  -p 5030:5030 \
-  -p 5031:5031 \
-  -p 50300:50300 \
+  -p 127.0.0.1:5030:5030 \
+  -p 127.0.0.1:5031:5031 \
+  -p 50300:50300/tcp \
+  -p 50300:50300/udp \
   -e SLSKD_REMOTE_CONFIGURATION=true \
   -v /srv/slskdn/app:/app \
-  -v /srv/media/music:/music \
-  -v /srv/media/audiobooks:/ebooks \
+  -v /srv/media/music:/music:ro \
+  -v /srv/media/audiobooks:/ebooks:ro \
   -e "SLSKD_SHARED_DIR=/music;/ebooks" \
   --user 1000:1000 \
   --name slskd \
@@ -305,12 +324,13 @@ services:
       - SLSKD_REMOTE_CONFIGURATION=true
       - "SLSKD_SHARED_DIR=/music;/ebooks"
     ports:
-      - 5030:5030/tcp
-      - 5031:5031/tcp
-      - 50300:50300/tcp
+      - "127.0.0.1:5030:5030/tcp"
+      - "127.0.0.1:5031:5031/tcp"
+      - "50300:50300/tcp"
+      - "50300:50300/udp"
     volumes:
       - /srv/slskdn/app:/app:rw
-      - /srv/media/music:/music:rw
-      - /srv/media/audiobooks:/ebooks:rw
+      - /srv/media/music:/music:ro
+      - /srv/media/audiobooks:/ebooks:ro
     image: ghcr.io/snapetech-org/slskdn:latest
 ```

@@ -14,7 +14,10 @@ These areas appear to be concrete shipped implementation areas, but still need t
 
 ## Experimental in slskdN
 
-These areas may have code, UI, config, or partial wiring, but must remain opt-in and clearly labelled until tests and live smoke notes exist:
+Experimental features have different defaults and levels of verification.
+Public DHT discovery is enabled by default. See [DHT controls](runtime-feature-gating.md#dht-controls)
+for the Web UI and YAML settings. Check the feature inventory before relying on
+any of these features.
 
 - Auto-replace / transfer rescue.
 - Wishlist and background search.

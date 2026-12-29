@@ -41,8 +41,13 @@ page:
 
 ## Policies
 
-**System -> Policies** is the guided YAML editor for operator settings that used
-to be easy to miss.
+**System → Security & Trust → Policies** is the guided YAML editor.
+Administrators can save changes when [remote configuration](config.md#remote-configuration)
+is enabled.
+
+Public DHT discovery is on by default. **Search and Network Policy** contains
+both **Enable DHT rendezvous** and **LAN-only DHT**. See [DHT controls](runtime-feature-gating.md#dht-controls)
+for the settings to use, how to apply them and how to check the result.
 
 Global download exclusions are primarily managed from **Download filters** in
 the Downloads header, where users are already reviewing transfers. The Policies

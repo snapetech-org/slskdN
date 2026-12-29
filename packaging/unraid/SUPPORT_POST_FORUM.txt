@@ -37,7 +37,9 @@ Public DHT, mesh overlay control, and QUIC control/data-plane traffic: 50300/udp
 
 Port 50300/tcp should be forwarded from the router to the Unraid server for the best Soulseek and mesh connectivity.
 
-If DHT, mesh, or QUIC services are enabled, also forward 50300/udp. TCP and UDP are separate port spaces, so both mappings use the same port number.
+Public BitTorrent DHT discovery is on by default. Other peers can learn your public IP address and port. Forward 50300/udp for inbound DHT, mesh and QUIC traffic. Removing this mapping still allows outbound discovery.
+
+To stop public discovery, open System → Security & Trust → Policies → Search and Network Policy. Turn on LAN-only DHT, select Save YAML and restart the container. To stop rendezvous entirely, turn off Enable DHT rendezvous. Saving requires an administrator and remote configuration. For read-only setups, see https://github.com/snapetech-org/slskdN/blob/main/docs/runtime-feature-gating.md#dht-controls
 
 Ports 55305 and 55401 are loopback-only QUIC backend ports and should not be published.
 
@@ -77,7 +79,7 @@ FIRST RUN
 4. Open the web UI at http://YOUR_UNRAID_IP:5030.
 5. Change the default web UI credentials.
 6. Configure the Soulseek account and shared folders.
-7. Forward 50300/tcp, and forward 50300/udp if DHT, mesh, or QUIC services are enabled.
+7. Check the TCP and UDP mappings for inbound peer connections.
 
 FEATURES
 
@@ -90,7 +92,7 @@ Multiple download destinations
 File deletion from the web UI
 Push notifications through Ntfy, Pushover, and Pushbullet
 Tabbed browse sessions
-DHT and mesh networking when explicitly enabled
+Public DHT discovery and mesh networking with a LAN-only discovery option
 Additional slskdN enhancements
 
 REPORTING PROBLEMS

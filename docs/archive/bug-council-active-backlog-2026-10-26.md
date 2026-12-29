@@ -1,15 +1,12 @@
 # Bug Council Active Backlog
 
-Keep the sections and candidate counts below aligned with the latest output
-from `scripts/run-council-active-bughunt.sh`.
+Archived on October 26, 2026. The project retired Council scanning in
+`0a78822b1`. This snapshot records the discovery queues that still needed
+review at the time.
 
-This backlog is the durable handoff for active discovery. A green all-phases
-council run is not proof that no bugs exist; this file records the active
-discovery piles that still need review, splitting, or burn-down.
-
-Every active-bughunt section must have a row below with the current candidate
-count. `scripts/check-council-active-backlog.sh` fails when a section is
-missing, left `Untriaged`, or has a stale count.
+The former `check-council-active-backlog.sh` checked each section against
+the discovery run and flagged missing rows, untriaged sections and stale
+counts.
 
 Status meanings:
 

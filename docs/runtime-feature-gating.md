@@ -153,31 +153,53 @@ revocation marker and prevents later automatic rejoin.
 
 ## DHT controls
 
-The public BitTorrent DHT is enabled by default. Three controls have distinct
-effects:
+**Public BitTorrent DHT rendezvous is on by default.** It helps slskdN find
+mesh peers. Public DHT nodes can see your public IP address, and a reachable
+node can announce its mesh port. File transfers use separate connections.
+Ordinary Soulseek search and transfers work with public discovery turned off.
 
-- `feature.Dht: false` disables DHT APIs and prevents DHT hosted-service and
-  service-router activation.
-- `dht.enabled: false` prevents DHT initialization, publication, refresh, and
-  the initialization wait even if the feature flag remains true.
-- `dht.lan_only: true` keeps DHT enabled while suppressing public bootstrap
-  routers.
+### Change discovery in the Web UI
 
-The normal enabled configuration is:
+1. Sign in as an administrator and open **System → Security & Trust → Policies**.
+2. Under **Search and Network Policy**, choose the settings below.
+3. Select **Save YAML**, wait for confirmation, then restart the daemon or
+   container. Check **System → Overview → Network** after startup.
+
+| Desired behavior | Enable DHT rendezvous | LAN-only DHT |
+| --- | --- | --- |
+| Discover public mesh peers (default) | On | Off |
+| Skip public discovery and keep known-peer mesh connections available | On | On |
+| Stop the DHT rendezvous service | Off | Either |
+
+**LAN-only DHT** skips public bootstrap, saved public nodes, lookups and
+announcements. In this mode, the public node count stays at zero. Other
+transports can still connect to known peers. Dismissing the public exposure
+notice only hides it in that browser.
+
+### If the controls are read-only
+
+[Remote configuration](config.md#remote-configuration) is off by default.
+You can leave it off. To use LAN-only mode, edit the active `slskd.yml` on
+the host. Add the following section or update the existing `dht` keys, then
+restart slskdN. To avoid public discovery on first launch, prepare the file
+before starting.
 
 ```yaml
-feature:
-  Dht: true
-
 dht:
   enabled: true
-  lan_only: false
+  lan_only: true
 ```
 
-This contacts the configured public bootstrap routers and makes the configured
-DHT endpoint discoverable. To disable DHT cleanly, set both `feature.Dht` and
-`dht.enabled` to false. Keep `lan_only: true` when DHT should remain active but
-public bootstrap must be suppressed.
+To stop rendezvous entirely, set `dht.enabled` to `false`. To restore public
+discovery, set `dht.enabled` to `true` and `dht.lan_only` to `false`. The
+separate `feature.Dht` switch defaults to `true`. If you previously set it to
+`false`, restore it to `true` too. It gates the APIs and service at startup.
+
+For a trusted administration interface with a writable configuration file,
+you can enable editing with `remote_configuration: true` or
+`SLSKD_REMOTE_CONFIGURATION=true`. This grants access to the full YAML
+configuration, including credentials. For a Soulseek-only setup, see the
+[full list of network switches](#explicit-reduction-profile).
 
 ## Existing configurations
 

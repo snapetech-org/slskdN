@@ -19,6 +19,11 @@ maturity.
 
 For local MCP access, see the [SnapeTech MCP integration guide](docs/integrations/snapetech-mcp.md). This is separate from slskdN's Moderation / Control Plane (MCP) documentation.
 
+**Public peer discovery is on by default.** slskdN uses the public BitTorrent
+DHT to find mesh peers. Other peers can learn your public IP address and port.
+File transfers use separate connections. You can [turn off public discovery](docs/runtime-feature-gating.md#dht-controls)
+and keep using Soulseek search and transfers.
+
 ## Get started
 
 - [Install and configure slskdN](docs/getting-started.md)
@@ -34,7 +39,12 @@ search, browse, and manage transfers.
 
 ### Install the latest stable release on Linux
 
-Download the current stable installer and run it with administrator privileges:
+**Already running slskd?** The Linux installer stops `slskd`, writes
+`slskd.service` and reuses `/etc/slskd` and `/var/lib/slskd` by default.
+Back up the service, configuration and data before migrating. For a separate
+trial, use [Docker](docs/docker.md) with its own data directory and host ports.
+
+To install slskdN as a system service, run the stable installer as an administrator.
 
 ```bash
 curl -fsSLO https://github.com/snapetech/slskdn/releases/latest/download/install-linux-release.sh

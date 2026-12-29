@@ -60,40 +60,19 @@ Common issues and solutions for slskdN.
 
 ### Can't Connect to Mesh/Pod Network
 
-**Symptoms:**
-- Mesh status shows "Disconnected"
-- Pod operations fail
-- "Mesh not available" errors
-
-**Diagnosis:**
-1. Check mesh configuration
-2. Verify network connectivity
-3. Check mesh gateway settings
-
-**Solutions:**
-
-1. **Check Mesh Configuration:**
-   ```yaml
-   mesh:
-     enabled: true
-     gateway:
-       enabled: true
-       port: 5001
-   ```
-
-2. **Check Firewall for Mesh:**
-   - Ensure mesh ports are not blocked
-   - Check UDP port for DHT (if enabled) — by default this is `50300/udp`, the same port number as the Soulseek listen port (TCP and UDP don't collide). It also carries mesh overlay control and QUIC traffic; see `docs/getting-started.md#first-run-ports`.
-
-3. **Verify Mesh Gateway:**
-   - Settings → Mesh → Gateway Status
-   - Check if gateway is listening on expected port
-
-4. **Check Logs:**
-   ```bash
-   # Look for mesh connection errors
-   grep -i "mesh" ~/.config/slskd/logs/slskd.log
-   ```
+1. Check **System → Overview → Network**. Public DHT discovery is enabled by
+   default. In **LAN-only DHT** mode, the public node count stays at zero.
+   A zero count alone says little about ordinary Soulseek transfers.
+2. If you want public discovery, check [DHT controls](runtime-feature-gating.md#dht-controls).
+   Enable rendezvous, switch off LAN-only mode, save and restart. Confirm that
+   your configuration has no `feature.Dht: false` override.
+3. Check the [peer ports](getting-started.md#first-run-ports). Allow outbound
+   UDP to reach the public DHT. For inbound connections, verify both
+   `50300/udp` and `50300/tcp` in the container, firewall and router or VPN.
+   Use your configured ports if they differ.
+4. If public discovery works but peers or pods remain unavailable, check
+   [mesh and pod settings](runtime-feature-gating.md#feature-and-service-lifecycle-gates)
+   and the daemon logs for overlay connection failures.
 
 ## Download Problems
 

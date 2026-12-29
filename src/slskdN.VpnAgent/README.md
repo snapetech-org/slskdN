@@ -609,28 +609,20 @@ The companion exposes all claimed mappings through `/v1/slskdn/portforwards`;
 older slskdN builds only consume the `pf0` Soulseek mapping through the
 Gluetun-compatible API.
 
-slskdN now defaults `dht.dht_port` to the same numeric value as
-`soulseek.listen_port` (`50300`), since TCP and UDP port spaces are separate
-and don't collide. `dht.overlay_port` (the mesh TCP overlay handshake port)
-stays a distinct number (`50305`) because it's TCP like the Soulseek listen
-port and can't share a number with it:
+Public BitTorrent DHT rendezvous is **enabled by default**. A reachable node
+can announce its public mesh endpoint. If you use VPN port forwarding, check
+the advertised public port against the provider's mapping. Use the
+[DHT controls](../../docs/runtime-feature-gating.md#dht-controls) to stop
+public discovery or disable rendezvous.
 
-```yaml
-dht:
-  overlay_port: 50305  # TCP, distinct from soulseek.listen_port (also TCP)
-  dht_port: 50300      # UDP, shares soulseek.listen_port's number
-```
+With the default settings, the two local mappings share one port number.
 
-That's two protocol mappings for most VPN providers: one TCP for the Soulseek
-listen port (which also now carries type-1 obfuscated connections by default,
-sharing that same TCP port -- see `docs/soulseek-type1-obfuscation.md`) and
-one UDP. `SharedMeshUdpListener` is the "one UDP owner inside slskdN that
-demultiplexes DHT and overlay packets before dispatching them" this section
-used to describe as future work -- it's implemented now, and also demuxes
-QUIC control- and data-plane traffic onto that same UDP port by ALPN. Getting
-to one TCP total for Soulseek peer traffic *and* mesh overlay traffic (still
-two separate TCP ports, `50300` and `50305`) would require slskdN to add a
-TCP protocol multiplexer in front of both; that remains unimplemented.
+- `50300/tcp` handles regular and type-1 obfuscated Soulseek connections and
+  mesh TLS connections. When rendezvous is enabled, `SharedMeshTcpListener`
+  distinguishes protocols on the Soulseek listener. No extra `50305/tcp`
+  mapping is needed.
+- `50300/udp` handles public DHT rendezvous, mesh overlay control and QUIC.
+  Removing an inbound mapping still allows outbound discovery.
 
 ## Manual Install
 
@@ -958,13 +950,9 @@ WireGuard interface creation, iptables, policy routing, and netns cleanup.
 
 ## Typical Listener Shape
 
-At the time this was codified, slskdN exposed:
-
-- Web UI/API: TCP `5030`, `5031` locally, excluded from VPN ingress
-- Soulseek TCP listener: dynamic public forwarded port from the VPN provider
-- DHT rendezvous TCP: `50305`
-- DHT UDP: `50306` on the current deployed app; current slskdN defaults use UDP `50300` (shares the Soulseek TCP listen port's number)
-- Overlay UDP: `50400`, intentionally not forwarded in `core` mode
+- Web UI/API on local TCP ports `5030` and `5031`, excluded from VPN ingress
+- Soulseek and mesh TCP on local `50300`, with the public port assigned by the VPN provider
+- DHT, mesh and QUIC on local UDP `50300` when using the shared listener
 
 The ingress command discovers active slskdN ports with `ss`, excludes web/mDNS
 ports, and cleans stale namespaces when the listener set changes.

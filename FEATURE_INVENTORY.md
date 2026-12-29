@@ -11,12 +11,12 @@ The `stable` status below and the `chore(release): update stable metadata ...` v
 
 Practical rule: until a feature is marked `stable` in the **Status** column, do not describe it as stable/production-ready/done in any user-facing text.
 
-Current state (recount 2026-10-02): the **Status** column is fully classified — `stable` 5, `experimental` 51, `design-only` 6, `broken` 1, `moved-to-slskr` 1, `unknown` 0. The 49 `unknown` values in the **Tests** column and 10 in **Live smoke test** track verification coverage, not feature maturity. The standing caveat is that 51 features are `experimental`: user-facing docs should present those as experimental, not stable.
+The December 29, 2026 inventory counts are `stable` 5, `experimental` 51, `design-only` 6, `broken` 1, `moved-to-slskr` 1, `unknown` 0. The **Tests** column has 48 `unknown` entries and **Live smoke test** has 10. These counts describe gaps in the inventory. They do not measure how many tests pass.
 
 ## Status values
 
 - `stable` - implemented, documented, tested, and intended for normal users.
-- `experimental` - implemented or partly implemented, but opt-in and not guaranteed stable.
+- `experimental` - implemented or partly implemented with limited stability guarantees. [Defaults vary by feature](docs/runtime-feature-gating.md).
 - `design-only` - described in docs/plans, but not a shipped runtime feature.
 - `broken` - present in code/config/docs but known not to work correctly.
 - `moved-to-slskr` - superseded by the Rust rewrite / slskr direction.
@@ -69,7 +69,7 @@ Current state (recount 2026-10-02): the **Status** column is fully classified �
 | System admin surfaces | Guided operator panels | many | system services | system endpoints | System tabs | system controllers/UI | unknown | browser smoke | experimental | needs-test | Ensure panels reflect real config only. |
 | Multi-source swarm downloads | Parallel/verified/chunked downloads | `feature.MultiSourceDownloads` plus swarm/multisource options | multisource services | multisource endpoints gated by `FeatureGate` | Downloads accelerated toggle | multi-source services | unknown | live smoke | experimental | gate | Enabled by default but explicitly gated; split into tiers and do not conflate auto-replace with public chunking. |
 | Swarm analytics | Analytics/recommendations | analytics options | analytics services | analytics endpoints | System dashboard | analytics services | unknown | unknown | design-only | demote-docs | Treat as roadmap unless real data path/tests exist. |
-| DHT peer discovery | Public BitTorrent DHT rendezvous | `feature.Dht` plus dht options | DHT rendezvous services | dht endpoints gated by `FeatureGate` | Network/Mesh UI | DHT rendezvous services | unknown | network smoke | experimental | gate | Public DHT discovers mesh endpoints only; explicit feature and rendezvous settings are required. |
+| DHT peer discovery | Public BitTorrent DHT rendezvous | `feature.Dht`, `dht.enabled`, `dht.lan_only` | DHT rendezvous services | dht endpoints gated by `FeatureGate` | System → Policies and Network | DHT rendezvous services | `FeatureOptionsTests`, `DhtRendezvousServiceTests` | network smoke | experimental | gate | Public discovery is enabled by default. It finds mesh endpoints. [Change discovery mode](docs/runtime-feature-gating.md#dht-controls). |
 | Mesh overlay networking | TLS P2P mesh plus mesh DHT metadata | `feature.Mesh` plus mesh options | mesh services | mesh endpoints gated by `FeatureGate` | Mesh UI/footer | mesh services | unknown | network smoke | experimental | gate | Mesh DHT records travel over the overlay; file bytes stay on overlay transfers and must not be conflated with public DHT rendezvous. |
 | Hash DB mesh gossip | Epidemic hash sync | mesh/hashdb options | mesh/hashdb services | hashdb endpoints | Mesh/System | gossip/hashdb services | unknown | mesh smoke | experimental | gate | Do not imply verified global truth. |
 | Runtime capability handshakes | SlskdN peer capabilities | soulseek/mesh options | runtime/cap services | soulseek endpoints | Mesh/Soulseek UI | capability services/runtime | unknown | live peer smoke | experimental | gate | Verify against vendored runtime. |

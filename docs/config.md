@@ -1776,6 +1776,14 @@ mesh overlay endpoints, the slskdN mesh DHT stores bounded metadata, and the
 mesh overlay carries control messages and file bytes. See [DHT and Mesh
 Architecture](DHT_MESH_ARCHITECTURE.md) for the complete boundary.
 
+### Public DHT discovery
+
+Public BitTorrent DHT rendezvous is enabled by default. Under **System →
+Security & Trust → Policies → Search and Network Policy**, turn on **LAN-only
+DHT** to stop public discovery or turn off **Enable DHT rendezvous** to stop
+the service. Select **Save YAML** and restart. See [DHT controls](runtime-feature-gating.md#dht-controls)
+for the equivalent `slskd.yml` settings and the read-only configuration case.
+
 ### VirtualSoulfind v2 BitTorrent
 
 Torrent acquisition is off by default. To enable it, set

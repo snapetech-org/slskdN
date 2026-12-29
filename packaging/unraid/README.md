@@ -27,11 +27,20 @@ The old **Settings → Docker → Template Repositories** instructions are obsol
 | 50300/tcp | Soulseek incoming connections and slskdN mesh overlay (plain, obfuscated, and mesh TCP connections share this port by default) |
 | 50300/udp | Public DHT rendezvous, mesh overlay control, and QUIC control/data-plane traffic, all sharing one UDP socket |
 
-Port 50300/tcp should be forwarded in your router for optimal Soulseek and mesh
-connectivity. If DHT, mesh, or QUIC services are enabled, also forward
-50300/udp. TCP and UDP use separate port spaces, so both mappings can share the
-same number. The loopback-only QUIC backend ports (55305 and 55401) must not be
-published.
+Public BitTorrent DHT rendezvous is **on by default**. Peers can learn your
+public IP address and port. Forward `50300/tcp` and `50300/udp` separately for
+inbound peer traffic. Keep loopback QUIC ports 55305 and 55401 private.
+Removing a UDP mapping alone still allows outbound public discovery.
+
+To turn off public discovery, open **System → Security & Trust → Policies →
+Search and Network Policy** as an administrator. Turn on **LAN-only DHT** to
+keep known-peer connections available or turn off **Enable DHT rendezvous**.
+Select **Save YAML** and restart the container.
+
+If editing is disabled, use the [YAML settings](../../docs/runtime-feature-gating.md#dht-controls)
+in `slskd.yml` under App Data and restart. The default host path is
+`/mnt/user/appdata/slskdn/slskd.yml`. To allow Web UI configuration, set the
+advanced `SLSKD_REMOTE_CONFIGURATION` variable to `true` on a trusted setup.
 
 ## First Run
 

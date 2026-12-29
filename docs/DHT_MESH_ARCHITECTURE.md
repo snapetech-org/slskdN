@@ -6,9 +6,11 @@ systems in the implementation.
 
 ## Short version
 
-The public BitTorrent DHT is a rendezvous mechanism. It helps slskdN nodes
+Public BitTorrent DHT rendezvous is **enabled by default**. It helps slskdN nodes
 find the IP address and port of other slskdN mesh endpoints. After discovery,
 the nodes establish a separate, TLS-protected slskdN overlay connection.
+See [DHT controls](runtime-feature-gating.md#dht-controls) to change discovery
+in the Web UI or YAML.
 
 The DHT layers do not carry file bytes. Mesh searches, service calls, metadata
 exchange, and mesh file or chunk transfers use the slskdN overlay. The overlay

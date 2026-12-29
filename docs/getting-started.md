@@ -21,6 +21,11 @@ maturity, defaults, and verification coverage vary; consult the feature
 inventory before enabling or relying on them. Experimental status does not
 necessarily mean a feature is disabled by default.
 
+**Public BitTorrent DHT discovery is on by default.** It finds other slskdN
+mesh peers and can expose your public IP address and port. To skip public
+discovery from the first launch, [prepare your configuration](runtime-feature-gating.md#dht-controls)
+before starting slskdN.
+
 ## Installation
 
 ### Quick Install (Recommended)
@@ -86,16 +91,22 @@ scoop install slskdn
 ### Docker
 
 ```bash
-docker pull ghcr.io/snapetech-org/slskdn:latest
-docker pull snapetech/slskdn:latest
 docker run -d \
   --name slskdn \
-  -p 5030:5030 \
-  -v /path/to/config:/app/config \
-  -v /path/to/downloads:/app/downloads \
-  -v /path/to/shares:/app/shares \
+  -p 127.0.0.1:5030:5030 \
+  -p 50300:50300/tcp \
+  -p 50300:50300/udp \
+  -v /path/to/app:/app \
+  -v /path/to/downloads:/downloads \
+  -e SLSKD_DOWNLOADS_DIR=/downloads \
+  -v /path/to/shares:/shares:ro \
   ghcr.io/snapetech-org/slskdn:latest
 ```
+
+Use writable host directories for app data and downloads. Omit the read-only
+`/shares` mount if you have no library to share. The Web UI is available on
+the Docker host. See [Docker deployment](docker.md) for remote access and
+port mappings.
 
 ### Manual Installation
 
@@ -127,22 +138,28 @@ See [Building from Source](build.md) for detailed instructions.
 | HTTPS Web UI | `5031/tcp` | Configure certificate settings before forcing HTTPS. |
 | Soulseek listen | `50300/tcp` | Forward or allow-list this when accepting inbound Soulseek transfers. Plain and type-1 obfuscated peer connections share this one port by default (`soulseek.obfuscation.listen_port: 0`). |
 | Mesh TCP overlay rendezvous | `50300/tcp` | When DHT rendezvous is enabled, it shares the Soulseek listen port and is classified per connection by a TLS-vs-Soulseek byte sniff; no separate TCP overlay port is required. |
-| Public DHT rendezvous / mesh overlay / QUIC | `50300/udp` | Disabled by default. Shares the same port number as the Soulseek listen port (TCP and UDP are separate port spaces, so this doesn't collide). Carries public BitTorrent DHT rendezvous, the UDP overlay control channel, and QUIC control- and data-plane traffic, demultiplexed on one socket. Mesh DHT metadata and file bytes stay on the overlay. Public DHT also requires `dht.lan_only: false`. |
+| Public DHT rendezvous / mesh overlay / QUIC | `50300/udp` | Enabled by default. Public discovery, mesh overlay control and QUIC share this UDP socket. |
 
-For the usual consolidated configuration, forward one TCP port and optionally
-one UDP port if public DHT/mesh/QUIC rendezvous is enabled. Plain Soulseek,
-type-1 obfuscated traffic, and mesh TCP use the shared TCP listener unless you
-explicitly configure a dedicated obfuscation port. With the VPN agent, the
-provider's public forwarded port may differ from the local listener port; the
-agent keeps the local socket bound and advertises the public port to Soulseek.
+For inbound peer connections, allow TCP and UDP separately through the
+firewall or router. Omitting a UDP forward can limit inbound traffic while
+outbound discovery continues. To stop public discovery, turn on **LAN-only
+DHT** in **System → Security & Trust → Policies → Search and Network Policy**.
+Select **Save YAML** and restart. If the controls are read-only, use the
+[YAML instructions](runtime-feature-gating.md#dht-controls).
+
+With the VPN agent, the provider's public forwarded port may differ from the
+local listener port. The agent keeps the local socket bound and advertises
+the public port to Soulseek.
 Lease renewal refreshes the mapping without rebuilding the live ingress path.
 
 ### Essential Settings
 
 #### 1. Change Default Password
 
-Use **System -> Policies** or edit `web.authentication` in YAML. If remote
-configuration is disabled, edit the configuration file directly and restart.
+Set `web.authentication.username` and `web.authentication.password` in
+`slskd.yml`, or supply `SLSKD_USERNAME` and `SLSKD_PASSWORD` in your deployment.
+Restart the daemon and sign in with the new credentials before allowing remote
+access.
 
 #### 2. Configure Soulseek Credentials
 
@@ -152,7 +169,7 @@ account credentials; they are separate from the Web UI login password.
 
 #### 3. Configure Download Directory
 
-Use **System -> Options** for raw YAML or edit `directories.downloads`,
+Use **System → Advanced → Options** for raw YAML or edit `directories.downloads`,
 `directories.incomplete`, and `destinations.folders`. Destination folders must
 exist, be writable, and be mounted into the container when using Docker. Set
 `default: true` on one destination to make it the daemon-wide default.
@@ -172,13 +189,14 @@ to peers; they are separate from your download destination.
 ### Optional: Add integrations and network features
 
 An API key is only needed by the mutating API clients or automation that use
-it. Configure Lidarr, wishlist, DHT, mesh, VPN, or other extensions only when
-you need them. Review the [feature inventory](../FEATURE_INVENTORY.md) for
-current maturity and defaults before enabling experimental features.
+it. Review [network defaults](runtime-feature-gating.md) when choosing which
+services to run. The [feature inventory](../FEATURE_INVENTORY.md) lists the
+maturity of each extension.
 
 ### Configuration File
 
-Advanced configuration can be done via `config/slskd.yml`. See [Configuration Reference](config.md) for all available options.
+Edit the active `slskd.yml` file. In the Docker example above, it lives at
+`/app/slskd.yml` inside the container. See the [configuration reference](config.md).
 
 **Example minimal configuration:**
 ```yaml

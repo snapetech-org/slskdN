@@ -1,0 +1,8 @@
+---
+category: changed
+audience: users, operators
+area: documentation
+action: none
+breaking: false
+---
+The setup guides now explain how to disable public DHT discovery in Policies or YAML. Public discovery remains on by default. Docker examples keep the Web UI local and shared libraries read-only.

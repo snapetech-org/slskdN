@@ -38,7 +38,7 @@ sha512sums_aarch64=('cfa248bb1377606e868602fb5b4d66fa16b7546156593937d1982f7f214
 noextract=("dotnet-sdk-${_dotnet_sdk_version}-linux-x64.tar.gz" "dotnet-sdk-${_dotnet_sdk_version}-linux-arm64.tar.gz")
 
 # Note: First hash is SKIP (tarball changes each release), others are static file hashes
-sha256sums=('SKIP' '123cb6af52ee33d04f308751929f662c1437221937eeca9a896a60f746074177' 'd1f8914fe41681eabfbf0c9da33202ab1079a1016dfd00fde5d36a327919c39e' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '949f950aeb0f24725c901ed9d73a4f679ae8eb4abdfaf108b80e62e6247b85e5')
+sha256sums=('SKIP' '123cb6af52ee33d04f308751929f662c1437221937eeca9a896a60f746074177' '18a41243244f5682c06f21c9b4e5253398e47c1e24ceafe69e41d3589ee62b9f' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '949f950aeb0f24725c901ed9d73a4f679ae8eb4abdfaf108b80e62e6247b85e5')
 
 build() {
     cd "${srcdir}/${_archive_root}"

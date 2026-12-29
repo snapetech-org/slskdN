@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Network setup:** Clarify that public DHT discovery is on by default, how to disable it in Policies or YAML, and which TCP and UDP ports to map. Docker examples now keep the Web UI local and shared libraries read-only.
+
 - **Languages:** Missing, English and incorrect interface text in many languages has been filled in or corrected with machine-drafted translations.
 
 - Update YamlDotNet to 18.1.2 to clear security advisory GHSA-r5w3-c3gf-w53h.

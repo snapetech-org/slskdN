@@ -185,19 +185,20 @@ web:
   https:
     disabled: true
 
-# Public BitTorrent DHT rendezvous and the mesh overlay are enabled by default.
-# Set feature.Dht and dht.enabled false to disable DHT cleanly. Forward
-# 50305/tcp and 50305/udp when exposing the mesh publicly. If a
-# VPN rewrites public ports, set
+# Public BitTorrent DHT rendezvous is enabled by default. Peers can learn
+# your public IP and port. Use LAN-only DHT in System > Security & Trust >
+# Policies or set lan_only: true below to skip public discovery. Set
+# enabled: false under dht to stop rendezvous. Restart after saving.
+# The shared peer ports default to 50300/tcp and 50300/udp.
+# If a VPN rewrites public ports, set
 # advertised_overlay_port manually or use vpn_port_sync after enabling the VPN
 # integration.
 # dht:
 #   enabled: true
 #   lan_only: false
-#   overlay_port: 50305
 #   advertised_overlay_port: 0
 #   vpn_port_sync: disabled
-#   dht_port: 50305
+#   dht_port: 50300
 
 # integrations:
 #   vpn:

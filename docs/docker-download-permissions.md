@@ -5,10 +5,15 @@ slskdN when the application runs in Docker or Docker Compose.
 
 ## The short version
 
-This Compose mount is necessary:
+Use separate host directories for new downloads and the library you share.
+Keep the library read-only, including through any other bind mounts. The
+examples here use a dedicated writable download tree under
+`/srv/slskdn/downloads`.
+
+For example, map the music download directory in Compose as follows.
 
 ```yaml
-- /srv/media/music:/downloads/music:rw
+- /srv/slskdn/downloads/music:/downloads/music:rw
 ```
 
 It is not sufficient by itself. `:rw` only says that Docker should not mount
@@ -39,11 +44,11 @@ services:
         target: /app
         read_only: false
       - type: bind
-        source: /srv/media/music
+        source: /srv/slskdn/downloads/music
         target: /downloads/music
         read_only: false
       - type: bind
-        source: /srv/media/audiobooks
+        source: /srv/slskdn/downloads/audiobooks
         target: /downloads/audiobooks
         read_only: false
     restart: unless-stopped
@@ -51,7 +56,7 @@ services:
 
 The `source` paths are on the Docker host. The `target` paths are the paths
 that must appear in the slskdN YAML configuration. Short syntax such as
-`/srv/media/music:/downloads/music:rw` is equivalent to the long syntax above.
+`/srv/slskdn/downloads/music:/downloads/music:rw` is equivalent to the long syntax above.
 
 ## Choose one container identity
 
@@ -71,19 +76,19 @@ Find the owner of an existing host directory with:
 
 ```bash
 stat -c '%u:%g %A %n' \
-  /srv/media/music \
-  /srv/media/audiobooks
+  /srv/slskdn/downloads/music \
+  /srv/slskdn/downloads/audiobooks
 ```
 
 If the directories should be owned by UID `1000` and GID `1000`, for example:
 
 ```bash
 sudo chown -R 1000:1000 \
-  /srv/media/music \
-  /srv/media/audiobooks
+  /srv/slskdn/downloads/music \
+  /srv/slskdn/downloads/audiobooks
 sudo chmod -R u+rwX \
-  /srv/media/music \
-  /srv/media/audiobooks
+  /srv/slskdn/downloads/music \
+  /srv/slskdn/downloads/audiobooks
 ```
 
 Replace `1000:1000` with the actual host UID and GID. If the directories are
@@ -130,7 +135,7 @@ that host directory too:
 
 ```yaml
 volumes:
-  - /srv/media/incomplete:/downloads/incomplete:rw
+  - /srv/slskdn/downloads/incomplete:/downloads/incomplete:rw
 ```
 
 If the configured path is `/app/incomplete`, it is covered by the writable
