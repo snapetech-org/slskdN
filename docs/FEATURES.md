@@ -53,7 +53,7 @@ DHT, and the mesh overlay transfer path, see [DHT and Mesh Architecture](DHT_MES
 - Runs in a durable background queue with fixed concurrent workers and live progress updates
 - **Infinite queue + configurable workers** — SongID accepts unlimited queued runs, persists queue position/worker slot in SQLite, recovers after restarts, and honors `--songid-max-concurrent-runs` / `SONGID_MAX_CONCURRENT_RUNS` so exactly `X` slots process work at a time
 - Produces ranked actions for song search, album preparation, album jobs, and artist discography planning
-- **Ranked acquisition & mix planning** — track/album/discography plans rely on identity-first scoring, mix decomposition generates `Split Into Track Plans`, and `Search Top Candidates` fan-outs handle ambiguous segments while ranking by quality/Byzantine consensus
+- **Ranked acquisition & mix planning** — track/album/discography plans rely on identity-first scoring, mix decomposition generates `Split Into Track Plans`, and `Search Top Candidates` fan-outs handle ambiguous segments while ranking by quality
 - Keeps synthetic / AI-origin signals informational rather than letting them override strong identity matches
 
 ### Discovery Graph / Constellation
@@ -827,30 +827,8 @@ See LICENSE file for details.
 
 ## Status
 
-**Current Version**: stable package metadata currently tracks `2026051600-slskdn.259`; use [CHANGELOG.md](CHANGELOG.md) and the GitHub Releases page as the release source of truth.
-
-**Branch**: main
-
-**Status**: Active development
-
-**Production Ready**: Main channel suitable for production use of documented stable features; dev channel and explicitly labeled experimental surfaces remain experimental.
-
-**Implemented**:
-- ✅ Service fabric core, HTTP gateway, service wrappers (pods, VirtualSoulfind, introspection)
-- ✅ Security hardening, work budget, Soulseek caps
-- ✅ Multi-domain VirtualSoulfind, proxy/relay services
-- ✅ Identity & friends, Solid integration, streaming API, Scene ↔ Pod bridging
-- ✅ Swarm analytics, distributed tracing (OpenTelemetry), CI/CD enhancements
-- ✅ E2E tests (tests/e2e), dev build pipeline (AUR, COPR, PPA, Chocolatey, Homebrew, Snap, Nix, Winget)
-
-**In Progress**:
-- 🚧 Further hardening and performance tuning
-
-**Planned**:
-- 📋 Full Solid OIDC flow, Pod metadata read/write
-
----
-
-*slskdn - Soulseek with mesh networking, done right.*
-
-*No hype. Just engineering.*
+Use [GitHub Releases](https://github.com/snapetech-org/slskdN/releases) for
+published versions. Changes under [Unreleased](CHANGELOG.md#unreleased)
+can be present on `main` before appearing in packages. See the
+[feature inventory](../FEATURE_INVENTORY.md) for stability, open gaps and
+the distinction between implemented features and design proposals.

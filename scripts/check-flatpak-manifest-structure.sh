@@ -2,15 +2,31 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-manifest="$repo_root/packaging/flatpak/io.github.slskd.slskdn.yml"
+manifest="$repo_root/packaging/flatpak/tech.snape.slskdN.yml"
 failed=0
 
 if [ ! -f "$manifest" ]; then
-  printf 'packaging/flatpak/io.github.slskd.slskdn.yml is missing\n' >&2
+  printf 'packaging/flatpak/tech.snape.slskdN.yml is missing\n' >&2
   exit 1
 fi
 
-ruby -e 'require "yaml"; YAML.load_file(ARGV.fetch(0))' "$manifest"
+python3 - "$manifest" <<'PYTHON'
+import sys
+from pathlib import Path
+
+lines = [line.strip() for line in Path(sys.argv[1]).read_text().splitlines()]
+if "app-id: tech.snape.slskdN" not in lines:
+    raise SystemExit("Unexpected Flatpak ID")
+permissions = [line for line in lines if "--filesystem=" in line]
+expected = ["xdg-download/slskdn:create", "xdg-music:ro", "xdg-documents:ro", "xdg-pictures:ro", "xdg-videos:ro"]
+if sorted(permissions) != sorted("- --filesystem=" + x for x in expected):
+    raise SystemExit("Unexpected Flatpak filesystem permissions")
+PYTHON
+if command -v ruby >/dev/null; then
+  ruby -e 'require "yaml"; YAML.load_file(ARGV.fetch(0))' "$manifest"
+else
+  python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$manifest"
+fi
 
 # Use grep instead of rg so this script runs on stock CI runners (GitHub Actions
 # ubuntu-latest doesn't ship ripgrep).

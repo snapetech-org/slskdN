@@ -20,16 +20,14 @@ case "$CHANNEL" in
         PACKAGE_NAME="slskdN"
         MONIKER="slskdn"
         COMMAND_ALIAS="slskdn"
-        SHORT_DESCRIPTION="Soulseek client with built-in SongID and Discovery Graph"
+        SHORT_DESCRIPTION="Unofficial slskd fork with a Soulseek web UI"
         DESCRIPTION=$(cat <<'EOF'
-slskdN is an unofficial batteries-included fork of slskd that makes identity
-and discovery first-class features for Soulseek.
-
-Stable features include:
-- SongID for YouTube, Spotify, text, and local-file identification
-- Discovery Graph atlas across SongID, MusicBrainz, and search
-- Multi-source downloads, auto-replace, and wishlist/background search
-- Mesh, Solid, and package-manager friendly distribution
+slskdN is an unofficial fork of slskd for searching Soulseek, browsing shared
+folders and managing transfers through a web UI or API. SongID, Discovery Graph,
+mesh discovery and
+multi-source transfers are experimental. Public BitTorrent DHT discovery is
+on by default and can reveal your IP address and port. Select LAN-only DHT
+or disable rendezvous in System settings and restart to stop public discovery.
 EOF
 )
         RELEASE_NOTES=$(cat <<EOF

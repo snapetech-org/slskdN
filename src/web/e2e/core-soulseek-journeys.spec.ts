@@ -303,6 +303,25 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
 
       const downloaded = await fs.readFile(localFilename);
       expect(downloaded.equals(source)).toBe(true);
+
+      // Check the sender as well. Receiving the right file alone cannot show
+      // whether the remote upload queue recorded a successful completion.
+      await expect.poll(async () => {
+        const response = await request.get(
+          `${host.apiUrl}/api/v0/transfers/uploads?includeRemoved=true`,
+          { headers: { Authorization: `Bearer ${hostToken}` } },
+        );
+        if (!response.ok()) return false;
+        const uploads = (await response.json()) as Array<{
+          username: string;
+          directories: Array<{ files: Array<{ filename: string; state: string; bytesTransferred: number }> }>;
+        }>;
+        return uploads.some((user) => user.username === client.nodeCfg.username &&
+          user.directories.some((directory) => directory.files.some((file) =>
+            file.filename.includes(sharedFilename) &&
+            file.state === 'Completed, Succeeded' &&
+            Number(file.bytesTransferred) === source.length)));
+      }, { timeout: 30_000 }).toBe(true);
     } finally {
       await context.close();
     }
@@ -376,5 +395,33 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     } finally {
       await Promise.all([hostContext.close(), clientContext.close()]);
     }
+  });
+
+  test('reconnects to the local server and renders System Info after reload', async ({
+    page, request,
+  }) => {
+    const token = await authenticate(request, client);
+    const headers = { Authorization: `Bearer ${token}` };
+    const endpoint = `${client.apiUrl}/api/v0/server`;
+    await waitForSoulseekLogin(request, client, token);
+    await login(page, client.nodeCfg);
+    await page.goto(`${client.nodeCfg.baseUrl}/system/info`, { waitUntil: 'domcontentloaded' });
+    const overview = page.getByTestId('system-overview');
+    await expect(overview).toBeVisible();
+    const disconnected = await request.delete(endpoint, {
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      data: JSON.stringify('Local reconnect test'),
+    });
+    expect(disconnected.status()).toBe(204);
+    await expect.poll(async () => {
+      const response = await request.get(endpoint, { headers });
+      return response.ok() && (await response.json()).isLoggedIn === false;
+    }).toBe(true);
+    expect((await request.put(endpoint, { headers })).ok()).toBe(true);
+    await waitForSoulseekLogin(request, client, token);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(overview).toBeVisible();
+    await expect(overview).toContainText(client.nodeCfg.username);
+    await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
   });
 });

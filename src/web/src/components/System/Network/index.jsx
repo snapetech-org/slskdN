@@ -2,6 +2,7 @@ import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 
 
+import { urlBase } from '../../../config';
 import * as slskdnAPI from '../../../lib/slskdn';
 import { formatRegionalCompactNumber, formatRegionalNumber, useRegionalLocale } from '../../../lib/regionalFormat';
 import { formatBytes as formatLocalizedBytes } from '../../../lib/util';
@@ -369,9 +370,9 @@ const Network = ({ theme }) => {
         >
           <Message.Header><LocalizedText source={"LAN-only DHT is isolated"} /></Message.Header>
           <p>
-            <LocalizedText source={"LAN-only mesh uses"} />{" "}<code>dhtRendezvous.lanOnly: true</code><LocalizedText source={", so slskdN intentionally disables the public BitTorrent DHT engine. In this privacy mode,"} />{" "}<code>0</code> <LocalizedText source={"DHT nodes and"} />{" "}<code>0</code> <LocalizedText source={"discovered peers are expected, even when the overlay and DHT ports are open."} /></p>
+            <LocalizedText source={"LAN-only mesh uses"} />{" "}<code>{'dht: { lan_only: true }'}</code><LocalizedText source={", so slskdN intentionally disables the public BitTorrent DHT engine. In this privacy mode,"} />{" "}<code>0</code> <LocalizedText source={"DHT nodes and"} />{" "}<code>0</code> <LocalizedText source={"discovered peers are expected, even when the overlay and DHT ports are open."} /></p>
           <p>
-            <LocalizedText source={"To discover public slskdN peers through DHT rendezvous, set"} /><code> dhtRendezvous.lanOnly: false</code> <LocalizedText source={"and restart. Keep LAN-only enabled if you want discovery limited to local or already-known private peers."} /></p>
+            <LocalizedText source={"To discover public slskdN peers through DHT rendezvous, set"} /><code>{'dht: { lan_only: false }'}</code> <LocalizedText source={"and restart. Keep LAN-only enabled if you want discovery limited to local or already-known private peers."} /></p>
         </Message>
       )}
       {shouldWarnAboutConnectivity && (
@@ -414,8 +415,16 @@ const Network = ({ theme }) => {
           <p>
             <LocalizedText source={"DHT rendezvous is enabled and this node can publish its public endpoint into the public BitTorrent DHT. This is expected when public rendezvous is enabled; this notice is only here so operators are aware that other slskdN peers can discover the node for mesh sync."} /></p>
           <p>
-            <LocalizedText source={"If you want to keep mesh discovery confined to trusted local peers, set"} />{" "}<code>dht.lan_only=true</code> <LocalizedText source={"in configuration before long-term operation."} /></p>
+            <LocalizedText source={"If you want to keep mesh discovery confined to trusted local peers, set"} />{" "}<code>{'dht: { lan_only: true }'}</code> <LocalizedText source={"in configuration before long-term operation."} /></p>
         </Message>
+      )}
+
+      {stats?.dht && (
+        <a className="ui small basic button" href={`${urlBase}/system/policies#dht`}>
+          <Icon name="settings" />
+          <LocalizedText source={"LAN-only DHT"} />
+          {' · '}<LocalizedText source={"Policies"} />
+        </a>
       )}
 
       {/* Header Stats */}

@@ -46,8 +46,8 @@ validate_pkgbuild() {
         fail "${pkgbuild}: sha256sums must include archive + 4 static files"
     fi
 
-    if [[ "${sums[0]}" != "SKIP" ]]; then
-        fail "${pkgbuild}: archive checksum must stay SKIP for mutable AUR release assets"
+    if [[ ! "${sums[0]}" =~ ^[0-9a-f]{64}$ ]]; then
+        fail "${pkgbuild}: pin the exact archive SHA-256 before publishing"
     fi
 
     local -a release_files=("slskd.service" "slskd.yml" "slskd.sysusers" "slskd.tmpfiles")

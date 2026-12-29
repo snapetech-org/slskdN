@@ -4,7 +4,7 @@
 
 set -e
 
-MANIFEST_FILE="io.github.slskd.slskdn.yml"
+MANIFEST_FILE="tech.snape.slskdN.yml"
 BUILD_DIR="build-dir"
 BUNDLE_FILE="slskdn.flatpak"
 
@@ -34,7 +34,7 @@ check_prerequisites() {
 # Validate manifest
 validate_manifest() {
     echo "🔍 Validating manifest..."
-    # When cutting a new release, update version, url, and sha256 in io.github.slskd.slskdn.yml
+    # When cutting a new release, update version, url, and sha256 in tech.snape.slskdN.yml
     if ! grep -q "https://github.com/snapetech/slskdn/releases/download" "$MANIFEST_FILE"; then
         echo "⚠️ Warning: Manifest source URL should point to https://github.com/snapetech/slskdn/releases/..."
     fi
@@ -73,7 +73,7 @@ main() {
 
     # Create bundle (optional)
     echo "📦 Creating bundle..."
-    if flatpak build-bundle "$BUILD_DIR" "$BUNDLE_FILE" io.github.slskd.slskdn 2>/dev/null; then
+    if flatpak build-bundle "$BUILD_DIR" "$BUNDLE_FILE" tech.snape.slskdN 2>/dev/null; then
         echo "✅ Bundle created: $BUNDLE_FILE"
     else
         echo "⚠️ Bundle creation failed (optional)"
@@ -84,7 +84,7 @@ main() {
     echo ""
     echo "Installation options:"
     echo "1. Local install: flatpak --user install $BUNDLE_FILE"
-    echo "2. Test run: flatpak run io.github.slskd.slskdn"
+    echo "2. Test run: flatpak run tech.snape.slskdN"
     echo "3. Bundle file: $BUNDLE_FILE"
     echo ""
     echo "For Flathub submission:"

@@ -233,6 +233,7 @@ describe('Network', () => {
       ).toBeInTheDocument();
     });
 
+    expect(screen.getByRole('link', { name: /LAN-only DHT.*Policies/ })).toHaveAttribute('href', '/system/policies#dht');
     const dismissButton = screen.getByRole('button', {
       name: 'Dismiss public DHT exposure notice',
     });

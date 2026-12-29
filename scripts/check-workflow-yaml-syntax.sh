@@ -24,7 +24,18 @@ if [[ "$chocolatey_shell_count" != 1 ]]; then
   failed=1
 fi
 
-if ! ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path) }' "$repo_root"/.github/workflows/*.yml; then
+parse_workflows() {
+  if command -v ruby >/dev/null; then
+    ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path) }' "$@"
+  else
+    python3 -c 'import sys, yaml
+for path in sys.argv[1:]:
+    with open(path, encoding="utf-8") as workflow:
+        yaml.safe_load(workflow)' "$@"
+  fi
+}
+
+if ! parse_workflows "$repo_root"/.github/workflows/*.yml; then
   printf 'GitHub workflow YAML parsing failed\n' >&2
   failed=1
 fi

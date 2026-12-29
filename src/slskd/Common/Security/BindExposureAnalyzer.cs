@@ -16,6 +16,17 @@ using System.Net.Sockets;
 /// </remarks>
 public static class BindExposureAnalyzer
 {
+    /// <summary>Resolve both web listeners without widening an invalid bind.</summary>
+    public static IPAddress ResolveWebAddress(string address)
+    {
+        var normalized = address?.Trim();
+        if (normalized == "*") return IPAddress.Any;
+        if (string.Equals(normalized, "localhost", StringComparison.OrdinalIgnoreCase)) return IPAddress.Loopback;
+        return IPAddress.TryParse(normalized, out var ip)
+            ? ip
+            : throw new InvalidOperationException("web.address must be an IP address, localhost or *.");
+    }
+
     /// <summary>
     /// Classifies the configured web listener posture.
     /// </summary>
@@ -31,7 +42,7 @@ public static class BindExposureAnalyzer
         var httpExposure = Analyze(options.Web.Address, options.Web.Port, options.Web.Socket);
         var httpsExposure = options.Web.Https.Disabled
             ? BindExposure.None
-            : Analyze(IPAddress.Any.ToString(), options.Web.Https.Port);
+            : Analyze(options.Web.Address, options.Web.Https.Port);
 
         return MostExposed(httpExposure, httpsExposure);
     }

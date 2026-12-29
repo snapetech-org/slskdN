@@ -46,6 +46,50 @@ jobs:
       - name: Audit all npm dependencies
         run: pnpm audit --audit-level high
 
+  security-regression:
+    name: Login, network and packaging regression tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.101'
+
+      - name: Set up pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+
+      - name: Verify install permissions and package integrity
+        run: |
+          bash scripts/check-linux-installer-safety.sh
+          bash scripts/check-systemd-permission-matrix.sh
+          bash scripts/check-path-containment.sh
+          bash scripts/check-flatpak-manifest-structure.sh
+          bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
+          bash packaging/scripts/validate-packaging-metadata.sh
+      - name: Exercise security, discovery and reconnect policies
+        run: |
+          dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~ConnectionWatchdogTests'
+          bash scripts/test-web-login.sh
+      - name: Verify Web UI controls and localization
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @slskdn/web exec vitest run src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/lib/interfaceLocaleCoverage.test.js
+      - name: Verify local transfers, messaging and System Info after reconnect
+        run: bash scripts/test-core-soulseek-journeys.sh --prepare
+
   container:
     name: Scan the ${{ matrix.suffix }} release container
     runs-on: ubuntu-latest

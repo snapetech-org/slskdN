@@ -98,7 +98,7 @@ expect_literal scripts/create-release-tag.sh 'git status --porcelain'
 expect_literal scripts/create-release-tag.sh 'git ls-remote --exit-code --tags origin "refs/tags/$tag"'
 expect_literal scripts/create-release-tag.sh 'git push origin "$tag"'
 expect_literal scripts/create-release-tag.sh '^build-(main|dev)-'
-expect_literal package.json '"packageManager": "pnpm@12.4.1"'
+expect_literal package.json '"packageManager": "pnpm@12.30.1"'
 expect_literal pnpm-workspace.yaml "- 'src/web'"
 expect_literal pnpm-workspace.yaml "- 'tests/e2e'"
 expect_literal bin/build 'pnpm install --frozen-lockfile'
@@ -494,28 +494,28 @@ expect_literal packaging/aur/PKGBUILD-bin 'noextract=("slskdn-${pkgver}-main-lin
 expect_line packaging/aur/PKGBUILD-bin '^install=slskd\.install$'
 expect_line packaging/aur/PKGBUILD '^install=slskd\.install$'
 expect_line packaging/aur/slskd.service '^ExecStart=/usr/lib/slskd/slskd --config /etc/slskd/slskd\.yml$'
-expect_line packaging/aur/slskd.service '^UMask=0002$'
-expect_line packaging/aur/slskd.tmpfiles '^d /var/lib/slskd 0775 slskd slskd -$'
-expect_line packaging/aur/slskd.tmpfiles '^z /etc/slskd/slskd\.yml 0664 slskd slskd -$'
+expect_line packaging/aur/slskd.service '^UMask=0027$'
+expect_line packaging/aur/slskd.tmpfiles '^d /var/lib/slskd 0750 slskd slskd -$'
+expect_line packaging/aur/slskd.tmpfiles '^z /etc/slskd/slskd\.yml 0600 slskd slskd -$'
 expect_literal packaging/aur/slskd.install 'systemd-tmpfiles --create /usr/lib/tmpfiles.d/slskd.conf'
 expect_literal packaging/aur/slskd.install 'install -d -m 0755 /var/lib/slskdN-vpn'
 expect_literal packaging/aur/slskd.install '/etc/slskd/slskd.yml.pacnew'
 expect_literal packaging/aur/README.md 'sudo diff -u /etc/slskd/slskd.yml /etc/slskd/slskd.yml.pacnew'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}"'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/downloads"'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/downloads"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
-expect_literal packaging/debian/postinst 'install -dm775 -o slskd -g slskd /var/lib/slskd'
-expect_literal packaging/debian/postinst 'install -dm775 -o slskd -g slskd /var/lib/slskd/downloads'
-expect_literal packaging/debian/postinst 'install -dm775 -o slskd -g slskd /var/lib/slskd/incomplete'
-expect_literal packaging/rpm/slskdn.spec 'install -dm775 %{buildroot}%{_sharedstatedir}/slskd'
-expect_literal packaging/rpm/slskdn.spec 'install -dm775 %{buildroot}%{_sharedstatedir}/slskd/downloads'
-expect_literal packaging/rpm/slskdn.spec 'install -dm775 %{buildroot}%{_sharedstatedir}/slskd/incomplete'
-expect_literal packaging/rpm/slskdn.spec '%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd'
-expect_literal packaging/rpm/slskdn.spec '%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd/downloads'
-expect_literal packaging/rpm/slskdn.spec '%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd/incomplete'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}"'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/downloads"'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/downloads"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
+expect_literal packaging/debian/postinst 'install -dm750 -o slskd -g slskd /var/lib/slskd'
+expect_literal packaging/debian/postinst 'install -dm750 -o slskd -g slskd /var/lib/slskd/downloads'
+expect_literal packaging/debian/postinst 'install -dm750 -o slskd -g slskd /var/lib/slskd/incomplete'
+expect_literal packaging/rpm/slskdn.spec 'install -dm750 %{buildroot}%{_sharedstatedir}/slskd'
+expect_literal packaging/rpm/slskdn.spec 'install -dm750 %{buildroot}%{_sharedstatedir}/slskd/downloads'
+expect_literal packaging/rpm/slskdn.spec 'install -dm750 %{buildroot}%{_sharedstatedir}/slskd/incomplete'
+expect_literal packaging/rpm/slskdn.spec '%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd'
+expect_literal packaging/rpm/slskdn.spec '%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd/downloads'
+expect_literal packaging/rpm/slskdn.spec '%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd/incomplete'
 expect_literal packaging/aur/PKGBUILD '_archive_root="slskdN-${pkgver//.slskdn/-slskdn}"'
 expect_literal packaging/aur/PKGBUILD 'cd "${srcdir}/${_archive_root}"'
 reject_literal packaging/aur/PKGBUILD 'cd "${srcdir}/slskdn-${pkgver//.slskdn/-slskdn}"'
@@ -562,7 +562,11 @@ expect_literal packaging/aur/PKGBUILD '-p:PackageVersion="$_dotnet_version"'
 expect_literal packaging/aur/PKGBUILD '-p:AllowMissingPrunePackageData=true'
 expect_literal bin/publish '-p:AllowMissingPrunePackageData=true'
 expect_literal packaging/aur/PKGBUILD 'install -Dm644 "${srcdir}/slskd.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${_pkgname}.conf"'
-expect_literal .github/workflows/release-linux.yml "sha256sums=('SKIP' '\$SVC_SUM' '\$YML_SUM' '\$SYS_SUM' '\$TMP_SUM')"
+for workflow in .github/workflows/release-linux.yml .github/workflows/build-on-tag.yml; do
+  reject_literal "$workflow" "sha256sums=('SKIP'"
+  expect_literal "$workflow" 'aur-source-sha256.sh'
+  expect_literal "$workflow" 'BINARY_SUM=$(sha256sum'
+done
 expect_literal .github/workflows/release-linux.yml 'bash ../scripts/validate-aur-pkgbuild-hashes.sh PKGBUILD PKGBUILD-bin'
 expect_literal .github/workflows/release-packages.yml 'cp packaging/aur/slskd.tmpfiles pkg/usr/lib/tmpfiles.d/slskd.conf'
 expect_literal .github/workflows/release-packages.yml 'cp packaging/aur/slskd.tmpfiles ~/rpmbuild/SOURCES/'
@@ -594,6 +598,14 @@ fi
 
 STABLE_FORMULA_LINUX_SHA=$(extract_stable_linux_sha Formula/slskdn.rb)
 fail_if_empty "$STABLE_FORMULA_LINUX_SHA" "Stable Formula Linux SHA"
+expect_literal packaging/aur/PKGBUILD-bin "sha256sums=('$STABLE_FORMULA_LINUX_SHA'"
+expect_literal packaging/aur/PKGBUILD "_release_tag=$STABLE_FORMULA_TAG"
+expect_literal packaging/aur/PKGBUILD-bin "_release_tag=$STABLE_FORMULA_TAG"
+
+expect_literal flake.nix "version = \"$STABLE_FORMULA_VERSION\";"
+for asset in linux-glibc-x64 linux-glibc-arm64 osx-x64 osx-arm64; do
+  expect_literal flake.nix "/releases/download/v\${version}/slskdn-main-$asset.zip"
+done
 
 HOMEBREW_VERSION=$(sed -n 's#^  version "\([^"]*\)"#\1#p' packaging/homebrew/Formula/slskdn.rb | head -n 1)
 fail_if_empty "$HOMEBREW_VERSION" "Homebrew version"
@@ -613,7 +625,7 @@ if [[ "$HOME_URL_VERSIONS_COUNT" -ne 3 ]]; then
   fail "Homebrew formula should have exactly 3 release URLs, found $HOME_URL_VERSIONS_COUNT"
 fi
 
-FLATPAK_URL=$(sed -n "s#^[[:space:]]*url: \\(.*\\)#\\1#p" packaging/flatpak/io.github.slskd.slskdn.yml | grep '/releases/download/' | head -n 1)
+FLATPAK_URL=$(sed -n "s#^[[:space:]]*url: \\(.*\\)#\\1#p" packaging/flatpak/tech.snape.slskdN.yml | grep '/releases/download/' | head -n 1)
 if [[ -z "$FLATPAK_URL" ]]; then
   fail "Could not extract Flatpak release URL"
 fi
@@ -621,7 +633,7 @@ FLATPAK_RELEASE=$(extract_release_from_url "$FLATPAK_URL")
 if [[ "$FLATPAK_RELEASE" != "$STABLE_FORMULA_TAG" ]]; then
   fail "Flatpak release ${FLATPAK_RELEASE} does not match stable Formula version ${STABLE_FORMULA_VERSION}"
 fi
-if ! grep -q "sha256: ${STABLE_FORMULA_LINUX_SHA}" packaging/flatpak/io.github.slskd.slskdn.yml; then
+if ! grep -q "sha256: ${STABLE_FORMULA_LINUX_SHA}" packaging/flatpak/tech.snape.slskdN.yml; then
   fail "Flatpak source SHA should match stable Linux SHA ${STABLE_FORMULA_LINUX_SHA}"
 fi
 
@@ -651,43 +663,20 @@ if [[ "$SNAP_RELEASE" != "$STABLE_FORMULA_TAG" ]]; then
 fi
 expect_literal packaging/snap/snapcraft.yaml "source-checksum: sha256/${STABLE_FORMULA_LINUX_SHA}"
 
-validate_winget() {
-    local installer_file="$1"
-    local locale_file="$2"
-
-    local manifest_version
-    manifest_version=$(sed -n 's/^PackageVersion: \(.*\)/\1/p' "$installer_file" | head -n1)
-    fail_if_empty "$manifest_version" "Winget PackageVersion in ${installer_file}"
-
-    local installer_url
-    installer_url=$(sed -n 's/^ *InstallerUrl: \(.*\)/\1/p' "$installer_file" | head -n1)
-    fail_if_empty "$installer_url" "Winget InstallerUrl in ${installer_file}"
-
-    local expected_release_tag="${manifest_version/.slskdn./-slskdn.}"
-
-    if [[ "$installer_url" != *"${expected_release_tag}"* ]]; then
-        fail "Winget manifest ${installer_file} url does not match release tag ${expected_release_tag}"
-    fi
-
-    if [[ -f "$locale_file" ]]; then
-        local release_notes_url
-        release_notes_url=$(sed -n 's/^ReleaseNotesUrl: \(.*\)/\1/p' "$locale_file" | head -n1)
-        if [[ -n "$release_notes_url" && "$release_notes_url" != *"${expected_release_tag}"* ]]; then
-            fail "Winget manifest ${locale_file} release notes url does not match release tag ${expected_release_tag}"
-        fi
-    fi
-}
-
-if [[ "${VALIDATE_WINGET_RELEASE_METADATA:-false}" == "true" ]]; then
-  validate_winget packaging/winget/snapetech.slskdn.installer.yaml packaging/winget/snapetech.slskdn.locale.en-US.yaml
-
-  WINGET_STABLE_VERSION=$(sed -n 's/^PackageVersion: \(.*\)$/\1/p' packaging/winget/snapetech.slskdn.installer.yaml | head -n1)
-  if [[ "${WINGET_STABLE_VERSION/.slskdn./-slskdn.}" != "$STABLE_FORMULA_VERSION" ]]; then
-    fail "Winget stable PackageVersion ${WINGET_STABLE_VERSION} does not match stable Formula version ${STABLE_FORMULA_VERSION}"
-  fi
-else
-  echo "Skipping Winget release-version metadata validation; set VALIDATE_WINGET_RELEASE_METADATA=true to enforce it."
-fi
+# WinGet uses a dotted numeric version, while release URLs retain the v prefix and -slskdn tag.
+winget_version="${STABLE_FORMULA_VERSION/-slskdn./.}"
+for manifest in packaging/winget/snapetech.slskdn{,.installer,.locale.en-US}.yaml; do
+  expect_line "$manifest" "^PackageVersion: \"${winget_version//./\\.}\"$"
+done
+expect_literal packaging/winget/snapetech.slskdn.installer.yaml "/releases/download/$STABLE_FORMULA_TAG/slskdn-main-win-x64.zip"
+expect_line packaging/winget/snapetech.slskdn.installer.yaml '^  InstallerSha256: [a-fA-F0-9]{64}$'
+expect_literal packaging/winget/snapetech.slskdn.locale.en-US.yaml "/releases/tag/$STABLE_FORMULA_TAG"
+expect_literal packaging/winget/snapetech.slskdn.locale.en-US.yaml 'ShortDescription: Unofficial slskd fork'
+for manifest in packaging/debian/control packaging/rpm/slskdn.spec packaging/flatpak/slskdn.metainfo.xml.in packaging/winget/*.locale.en-US.yaml; do
+  reject_literal "$manifest" 'proof-of-storage'
+  reject_literal "$manifest" 'Byzantine consensus'
+  expect_literal "$manifest" 'DHT discovery'
+done
 
 CHOC_VERSION=$(sed -n 's#.*<version>\(.*\)</version>#\1#p' packaging/chocolatey/slskdn.nuspec | head -n 1)
 if [[ -z "${CHOC_VERSION}" ]]; then

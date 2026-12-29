@@ -27,6 +27,24 @@ describe('AdminPolicies', () => {
     vi.clearAllMocks();
   });
 
+  it.each([
+    ['Use LAN-only DHT rendezvous', { lan_only: true }],
+    ['Enable DHT rendezvous', { enabled: false }],
+  ])('writes only the requested DHT switch for %s', async (label, change) => {
+    const user = userEvent.setup();
+    const existing = { dht: { bootstrap_routers: ['example.test'] }, custom: { keep: true } };
+    optionsApi.getYaml.mockResolvedValue(YAML.stringify(existing));
+    renderPolicies();
+    expect(screen.getByLabelText('Enable DHT rendezvous')).toBeChecked();
+    expect(screen.getByLabelText('Use LAN-only DHT rendezvous')).not.toBeChecked();
+    await user.click(screen.getByLabelText(label));
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    await waitFor(() => expect(optionsApi.updateYaml).toHaveBeenCalledTimes(1));
+    expect(YAML.parse(optionsApi.updateYaml.mock.calls[0][0].yaml)).toEqual({
+      ...existing, dht: { ...existing.dht, ...change },
+    });
+  });
+
   it('surfaces the broad operator policy groups without exposing configured secrets', () => {
     renderPolicies({
       integrations: {
@@ -149,6 +167,8 @@ describe('AdminPolicies', () => {
       'new-api-key-secret',
     );
     expect(saved.dht.lan_only).toBe(true);
+    expect(saved.dht.dht_port).toBe(50300);
+    expect(saved.dht.bootstrap_routers).toBeUndefined();
     expect(saved.shares.probe_media_attributes).toBe(false);
     expect(saved.retention.logs).toBe(14);
   });

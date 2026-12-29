@@ -95,38 +95,11 @@ xdg-open http://localhost:5030
 ## File Permissions
 
 The AUR packages run the service as the `slskd` system user and group. Package
-install/upgrade applies these defaults:
-
-- `/etc/slskd/slskd.yml` is owned by `slskd:slskd` with group write access so
-  the daemon can manage its configuration.
-- `/var/lib/slskd`, `/var/lib/slskd/downloads`, and
-  `/var/lib/slskd/incomplete` are owned by `slskd:slskd` with group write
-  access.
-- `slskd.service` uses `UMask=0002` so newly created files remain group
-  accessible.
-
-To edit the configuration or manage downloaded files as your normal user
-without `sudo`, add that user to the service group:
-
-```bash
-sudo usermod -aG slskd "$USER"
-```
-
-Then start a new login session, reboot, or run:
-
-```bash
-newgrp slskd
-```
-
-For existing installs that were created before these package permissions were
-fixed, this one-time repair matches the package defaults:
-
-```bash
-sudo chown slskd:slskd /etc/slskd/slskd.yml
-sudo chmod 664 /etc/slskd/slskd.yml
-sudo chown -R slskd:slskd /var/lib/slskd
-sudo chmod -R g+rwX /var/lib/slskd
-```
+upgrades set the configuration file to mode 0600 and the three managed
+data directories to 0750. The service uses a 0027 umask. Edit credentials
+with `sudoedit /etc/slskd/slskd.yml`. If other services need access, grant
+them read access to the downloads directory specifically. Keep any existing
+music collection read-only. Check permissions on older files separately.
 
 ### Optional AUR extras for SongID workflows
 
@@ -176,7 +149,7 @@ shares:
 
 ## CI / Release
 
-- **Checksums**: `slskdn-bin` keeps the GitHub-hosted binary zip on `sha256sums=('SKIP' ...)`. GitHub release assets are not treated as immutable here, so only the repo-owned static packaging files (`slskd.service`, `slskd.yml`, `slskd.sysusers`) use real hashes. The binary package source filename includes `${pkgver}` so makepkg cannot reuse an older cached zip for a newer package version.
+- **Checksums** cover the exact source archive or binary zip and all four static files. A checksum mismatch stops installation. Check the tagged source or release digest before replacing a cached artifact.
 - **Source archive root**: the `slskdn` source package downloads lower-case release URLs, but GitHub extracts the `snapetech/slskdN` tag archive under a case-preserving `slskdN-<tag>/` directory. Keep the source PKGBUILD `cd` path tied to `_archive_root`, not `${pkgname}`, so clean `yay` builds can enter the extracted tree.
 
 ## Building Manually

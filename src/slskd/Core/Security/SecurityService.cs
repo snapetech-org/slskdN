@@ -67,12 +67,16 @@ namespace slskd
     {
         public static readonly TimeSpan JwtClockSkew = TimeSpan.FromMinutes(5);
         private readonly Core.Security.JwtRevocationStore _revocationStore;
+        private readonly Core.Security.InitialWebPassword _initialPassword;
+
         public SecurityService(
+            Core.Security.InitialWebPassword initialPassword,
             SymmetricSecurityKey jwtSigningKey,
             OptionsAtStartup optionsAtStartup,
             IOptionsMonitor<Options> optionsMonitor,
             Core.Security.JwtRevocationStore revocationStore)
         {
+            _initialPassword = initialPassword;
             JwtSigningKey = jwtSigningKey;
             OptionsAtStartup = optionsAtStartup;
             OptionsMonitor = optionsMonitor;
@@ -85,28 +89,22 @@ namespace slskd
 
         public bool AuthenticateAdminCredentials(string username, string password)
         {
-            var configuredUsername = OptionsMonitor.CurrentValue.Web.Authentication.Username?.Trim() ?? string.Empty;
-            var configuredPassword = OptionsMonitor.CurrentValue.Web.Authentication.Password?.Trim() ?? string.Empty;
+            var auth = OptionsMonitor.CurrentValue.Web.Authentication;
+            var configuredPassword = _initialPassword.Resolve(auth.Password);
+            if (auth.Disabled || string.IsNullOrWhiteSpace(auth.Username) || configuredPassword is null)
+            {
+                return false;
+            }
 
-            return ConstantTimeEqual(configuredUsername, username) && ConstantTimeEqual(configuredPassword, password);
+            return ConstantTimeEqual(auth.Username.Trim(), username) & ConstantTimeEqual(configuredPassword, password);
         }
 
         public (string Name, Role Role, string[] Scopes) AuthenticateWithApiKey(string key, IPAddress callerIpAddress)
         {
             callerIpAddress = callerIpAddress.NormalizeMappedIPv4();
 
-            var inputKeyBytes = System.Text.Encoding.UTF8.GetBytes(key ?? string.Empty);
             var record = OptionsMonitor.CurrentValue.Web.Authentication.ApiKeys
-                .FirstOrDefault(k =>
-                {
-                    var storedKeyBytes = System.Text.Encoding.UTF8.GetBytes(k.Value.Key ?? string.Empty);
-                    var padLen = Math.Max(inputKeyBytes.Length, storedKeyBytes.Length);
-                    var aPad = new byte[padLen];
-                    var bPad = new byte[padLen];
-                    inputKeyBytes.CopyTo(aPad, 0);
-                    storedKeyBytes.CopyTo(bPad, 0);
-                    return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(aPad, bPad);
-                });
+                .FirstOrDefault(k => !string.IsNullOrWhiteSpace(k.Value.Key) && ConstantTimeEqual(k.Value.Key, key));
 
             if (record.Key == null)
             {
@@ -146,12 +144,7 @@ namespace slskd
         {
             var expectedBytes = System.Text.Encoding.UTF8.GetBytes(expected ?? string.Empty);
             var providedBytes = System.Text.Encoding.UTF8.GetBytes(provided ?? string.Empty);
-            var padLen = Math.Max(expectedBytes.Length, providedBytes.Length);
-            var expectedPad = new byte[padLen];
-            var providedPad = new byte[padLen];
-            expectedBytes.CopyTo(expectedPad, 0);
-            providedBytes.CopyTo(providedPad, 0);
-            return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expectedPad, providedPad);
+            return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
         }
 
         public void RevokeToken(string jti, DateTimeOffset expiresAt)

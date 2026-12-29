@@ -27,41 +27,12 @@ Requires:       libicu
 Conflicts:      slskd
 
 %description
-slskdN is an unofficial batteries-included fork of slskd with decentralized pods,
-content validation, swarm downloads, DHT mesh networking, auto-replace, wishlist,
-security hardening.
-
-Stable Features:
-- Auto-replace stuck downloads - Automatically finds and switches to working sources
-- Wishlist/background search - Never miss rare content with automated searches
-- Smart source ranking - Intelligent scoring based on speed, queue, and history
-- Tabbed browsing - Browse multiple users simultaneously with persistent state
-- User notes & ratings - Color-coded ratings and persistent notes for users
-- Push notifications - Ntfy and Pushover support for messages and mentions
-- Multi-select folder downloads - Download multiple folders with checkbox selection
-- Advanced search filters - Visual filter editor with bitrate, duration, file size
-- PWA/mobile support - Install as standalone app on iOS/Android
-- Delete files on disk - Remove downloads and delete files in one action
-- Block users from results - Hide specific users from search results
-- Save search filters - Persistent filter preferences across sessions
-- Chat room improvements - Right-click context menu for browse/chat/notes
-- Multiple download destinations - Configure multiple folders with routing
-- Download history badges - Visual indicators for successful download history
-- Clear all searches - One-click cleanup of search history
-- Configurable search page size - 25 to 500 results per page
-- Multi-source swarm downloads - Download from multiple peers simultaneously
-- DHT mesh networking - Decentralized peer discovery and mesh overlay
-- CSRF protection - Full CSRF token validation for web UI
-- Security hardening - NetworkGuard, fingerprint detection, security profiles
-
-Advanced Features:
-- Decentralized pod communities - Private micro-communities over mesh overlay with DHT discovery
-- Content validation - Byzantine consensus & proof-of-storage with cryptographic commitments
-- MusicBrainz integration - Metadata enrichment, library health scanning, AcoustID fingerprinting
-- Service fabric - Generic mesh service layer for decentralized applications
-
-Modern web UI for the Soulseek network. Unofficial fork and drop-in replacement
-for slskd.
+slskdN is an unofficial fork of slskd for searching Soulseek, browsing shared
+folders and managing transfers through a web UI or API. Mesh discovery and
+multi-source transfers are experimental. Public BitTorrent DHT discovery is
+on by default and can reveal your IP address and port. Select LAN-only DHT
+or disable rendezvous in System settings and restart to stop public discovery.
+This package uses the slskd service name. Back up existing slskd data first.
 
 %prep
 %setup -q -c
@@ -110,7 +81,7 @@ fi
 
 # Install config
 install -dm755 %{buildroot}%{_sysconfdir}/slskd
-install -Dm644 %{SOURCE2} %{buildroot}%{_sysconfdir}/slskd/slskd.yml
+install -Dm600 %{SOURCE2} %{buildroot}%{_sysconfdir}/slskd/slskd.yml
 
 # Install sysusers
 install -Dm644 %{SOURCE3} %{buildroot}%{_sysusersdir}/slskd.conf
@@ -119,9 +90,9 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysusersdir}/slskd.conf
 install -Dm644 %{SOURCE4} %{buildroot}%{_tmpfilesdir}/slskd.conf
 
 # Create data directories
-install -dm775 %{buildroot}%{_sharedstatedir}/slskd
-install -dm775 %{buildroot}%{_sharedstatedir}/slskd/downloads
-install -dm775 %{buildroot}%{_sharedstatedir}/slskd/incomplete
+install -dm750 %{buildroot}%{_sharedstatedir}/slskd
+install -dm750 %{buildroot}%{_sharedstatedir}/slskd/downloads
+install -dm750 %{buildroot}%{_sharedstatedir}/slskd/incomplete
 install -dm755 %{buildroot}%{_sharedstatedir}/slskdN-vpn
 
 %pre
@@ -167,10 +138,10 @@ echo ""
 %{_unitdir}/slskdN-vpn-watchdog.service
 %{_unitdir}/slskdN-vpn-watchdog.timer
 %{_tmpfilesdir}/slskd.conf
-%config(noreplace) %attr(0664,slskd,slskd) %{_sysconfdir}/slskd/slskd.yml
-%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd
-%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd/downloads
-%dir %attr(0775,slskd,slskd) %{_sharedstatedir}/slskd/incomplete
+%config(noreplace) %attr(0600,slskd,slskd) %{_sysconfdir}/slskd/slskd.yml
+%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd
+%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd/downloads
+%dir %attr(0750,slskd,slskd) %{_sharedstatedir}/slskd/incomplete
 %dir %attr(0755,root,root) %{_sharedstatedir}/slskdN-vpn
 %{_sysusersdir}/slskd.conf
 

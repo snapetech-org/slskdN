@@ -15,6 +15,8 @@
   <Overview>
 slskdN is a feature-rich Soulseek web client and an unofficial batteries-included fork of slskd.
 
+Public DHT discovery is on by default. Peers can see your IP address and port. Select LAN-only DHT in System policies and restart to stop public discovery.
+
 FEATURES:
 - Auto-replace stuck downloads with alternative sources
 - Wishlist / background search with auto-download
@@ -62,7 +64,7 @@ No scripts required. Everything built-in.
   <Config Name="Downloads Directory Override" Target="SLSKD_DOWNLOADS_DIR" Default="/downloads" Mode="" Description="Optional override; normally use the Downloads path mapping above" Type="Variable" Display="advanced" Required="false" Mask="false">/downloads</Config>
   <Config Name="Incomplete Directory Override" Target="SLSKD_INCOMPLETE_DIR" Default="/app/incomplete" Mode="" Description="Optional override for incomplete files in the writable App Data mapping" Type="Variable" Display="advanced" Required="false" Mask="false">/app/incomplete</Config>
   <Config Name="Web UI Username" Target="SLSKD_USERNAME" Default="slskd" Mode="" Description="Web UI username; change from the default" Type="Variable" Display="always" Required="true" Mask="false">slskd</Config>
-  <Config Name="Web UI Password" Target="SLSKD_PASSWORD" Default="slskd" Mode="" Description="Web UI password; change from the default" Type="Variable" Display="always" Required="true" Mask="true">slskd</Config>
+  <Config Name="Web UI Password" Target="SLSKD_PASSWORD" Default="" Mode="" Description="Choose a unique Web UI password" Type="Variable" Display="always" Required="true" Mask="true"></Config>
   <Config Name="Strict App Data Permissions" Target="SLSKD_STRICT_APP_DIR_PERMISSIONS" Default="" Mode="" Description="Optional Docker startup hardening; set true to enforce restrictive app-data permissions" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="DOTNET Enable Diagnostics" Target="DOTNET_EnableDiagnostics" Default="0" Mode="" Description="Image runtime setting; leave 0 unless intentionally debugging the process" Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
   <Config Name="DOTNET Bundle Extract Directory" Target="DOTNET_BUNDLE_EXTRACT_BASE_DIR" Default="/.net" Mode="" Description="Image runtime extraction directory" Type="Variable" Display="advanced" Required="false" Mask="false">/.net</Config>

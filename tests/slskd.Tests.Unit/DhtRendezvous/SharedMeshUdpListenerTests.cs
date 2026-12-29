@@ -19,6 +19,17 @@ using Xunit;
 public class SharedMeshUdpListenerTests
 {
     [Fact]
+    public void RestrictedInterfaceEnumeration_UsesOnlyTheRequestedEndpoint()
+    {
+        var any = new IPEndPoint(IPAddress.Any, 50300);
+        var local = new IPEndPoint(IPAddress.Loopback, 50300);
+        Assert.Equal(any, Assert.Single(SharedMeshUdpListener.GetBindEndPoints(
+            any, () => throw new System.Net.NetworkInformation.NetworkInformationException())));
+        Assert.Equal(local, Assert.Single(SharedMeshUdpListener.GetBindEndPoints(
+            local, () => throw new System.InvalidOperationException("Explicit binds must skip enumeration"))));
+    }
+
+    [Fact]
     public void IsQuicInitialPacket_RequiresSupportedVersionInitialTypeAndMinimumSize()
     {
         Assert.True(SharedMeshUdpListener.IsQuicInitialPacket(CreateQuicInitialPacket()));

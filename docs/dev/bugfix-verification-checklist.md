@@ -6,6 +6,20 @@ Use this checklist for any tester-reported or externally reported bug before cal
 
 This exists because issues `#200` and `#201` were treated as fixed based on partial local signals while the tester's actual flows were still broken.
 
+## What remains unconfirmed
+
+The last reporter update in [#201](https://github.com/snapetech-org/slskdN/issues/201)
+described a later disconnect and an empty **System → Info** screen. Treat that
+combination as unconfirmed. A controlled reconnect and a populated overview
+cover part of the report. Confirm the original failure separately with the
+affected configuration, elapsed time and network conditions. Record the
+tested commit, elapsed time and result before changing that assessment.
+
+For a repeat report, keep one thread with the reproduction steps, candidate
+build and a single verification request. Mark which actions were automated.
+Link unsuccessful attempts and update the existing diagnosis. Silence or
+issue closure alone provides no evidence of recovery.
+
 ## Rule
 
 Do not ship a build that claims to fix a reported bug unless the same failure was either:

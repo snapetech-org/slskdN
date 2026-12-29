@@ -87,7 +87,7 @@ public class BindExposureAnalyzerTests
     }
 
     [Fact]
-    public void AnalyzeWebBinding_HttpsEnabled_IsAnyAddress()
+    public void AnalyzeWebBinding_HttpsEnabled_RespectsLoopback()
     {
         var options = new OptionsAtStartup
         {
@@ -105,7 +105,16 @@ public class BindExposureAnalyzerTests
 
         var actual = BindExposureAnalyzer.AnalyzeWebBinding(options);
 
-        Assert.Equal(BindExposure.AnyAddress, actual);
+        Assert.Equal(BindExposure.LoopbackOnly, actual);
+    }
+
+    [Fact]
+    public void WebAddress_OnlyExplicitWildcardsListenOnAllInterfaces()
+    {
+        Assert.Equal(System.Net.IPAddress.Loopback, BindExposureAnalyzer.ResolveWebAddress("localhost"));
+        Assert.Equal(System.Net.IPAddress.IPv6Loopback, BindExposureAnalyzer.ResolveWebAddress("::1"));
+        Assert.Equal(System.Net.IPAddress.Any, BindExposureAnalyzer.ResolveWebAddress("*"));
+        Assert.Throws<System.InvalidOperationException>(() => BindExposureAnalyzer.ResolveWebAddress("not-an-ip"));
     }
 
     [Fact]

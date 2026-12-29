@@ -45,7 +45,7 @@ advanced `SLSKD_REMOTE_CONFIGURATION` variable to `true` on a trusted setup.
 ## First Run
 
 1. Access the web UI at `http://YOUR_UNRAID_IP:5030`
-2. Default login: `slskd` / `slskd`
+2. Sign in as `slskd` with the unique password entered in the template
 3. Go to **System** → Configure your Soulseek username/password
 4. Select a read-only Music Library mapping if you want to share music; the
    template pre-fills `SLSKD_SHARED_DIR=/music` for that mapping
@@ -59,7 +59,7 @@ advanced `SLSKD_REMOTE_CONFIGURATION` variable to `true` on a trusted setup.
 | `PGID` | Group ID for file permissions | 1000 |
 | `TZ` | Timezone | America/Chicago |
 | `SLSKD_USERNAME` | Web UI username | slskd; change it |
-| `SLSKD_PASSWORD` | Web UI password | slskd; change it |
+| `SLSKD_PASSWORD` | Web UI password | Required, choose a unique value |
 | `SLSKD_SLSK_USERNAME` | Soulseek username | (set in UI) |
 | `SLSKD_SLSK_PASSWORD` | Soulseek password | (set in UI) |
 

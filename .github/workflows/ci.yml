@@ -212,7 +212,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          version: 12.4.1
+          version: 12.30.1
           install: false
 
       - name: Set up Node.js
@@ -257,17 +257,6 @@ jobs:
           BUILD_VERSION="${LATEST_TAG}.${PATCH}+$(git rev-parse --short HEAD)"
           echo "BUILD_VERSION=$BUILD_VERSION" >> $GITHUB_ENV
           echo "version=$BUILD_VERSION" >> $GITHUB_OUTPUT
-
-      - name: NuGet Vulnerability Scan
-        run: |
-          set -euo pipefail
-          python3 scripts/check-nuget-vulnerabilities.py
-
-      - name: AUR sha256sum Consistency Check
-        run: |
-          bash packaging/scripts/validate-aur-pkgbuild-hashes.sh \
-            packaging/aur/PKGBUILD \
-            packaging/aur/PKGBUILD-bin
 
       - name: Changelog Discipline Check
         if: github.event_name == 'workflow_dispatch' && inputs.pr_number != ''

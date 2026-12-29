@@ -237,6 +237,21 @@ public class SoulseekOptionsValidationTests
     }
 
     [Fact]
+    public void LanOnly_DoesNotRequirePublicBootstrapRouters()
+    {
+        var options = new Options
+        {
+            DhtRendezvous = new slskd.DhtRendezvous.DhtRendezvousOptions
+            {
+                Enabled = true, LanOnly = true, BootstrapRouters = [],
+            },
+        };
+
+        Assert.DoesNotContain(options.Validate(new ValidationContext(options)),
+            result => result.ErrorMessage!.Contains("bootstrap router", System.StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Options_RejectsMissingBootstrapRouters_WhenDhtRendezvousIsEnabled()
     {
         var options = new Options

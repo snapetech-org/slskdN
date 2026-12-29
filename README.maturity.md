@@ -33,9 +33,11 @@ and keep using Soulseek search and transfers.
 - [OIDC authentication setup and recovery](docs/oidc-authentication.md) · [shared provider catalog](https://github.com/snapetech-org/seerrng/blob/main/docs/maintainers/oidc-provider-catalog.md)
 - [Build from source](docs/build.md)
 
-For first use, follow the setup guide to install the daemon, open its Web UI,
-set credentials, configure a download directory and Soulseek account, then
-search, browse, and manage transfers.
+**Before upgrading**, read the [unreleased changes](docs/CHANGELOG.md#unreleased)
+and [first login instructions](docs/getting-started.md#first-run). Set a unique
+Web UI password before starting the daemon. Current source builds generate a
+temporary password when the old default is used. Keep the UI private and mount
+existing libraries read-only with separate writable download directories.
 
 ### Install the latest stable release on Linux
 
@@ -43,6 +45,9 @@ search, browse, and manage transfers.
 `slskd.service` and reuses `/etc/slskd` and `/var/lib/slskd` by default.
 Back up the service, configuration and data before migrating. For a separate
 trial, use [Docker](docs/docker.md) with its own data directory and host ports.
+The installers on `main` stop before migrating unrecognized installations unless
+you set `SLSKDN_MIGRATE_FROM_SLSKD=1`. Older release installers may skip that check.
+Verify the installer and release checksums before running them.
 
 To install slskdN as a system service, run the stable installer as an administrator.
 
@@ -99,6 +104,12 @@ startup validation to fail. Runtime SongID capabilities are reported by the
 application and may differ with configuration and installed tools.
 
 ## Project status and contribution
+
+Maintainers can commit directly to `main`. Use [the commit history](https://github.com/snapetech-org/slskdN/commits/main/),
+[security checks](https://github.com/snapetech-org/slskdN/actions/workflows/security-audit.yml)
+and [release notes](https://github.com/snapetech-org/slskdN/releases) to review
+an upgrade. A green automated run covers the scenarios it exercised. See
+[how bug reports are verified](docs/dev/bugfix-verification-checklist.md).
 
 - [Feature inventory](FEATURE_INVENTORY.md) — canonical maturity and coverage
   table.

@@ -2,26 +2,34 @@ diff --git a/lib/cjs/event-stack.development.js b/lib/cjs/event-stack.developmen
 index e17798b15e262f315c8c34e535bbca9b476ce162..ad2100c0cc379441110a68d415e47b53167e8688 100644
 --- a/lib/cjs/event-stack.development.js
 +++ b/lib/cjs/event-stack.development.js
-@@ -490 +490,4 @@ function (_React$PureComponent) {
+@@ -489,3 +489,6 @@ function (_React$PureComponent) {
+
 -    return _possibleConstructorReturn(this, _getPrototypeOf(EventStack).apply(this, arguments));
 +    var _this = _possibleConstructorReturn(this, _getPrototypeOf(EventStack).apply(this, arguments));
 +
 +    _this.subscribedTarget = null;
 +    return _this;
-@@ -515,0 +519 @@ function (_React$PureComponent) {
+   }
+@@ -515,6 +518,8 @@ function (_React$PureComponent) {
+           target = props.target;
 +      var resolvedTarget = normalizeTarget(target === undefined ? 'document' : target);
-@@ -518 +522 @@ function (_React$PureComponent) {
+       instance.sub(name, on, {
+         pool: pool,
 -        target: target
 +        target: resolvedTarget
-@@ -519,0 +524 @@ function (_React$PureComponent) {
+       });
 +      this.subscribedTarget = resolvedTarget;
-@@ -527,0 +533 @@ function (_React$PureComponent) {
+     }
+@@ -527,6 +532,8 @@ function (_React$PureComponent) {
+           target = props.target;
 +      var resolvedTarget = this.subscribedTarget || normalizeTarget(target === undefined ? 'document' : target);
-@@ -530 +536 @@ function (_React$PureComponent) {
+       instance.unsub(name, on, {
+         pool: pool,
 -        target: target
 +        target: resolvedTarget
-@@ -531,0 +538 @@ function (_React$PureComponent) {
+       });
 +      this.subscribedTarget = null;
+     }
 diff --git a/lib/cjs/event-stack.production.js b/lib/cjs/event-stack.production.js
 index 3acf1aa08277146a8eb7fd9567c94064c0f8dd71..ff1fd52f9e5f66abb78203d7b1c04fb7c05da6a6 100644
 --- a/lib/cjs/event-stack.production.js
@@ -33,26 +41,34 @@ diff --git a/lib/umd/event-stack.development.js b/lib/umd/event-stack.developmen
 index 00bc8cbe329755a69d4ccd54d78da7f4a73760fe..d64508ad6611bdbaf2648468dc40d99267dcc3fb 100644
 --- a/lib/umd/event-stack.development.js
 +++ b/lib/umd/event-stack.development.js
-@@ -531 +531,4 @@
+@@ -530,3 +530,6 @@
+
 -      return _possibleConstructorReturn(this, _getPrototypeOf(EventStack).apply(this, arguments));
 +      var _this = _possibleConstructorReturn(this, _getPrototypeOf(EventStack).apply(this, arguments));
 +
 +      _this.subscribedTarget = null;
 +      return _this;
-@@ -556,0 +560 @@
+     }
+@@ -556,6 +559,8 @@
+             target = props.target;
 +        var resolvedTarget = normalizeTarget(target === undefined ? 'document' : target);
-@@ -559 +563 @@
+         instance.sub(name, on, {
+           pool: pool,
 -          target: target
 +          target: resolvedTarget
-@@ -560,0 +565 @@
+         });
 +        this.subscribedTarget = resolvedTarget;
-@@ -568,0 +574 @@
+       }
+@@ -568,6 +573,8 @@
+             target = props.target;
 +        var resolvedTarget = this.subscribedTarget || normalizeTarget(target === undefined ? 'document' : target);
-@@ -571 +577 @@
+         instance.unsub(name, on, {
+           pool: pool,
 -          target: target
 +          target: resolvedTarget
-@@ -572,0 +579 @@
+         });
 +        this.subscribedTarget = null;
+       }
 diff --git a/lib/umd/event-stack.production.js b/lib/umd/event-stack.production.js
 index 941b902a75129f3b97454a10c579b755a50d5661..f0d754829e142f9a66e639ccbc7aaa410426b106 100644
 --- a/lib/umd/event-stack.production.js
@@ -64,26 +80,34 @@ diff --git a/src/EventStack.tsx b/src/EventStack.tsx
 index c87b56902841b3f5461cf50ae79581170dd0742c..b22540047e65662efca4d6abbf90fd4c52b86e03 100644
 --- a/src/EventStack.tsx
 +++ b/src/EventStack.tsx
-@@ -6 +6,2 @@ import { instance } from './lib/index'
+@@ -5,3 +5,4 @@ import * as React from 'react'
+ import { instance } from './lib/index'
 -import { InputEventListener, InputTargetElement } from './types'
 +import { normalizeTarget } from './lib/utils'
 +import { InputEventListener, InputTargetElement, TargetElement } from './types'
-@@ -22,0 +24,2 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+
+@@ -22,2 +23,4 @@ interface EventStackProps {
+ export default class EventStack extends React.PureComponent<EventStackProps> {
 +  private subscribedTarget: TargetElement | null = null
 +
-@@ -64 +67,2 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+   static propTypes = {
+@@ -63,5 +66,7 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+   subscribe(props: Readonly<EventStackProps>) {
 -    const { name, on, pool, target } = props
 +    const { name, on, pool, target = 'document' } = props
 +    const resolvedTarget = normalizeTarget(target)
-@@ -66 +70,2 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+
 -    instance.sub(name, on, { pool, target })
 +    instance.sub(name, on, { pool, target: resolvedTarget })
 +    this.subscribedTarget = resolvedTarget
-@@ -70 +75,2 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+   }
+@@ -69,5 +74,7 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+   unsubscribe(props: Readonly<EventStackProps>) {
 -    const { name, on, pool, target } = props
 +    const { name, on, pool, target = 'document' } = props
 +    const resolvedTarget = this.subscribedTarget || normalizeTarget(target)
-@@ -72 +78,2 @@ export default class EventStack extends React.PureComponent<EventStackProps> {
+
 -    instance.unsub(name, on, { pool, target })
 +    instance.unsub(name, on, { pool, target: resolvedTarget })
 +    this.subscribedTarget = null
+   }

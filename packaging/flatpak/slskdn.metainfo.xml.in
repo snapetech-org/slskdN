@@ -1,57 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.slskd.slskdn</id>
+  <id>tech.snape.slskdN</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-only</project_license>
+  <project_license>AGPL-3.0-or-later</project_license>
   <name>slskdN</name>
   <summary>slskdN, an unofficial batteries-included fork of slskd</summary>
 
   <description>
-    <p>
-      slskdN is an unofficial fork of slskd with batteries-included Soulseek
-      features: SongID, Discovery Graph, multi-source downloads, DHT mesh
-      networking, auto-replace, wishlist, and security hardening.
-    </p>
-    <p>Stable Features (17):</p>
-    <ul>
-      <li>Auto-replace stuck downloads - Automatically finds and switches to working sources</li>
-      <li>Wishlist/background search - Never miss rare content with automated searches</li>
-      <li>Smart source ranking - Intelligent scoring based on speed, queue, and history</li>
-      <li>Tabbed browsing - Browse multiple users simultaneously with persistent state</li>
-      <li>User notes &amp; ratings - Color-coded ratings and persistent notes for users</li>
-      <li>Push notifications - Ntfy and Pushover support for messages and mentions</li>
-      <li>Multi-select folder downloads - Download multiple folders with checkbox selection</li>
-      <li>Advanced search filters - Visual filter editor with bitrate, duration, file size</li>
-      <li>PWA/mobile support - Install as standalone app on iOS/Android</li>
-      <li>Plus: Delete files on disk, block users, save filters, chat improvements, and more</li>
-    </ul>
-    <p>Experimental Features (7):</p>
-    <ul>
-      <li>Decentralized pod communities - Private micro-communities over mesh overlay with DHT discovery</li>
-      <li>Content validation - Byzantine consensus &amp; proof-of-storage with cryptographic commitments</li>
-      <li>Multi-source swarm downloads - Download files from multiple peers simultaneously with SHA-256 verification</li>
-      <li>DHT mesh networking - public BitTorrent DHT endpoint rendezvous with a TLS-encrypted mesh overlay; mesh metadata and file transfers stay on the overlay</li>
-      <li>Security hardening - CSRF protection, NetworkGuard rate limiting, PathGuard traversal prevention</li>
-      <li>MusicBrainz integration - Metadata enrichment, library health scanning, AcoustID fingerprinting</li>
-      <li>Service fabric - Generic mesh service layer for decentralized applications</li>
-    </ul>
-    <p>
-      Modern web UI for the Soulseek network. Unofficial fork and drop-in
-      replacement for slskd, preserving existing configuration.
-    </p>
-    <p>
-      Upstream slskd project: https://github.com/slskd/slskd
-    </p>
+    <p>Search Soulseek, browse shared folders and manage transfers in a browser.
+       slskdN is maintained separately from upstream slskd.</p>
+    <p>Public BitTorrent DHT discovery is enabled by default for the experimental mesh.
+       Other peers can learn your IP address and port. Use LAN-only DHT or disable
+       rendezvous in System settings and restart.</p>
   </description>
-
-  <launchable type="desktop-id">slskdn.desktop</launchable>
-
-  <screenshots>
-    <screenshot type="default">
-      <caption>slskdN Web Interface</caption>
-      <image>https://raw.githubusercontent.com/slskd/slskd/main/docs/images/web-ui.png</image>
-    </screenshot>
-  </screenshots>
+  <launchable type="desktop-id">tech.snape.slskdN.desktop</launchable>
 
   <categories>
     <category>Network</category>
@@ -61,58 +23,21 @@
   <keywords>
     <keyword>soulseek</keyword>
     <keyword>p2p</keyword>
-    <keyword>community-service</keyword>
     <keyword>content-sharing</keyword>
     <keyword>decentralized</keyword>
-    <keyword>privacy</keyword>
-    <keyword>vpn</keyword>
-    <keyword>tor</keyword>
-    <keyword>anonymous</keyword>
     <keyword>mesh-networking</keyword>
-    <keyword>secure</keyword>
   </keywords>
 
-  <url type="homepage">https://github.com/snapetech/slskdn</url>
-  <url type="bugtracker">https://github.com/snapetech/slskdn/issues</url>
-  <url type="help">https://github.com/snapetech/slskdn#readme</url>
-  <url type="vcs-browser">https://github.com/snapetech/slskdn</url>
+  <url type="homepage">https://github.com/snapetech-org/slskdN</url>
+  <url type="bugtracker">https://github.com/snapetech-org/slskdN/issues</url>
+  <url type="help">https://github.com/snapetech-org/slskdN#readme</url>
+  <url type="vcs-browser">https://github.com/snapetech-org/slskdN</url>
 
   <provides>
     <binary>slskdn</binary>
   </provides>
 
   <developer_name>slskdN Team</developer_name>
-
-  <releases>
-    <release version="0.1.0" date="2025-12-13" type="stable">
-      <description>
-        <p>Pod-Scoped VPN and Advanced Networking Release.</p>
-        <p>This major release introduces enterprise-grade VPN capabilities and comprehensive networking features for secure, private decentralized community services.</p>
-        <ul>
-          <li><em>Pod-Scoped VPN:</em> Secure private networking between trusted community members with encrypted tunnels</li>
-          <li><em>Mesh Overlay Network:</em> Decentralized peer discovery and community coordination</li>
-          <li><em>Anonymous Transports:</em> Tor, I2P, WebSocket, HTTP tunnel, Obfs4, and Meek protocol support</li>
-          <li><em>Privacy Layer:</em> Traffic analysis protection with message padding, timing obfuscation, and batching</li>
-          <li><em>Enterprise Security:</em> Certificate pinning, rate limiting, comprehensive threat mitigation</li>
-          <li><em>Enhanced Web UI:</em> Modern interface for VPN configuration and community management</li>
-          <li><em>Content Moderation:</em> Peer reputation system and content filtering</li>
-          <li><em>Multi-Source Delivery:</em> Efficient peer-to-peer content distribution from multiple sources</li>
-        </ul>
-      </description>
-    </release>
-    <release version="0.0.1" date="2025-01-01" type="stable">
-      <description>
-        <p>Initial Flatpak release with core Soulseek functionality.</p>
-        <ul>
-          <li>Complete Soulseek network integration</li>
-          <li>Modern web interface for easy management</li>
-          <li>Multi-source download support for efficient transfers</li>
-          <li>Basic privacy and security features</li>
-          <li>RESTful API for automation and integration</li>
-        </ul>
-      </description>
-    </release>
-  </releases>
 
   <content_rating type="oars-1.1">
     <content_attribute id="social-chat">moderate</content_attribute>

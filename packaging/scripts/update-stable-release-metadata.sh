@@ -20,7 +20,7 @@ fi
 
 hex_to_sri() {
     local hex="$1"
-    printf 'sha256-%s' "$(printf '%s' "$hex" | xxd -r -p | base64 -w0)"
+    python3 -c 'import sys,base64; print("sha256-" + base64.b64encode(bytes.fromhex(sys.argv[1])).decode())' "$hex"
 }
 
 LINUX_X64_SRI="$(hex_to_sri "$LINUX_X64_HEX")"
@@ -106,28 +106,27 @@ end
 EOF
 
 sed -i 's/version = ".*";/version = "'"${VERSION}"'";/' flake.nix
-sed -i '/stableSources = {/,/};/s|url = "https://github.com/snapetech/slskdn/releases/download/.*/slskdn-main-linux[^"]*x64.zip";|url = "https://github.com/snapetech/slskdn/releases/download/'"${RELEASE_TAG}"'/slskdn-main-linux-glibc-x64.zip";|' flake.nix
-sed -i '/stableSources = {/,/};/s|url = "https://github.com/snapetech/slskdn/releases/download/.*/slskdn-main-linux[^"]*arm64.zip";|url = "https://github.com/snapetech/slskdn/releases/download/'"${RELEASE_TAG}"'/slskdn-main-linux-glibc-arm64.zip";|' flake.nix
-sed -i '/stableSources = {/,/};/s|sha256 = ".*"; # x86_64-linux (glibc)|sha256 = "'"${LINUX_X64_SRI}"'"; # x86_64-linux (glibc)|' flake.nix
-sed -i '/stableSources = {/,/};/s|sha256 = ".*"; # aarch64-linux (glibc)|sha256 = "'"${LINUX_ARM64_SRI}"'"; # aarch64-linux (glibc)|' flake.nix
-sed -i '/stableSources = {/,/};/s|sha256 = ".*"; # x86_64-darwin|sha256 = "'"${MACOS_X64_SRI}"'"; # x86_64-darwin|' flake.nix
-sed -i '/stableSources = {/,/};/s|sha256 = ".*"; # aarch64-darwin|sha256 = "'"${MACOS_ARM64_SRI}"'"; # aarch64-darwin|' flake.nix
+sed -i '/^        stableSources = {/,/^        };/s|sha256 = ".*"; # x86_64-linux (glibc)|sha256 = "'"${LINUX_X64_SRI}"'"; # x86_64-linux (glibc)|' flake.nix
+sed -i '/^        stableSources = {/,/^        };/s|sha256 = ".*"; # aarch64-linux (glibc)|sha256 = "'"${LINUX_ARM64_SRI}"'"; # aarch64-linux (glibc)|' flake.nix
+sed -i '/^        stableSources = {/,/^        };/s|sha256 = ".*"; # x86_64-darwin|sha256 = "'"${MACOS_X64_SRI}"'"; # x86_64-darwin|' flake.nix
+sed -i '/^        stableSources = {/,/^        };/s|sha256 = ".*"; # aarch64-darwin|sha256 = "'"${MACOS_ARM64_SRI}"'"; # aarch64-darwin|' flake.nix
 
 sed -i "s|^version: '.*'|version: '${VERSION}'|" packaging/snap/snapcraft.yaml
 sed -i "s|^    source: https://github.com/snapetech/slskdn/releases/download/.*/slskdn-main-linux-glibc-x64.zip|    source: https://github.com/snapetech/slskdn/releases/download/${RELEASE_TAG}/slskdn-main-linux-glibc-x64.zip|" packaging/snap/snapcraft.yaml
 sed -i "s|^    source-checksum: sha256/[0-9a-f]\{64\}|    source-checksum: sha256/${LINUX_X64_HEX}|" packaging/snap/snapcraft.yaml
 
-sed -i "s|# slskdN .* Linux .* x64|# slskdN ${VERSION} Linux glibc x64|" packaging/flatpak/io.github.slskd.slskdn.yml
-sed -i "s|# Install slskdN (from .*: slskd, slskd.dll, deps, wwwroot)|# Install slskdN (from slskdn-main-linux-glibc-x64.zip: slskd, slskd.dll, deps, wwwroot)|" packaging/flatpak/io.github.slskd.slskdn.yml
+sed -i "s|# slskdN .* Linux .* x64|# slskdN ${VERSION} Linux glibc x64|" packaging/flatpak/tech.snape.slskdN.yml
+sed -i "s|# Install slskdN (from .*: slskd, slskd.dll, deps, wwwroot)|# Install slskdN (from slskdn-main-linux-glibc-x64.zip: slskd, slskd.dll, deps, wwwroot)|" packaging/flatpak/tech.snape.slskdN.yml
 python3 - <<PY_FLATPAK
 from pathlib import Path
 import re
 
-path = Path("packaging/flatpak/io.github.slskd.slskdn.yml")
+path = Path("packaging/flatpak/tech.snape.slskdN.yml")
 text = path.read_text()
 pattern = re.compile(
     r"      # slskdN .*? asset slskdn-main-linux.*?zip\)\n"
     r"      - type: archive\n"
+    r"        strip-components: 0\n"
     r"        url: https://github.com/snapetech/slskdn/releases/download/.*/slskdn-main-linux.*?x64\.zip\n"
     r"        sha256: [0-9a-f]{64}\n",
     re.S,
@@ -135,6 +134,7 @@ pattern = re.compile(
 replacement = (
     f"      # slskdN ${VERSION} Linux glibc x64 (snapetech; asset slskdn-main-linux-glibc-x64.zip)\n"
     f"      - type: archive\n"
+    f"        strip-components: 0\n"
     f"        url: https://github.com/snapetech/slskdn/releases/download/${RELEASE_TAG}/slskdn-main-linux-glibc-x64.zip\n"
     f"        sha256: ${LINUX_X64_HEX}\n"
 )
@@ -162,6 +162,10 @@ sed -i "1c slskdn (${PKGVER_DOTTED}-1) stable; urgency=medium" packaging/debian/
 sed -i "s|stable release ${VERSION_REGEX}|stable release ${VERSION}|" packaging/debian/changelog
 sed -i "s|SLSKDN_VERSION=${VERSION_REGEX}|SLSKDN_VERSION=${VERSION}|" packaging/proxmox-lxc/README.md
 
+SOURCE_SUM="$(bash packaging/scripts/aur-source-sha256.sh "$RELEASE_TAG")"
+sed -Ei "s|^sha256sums=\\('[^']+'|sha256sums=('$SOURCE_SUM'|" packaging/aur/PKGBUILD
+sed -Ei "s|^sha256sums=\\('[^']+'|sha256sums=('$LINUX_X64_HEX'|" packaging/aur/PKGBUILD-bin
+bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
 sed -i "s|^pkgver=.*|pkgver=${PKGVER_DOTTED}|" packaging/aur/PKGBUILD
 sed -i "s|^pkgver=.*|pkgver=${PKGVER_DOTTED}|" packaging/aur/PKGBUILD-bin
 sed -i "s|^_release_tag=.*|_release_tag=${RELEASE_TAG}|" packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin

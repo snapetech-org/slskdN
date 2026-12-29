@@ -342,7 +342,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          version: 12.4.1
+          version: 12.30.1
           install: false
 
       - name: Setup Node.js
@@ -356,6 +356,9 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
         run: bash packaging/scripts/run-release-gate.sh
+
+      - name: Verify two local peers before publishing
+        run: bash scripts/test-core-soulseek-journeys.sh --prepare
 
       - name: Upload Web Content
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -833,7 +836,7 @@ jobs:
         run: |
           if [ -z "$AUR_SSH_KEY" ]; then exit 0; fi
 
-          # Compute sha256 for static files; tarball (index 0) is always SKIP
+          SOURCE_SUM=$(bash packaging/scripts/aur-source-sha256.sh "${{ needs.parse.outputs.release_tag }}")
           SVC_SUM=$(sha256sum packaging/aur/slskd.service  | awk '{print $1}')
           YML_SUM=$(sha256sum packaging/aur/slskd.yml      | awk '{print $1}')
           SYS_SUM=$(sha256sum packaging/aur/slskd.sysusers | awk '{print $1}')
@@ -852,11 +855,11 @@ jobs:
           # Version for main (convert dots if needed, e.g. 0.25.0)
           ARCH_VERSION=$(echo "${{ needs.parse.outputs.version }}" | sed 's/-/./g')
 
-          # Update version and static file hashes (tarball stays SKIP)
+          # Update the tag and all five file hashes together.
           # source=() order: tarball slskd.service slskd.yml slskd.sysusers slskd.tmpfiles
           sed -i "s/^pkgver=.*/pkgver=${ARCH_VERSION}/" PKGBUILD
           sed -i "s/^_release_tag=.*/_release_tag=${{ needs.parse.outputs.release_tag }}/" PKGBUILD
-          sed -i "s/^sha256sums=.*/sha256sums=('SKIP' '${SVC_SUM}' '${YML_SUM}' '${SYS_SUM}' '${TMP_SUM}')/" PKGBUILD
+          sed -i "s/^sha256sums=.*/sha256sums=('${SOURCE_SUM}' '${SVC_SUM}' '${YML_SUM}' '${SYS_SUM}' '${TMP_SUM}')/" PKGBUILD
           bash ../packaging/scripts/validate-aur-pkgbuild-hashes.sh PKGBUILD
           
           # Generate .SRCINFO
@@ -897,8 +900,7 @@ jobs:
         run: |
           if [ -z "$AUR_SSH_KEY" ]; then exit 0; fi
 
-          # Keep the release zip on SKIP for AUR. GitHub release assets are mutable on reruns,
-          # and pinning a binary checksum here makes installs brittle across replaced assets/caches.
+          BINARY_SUM=$(sha256sum slskdn-main-linux-glibc-x64.zip | awk '{print $1}')
           SVC_SUM=$(sha256sum packaging/aur/slskd.service  | awk '{print $1}')
           YML_SUM=$(sha256sum packaging/aur/slskd.yml      | awk '{print $1}')
           SYS_SUM=$(sha256sum packaging/aur/slskd.sysusers | awk '{print $1}')
@@ -921,11 +923,11 @@ jobs:
           # Version for main
           ARCH_VERSION=$(echo "${{ needs.parse.outputs.version }}" | sed 's/-/./g')
 
-          # Update version and static file hashes only.
+          # Update version and all file hashes.
           # source=() order: zip slskd.service slskd.yml slskd.sysusers slskd.tmpfiles
           sed -i "s/^pkgver=.*/pkgver=${ARCH_VERSION}/" PKGBUILD
           sed -i "s/^_release_tag=.*/_release_tag=${{ needs.parse.outputs.release_tag }}/" PKGBUILD
-          sed -i "s/^sha256sums=.*/sha256sums=('SKIP' '${SVC_SUM}' '${YML_SUM}' '${SYS_SUM}' '${TMP_SUM}')/" PKGBUILD
+          sed -i "s/^sha256sums=.*/sha256sums=('${BINARY_SUM}' '${SVC_SUM}' '${YML_SUM}' '${SYS_SUM}' '${TMP_SUM}')/" PKGBUILD
           bash ../packaging/scripts/validate-aur-pkgbuild-hashes.sh PKGBUILD
           
           # Generate .SRCINFO
@@ -1847,7 +1849,7 @@ jobs:
               packaging/winget/ \
               packaging/homebrew/Formula/slskdn.rb \
               packaging/snap/snapcraft.yaml \
-              packaging/flatpak/io.github.slskd.slskdn.yml \
+              packaging/flatpak/tech.snape.slskdN.yml \
               packaging/truenas-scale/charts/slskdn/Chart.yaml \
               packaging/helm/slskdn/Chart.yaml \
               packaging/chocolatey/slskdn.nuspec \

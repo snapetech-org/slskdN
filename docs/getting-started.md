@@ -126,9 +126,22 @@ See [Building from Source](build.md) for detailed instructions.
 
 1. **Start slskdN** using your preferred installation method
 2. **Open your web browser** and navigate to `http://localhost:5030` (default port)
-3. **Log in** with the default credentials:
-   - Username: `slskd`
-   - Password: `slskd` (change this immediately)
+3. **Log in** as `slskd` with your configured Web UI password. On current
+   `main`, an unset, blank or legacy `slskd` password triggers a new temporary
+   password on each start. The startup log gives the file location, never the
+   value. Read `data/security/initial-web-password.txt` under the application
+   directory as the service account or administrator. For the Docker example,
+   run `docker exec slskdn cat /app/data/security/initial-web-password.txt`.
+4. Set a persistent unique password before restarting or connecting integrations.
+   The Web UI and Soulseek accounts are separate. Do not share the application
+   directory. Keep the configuration and password file private, including on
+   Windows where the file inherits the parent directory permissions.
+
+**Upgrading from an older build** — Set `SLSKD_PASSWORD` or
+`web.authentication.password` before the upgrade to avoid losing automated
+access. Older builds with a shared default need that change too. HTTP and
+HTTPS now both follow `web.address`. Native installs default to loopback.
+Set a specific reachable IP when remote HTTPS access is intentional.
 
 ### First-Run Ports
 
@@ -154,7 +167,7 @@ Lease renewal refreshes the mapping without rebuilding the live ingress path.
 
 ### Essential Settings
 
-#### 1. Change Default Password
+#### 1. Set a persistent Web UI password
 
 Set `web.authentication.username` and `web.authentication.password` in
 `slskd.yml`, or supply `SLSKD_USERNAME` and `SLSKD_PASSWORD` in your deployment.
@@ -427,7 +440,7 @@ See [Pods, Rooms, And Messages](pods-and-rooms.md) for the full policy.
 
 ## Security Best Practices
 
-1. **Change default password** immediately after first login
+1. **Set a unique password** before allowing remote access
 2. **Use strong authentication**: Enable 2FA if available
 3. **Configure firewall**: Only expose necessary ports
 4. **Review share settings**: Ensure you're only sharing what you intend

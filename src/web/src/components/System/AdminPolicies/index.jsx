@@ -233,7 +233,7 @@ const buildForm = (options = {}) => {
     dhtBootstrapRouters: toLines(getOption(dht, 'bootstrapRouters', 'bootstrap_routers', 'BootstrapRouters') || []),
     dhtEnabled: getOption(dht, 'enabled', 'Enabled') ?? true,
     dhtLanOnly: Boolean(getOption(dht, 'lanOnly', 'lan_only', 'LanOnly')),
-    dhtPort: String(getOption(dht, 'dhtPort', 'dht_port', 'DhtPort') ?? 50305),
+    dhtPort: String(getOption(dht, 'dhtPort', 'dht_port', 'DhtPort') ?? 50300),
     dhtOverlayPort: String(getOption(dht, 'overlayPort', 'overlay_port', 'OverlayPort') ?? 50305),
     enforceSecurity: Boolean(getOption(web, 'enforceSecurity', 'enforce_security', 'EnforceSecurity')),
     eventsRetention: String(getOption(retention, 'events', 'Events') ?? 30),
@@ -330,6 +330,12 @@ const AdminPolicies = ({ options = {} }) => {
     setForm(buildForm(options));
   }, [options]);
 
+  useEffect(() => {
+    if (window.location.hash === '#dht') {
+      document.getElementById('dht')?.scrollIntoView?.({ block: 'center' });
+    }
+  }, []);
+
   const update = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -408,6 +414,21 @@ const AdminPolicies = ({ options = {} }) => {
     try {
       const yaml = await optionsApi.getYaml();
       const document = YAML.parseDocument(yaml || '{}');
+      if (document.errors.length) throw document.errors[0];
+
+      // A privacy toggle alone must not persist unrelated effective settings or secrets.
+      const original = buildForm(options);
+      const changed = Object.keys(form).filter((key) => form[key] !== original[key]);
+      if (changed.length && changed.every((key) => ['dhtEnabled', 'dhtLanOnly'].includes(key))) {
+        if (changed.includes('dhtEnabled')) document.setIn(['dht', 'enabled'], form.dhtEnabled);
+        if (changed.includes('dhtLanOnly')) document.setIn(['dht', 'lan_only'], form.dhtLanOnly);
+        await optionsApi.updateYaml({ yaml: document.toString() });
+        setMessage({
+          positive: true,
+          text: interfaceText("Policy settings saved to YAML. Restart-signalled options still require a daemon restart."),
+        });
+        return;
+      }
 
       if (form.webhookName.trim()) {
         const base = ['integrations', 'webhooks', form.webhookName.trim()];
@@ -537,8 +558,12 @@ const AdminPolicies = ({ options = {} }) => {
       document.setIn(['dht', 'enabled'], form.dhtEnabled);
       document.setIn(['dht', 'lan_only'], form.dhtLanOnly);
       document.setIn(['dht', 'overlay_port'], toNumber(form.dhtOverlayPort, 50305));
-      document.setIn(['dht', 'dht_port'], toNumber(form.dhtPort, 50305));
-      document.setIn(['dht', 'bootstrap_routers'], parseLines(form.dhtBootstrapRouters));
+      document.setIn(['dht', 'dht_port'], toNumber(form.dhtPort, 50300));
+      if (form.dhtBootstrapRouters !== original.dhtBootstrapRouters) {
+        const routers = parseLines(form.dhtBootstrapRouters);
+        if (routers.length) document.setIn(['dht', 'bootstrap_routers'], routers);
+        else document.deleteIn(['dht', 'bootstrap_routers']);
+      }
       document.setIn(
         ['dht', 'announce_interval_seconds'],
         toNumber(form.dhtAnnounceIntervalSeconds, 900),
@@ -1299,7 +1324,7 @@ const AdminPolicies = ({ options = {} }) => {
             <div className="integration-status-row">
               {boolLabel(form.blacklistEnabled, 'Blacklist On', 'Blacklist Off')}
               {boolLabel(form.dhtEnabled, 'DHT On', 'DHT Off')}
-              {boolLabel(form.dhtLanOnly, 'LAN Only', 'Public DHT')}
+              {form.dhtEnabled && boolLabel(form.dhtLanOnly, 'LAN Only', 'Public DHT')}
               {boolLabel(form.featureScenePodBridge, 'Bridge On', 'Bridge Off')}
               {boolLabel(form.rescueModeEnabled, 'Rescue On', 'Rescue Off')}
             </div>
@@ -1369,6 +1394,16 @@ const AdminPolicies = ({ options = {} }) => {
                   value={form.blacklistFile}
                  {...interfaceTextProps("Managed blacklist file path")}/>
               </Form.Group>
+              <div id="dht">
+                {!remoteConfiguration && (
+                  <Message info>
+                    <LocalizedText source={"LAN-only DHT"} />
+                    <pre>{'dht:\n  lan_only: true'}</pre>
+                    <LocalizedText source={"Enable DHT rendezvous. Disable this when you want no DHT peer discovery."} />
+                    <pre>{'dht:\n  enabled: false'}</pre>
+                  </Message>
+                )}
+              </div>
               <Form.Group grouped>
                 <Popup
                   className="admin-policy-popup"

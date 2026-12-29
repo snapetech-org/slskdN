@@ -9,13 +9,13 @@ case "$1" in
         fi
         
         # Create directories
-        install -dm775 -o slskd -g slskd /var/lib/slskd
-        install -dm775 -o slskd -g slskd /var/lib/slskd/downloads
-        install -dm775 -o slskd -g slskd /var/lib/slskd/incomplete
+        install -dm750 -o slskd -g slskd /var/lib/slskd
+        install -dm750 -o slskd -g slskd /var/lib/slskd/downloads
+        install -dm750 -o slskd -g slskd /var/lib/slskd/incomplete
         install -dm755 /var/lib/slskdN-vpn
-        if [ -f /etc/slskd/slskd.yml ]; then
-            chown slskd:slskd /etc/slskd/slskd.yml || true
-            chmod 664 /etc/slskd/slskd.yml || true
+        if [ -f /etc/slskd/slskd.yml ] && [ ! -L /etc/slskd/slskd.yml ]; then
+            chown slskd:slskd /etc/slskd/slskd.yml
+            chmod 600 /etc/slskd/slskd.yml
         fi
         
         # Reload systemd

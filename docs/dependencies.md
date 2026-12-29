@@ -37,7 +37,7 @@ rg "MonoTorrent|AWSSDK|dotNetRDF|Zeroconf|MathNet|Microsoft.CodeAnalysis|Microso
 | MathNet.Numerics | MediaCore perceptual hashing (`PerceptualHasher`) | experimental-feature | Keep while MediaCore hashing uses MathNet vectors; gate MediaCore/SongID claims until tests cover this path. |
 | AWSSDK.S3 | VirtualSoulfind v2 S3 backend | experimental-feature | Gated by VirtualSoulfind; document credential/egress behavior before stable claims. |
 | Zeroconf | User-triggered nearby-peer browsing and opt-in LAN advertising (`LanDiscoveryService`) | experimental-feature | Nearby browsing is behind Identity/Friends APIs; startup advertising separately requires `lan_discovery.advertise: true` and emits multicast traffic. |
-| dotNetRDF | Solid/WebID resolver (`SolidWebIdResolver`) | experimental-feature | Keep while Solid WebID parsing uses `VDS.RDF`; gate social/Solid surfaces and document network behavior. |
+| dotNetRdf.Core | Solid/WebID resolver (`SolidWebIdResolver`) | experimental-feature | Only the core parsers are required. Avoid the full-text and Lucene dependencies of the aggregate package. Solid WebID parsing uses `VDS.RDF`; gate social/Solid surfaces and document network behavior. |
 | Dapper | VirtualSoulfind v2 SQLite catalogue store | experimental-feature | Gated by VirtualSoulfind; acceptable while catalogue store remains active. |
 | MessagePack | Mesh/protocol serialization | experimental-feature | Gate under protocol features. |
 | System.Reactive | VirtualSoulfind disaster-mode transfer progress subjects | experimental-feature | Gated by VirtualSoulfind; keep while `MeshTransferService` uses `Subject<T>`. |

@@ -1,6 +1,6 @@
-app-id: io.github.slskd.slskdn
+app-id: tech.snape.slskdN
 runtime: org.freedesktop.Platform
-runtime-version: '23.08'
+runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 command: slskdn-wrapper
 
@@ -9,33 +9,19 @@ build-options:
   cflags: -O2 -g
   cxxflags: -O2 -g
   env:
-    - V=1
+    V: "1"
 
 # Runtime requirements
 finish-args:
   # Network access for Soulseek, mesh networking, and web features
   - --share=network
   # File system access for downloads and shares
-  - --filesystem=xdg-download
-  - --filesystem=xdg-documents
-  - --filesystem=xdg-music
-  - --filesystem=xdg-videos
-  - --filesystem=xdg-pictures
-  - --filesystem=~/.slskdn:create
-  - --filesystem=~/.config/slskdn:create
-  - --filesystem=~/.cache/slskdn:create
-  # System integration
-  - --device=dri
-  - --socket=x11
-  - --socket=wayland
-  - --socket=fallback-x11
-  - --socket=pulseaudio
-  # Portal access for file dialogs and notifications
-  - --talk-name=org.freedesktop.portal.*
-  - --talk-name=org.freedesktop.Notifications
-  # Allow Tor/I2P connectivity for privacy features
-  - --talk-name=org.freedesktop.Avahi
-
+  - --filesystem=xdg-download/slskdn:create
+  - --filesystem=xdg-documents:ro
+  - --filesystem=xdg-music:ro
+  - --filesystem=xdg-videos:ro
+  - --filesystem=xdg-pictures:ro
+  # The daemon serves a web UI. It needs no desktop or device sockets.
 
 # Modules to build
 modules:
@@ -64,10 +50,8 @@ modules:
         mkdir -p /app/share/metainfo
 
         # Install slskdN (from slskdn-main-linux-glibc-x64.zip: slskd, slskd.dll, deps, wwwroot)
-        cp slskd* /app/lib/slskdn/ 2>/dev/null || true
-        cp *.dll /app/lib/slskdn/
-        cp -r wwwroot /app/lib/slskdn/
-        chmod +x /app/lib/slskdn/slskd 2>/dev/null || true
+        cp -a . /app/lib/slskdn/
+        chmod +x /app/lib/slskdn/slskd
 
         # Create wrapper script
         cat > /app/bin/slskdn-wrapper << 'EOF'
@@ -75,14 +59,15 @@ modules:
         set -e
 
         # Set up directories
+        export DOTNET_ROOT=/app/dotnet
         export SLSKD_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/slskdn/slskd.yml"
-        export SLSKD_SHARED_DIR="${XDG_DOCUMENTS_DIR:-$HOME/Documents}/slskdn/shared"
-        export SLSKD_DOWNLOADS_DIR="${XDG_DOWNLOAD_DIR:-$HOME/Downloads}/slskdn"
+        umask 077
+        download_dir="$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")"
+        export SLSKD_DOWNLOADS_DIR="$download_dir/slskdn"
         export SLSKD_INCOMPLETE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/slskdn/incomplete"
 
         # Create directories if they don't exist
         mkdir -p "$(dirname "$SLSKD_CONFIG")"
-        mkdir -p "$SLSKD_SHARED_DIR"
         mkdir -p "$SLSKD_DOWNLOADS_DIR"
         mkdir -p "$SLSKD_INCOMPLETE_DIR"
 
@@ -92,11 +77,9 @@ modules:
         directories:
           incomplete: "$SLSKD_INCOMPLETE_DIR"
           downloads: "$SLSKD_DOWNLOADS_DIR"
-          shared:
-            - "$SLSKD_SHARED_DIR"
         web:
           url_base: /
-          content_path: /app/lib/slskdn/wwwroot
+          content_path: wwwroot
         DEFAULT_CONFIG
         fi
 
@@ -104,12 +87,13 @@ modules:
         EOF
         chmod +x /app/bin/slskdn-wrapper
 
-        install -Dm644 slskdn.desktop /app/share/applications/io.github.slskd.slskdn.desktop
-        install -Dm644 slskdn.metainfo.xml.in /app/share/metainfo/io.github.slskd.slskdn.metainfo.xml
-        install -Dm644 slskdn.svg /app/share/icons/hicolor/scalable/apps/io.github.slskd.slskdn.svg
+        install -Dm644 slskdn.desktop /app/share/applications/tech.snape.slskdN.desktop
+        install -Dm644 slskdn.metainfo.xml.in /app/share/metainfo/tech.snape.slskdN.metainfo.xml
+        install -Dm644 slskdn.svg /app/share/icons/hicolor/scalable/apps/tech.snape.slskdN.svg
     sources:
       # slskdN 2026121619-slskdn.362 Linux glibc x64 (snapetech; asset slskdn-main-linux-glibc-x64.zip)
       - type: archive
+        strip-components: 0
         url: https://github.com/snapetech/slskdn/releases/download/v2026121619-slskdn.362/slskdn-main-linux-glibc-x64.zip
         sha256: 6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a
 

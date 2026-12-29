@@ -356,20 +356,36 @@ public sealed class SharedMeshUdpListener : IDhtListener, IDisposable
         StatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static IReadOnlyList<IPEndPoint> GetBindEndPoints(IPEndPoint listenEndPoint)
+    internal static IReadOnlyList<IPEndPoint> GetBindEndPoints(
+        IPEndPoint listenEndPoint, Func<NetworkInterface[]>? enumerate = null)
     {
         if (!listenEndPoint.Address.Equals(IPAddress.Any))
         {
             return new[] { listenEndPoint };
         }
 
+        try
+        {
+            return GetInterfaceEndPoints(listenEndPoint, enumerate ?? NetworkInterface.GetAllNetworkInterfaces);
+        }
+        catch (Exception ex) when (ex is NetworkInformationException or PlatformNotSupportedException)
+        {
+            // Some sandboxes allow UDP sockets but deny network interface metadata.
+            // Only the original wildcard request reaches here. Explicit binds stay exact.
+            return new[] { listenEndPoint };
+        }
+    }
+
+    private static IReadOnlyList<IPEndPoint> GetInterfaceEndPoints(
+        IPEndPoint listenEndPoint, Func<NetworkInterface[]> enumerate)
+    {
         // Detect which local IP the OS would choose for internet-bound traffic.
         // This socket is never connected (UDP connect just sets the routing, no packets sent).
         // It becomes _defaultPublicUdp so DHT bootstrap packets go out with a routable source IP
         // and responses come back to the matching per-interface receive socket.
         var defaultRouteSourceIP = GetDefaultRouteSourceIP();
 
-        var addresses = NetworkInterface.GetAllNetworkInterfaces()
+        var addresses = enumerate()
             .Where(nic => nic.OperationalStatus == OperationalStatus.Up)
             .SelectMany(nic => nic.GetIPProperties().UnicastAddresses)
             .Select(address => address.Address)

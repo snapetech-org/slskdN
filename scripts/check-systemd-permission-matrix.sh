@@ -26,28 +26,28 @@ expect_regex() {
 
 expect_regex packaging/aur/slskd.service '^User=slskd$'
 expect_regex packaging/aur/slskd.service '^Group=slskd$'
-expect_regex packaging/aur/slskd.service '^UMask=0002$'
+expect_regex packaging/aur/slskd.service '^UMask=0027$'
 expect_regex packaging/aur/slskd.sysusers '^u slskd '
-expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd 0775 slskd slskd -$'
-expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd/downloads 0775 slskd slskd -$'
-expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd/incomplete 0775 slskd slskd -$'
-expect_regex packaging/aur/slskd.tmpfiles '^z /etc/slskd/slskd\.yml 0664 slskd slskd -$'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}"'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/downloads"'
-expect_literal packaging/aur/PKGBUILD 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/downloads"'
-expect_literal packaging/aur/PKGBUILD-bin 'install -dm775 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
+expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd 0750 slskd slskd -$'
+expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd/downloads 0750 slskd slskd -$'
+expect_regex packaging/aur/slskd.tmpfiles '^d /var/lib/slskd/incomplete 0750 slskd slskd -$'
+expect_regex packaging/aur/slskd.tmpfiles '^z /etc/slskd/slskd\.yml 0600 slskd slskd -$'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}"'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/downloads"'
+expect_literal packaging/aur/PKGBUILD 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/downloads"'
+expect_literal packaging/aur/PKGBUILD-bin 'install -dm750 "${pkgdir}/var/lib/${_pkgname}/incomplete"'
 expect_literal packaging/aur/slskd.install 'systemd-sysusers'
 expect_literal packaging/aur/slskd.install 'systemd-tmpfiles --create /usr/lib/tmpfiles.d/slskd.conf'
-expect_literal packaging/linux/install-from-release.sh 'UMask=0002'
+expect_literal packaging/linux/install-from-release.sh 'UMask=0027'
 expect_literal packaging/linux/install-from-release.sh 'chown "${USER}:${USER}" "$CONFIG_FILE"'
-expect_literal packaging/linux/install-from-release.sh 'chmod 664 "$CONFIG_FILE"'
+expect_literal packaging/linux/install-from-release.sh 'chmod 600 "$CONFIG_FILE"'
 
 if [ "$failed" -ne 0 ]; then
   cat >&2 <<'MSG'
 
-Linux packages must converge daemon user, config/data ownership, group-write mode, and systemd umask together.
+Linux packages must converge daemon user, config/data ownership, private configuration, and systemd umask together.
 MSG
   exit 1
 fi

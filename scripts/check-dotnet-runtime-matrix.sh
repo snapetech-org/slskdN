@@ -39,8 +39,8 @@ expect_literal() {
 }
 
 expect_literal packaging/linux/install-from-release.sh "aspnetcore-runtime-${target_major}.0"
-expect_literal packaging/flatpak/io.github.slskd.slskdn.yml "Runtime/${target_major}.0."
-expect_literal packaging/flatpak/io.github.slskd.slskdn.yml "dotnet-runtime-${target_major}.0."
+expect_literal packaging/flatpak/tech.snape.slskdN.yml "Runtime/${target_major}.0."
+expect_literal packaging/flatpak/tech.snape.slskdN.yml "dotnet-runtime-${target_major}.0."
 expect_literal packaging/flatpak/FLATHUB_SUBMISSION.md ".NET ${target_major}.0 runtime"
 expect_literal docs/FEATURES.md ".NET ${target_major}.0 or later"
 expect_literal docs/dev/e2e-testing-guide.md ".NET ${target_major}.0 SDK"

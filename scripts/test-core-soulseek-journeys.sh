@@ -14,6 +14,10 @@ done
 
 pnpm --filter @slskdn/web exec vitest run scripts/soulseekPrivateMessageIdMapper.test.ts
 
+if [[ "${1:-}" == --prepare ]]; then
+  docker pull "$image"
+  pnpm --filter @slskdn/web exec playwright install --with-deps chromium
+fi
 if ! docker image inspect "$image" >/dev/null 2>&1; then
   echo "The pinned loopback test image is unavailable: $image" >&2
   exit 1
@@ -60,7 +64,9 @@ if [[ -z "$host_port" ]]; then
 fi
 
 echo "Using loopback Soulfind on 127.0.0.1:$host_port; the test nodes do not contact public peers."
-pnpm --filter @slskdn/web run build
+if [[ "${1:-}" != --prepare || ! -s src/web/build/index.html ]]; then
+  pnpm --filter @slskdn/web run build
+fi
 RUN_CORE_SOULSEEK_JOURNEYS=1 \
 SLSKDN_E2E_SOULSEEK_ADDRESS=127.0.0.1 \
 SLSKDN_E2E_SOULSEEK_PORT="$host_port" \

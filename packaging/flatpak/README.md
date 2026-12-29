@@ -1,6 +1,11 @@
 # slskdN - Flatpak Package
 
-Install slskdN (Soulseek Network Client - Next Generation) on Linux using Flatpak. Features advanced VPN and mesh networking capabilities for secure, private decentralized community services.
+This is the unofficial slskd fork maintained by SnapeTech. The manifest
+uses `tech.snape.slskdN` to distinguish it from upstream. Older local bundles
+used `io.github.slskd.slskdn`. Stop the old app and back up its data before
+copying the required config and data from `~/.var/app/io.github.slskd.slskdn/`
+to `~/.var/app/tech.snape.slskdN/`. Review old share paths and overrides
+before launching. Flatpak keeps these app IDs separate.
 
 ## Installation
 
@@ -21,7 +26,7 @@ flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flat
 #### From Flathub (when available)
 
 ```bash
-flatpak install flathub io.github.slskd.slskdn
+flatpak install flathub tech.snape.slskdN
 ```
 
 #### Manual Installation
@@ -29,14 +34,14 @@ flatpak install flathub io.github.slskd.slskdn
 ```bash
 # Clone or download the Flatpak manifest
 # Build and install locally
-flatpak-builder --install --user build-dir io.github.slskd.slskdn.yml
+flatpak-builder --install --user build-dir tech.snape.slskdN.yml
 ```
 
 #### Development Installation
 
 ```bash
 # From source directory
-flatpak-builder --install --user build-dir packaging/flatpak/io.github.slskd.slskdn.yml
+flatpak-builder --install --user build-dir packaging/flatpak/tech.snape.slskdN.yml
 ```
 
 ## Usage
@@ -48,7 +53,7 @@ flatpak-builder --install --user build-dir packaging/flatpak/io.github.slskd.sls
 # Search for "slskdN" in your desktop environment
 
 # Or from command line
-flatpak run io.github.slskd.slskdn
+flatpak run tech.snape.slskdN
 ```
 
 ### First-Time Setup
@@ -63,21 +68,10 @@ flatpak run io.github.slskd.slskdn
 
 ### Data Locations
 
-slskdN stores data in your home directory:
-
-```
-~/.config/slskdn/          # Configuration files
-~/Documents/slskdn/shared/ # Files you're sharing
-~/Downloads/slskdn/        # Downloaded files
-~/.cache/slskdn/incomplete/ # Temporary download files
-```
-
-### Configuration File
-
-The main configuration file is automatically created at:
-```
-~/.config/slskdn/slskd.yml
-```
+The wrapper writes its config under `$XDG_CONFIG_HOME/slskdn/slskd.yml` in
+the app sandbox. Incomplete files use the private cache. Completed downloads
+go to the `slskdn` subdirectory of Downloads. Music, Videos, Documents and
+Pictures are read-only. No library directory is shared automatically.
 
 ### Environment Variables
 
@@ -85,13 +79,13 @@ Override configuration using environment variables:
 
 ```bash
 # Set custom web UI port
-flatpak run --env=SLSKD_HTTP_PORT=8080 io.github.slskd.slskdn
+flatpak run --env=SLSKD_HTTP_PORT=8080 tech.snape.slskdN
 
 # Enable debug logging
-flatpak run --env=SLSKD_LOG_LEVEL=debug io.github.slskd.slskdn
+flatpak run --env=SLSKD_LOG_LEVEL=debug tech.snape.slskdN
 
 # Enable VPN features
-flatpak run --env=SLSKD_PODCORE_ENABLED=true --env=SLSKD_MESH_ENABLED=true io.github.slskd.slskdn
+flatpak run --env=SLSKD_PODCORE_ENABLED=true --env=SLSKD_MESH_ENABLED=true tech.snape.slskdN
 ```
 
 ### VPN Configuration
@@ -177,7 +171,7 @@ slskdN requests the following permissions:
 flatpak ps | grep slskdn
 
 # Check logs
-flatpak run --command=sh io.github.slskd.slskdn -c 'tail -f ~/.cache/slskdn/logs/*.log'
+flatpak run --command=sh tech.snape.slskdN -c 'tail -f ~/.cache/slskdn/logs/*.log'
 ```
 
 ### Permission Issues
@@ -186,7 +180,7 @@ If you encounter file access issues:
 
 ```bash
 # Override permissions for specific directories
-flatpak override --filesystem=/path/to/your/music io.github.slskd.slskdn
+flatpak override --filesystem=/path/to/your/music:ro tech.snape.slskdN
 ```
 
 ### Port Conflicts
@@ -198,7 +192,7 @@ If port 5030 is already in use:
 nano ~/.config/slskdn/slskd.yml
 
 # Change the port setting and restart
-flatpak run io.github.slskd.slskdn
+flatpak run tech.snape.slskdN
 ```
 
 ### Soulseek Connection Issues
@@ -232,20 +226,20 @@ inkscape -w 512 -h 512 slskdn.svg -o slskdn.png
 
 ```bash
 # Build the package
-flatpak-builder build-dir io.github.slskd.slskdn.yml
+flatpak-builder build-dir tech.snape.slskdN.yml
 
 # Test the build
-flatpak-builder --run build-dir io.github.slskd.slskdn.yml sh
+flatpak-builder --run build-dir tech.snape.slskdN.yml sh
 
 # Create a bundle (optional)
-flatpak build-bundle build-dir slskdn.flatpak io.github.slskd.slskdn
+flatpak build-bundle build-dir slskdn.flatpak tech.snape.slskdN
 ```
 
 ### Updating the Manifest
 
 When new releases are available:
 
-1. Update version and download URLs in `io.github.slskd.slskdn.yml`
+1. Update version and download URLs in `tech.snape.slskdN.yml`
 2. Update SHA256 hashes for new binaries and .NET runtime
 3. Test the build locally on multiple distributions
 4. Submit updated manifest to Flathub
@@ -254,7 +248,7 @@ When new releases are available:
 
 Before submitting to Flathub:
 
-- [ ] Update version, download URL, and sha256 in `io.github.slskd.slskdn.yml` for the new release
+- [ ] Update version, download URL, and sha256 in `tech.snape.slskdN.yml` for the new release
 - [ ] Test on multiple Linux distributions (Ubuntu, Fedora, Arch)
 - [ ] Ensure all permissions are minimal and justified
 - [ ] Verify sandbox escape is not possible
@@ -279,7 +273,7 @@ slskdN includes many advanced community service features:
 
 ```
 packaging/flatpak/
-├── io.github.slskd.slskdn.yml    # Flatpak manifest
+├── tech.snape.slskdN.yml    # Flatpak manifest
 ├── slskdn.desktop               # Desktop file
 ├── slskdn.metainfo.xml.in       # App metadata source (the .in suffix keeps CA's XML scanner from treating it as an Unraid template)
 ├── slskdn.svg                   # Application icon
@@ -309,7 +303,7 @@ To contribute to the Flatpak package:
 - **Documentation**: https://github.com/snapetech/slskdn#readme
 - **Issues**: https://github.com/snapetech/slskdn/issues
 - **Upstream slskd**: https://github.com/slskd/slskd
-- **Flathub**: https://flathub.org/apps/io.github.slskd.slskdn (when available)
+- **Flathub**: https://flathub.org/apps/tech.snape.slskdN (when available)
 
 ## License
 

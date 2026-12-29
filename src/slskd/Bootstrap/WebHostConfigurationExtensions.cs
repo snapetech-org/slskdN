@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using slskd.Cryptography;
+using slskd.Common.Security;
 
 public static class WebHostConfigurationExtensions
 {
@@ -29,10 +30,11 @@ public static class WebHostConfigurationExtensions
             : optionsAtStartup.Web.Address;
 
         var configuredAddress = webAddress == "*" ? IPAddress.Any.ToString() : webAddress;
-        if (!IPAddress.TryParse(configuredAddress, out var listenAddress))
+        var listenAddress = BindExposureAnalyzer.ResolveWebAddress(configuredAddress);
+        if (!IPAddress.IsLoopback(listenAddress))
         {
-            Log.Warning("Invalid web bind address '{Address}', defaulting to 0.0.0.0", configuredAddress);
-            listenAddress = IPAddress.Any;
+            // Validate the effective address too, including host configuration overrides.
+            HardeningValidator.Validate(optionsAtStartup, builder.Environment.EnvironmentName, isBindingNonLoopback: true);
         }
 
         var listenAddressUrl = listenAddress.AddressFamily == AddressFamily.InterNetworkV6
@@ -70,9 +72,9 @@ public static class WebHostConfigurationExtensions
                 {
                     Log.Information(
                         "Configuring HTTPS listener at https://{ListenAddress}:{HttpsPort}/",
-                        IPAddress.Any,
+                        listenAddress,
                         optionsAtStartup.Web.Https.Port);
-                    options.Listen(IPAddress.Any, optionsAtStartup.Web.Https.Port, listenOptions =>
+                    options.Listen(listenAddress, optionsAtStartup.Web.Https.Port, listenOptions =>
                     {
                         var cert = optionsAtStartup.Web.Https.Certificate;
 

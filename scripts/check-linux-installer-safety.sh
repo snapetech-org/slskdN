@@ -19,13 +19,17 @@ for installer in \
   packaging/proxmox-lxc/setup-inside-ct.sh; do
   expect_literal "$installer" 'SHA256SUMS.txt'
   expect_literal "$installer" 'verify_asset_checksum'
-  expect_literal "$installer" 'rm -rf "$DEST"'
-  expect_literal "$installer" 'chown -R "${USER}:${USER}" "$DATA_DIR" "$DEST"'
-  expect_literal "$installer" 'chmod -R g+rwX "$DATA_DIR"'
-  expect_literal "$installer" 'chmod 664 "$CONFIG_FILE"'
-  expect_literal "$installer" 'UMask=0002'
+  expect_literal "$installer" 'preflight_install'
+  expect_literal "$installer" 'replace_release "$'
+  expect_literal "$installer" 'chmod 600 "$CONFIG_FILE"'
+  expect_literal "$installer" 'UMask=0027'
+  if grep -Eq 'rm -rf "\$DEST"|chown -R|chmod -R g\+rwX' "$repo_root/$installer"; then
+    echo "Unsafe recursive operation in $installer" >&2
+    failed=1
+  fi
 done
 
+bash "$repo_root/scripts/test-linux-installer-safety.sh"
 bash "$repo_root/scripts/test-linux-installer-dotnet-source.sh"
 
 if [ "$failed" -ne 0 ]; then

@@ -142,6 +142,7 @@ public static class WebServiceCollectionExtensions
 
         services.AddSingleton(jwtSigningKey);
         services.AddSingleton(new JwtRevocationStore(Path.Combine(dataDirectory, "security", "jwt-revocations.json")));
+        services.AddSingleton(new InitialWebPassword(dataDirectory, optionsAtStartup.Web.Authentication));
         services.AddSingleton<ISecurityService, SecurityService>();
         services.AddSingleton<Common.Security.ISoulseekSafetyLimiter, Common.Security.SoulseekSafetyLimiter>();
 

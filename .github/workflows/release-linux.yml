@@ -57,7 +57,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          version: 12.4.1
+          version: 12.30.1
           install: false
 
       - name: Setup Node.js
@@ -203,8 +203,6 @@ jobs:
 
           ASSET_NAMES=(
             "slskdn-main-linux-glibc-x64.zip"
-            "slskdn-main-linux-x64.zip"
-            "slskdn-${RELEASE_TAG}-linux-x64.zip"
           )
 
           for attempt in {1..20}; do
@@ -230,8 +228,12 @@ jobs:
       - name: Update PKGBUILDs
         env:
           PKGVER: ${{ steps.version.outputs.pkgver }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
+          BINARY_SUM=$(sha256sum release-linux-x64.zip | awk '{print $1}')
+          SOURCE_SUM=$(bash packaging/scripts/aur-source-sha256.sh "$RELEASE_TAG")
           cd packaging/aur
+          sed -i "s/^_release_tag=.*/_release_tag=${RELEASE_TAG}/" PKGBUILD PKGBUILD-bin
           # Compute hashes for static files (these never change between releases)
           SVC_SUM=$(sha256sum slskd.service | awk '{print $1}')
           YML_SUM=$(sha256sum slskd.yml     | awk '{print $1}')
@@ -245,12 +247,12 @@ jobs:
           # Update binary package PKGBUILD
           # source=() order: zip slskd.service slskd.yml slskd.sysusers slskd.tmpfiles
           sed -i "s/^pkgver=.*/pkgver=${PKGVER}/" PKGBUILD-bin
-          # keep binary archive hash on SKIP since release assets are mutable and can be replaced in-place
-          sed -i "s/^sha256sums=.*/sha256sums=('SKIP' '$SVC_SUM' '$YML_SUM' '$SYS_SUM' '$TMP_SUM')/" PKGBUILD-bin
 
-          # Update source package PKGBUILD (tarball is SKIP, static file hashes are the same)
+          sed -i "s/^sha256sums=.*/sha256sums=('$BINARY_SUM' '$SVC_SUM' '$YML_SUM' '$SYS_SUM' '$TMP_SUM')/" PKGBUILD-bin
+
+          # Update source package PKGBUILD
           sed -i "s/^pkgver=.*/pkgver=${PKGVER}/" PKGBUILD
-          sed -i "s/^sha256sums=.*/sha256sums=('SKIP' '$SVC_SUM' '$YML_SUM' '$SYS_SUM' '$TMP_SUM')/" PKGBUILD
+          sed -i "s/^sha256sums=.*/sha256sums=('$SOURCE_SUM' '$SVC_SUM' '$YML_SUM' '$SYS_SUM' '$TMP_SUM')/" PKGBUILD
 
           bash ../scripts/validate-aur-pkgbuild-hashes.sh PKGBUILD PKGBUILD-bin
 

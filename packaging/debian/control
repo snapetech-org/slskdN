@@ -13,20 +13,11 @@ Package: slskdn
 Architecture: amd64 arm64
 Depends: ${misc:Depends}, libicu76 | libicu74 | libicu70
 Conflicts: slskd
-Description: slskdN, an unofficial batteries-included fork of slskd
- Decentralized pods, content validation, swarm downloads, DHT mesh networking,
- auto-replace, wishlist, security hardening. Modern web UI for the Soulseek
- network.
+Description: slskdN, an unofficial slskd fork for Soulseek
+ slskdN is an unofficial fork of slskd for searching Soulseek, browsing shared
+ folders and managing transfers through a web UI or API. Mesh discovery and
+ multi-source transfers are experimental. Public BitTorrent DHT discovery is
+ on by default and can reveal your IP address and port. Select LAN-only DHT
+ or disable rendezvous in System settings and restart to stop public discovery.
  .
- Stable Features: Auto-replace stuck downloads, wishlist/background search,
- smart source ranking, tabbed browsing, user notes & ratings, push notifications,
- multi-select folder downloads, advanced search filters, PWA/mobile support,
- delete files on disk, block users, save filters, chat improvements, multi-source
- swarm downloads, DHT mesh networking with TLS, CSRF protection & security
- hardening.
- .
- Advanced Features: Decentralized pod communities, Byzantine consensus &
- proof-of-storage content validation, MusicBrainz integration, service fabric.
- .
- Unofficial fork of slskd. Drop-in replacement for slskd, preserves existing
- configuration.
+ This package uses the slskd service name. Back up existing slskd data first.

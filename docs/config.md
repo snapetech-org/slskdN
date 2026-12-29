@@ -1062,6 +1062,8 @@ soulseek:
 
 ## Basic
 
+Both HTTP and HTTPS use `web.address` (`SLSKD_HTTP_ADDRESS`). Native installs default to `127.0.0.1`. Docker binds to all container interfaces, so publish the host ports on loopback. Use an explicit IP, `localhost` or `*` for all interfaces. Invalid addresses stop startup.
+
 The default HTTP listen port is 5030, but can be anything between 1 and 65535.
 
 A [unix domain socket](https://en.wikipedia.org/wiki/Unix_domain_socket) can be used on both unix-like operating systems and Windows. The specified socket file path must be absolute, and must point to a file that does not exist (slskd will manage it automatically).
@@ -1120,7 +1122,13 @@ web:
 
 ## Authentication
 
-Authentication for the web UI (and underlying API) is enabled by default, and the default username and password are both `slskd`. Changing both the username and password during the initial configuration is highly recommended.
+The Web UI and API require authentication by default. The username defaults to
+`slskd`. Set a unique password using `SLSKD_PASSWORD` or
+`web.authentication.password`. When the password is missing, blank or the
+legacy value `slskd`, the daemon writes a fresh password on each start to
+`data/security/initial-web-password.txt` under the application directory.
+The Unix file mode is 0600. See [first login](getting-started.md#first-run)
+before upgrading. Restart after changing credentials.
 
 When authentication is disabled (`web.authentication.disabled: true` or
 `SLSKD_NO_AUTH=true`), unauthenticated access is limited to loopback by
@@ -1181,7 +1189,7 @@ web:
   authentication:
     disabled: false
     username: slskd
-    password: slskd
+    password: ""  # generate a temporary password on startup
     jwt:
       key: ~
       ttl: 604800000

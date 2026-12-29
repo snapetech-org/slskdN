@@ -565,7 +565,7 @@ namespace slskd
                     [nameof(DhtRendezvous)]));
             }
 
-            if (DhtRendezvous.Enabled && (DhtRendezvous.BootstrapRouters is null || DhtRendezvous.BootstrapRouters.Length == 0 || DhtRendezvous.BootstrapRouters.All(string.IsNullOrWhiteSpace)))
+            if (DhtRendezvous.Enabled && !DhtRendezvous.LanOnly && (DhtRendezvous.BootstrapRouters is null || DhtRendezvous.BootstrapRouters.Length == 0 || DhtRendezvous.BootstrapRouters.All(string.IsNullOrWhiteSpace)))
             {
                 results.Add(new ValidationResult(
                     "DHT rendezvous requires at least one bootstrap router. Configure dht.bootstrap_routers with reachable BitTorrent DHT routers.",
@@ -3410,11 +3410,11 @@ namespace slskd
             public int Port { get; init; } = 5030;
 
             /// <summary>
-            ///     Gets the HTTP listen address. Use "*" for all interfaces, "127.0.0.1" for localhost only.
+            ///     Gets the HTTP and HTTPS listen address. Use "*" for all interfaces, "127.0.0.1" for localhost only.
             /// </summary>
             [Argument(default, "http-address")]
             [EnvironmentVariable("HTTP_ADDRESS")]
-            [Description("HTTP listen address for web UI (* for all interfaces, 127.0.0.1 for localhost)")]
+            [Description("HTTP and HTTPS listen address for web UI (* for all interfaces, 127.0.0.1 for localhost)")]
             [RequiresRestart]
             public string Address { get; init; } = "127.0.0.1";
 
@@ -3610,10 +3610,10 @@ namespace slskd
                 /// </summary>
                 [Argument('p', "password")]
                 [EnvironmentVariable("PASSWORD")]
-                [Description("password for web UI")]
-                [StringLength(255, MinimumLength = 1)]
+                [Description("password for web UI (generated at startup if unset)")]
+                [StringLength(255)]
                 [Secret]
-                public string Password { get; init; } = Program.AppName;
+                public string Password { get; init; } = string.Empty;
 
                 /// <summary>
                 ///     Gets JWT options.

@@ -244,6 +244,7 @@
 #    max_count: 250              # keep at most this many searches (0 = no count limit)
 #    cleanup_interval_seconds: 86400  # how often to run cleanup (default: daily)
 #web:
+#  address: 127.0.0.1  # both HTTP and HTTPS
 #  port: 5030
 #  socket: ~
 #  https:
@@ -262,7 +263,7 @@
 #  authentication:
 #    disabled: false
 #    username: slskd
-#    password: ""   # set a non-empty password before enabling metrics auth
+#    password: ""   # temporary Web UI password in data/security/initial-web-password.txt
 #    passthrough:              # PR-03: remote no-auth is restricted to explicitly allowed client networks
 #      allowed_cidrs: ~        # required with allow_remote_no_auth; e.g. 192.168.1.0/24
 #    jwt:

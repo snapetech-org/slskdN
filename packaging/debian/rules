@@ -52,7 +52,7 @@ override_dh_auto_install:
 	fi
 	
 	# Install config
-	install -Dm644 etc/slskd/slskd.yml debian/slskdn/etc/slskd/slskd.yml
+	install -Dm600 etc/slskd/slskd.yml debian/slskdn/etc/slskd/slskd.yml
 	
 	# Install sysusers
 	install -Dm644 usr/lib/sysusers.d/slskd.conf debian/slskdn/usr/lib/sysusers.d/slskd.conf

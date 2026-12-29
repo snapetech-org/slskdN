@@ -9,6 +9,79 @@ CONFIG_DIR="${SLSKDN_CONFIG_DIR:-/etc/slskd}"
 CONFIG_FILE="${CONFIG_DIR}/slskd.yml"
 SERVICE_FILE="/etc/systemd/system/slskd.service"
 
+# These helpers are kept identical in the two standalone installers.
+preflight_install() {
+  local path
+  for path in "$DEST" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete" "$CONFIG_DIR" "$CONFIG_FILE"; do
+    if [[ ! "$path" =~ ^/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ || "$(realpath -m -- "$path")" != "$path" || -L "$path" ]]; then
+      echo "Refusing unsafe or redirected install path: $path" >&2
+      return 1
+    fi
+    case "$path" in
+      /usr/*|/bin/*|/sbin/*|/dev/*|/sys/*|/proc/*|/var/lib|/var/log|/etc/systemd|/etc/systemd/*)
+        echo "Refusing system path: $path" >&2
+        return 1 ;;
+    esac
+  done
+  if [[ "$USER" == root || ! "$USER" =~ ^[a-z_][a-z0-9_-]*$ || -L "$SERVICE_FILE" ||
+        "$DATA_DIR/" == "$DEST/"* || "$CONFIG_DIR/" == "$DEST/"* ||
+        "$DEST/" == "$DATA_DIR/"* || "$DEST/" == "$CONFIG_DIR/"* ||
+        "$CONFIG_DIR/" == "$DATA_DIR/"* || "$DATA_DIR/" == "$CONFIG_DIR/"* ]]; then
+    echo "Use a dedicated service account and separate install, config and data directories." >&2
+    return 1
+  fi
+  if [[ -e "$DEST" && ! -f "$DEST/slskd.dll" && -n "$(ls -A -- "$DEST")" ]]; then
+    echo "Refusing to replace an unrelated directory: $DEST" >&2
+    return 1
+  fi
+  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" "$SERVICE_FILE" &&
+      grep -Eq '^Documentation=https://github.com/(snapetech/slskdn|snapetech-org/slskdN)$' "$SERVICE_FILE"; then
+    return 0
+  fi
+  if [[ -e "$SERVICE_FILE" || -e "$CONFIG_FILE" || -e "$DEST/slskd.dll" || -e "$DATA_DIR" ]] ||
+      systemctl cat slskd.service >/dev/null 2>&1; then
+    if [[ "${SLSKDN_MIGRATE_FROM_SLSKD:-0}" != 1 ]]; then
+      echo "Existing slskd installation or data. Back up first, then set SLSKDN_MIGRATE_FROM_SLSKD=1 to migrate deliberately." >&2
+      return 1
+    fi
+  fi
+}
+
+replace_release() (
+  set -e
+  local zip="$1" stage payload backup
+  mkdir -p -- "$(dirname "$DEST")"
+  stage="$(mktemp -d "$DEST.stage.XXXXXXXX")"
+  trap 'rm -rf -- "$stage"' EXIT
+  payload="$stage/app"
+  unzip -q "$zip" -d "$payload"
+  if [[ -n "$(find "$payload" -type l -print -quit)" ]]; then
+    echo "Unexpected symlink in release archive" >&2
+    exit 1
+  fi
+  if [[ ! -f "$payload/slskd.dll" ]]; then
+    if [[ -d "$payload/slskdn-main" ]]; then payload="$payload/slskdn-main"
+    elif [[ -d "$payload/slskd" ]]; then payload="$payload/slskd"
+    fi
+  fi
+  if [[ ! -s "$payload/slskd.dll" ]]; then
+    echo "Release is missing slskd.dll" >&2
+    exit 1
+  fi
+  chmod -R u+rwX,go+rX,go-w "$payload"
+  if systemctl is-active --quiet slskd.service; then systemctl stop slskd.service; fi
+  if [[ -d "$DEST" ]]; then
+    backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
+    mv -T -- "$DEST" "$backup/app"
+    echo "Previous binaries kept at $backup/app"
+  fi
+  if ! mv -T -- "$payload" "$DEST"; then
+    if [[ -n "${backup:-}" ]]; then mv -T -- "$backup/app" "$DEST"; fi
+    exit 1
+  fi
+)
+# End standalone helpers.
+
 resolve_release_tag() {
   local requested="$1"
   if [ -n "$requested" ]; then
@@ -169,7 +242,7 @@ write_default_config() {
 
   cat > "$CONFIG_FILE" <<'CFG'
 # slskd configuration — edit: soulseek.username, soulseek.password, shares.directories
-# See https://github.com/snapetech/slskdn for full options
+# See https://github.com/snapetech-org/slskdN for full options
 
 soulseek:
   username:
@@ -215,8 +288,8 @@ CFG
 write_systemd_unit() {
   cat > "$SERVICE_FILE" <<SVC
 [Unit]
-Description=slskd - Soulseek client/server
-Documentation=https://github.com/snapetech/slskdn
+Description=slskdN - unofficial slskd fork for Soulseek
+Documentation=https://github.com/snapetech-org/slskdN
 After=network-online.target
 Wants=network-online.target
 
@@ -228,7 +301,7 @@ ExecStart=/usr/bin/dotnet ${DEST}/slskd.dll --config ${CONFIG_FILE}
 WorkingDirectory=${DATA_DIR}
 Environment="HOME=${DATA_DIR}"
 Environment="DOTNET_ROOT=/usr/share/dotnet"
-UMask=0002
+UMask=0027
 Restart=on-failure
 RestartSec=10
 
@@ -283,6 +356,7 @@ main() {
     exit 1
   fi
 
+  preflight_install
   echo "[1/7] Installing .NET runtime 11.0 and prerequisites..."
   install_dotnet_runtime
 
@@ -317,26 +391,18 @@ main() {
   verify_asset_checksum "$checksum_file" "$zip"
 
   echo "[3/7] Replacing installed tree at ${DEST}..."
-  systemctl stop slskd 2>/dev/null || true
-  rm -rf "$DEST"
-  mkdir -p "$DEST"
-  unzip -o -q "$zip" -d "$DEST"
-  if [ ! -f "${DEST}/slskd.dll" ]; then
-    echo "Expected slskd.dll in ${DEST}; contents: $(ls -la "$DEST")" >&2
-    exit 1
-  fi
+  replace_release "$zip"
   install_vpn_agent_payload
 
   echo "[4/7] Creating user and directories..."
   id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
-  mkdir -p "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete" "$CONFIG_DIR"
-  chown -R "${USER}:${USER}" "$DATA_DIR" "$DEST"
-  chmod -R g+rwX "$DATA_DIR"
+  mkdir -p "$CONFIG_DIR"
+  install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
 
   echo "[5/7] Installing config..."
-  write_default_config
+  (umask 077; write_default_config)
   chown "${USER}:${USER}" "$CONFIG_FILE"
-  chmod 664 "$CONFIG_FILE"
+  chmod 600 "$CONFIG_FILE"
 
   echo "[6/7] Installing systemd unit..."
   write_systemd_unit

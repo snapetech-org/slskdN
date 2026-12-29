@@ -53,7 +53,7 @@ PUID: 1000
 PGID: 1000
 TZ: America/Chicago
 Web UI username: slskd
-Web UI password: slskd
+Web UI password: choose a unique password in the template
 Soulseek username: set in the web UI or the template field
 Soulseek password: set in the web UI or the template field
 
@@ -63,7 +63,7 @@ Runtime-only SLSKD_SCRIPT_DATA and image metadata variables such as SLSKD_DOCKER
 
 https://github.com/snapetech/slskdN/blob/main/docs/config.md
 
-Change the default web UI username and password after the first login. When upgrading an installed template with PUID/PGID, make sure Extra Parameters includes --user 0:0 so the launcher can apply the non-root IDs.
+Set a unique Web UI password before the first login. When upgrading an installed template with PUID/PGID, make sure Extra Parameters includes --user 0:0 so the launcher can apply the non-root IDs.
 
 ## First run
 

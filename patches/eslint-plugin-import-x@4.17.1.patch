@@ -1,0 +1,27 @@
+diff --git a/lib/rules/no-internal-modules.js b/lib/rules/no-internal-modules.js
+--- a/lib/rules/no-internal-modules.js
++++ b/lib/rules/no-internal-modules.js
+@@ -1,3 +1,3 @@
+-import { makeRe } from 'minimatch';
++import { Minimatch } from 'minimatch';
+ import { importType, createRule, moduleVisitor, resolve, } from '../utils/index.js';
+ function normalizeSep(somePath) {
+@@ -68,14 +68,12 @@
+         const options = context.options[0] || {};
+         const allowRegexps = (options.allow || [])
+-            .map(p => makeRe(p))
+-            .filter(Boolean);
++            .map(p => new Minimatch(p));
+         const forbidRegexps = (options.forbid || [])
+-            .map(p => makeRe(p))
+-            .filter(Boolean);
++            .map(p => new Minimatch(p));
+         function reachingAllowed(importPath) {
+-            return allowRegexps.some(re => re.test(importPath));
++            return allowRegexps.some(re => re.match(importPath));
+         }
+         function reachingForbidden(importPath) {
+-            return forbidRegexps.some(re => re.test(importPath));
++            return forbidRegexps.some(re => re.match(importPath));
+         }
+         function isAllowViolation(importPath) {

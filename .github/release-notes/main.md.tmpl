@@ -1,41 +1,21 @@
 ## slskdN __VERSION__
 
-[slskdN](https://github.com/snapetech/slskdn) is an unofficial batteries-included fork of [slskd](https://github.com/slskd/slskd) that treats identity and discovery as first-class product features instead of external scripts.
+[slskdN](https://github.com/snapetech-org/slskdN) is an unofficial fork of [slskd](https://github.com/slskd/slskd).
+Review [changes](https://github.com/snapetech-org/slskdN/blob/__COMMIT__/docs/CHANGELOG.md)
+and [feature maturity](https://github.com/snapetech-org/slskdN/blob/__COMMIT__/FEATURE_INVENTORY.md) before upgrading.
+SongID, Discovery Graph, mesh and multi-source downloads have separate maturity ratings.
 
-### First-Class Features
-- **SongID**: identify from YouTube URLs, Spotify URLs, direct text, or local files; fuse MusicBrainz, AcoustID, transcripts, OCR, comments, chapters, provenance, and audio evidence into ranked acquisition paths.
-- **Discovery Graph / Constellation**: move sideways through SongID runs, MusicBrainz targets, and search seeds with an explainable graph atlas, mini-map, modal, recentering, queue-nearby actions, compare, and saved branches.
-- **Queue-native acquisition**: durable SongID queue, persisted runs, live progress, split-track planning, album/discography handoff, and top-candidate search fan-out for ambiguous results.
-- **Built-in download stack**: multi-source swarm downloads, auto-replace for stuck transfers, wishlist/background search, smart ranking, multiple destinations, and streaming.
-- **Fork extras**: mesh + DHT networking, Solid integration, ShareGroups/collections, and broad package-manager support.
+Public DHT discovery is on by default. Other peers can learn your IP and port.
+Select LAN-only DHT or disable rendezvous in System policies and restart.
+Keep existing libraries read-only, use a separate download location and set
+a unique Web UI password before upgrading.
 
-### Install
-```bash
-# Arch Linux
-yay -S slskdn
-yay -S slskdn-bin
+### Installation
 
-# Fedora / RHEL
-sudo dnf copr enable slskdn/slskdn
-sudo dnf install slskdn
-
-# Ubuntu / Debian
-sudo add-apt-repository ppa:keefshape/slskdn
-sudo apt update
-sudo apt install slskdn
-
-# Docker
-docker pull ghcr.io/snapetech-org/slskdn:latest
-docker pull snapetech/slskdn:latest
-
-# Windows
-choco install slskdn
-
-# macOS
-brew install snapetech/slskdn/slskdn
-```
-
-Direct download works too: extract the archive for your platform and run `slskd`.
+Use the [setup guide](https://github.com/snapetech-org/slskdN/blob/__COMMIT__/docs/getting-started.md)
+for deployment options. Packages may appear after the GitHub release.
+For direct installation, verify the archive against `SHA256SUMS.txt`,
+extract it and run `slskd` from the slskdN archive.
 
 ### Artifacts
 - `slskdn-main-linux-glibc-x64.zip`

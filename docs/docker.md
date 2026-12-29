@@ -16,7 +16,11 @@ in `/srv/slskdn/app/slskd.yml` on the host for the example below.
 
 This example keeps the Web UI on the Docker host. For remote administration,
 use a trusted reverse proxy or SSH tunnel and set a unique Web UI password.
-Use a directory writable by the container user for `/app`.
+Use a private directory writable by the container user for `/app`.
+For builds with generated passwords, read `/app/data/security/initial-web-password.txt`
+inside the running container. Set `web.authentication.password` in the private
+configuration file for a persistent login. See [first login](getting-started.md#first-run).
+Never share `/app` or put downloads inside your read-only collection.
 
 ```shell
 docker run -d \
