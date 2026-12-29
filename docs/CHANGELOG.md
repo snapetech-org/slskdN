@@ -8,6 +8,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Languages:** Missing, English and incorrect interface text in many languages has been filled in or corrected with machine-drafted translations.
+
 - Update YamlDotNet to 18.1.2 to clear security advisory GHSA-r5w3-c3gf-w53h.
 
 - **Languages:** The web interface now offers 34 languages, adding 21 machine-drafted translations with right-to-left support for Persian and Hebrew.
