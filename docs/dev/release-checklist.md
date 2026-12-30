@@ -131,6 +131,25 @@ gate does not prove that publishing or platform installer workflows succeeded.
    inputs only for targets that did not complete.
 8. After GitHub publishes the release, verify the actual assets:
    - `scripts/verify-release-artifacts.sh <tag>`
+   - From a checkout containing the source tag, run
+     `python3 scripts/verify-attribution.py --revision "$tag" "$downloads"/*.zip > attribution.json`
+     with the exact tag and a directory containing only that release's archives.
+     Save the dated JSON alongside the release checks. Compare all archive hashes
+     with the tested build and published checksum file. The check also accepts
+     extracted application directories, including a copy of `/slskd` from an
+     image. It checks tracked notice text and accepts CRLF conversion. A missing,
+     duplicate or changed notice fails the check. Inspect any mismatches before
+     promotion. This inventory covers the two vendored runtimes and repository
+     patches. It does not enumerate all transitive dependencies.
+     [Release .362 results](attribution-362.json) record three missing files
+     in each archive. Keep historical results when preparing a new release.
+   - To match archives to their test results, use
+     `python3 scripts/release-components.py "$record" "$downloads"/*.zip > components.json`.
+     Use the [test record format](verification-362.json) and save the
+     [component inventory](components-362.json) with that release. Each
+     ZIP must match the recorded SHA-256. The command lists the daemon's
+     declared .NET libraries. It does not attest the build, verify signatures
+     or cover the Web UI, VPN agent and system packages.
 9. After a stable container image is published, confirm its Docker Hub manifest
    includes Linux amd64 and arm64, then run
    `packaging/scripts/update-cloudron-stable-image.sh <tag>`. This adds an

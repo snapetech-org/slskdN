@@ -1,0 +1,231 @@
+{
+  "tag": "v2026121619-slskdn.362",
+  "source": "https://github.com/snapetech-org/slskdN/commit/c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "checked": "2026-12-30",
+  "scope": "slskd.deps.json only. For each ZIP combine common and additional entries.",
+  "limitations": [
+    "No workflow attestation for this release",
+    "No upgrade, first login, transfer or rollback qualification",
+    "Only Linux glibc x64 archive and amd64 containers executed",
+    "No standalone DEB or RPM on the release"
+  ],
+  "common": [
+    "package:AWSSDK.Core/4.1.1.3",
+    "package:AWSSDK.Extensions.Numerics/4.1.0",
+    "package:AWSSDK.S3/4.1.4",
+    "package:AngleSharp/1.11.1",
+    "package:Asp.Versioning.Abstractions/10.2.1",
+    "package:Asp.Versioning.Http/10.2.1",
+    "package:Asp.Versioning.Mvc.ApiExplorer/10.2.1",
+    "package:Asp.Versioning.Mvc/10.2.1",
+    "package:BouncyCastle.Cryptography/2.7.0",
+    "package:Dapper/2.1.100",
+    "package:FSharp.Core/10.1.301",
+    "package:FluentFTP/55.1.0",
+    "package:HtmlAgilityPack/1.12.4",
+    "package:IPAddressRange/6.3.0",
+    "package:J2N/2.1.0",
+    "package:Lucene.Net.Analysis.Common/4.8.0-beta00017",
+    "package:Lucene.Net.Queries/4.8.0-beta00017",
+    "package:Lucene.Net.QueryParser/4.8.0-beta00017",
+    "package:Lucene.Net.Sandbox/4.8.0-beta00017",
+    "package:Lucene.Net/4.8.0-beta00017",
+    "package:MathNet.Numerics/5.0.0",
+    "package:MessagePack/4.1.1",
+    "package:Microsoft.AspNetCore.Authentication.JwtBearer/11.0.0",
+    "package:Microsoft.AspNetCore.Authentication.OpenIdConnect/11.0.0",
+    "package:Microsoft.AspNetCore.Http.Connections.Client/11.0.0",
+    "package:Microsoft.AspNetCore.SignalR.Client.Core/11.0.0",
+    "package:Microsoft.AspNetCore.SignalR.Client/11.0.0",
+    "package:Microsoft.Bcl.Cryptography/11.0.1",
+    "package:Microsoft.Data.Sqlite.Core/11.0.0",
+    "package:Microsoft.Diagnostics.NETCore.Client/0.2.750501",
+    "package:Microsoft.EntityFrameworkCore.Abstractions/11.0.0",
+    "package:Microsoft.EntityFrameworkCore.Relational/11.0.0",
+    "package:Microsoft.EntityFrameworkCore.Sqlite.Core/11.0.0",
+    "package:Microsoft.EntityFrameworkCore/11.0.0",
+    "package:Microsoft.Extensions.DependencyModel/11.0.0",
+    "package:Microsoft.IdentityModel.Abstractions/8.19.2",
+    "package:Microsoft.IdentityModel.JsonWebTokens/8.19.2",
+    "package:Microsoft.IdentityModel.Logging/8.19.2",
+    "package:Microsoft.IdentityModel.Protocols.OpenIdConnect/8.19.2",
+    "package:Microsoft.IdentityModel.Protocols/8.19.2",
+    "package:Microsoft.IdentityModel.Tokens/8.19.2",
+    "package:Microsoft.OpenApi/3.11.0",
+    "package:Mono.Nat/3.0.4",
+    "package:NSec.Cryptography/26.4.0",
+    "package:Newtonsoft.Json/13.0.4",
+    "package:OneOf/3.0.271",
+    "package:OpenTelemetry.Api.ProviderBuilderExtensions/1.21.0",
+    "package:OpenTelemetry.Api/1.21.0",
+    "package:OpenTelemetry.Exporter.Console/1.21.0",
+    "package:OpenTelemetry.Exporter.OpenTelemetryProtocol/1.21.0",
+    "package:OpenTelemetry.Extensions.Hosting/1.21.0",
+    "package:OpenTelemetry.Instrumentation.AspNetCore/1.21.0",
+    "package:OpenTelemetry.Instrumentation.Http/1.21.0",
+    "package:OpenTelemetry/1.21.0",
+    "package:Resta.UriTemplates/1.4.0",
+    "package:ReusableTasks/5.0.0",
+    "package:SQLite/3.53.4",
+    "package:SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
+    "package:SQLitePCLRaw.config.e_sqlite3/3.0.5",
+    "package:SQLitePCLRaw.core/3.0.5",
+    "package:SQLitePCLRaw.provider.e_sqlite3/3.0.5",
+    "package:SerializerFoundation/1.4.2",
+    "package:Serilog.AspNetCore/11.0.1",
+    "package:Serilog.Extensions.Hosting/11.0.1",
+    "package:Serilog.Extensions.Logging/11.0.1",
+    "package:Serilog.Formatting.Compact/3.1.0",
+    "package:Serilog.Settings.Configuration/11.0.1",
+    "package:Serilog.Sinks.Async/2.2.0",
+    "package:Serilog.Sinks.Console/6.1.2",
+    "package:Serilog.Sinks.Debug/3.0.1",
+    "package:Serilog.Sinks.File/8.0.0",
+    "package:Serilog.Sinks.Grafana.Loki/9.0.2",
+    "package:Serilog.Sinks.Http/9.2.1",
+    "package:Serilog/4.4.2",
+    "package:SharpZipLib/1.4.2",
+    "package:Swashbuckle.AspNetCore.Swagger/11.0.1",
+    "package:Swashbuckle.AspNetCore.SwaggerGen/11.0.1",
+    "package:Swashbuckle.AspNetCore.SwaggerUI/11.0.1",
+    "package:Swashbuckle.AspNetCore/11.0.1",
+    "package:System.Configuration.ConfigurationManager/10.0.8",
+    "package:System.Diagnostics.PerformanceCounter/8.0.0",
+    "package:System.IO.Hashing/11.0.0",
+    "package:System.IdentityModel.Tokens.Jwt/8.19.2",
+    "package:System.Reactive/7.0.0",
+    "package:System.Security.Cryptography.ProtectedData/10.0.8",
+    "package:TagLibSharp/2.3.0",
+    "package:Utility.CommandLine.Arguments/6.0.1",
+    "package:Utility.EnvironmentVariables/1.0.5",
+    "package:VDS.Common/3.0.1",
+    "package:YamlDotNet/18.1.1",
+    "package:Zeroconf/3.7.16",
+    "package:dotNetRdf.Client/3.5.2",
+    "package:dotNetRdf.Core/3.5.2",
+    "package:dotNetRdf.Data.DataTables/3.5.2",
+    "package:dotNetRdf.Dynamic/3.5.2",
+    "package:dotNetRdf.Inferencing/3.5.2",
+    "package:dotNetRdf.Ldf/3.5.2",
+    "package:dotNetRdf.Ontology/3.5.2",
+    "package:dotNetRdf.Query.FullText/3.5.2",
+    "package:dotNetRdf.Query.Spin/3.5.2",
+    "package:dotNetRdf.Shacl/3.5.2",
+    "package:dotNetRdf.Skos/3.5.2",
+    "package:dotNetRdf.Writing.HtmlSchema/3.5.2",
+    "package:dotNetRdf/3.5.2",
+    "package:libsodium/1.0.22",
+    "package:prometheus-net.AspNetCore.HealthChecks/8.2.1",
+    "package:prometheus-net.AspNetCore/8.2.1",
+    "package:prometheus-net.DotNetRuntime/4.4.1",
+    "package:prometheus-net.SystemMetrics/3.1.0",
+    "package:prometheus-net/8.2.1",
+    "project:MonoTorrent.BEncoding/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Client/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Connections/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Dht/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Factories/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Messages/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.PiecePicking/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.PieceWriter/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.PortForwarding/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent.Trackers/0.0.0-slskdn.2026121619.362",
+    "project:MonoTorrent/0.0.0-slskdn.2026121619.362",
+    "project:slskNet.Runtime/0.0.0-slskdn.2026121619.362",
+    "project:slskd/0.0.0-slskdn.2026121619.362",
+    "reference:Soulseek/0.0.0.0"
+  ],
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-arm64.zip",
+      "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-arm64",
+      "manifestSha256": "0e7bb0eb85b4302c3862a7558c93338d00cf054dbdd092c455fb9fbfbc59a6ad",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-arm64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-arm64/11.0.1"
+      ]
+    },
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "sha256": "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a",
+      "checks": [
+        "checksum",
+        "root-launcher",
+        "version"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-x64",
+      "manifestSha256": "dfb10ed85c2aa6351f157c2083fcc83d05af6ea9d6c9dec3460dbb691c9deeea",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-x64/11.0.1"
+      ]
+    },
+    {
+      "name": "slskdn-main-linux-musl-x64.zip",
+      "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-musl-x64",
+      "manifestSha256": "3526ff495f0295ecde6bdf196687faa0fa4870d75c30d8b5dcd52f519f72633e",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-musl-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-musl-x64/11.0.1"
+      ]
+    },
+    {
+      "name": "slskdn-main-osx-arm64.zip",
+      "sha256": "c4944de2e9dbc3dcc77e7aba3f8adcb4810094dc18c5d48bf24d7f66a7a8d799",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/osx-arm64",
+      "manifestSha256": "6f2420bdb110fc28435989de88cb6fd2ba6fcc8aab03e741cb460644fe5814ce",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.osx-arm64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.osx-arm64/11.0.1"
+      ]
+    },
+    {
+      "name": "slskdn-main-osx-x64.zip",
+      "sha256": "9401fb40ce51b16f69006e89298a18dedff229b191130e165e4a640d36a3fca5",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/osx-x64",
+      "manifestSha256": "aaf426a0e9d4bbdd6c36222b53a23ea1f18af5aef7b2aae8f991e32b58e9086a",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.osx-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.osx-x64/11.0.1"
+      ]
+    },
+    {
+      "name": "slskdn-main-win-x64.zip",
+      "sha256": "671656dda85f31da13af380536b7cdc68ced8e24a22a050c506db258c99bcf8a",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/win-x64",
+      "manifestSha256": "497f1b179c007eb58298a2057cb4402efb342bb6e4a4ad3834491375d3443e94",
+      "count": 126,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.win-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.win-x64/11.0.1"
+      ]
+    }
+  ]
+}

@@ -996,7 +996,7 @@ GitHub lists SHA-256 digests and a checksum file. The latest asset list shows no
 
 **Evidence** — [Latest release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) · [`.github/workflows/build-on-tag.yml#L545`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L545) · [Build provenance](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 
-- [ ] Open · F22
+- [ ] In progress — the [.362 component inventory](components-362.json) matches all six downloaded ZIPs to [recorded hashes and checks](verification-362.json). Each daemon manifest declares 124 common entries and two target-specific runtime packs. [Repeat instructions](release-checklist.md) include exact-set and digest verification. Full SBOMs, provenance attestations, native signing status and a promotion gate remain · F22
 
 ### F70
 
@@ -1020,7 +1020,7 @@ The project retains attribution and contributor rules. Issue 221 raised licensin
 
 **Evidence** — [Issue 221](https://github.com/snapetech-org/slskdN/issues/221) · [`NOTICE`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/NOTICE) · [`CONTRIBUTING.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/CONTRIBUTING.md) · [`docs/slsknet-runtime-sync.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/slsknet-runtime-sync.md)
 
-- [ ] Open · F76
+- [ ] In progress — the [dated .362 inventory](attribution-362.json) covers all six ZIPs, runtime pins and patch hashes. Each ZIP lacked project NOTICE and slskNet.Runtime LICENSE and NOTICE. The updated Linux build, publish directory and local ZIP match all five files. Footer tests cover both source links before and after login. [Repeat the checks](release-checklist.md) on actual release archives and images. Platform packages and shipped UI attribution remain unverified · F76
 
 
 ## W08

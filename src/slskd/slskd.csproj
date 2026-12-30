@@ -114,6 +114,9 @@
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     <PackageReference Include="Mono.Nat" Version="3.0.4" />
     <ProjectReference Include="../../vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client.csproj" GlobalPropertiesToRemove="Version;InformationalVersion" />
+    <None Include="../../NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../vendor/slskNet.Runtime/LICENSE" Link="licenses/slskNet.Runtime/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../vendor/slskNet.Runtime/NOTICE" Link="licenses/slskNet.Runtime/NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../vendor/MonoTorrent/LICENSE" Link="licenses/MonoTorrent.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="OneOf" Version="3.0.271" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />

@@ -1,0 +1,107 @@
+{
+  "revision": "c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "checked": "2026-12-30",
+  "runtime": {
+    "repository": "https://github.com/snapetech-org/slskNet.Runtime.git",
+    "ref": "refs/tags/v10.0.5",
+    "commit": "7fb3c3dfbfc0a03742993703dd923358d8dffe40",
+    "local_patch": "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch"
+  },
+  "monoTorrent": "https://github.com/alanmcgovern/monotorrent/tree/d66fb445eceb9b81966b459439a0fae6bdf5d20f",
+  "monoTorrentChanges": "vendor/MonoTorrent/README.md#local-changes",
+  "patchSha256": {
+    "patches/@semantic-ui-react__event-stack@3.1.3.patch": "1710e21bb8caa7c39a530b0c473e13cb61ccd3a9d563ce664d58723add9a291c",
+    "patches/react-fomantic-ui@3.0.0-beta.5.patch": "a4625e96596f5b3b4f04392cfbcc77e29074a41072fe9b6ea9fd0c9f0fb680e5",
+    "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch": "c3d22d38e49729be7bf6248d183da653a7bb9d04aec4d08ef6f8326b5a7c8416"
+  },
+  "sources": {
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    },
+    "NOTICE": {
+      "path": "NOTICE",
+      "sha256": "d8f8fc26cf21cc72a0e807ccbb4b866dc3284abf1c0653137c404d80d87752ce"
+    },
+    "licenses/MonoTorrent.txt": {
+      "path": "vendor/MonoTorrent/LICENSE",
+      "sha256": "08870f050563eb2350835669315a26e906368030dadca23339344fd123403f65"
+    },
+    "licenses/slskNet.Runtime/LICENSE": {
+      "path": "vendor/slskNet.Runtime/LICENSE",
+      "sha256": "a777f4ba686bd340953d4d4bf3860e59329e5fc62b2664808a3d0b41e1b31afd"
+    },
+    "licenses/slskNet.Runtime/NOTICE": {
+      "path": "vendor/slskNet.Runtime/NOTICE",
+      "sha256": "04e7bdae4057ac625ec7c767e5a0cbef61ad4309ce5c44b4e17bbbc7240a1964"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-arm64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b"
+    },
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a"
+    },
+    {
+      "name": "slskdn-main-linux-musl-x64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c"
+    },
+    {
+      "name": "slskdn-main-osx-arm64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "c4944de2e9dbc3dcc77e7aba3f8adcb4810094dc18c5d48bf24d7f66a7a8d799"
+    },
+    {
+      "name": "slskdn-main-osx-x64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "9401fb40ce51b16f69006e89298a18dedff229b191130e165e4a640d36a3fca5"
+    },
+    {
+      "name": "slskdn-main-win-x64.zip",
+      "checks": {
+        "LICENSE": "line-endings",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "line-endings",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      },
+      "sha256": "671656dda85f31da13af380536b7cdc68ced8e24a22a050c506db258c99bcf8a"
+    }
+  ]
+}

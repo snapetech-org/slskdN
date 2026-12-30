@@ -25,7 +25,7 @@ ARG VERSION=0.0.1.65534-local
 
 WORKDIR /slskd
 
-COPY LICENSE .
+COPY LICENSE NOTICE .
 COPY bin bin/.
 COPY config config/.
 COPY tools/slskd.BuildTasks tools/slskd.BuildTasks/.
@@ -135,6 +135,8 @@ LABEL org.opencontainers.image.title=slskdn \
 
 WORKDIR /slskd
 COPY --from=publish /slskd/dist/${TARGETPLATFORM} .
+RUN test -s LICENSE && test -s NOTICE && test -s licenses/MonoTorrent.txt \
+  && test -s licenses/slskNet.Runtime/LICENSE && test -s licenses/slskNet.Runtime/NOTICE
 
 COPY packaging/docker/slskdn-container-start /usr/local/bin/slskdn-container-start
 COPY packaging/docker/install-optional-media-tools /usr/local/bin/install-optional-media-tools

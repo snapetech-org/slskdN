@@ -83,6 +83,13 @@ describe('Footer', () => {
     expect(screen.getByText('+2')).toBeInTheDocument();
   });
 
+  it.each([true, false])('links both the fork and upstream when logged in is %s', async (loggedIn) => {
+    isLoggedIn.mockReturnValue(loggedIn);
+    render(<Footer />);
+    expect((await screen.findByText('slskdN')).closest('a')).toHaveAttribute('href', 'https://github.com/snapetech-org/slskdN');
+    expect(screen.getByText('slskd').closest('a')).toHaveAttribute('href', 'https://github.com/slskd/slskd');
+  });
+
   it('polls speeds more frequently than aggregate stats', async () => {
     vi.useFakeTimers();
     render(<Footer />);
