@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as net from 'node:net';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { MultiPeerHarness } from './harness/MultiPeerHarness';
 import { SoulseekPrivateMessageIdProxy } from './harness/SoulseekPrivateMessageIdProxy';
@@ -152,6 +153,23 @@ async function waitForSoulseekLogin(
   }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toBe(true);
 }
 
+async function waitForShareScanIdle(
+  request: APIRequestContext,
+  node: TestNode,
+  token: string,
+): Promise<void> {
+  await expect.poll(async () => {
+    const response = await request.get(`${node.apiUrl}/api/v0/application`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok()) return false;
+    const state = (await response.json()) as {
+      shares?: { scanPending?: boolean; scanning?: boolean };
+    };
+    return state.shares?.scanPending === false && state.shares.scanning === false;
+  }, { intervals: [250, 500, 1_000], timeout: 30_000 }).toBe(true);
+}
+
 function getLoopbackSoulseekEndpoint(): { address: '127.0.0.1'; port: number } {
   const address = process.env.SLSKDN_E2E_SOULSEEK_ADDRESS;
   const port = Number(process.env.SLSKDN_E2E_SOULSEEK_PORT);
@@ -198,6 +216,9 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   const harness = new MultiPeerHarness();
   let sharedFilePath = '';
   let excludedFixtureDirectory = '';
+  let lifecycleFixtureDirectory = '';
+  let lifecycleFilename = '';
+  let lifecycleFilePath = '';
   let sharedFilename = '';
   let excludedFilename = '';
   let readOnlyFixturePermissions: FixturePermission[] = [];
@@ -220,6 +241,10 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     );
     await fs.mkdir(excludedFixtureDirectory, { recursive: true });
     await fs.writeFile(path.join(excludedFixtureDirectory, excludedFilename), 'excluded fixture');
+    lifecycleFixtureDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'slskdn-e2e-share-lifecycle-'));
+    lifecycleFilename = ['slskdn-e2e-cache-before-rescan', process.pid, Date.now()].join('-') + '.txt';
+    lifecycleFilePath = path.join(lifecycleFixtureDirectory, lifecycleFilename);
+    await fs.writeFile(lifecycleFilePath, 'before rescan');
 
     const hostPort = await findFreePort();
     let clientPort = await findFreePort();
@@ -235,6 +260,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         shareEntries: [
           `[Journey]${musicFixtureDirectory}`,
           `-${excludedFixtureDirectory}`,
+          `[Lifecycle]${lifecycleFixtureDirectory}`,
         ],
         soulseekServerAddress: soulseekEndpoint.address,
         soulseekServerPort: proxyPort,
@@ -273,6 +299,9 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
           if (excludedFixtureDirectory) {
             await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
           }
+          if (lifecycleFixtureDirectory) {
+            await fs.rm(lifecycleFixtureDirectory, { force: true, recursive: true });
+          }
         }
       }
     }
@@ -304,6 +333,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       headers: { Authorization: `Bearer ${hostToken}` },
     });
     expect(scan.ok(), await scan.text()).toBe(true);
+    await waitForShareScanIdle(request, host, hostToken);
 
     const meshConnection = await request.post(
       `${client.apiUrl}/api/v0/overlay/connect`,
@@ -323,6 +353,8 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     const hostBrowseBody = await hostBrowse.text();
     expect(hostBrowse.ok(), hostBrowseBody).toBe(true);
     expect(hostBrowseBody).toContain(sharedFilename);
+    expect(hostBrowseBody).toContain(lifecycleFilename);
+    expect(hostBrowseBody).toContain('Lifecycle');
     expect(hostBrowseBody).not.toContain(excludedFilename);
 
     const context = await browser.newContext({
@@ -439,6 +471,34 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
             file.state === 'Completed, Succeeded' &&
             Number(file.bytesTransferred) === source.length)));
       }, { timeout: 30_000 }).toBe(true);
+
+      const renamedLifecycleFilename = [
+        'slskdn-e2e-cache-after-rescan',
+        process.pid,
+        Date.now(),
+      ].join('-') + '.txt';
+      const renamedLifecycleFilePath = path.join(
+        lifecycleFixtureDirectory,
+        renamedLifecycleFilename,
+      );
+      await fs.rename(lifecycleFilePath, renamedLifecycleFilePath);
+      lifecycleFilePath = renamedLifecycleFilePath;
+      const lifecycleRescan = await request.put(`${host.apiUrl}/api/v0/shares`, {
+        headers: { Authorization: `Bearer ${hostToken}` },
+      });
+      expect(lifecycleRescan.ok(), await lifecycleRescan.text()).toBe(true);
+      await waitForShareScanIdle(request, host, hostToken);
+
+      const refreshedBrowse = await request.get(
+        `${client.apiUrl}/api/v0/users/${encodeURIComponent(host.nodeCfg.username)}/browse`,
+        { headers: { Authorization: `Bearer ${clientToken}` } },
+      );
+      const refreshedBrowseBody = await refreshedBrowse.text();
+      expect(refreshedBrowse.ok(), refreshedBrowseBody).toBe(true);
+      expect(refreshedBrowseBody).toContain(renamedLifecycleFilename);
+      expect(refreshedBrowseBody).toContain('Lifecycle');
+      expect(refreshedBrowseBody).not.toContain(lifecycleFilename);
+      expect(refreshedBrowseBody).not.toContain(excludedFilename);
     } finally {
       await context.close();
     }
