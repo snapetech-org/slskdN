@@ -692,7 +692,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — the browser journey now writes the canonical `dht:` configuration key, disables external STUN, and points public-mode DHT at a counted loopback UDP router. It drives public → LAN-only → disabled → public through the in-app policy controls and authenticated restart endpoint, checks the router counter stays unchanged in LAN-only and disabled modes, and verifies ordinary Soulseek downloads in both. Exact-SHA hosted verification is pending · F41
+- [ ] In progress — run #117 passed the dependency audit, 660 backend tests (0 failed or skipped), 55 Web tests, login/network checks, packaging and install assertions, and amd64, arm64 and VPN relay scans. Its E2E step stopped in Playwright parsing at an overescaped helper URL regex, so browser behavior was not exercised. The regex is corrected, restart authentication now waits for the active DHT policy before re-login, and the journey script now typechecks E2E TypeScript. Run #118 exact-SHA verification is pending · F41
 
 ### F42
 

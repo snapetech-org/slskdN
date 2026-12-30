@@ -67,6 +67,7 @@ echo "Using loopback Soulfind on 127.0.0.1:$host_port; the test nodes do not con
 if [[ "${1:-}" != --prepare || ! -s src/web/build/index.html ]]; then
   pnpm --filter @slskdn/web run build
 fi
+pnpm --filter @slskdn/e2e typecheck
 RUN_CORE_SOULSEEK_JOURNEYS=1 \
 SLSKDN_E2E_SOULSEEK_ADDRESS=127.0.0.1 \
 SLSKDN_E2E_SOULSEEK_PORT="$host_port" \

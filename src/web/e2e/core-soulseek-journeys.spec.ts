@@ -216,9 +216,35 @@ async function setDhtPolicyAndRestart(
   expect(restarted.status(), await restarted.text()).toBe(204);
 
   await waitForHealth(request, node.nodeCfg.baseUrl);
-  const restartedToken = await authenticate(request, node);
+  let restartedToken = '';
+  await expect.poll(async () => {
+    try {
+      const token = await authenticate(request, node);
+      const response = await request.get(node.apiUrl + '/api/v0/dht/status', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!response.ok()) return null;
+      const status = await response.json() as { isEnabled?: boolean; lanOnly?: boolean };
+      const current = {
+        enabled: status.isEnabled === true,
+        lanOnly: status.lanOnly === true,
+      };
+      if (current.enabled === enabled && current.lanOnly === lanOnly) {
+        restartedToken = token;
+      }
+      return current;
+    } catch {
+      return null;
+    }
+  }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toEqual({ enabled, lanOnly });
   await waitForSoulseekLogin(request, node, restartedToken);
-  await waitForDhtStatus(request, node, restartedToken, { enabled, lanOnly });
+  // The application restart can rotate an ephemeral JWT signing key. Re-enter
+  // through the UI so subsequent policy changes use a fresh browser token.
+  await page.evaluate(() => {
+    localStorage.removeItem('slskd-token');
+    sessionStorage.removeItem('slskd-token');
+  });
+  await login(page, node.nodeCfg);
   return restartedToken;
 }
 
@@ -246,7 +272,7 @@ async function downloadSharedFileThroughUi(
   await searchInput.press('Enter');
   const searchResponse = await searchCreated;
   expect(searchResponse.ok(), await searchResponse.text()).toBe(true);
-  await expect(page).toHaveURL(/\\/searches\\/[^/]+$/);
+  await expect(page).toHaveURL(/\/searches\/[^/]+$/);
   await page.getByRole('textbox').fill('');
 
   const peerResult = page.locator('.result-card').filter({ hasText: host.nodeCfg.username });
