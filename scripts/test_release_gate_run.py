@@ -75,8 +75,8 @@ class ReleaseGateRunTests(unittest.TestCase):
     def write_jobs(self, *, pool: str = "private") -> None:
         if pool == "private":
             group = "ng-shared-main-jit"
-            build_labels = ["self-hosted", "ng-main-run-987654", "gha-987654-build"]
-            nix_labels = ["self-hosted", "ng-main-run-987654", "gha-987654-nix-smoke"]
+            build_labels = ["self-hosted", "ng-shared-main-slskdn", "ng-main-run-987654", "gha-987654-build"]
+            nix_labels = ["self-hosted", "ng-shared-main-slskdn", "ng-main-run-987654", "gha-987654-nix-smoke"]
         else:
             group = "GitHub Actions"
             build_labels = ["ubuntu-latest"]
@@ -120,11 +120,20 @@ class ReleaseGateRunTests(unittest.TestCase):
         self.assertIn("CI release gate passed", result.stdout)
         self.assertIn("/actions/runs/987654", result.stdout)
 
-    def test_accepts_a_successful_github_hosted_dispatch_for_the_exact_main_commit(self) -> None:
+    def test_rejects_a_successful_github_hosted_dispatch_for_the_exact_main_commit(self) -> None:
         self.write_jobs(pool="public")
         result = self.invoke()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("CI release gate passed", result.stdout)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("private ephemeral JIT runners", result.stderr)
+
+    def test_rejects_other_repositories_and_stale_runner_labels(self) -> None:
+        for label in ["ng-shared-main-slskdn", "ng-main-run-987654", "gha-987654-build"]:
+            self.write_jobs()
+            path = self.data / "jobs.json"
+            jobs = json.loads(path.read_text())
+            jobs["jobs"][0]["labels"].remove(label)
+            path.write_text(json.dumps(jobs))
+            self.assertNotEqual(self.invoke().returncode, 0)
 
     def test_rejects_a_run_for_a_different_commit(self) -> None:
         self.run_data["head_sha"] = "b" * 40
@@ -170,7 +179,7 @@ class ReleaseGateRunTests(unittest.TestCase):
         (self.data / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
         result = self.invoke()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("supported public or private runners", result.stderr)
+        self.assertIn("private ephemeral JIT runners", result.stderr)
 
     def test_requires_main_and_a_full_commit_id(self) -> None:
         self.assertNotEqual(self.invoke(branch="feature").returncode, 0)

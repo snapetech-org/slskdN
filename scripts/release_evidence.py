@@ -12,7 +12,7 @@ REPO = "snapetech-org/slskdN"
 URL = f"https://github.com/{REPO}"
 LANES = {
     "Audit": (".github/workflows/security-audit.yml", "push"),
-    "CodeQL": ("dynamic/github-code-scanning/codeql", "dynamic"),
+    "CodeQL": (".github/workflows/codeql.yml", "push"),
     "CI": (".github/workflows/ci.yml", "workflow_dispatch"),
     "Windows smoke": (".github/workflows/windows-smoke.yml", "workflow_dispatch"),
     "Package smoke": (".github/workflows/package-smoke.yml", "workflow_dispatch"),
@@ -47,13 +47,30 @@ def skip_reason(message, paths):
     return "**review skip**"
 
 
+def classify_commit(sha, message):
+    """Apply the same metadata exception in the range report, hooks and full CI."""
+    if not SKIP.search(message):
+        return "—"
+    parents = output("git", "show", "-s", "--format=%P", sha).split()
+    paths = []
+    if len(parents) == 1:
+        # Reject added, removed or renamed paths, including renames onto an allowed name.
+        diff = output("git", "diff", "--no-renames", "--name-status", parents[0], sha)
+        entries = [line.partition("\t") for line in diff.splitlines()]
+        if entries and all(status == "M" for status, _, _ in entries):
+            paths = [path for _, _, path in entries]
+    return skip_reason(message, paths)
+
+
 def checks(runs):
     result = {}
     for run in runs:
         if run["head_branch"] != "main" or run["repository"]["full_name"].lower() != REPO.lower():
             continue
         for name, lane in LANES.items():
-            if (run["path"], run["event"]) != lane:
+            source = (run["path"], run["event"])
+            legacy = name == "CodeQL" and source == ("dynamic/github-code-scanning/codeql", "dynamic")
+            if source != lane and not legacy:
                 continue
             key = (run["head_sha"], name)
             if key not in result or run["id"] > result[key]["id"]:
@@ -66,6 +83,26 @@ def link(run):
         return "missing"
     status = run["conclusion"] or run["status"]
     return f"[{status}]({URL}/actions/runs/{run['id']})"
+
+
+def lane_evidence(run):
+    """Keep skipped and cancelled jobs separate from the workflow conclusion."""
+    if not run:
+        return {"status": "missing", "jobs": []}
+    run_id = run["id"]
+    endpoint = f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100"
+    pages = json.loads(output("gh", "api", "--paginate", "--slurp", endpoint))
+    jobs = [job for page in pages for job in page["jobs"]]
+    if len({job["id"] for job in jobs}) != pages[0]["total_count"]:
+        raise ValueError(f"Incomplete jobs for run {run_id}")
+    if any(job["head_sha"] != run["head_sha"] or job["run_id"] != run_id for job in jobs):
+        raise ValueError(f"Job revision mismatch for run {run_id}")
+    return {
+        "status": run["conclusion"] or run["status"],
+        "url": f"{URL}/actions/runs/{run_id}",
+        "jobs": [{"name": job["name"], "status": job["conclusion"] or job["status"],
+                  "url": f"{URL}/actions/runs/{run_id}/job/{job['id']}"} for job in jobs],
+    }
 
 
 def notes_status(base, head, version):
@@ -94,6 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="previous release tag, excluded")
     parser.add_argument("--version", help="logical stable version without the v prefix")
+    parser.add_argument("--json-out", type=Path, help="Write the same candidate evidence for automation")
     args = parser.parse_args()
     if args.version and not re.fullmatch(r"\d{10}-slskdn\.\d+", args.version):
         parser.error("expected YYYYMMDDHH-slskdn.N")
@@ -115,8 +153,14 @@ def main():
     print(f"[{len(commits)} commits since the base]({URL}/compare/{base}...{head})\n")
     print("Latest matching main runs only. Missing means no matching run was returned.")
     print("A workflow conclusion does not verify individual jobs or the artifact tested.\n")
+    lanes = {}
     for lane in LANES:
-        print(f"- {lane} — {link(latest.get((head, lane)))}")
+        run = latest.get((head, lane))
+        lanes[lane] = lane_evidence(run)
+        print(f"- {lane} — {link(run)}")
+        for job in lanes[lane]["jobs"]:
+            name = job["name"].replace("\n", " ").replace("`", "'")
+            print(f"  - `{name}` — [{job['status']}]({job['url']})")
     ci = latest.get((head, "CI"))
     verified = False
     if ci and ci["conclusion"] == "success":
@@ -124,15 +168,37 @@ def main():
         verified = subprocess.run(["bash", str(verifier), str(ci["id"]), "main", head],
                                   stdout=subprocess.DEVNULL).returncode == 0
     print("- Exact CI gate — " + ("verified" if verified else "unverified"))
-    print("- Versioned notes — " + notes_status(base, head, args.version))
+    notes = notes_status(base, head, args.version)
+    print("- Versioned notes — " + notes)
+    rows = []
     print("- Channel coverage — match each tested digest to its version and source before promotion\n")
     print("| Commit | Audit | CodeQL | Skip marker |")
     print("| --- | --- | --- | --- |")
     for sha in commits:
         message = output("git", "show", "-s", "--format=%B", sha)
-        paths = output("git", "diff", "--name-only", sha + "^", sha).splitlines() if SKIP.search(message) else []
+        skip = classify_commit(sha, message)
+        row = {"sha": sha, "skip": skip}
+        for lane in ("Audit", "CodeQL"):
+            run = latest.get((sha, lane))
+            row[lane] = {"id": run["id"], "status": run["conclusion"] or run["status"]} if run else None
+        rows.append(row)
         audit, code = (link(latest.get((sha, lane))) for lane in ("Audit", "CodeQL"))
-        print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {audit} | {code} | {skip_reason(message, paths)} |")
+        print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {audit} | {code} | {skip} |")
+
+    if args.json_out:
+        manifest = {
+            "schema": 1, "repository": REPO, "base": base, "source": head,
+            "version": args.version, "notes": notes, "exact_ci_verified": verified,
+            "checks": lanes, "commits": rows,
+            "package_digests_verified": False, "rollback_verified": False,
+            "limitations": [
+                "Package smoke identifies the workflow revision. Verify each tested artifact digest separately.",
+                "A successful job can include skipped tests. Inspect the corresponding test reports.",
+            ],
+        }
+        with args.json_out.open("x", encoding="utf-8") as stream:
+            json.dump(manifest, stream, indent=2)
+            stream.write("\n")
 
 
 if __name__ == "__main__":

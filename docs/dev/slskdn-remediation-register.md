@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**27 verified, 57 in progress, 0 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+**28 verified, 56 in progress, 0 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
 ### 2026-12-30 verification on 6e25a709d
 
@@ -202,7 +202,7 @@ The latest push has Security audit and CodeQL success. The release checklist sep
 
 **Evidence** — [Security audit](https://github.com/snapetech-org/slskdN/actions/runs/52609186678) · [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52609186068) · [`.github/workflows/ci.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/ci.yml) · [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`scripts/create-release-tag.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/create-release-tag.sh)
 
-- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. Actual promotion and artifact checks remain · F56
+- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. JSON and Markdown now list skipped jobs and reject incomplete or mismatched job inventories. Actual promotion and artifact checks remain · F56
 
 ### F59
 
@@ -226,7 +226,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/) · [`.github/workflows/security-audit.yml#L15`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L15)
 
-- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. Clients without repository hooks still need independent review · F60
+- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. The private full CI workflow now checks the same rules after f9857f317 even without hooks. Private execution remains pending · F60
 
 ### F61
 
@@ -262,7 +262,7 @@ Latest logs report 541 selected backend tests, 47 UI tests, 3 message mapper tes
 
 **Evidence** — [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`.github/workflows/security-audit.yml#L89`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L89) · [`packaging/scripts/run-release-gate.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-gate.sh) · [`packaging/scripts/run-release-integration-smoke.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-integration-smoke.sh)
 
-- [ ] In progress — migration, lifecycle and alias regressions are in the trusted selection. Run #102 on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed 656 backend tests with zero skips and retained TRX artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824); Web UI and all three reconnect journey cases passed. The [coverage matrix](ci-coverage-matrix.md) and count/skip gate are now verified on that SHA. Full CI and broader regression selection remain · F63
+- [ ] In progress — migration, lifecycle and alias regressions are in the trusted selection. Run #102 on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed 656 backend tests with zero skips and retained TRX artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824); Web UI and all three reconnect journey cases passed. The [coverage matrix](ci-coverage-matrix.md) and count/skip gate are now verified on that SHA. The expanded selection passed 825 local tests without skips, with nine required classes verified from actual TRX results. Private workflow verification remains · F63
 
 ### F64
 
@@ -286,7 +286,7 @@ Status says the app build is warning-clean. The latest regression log has 2,356 
 
 **Evidence** — [`docs/status.md#L64`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md#L64) · [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`src/slskd/slskd.csproj#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj#L24)
 
-- [ ] In progress — the stale warning-clean statement is corrected; a fresh analyzer baseline and changed-code warning gate remain · F65
+- [ ] In progress — the [clean Release comparison](build-warnings.md) records 2,365 distinct diagnostics after six fixes. It rejects added warnings and changed source diagnostics. Private CI verification remains · F65
 
 
 ## W02
@@ -1012,7 +1012,7 @@ The repository has multiple workflows, check scripts and status documents. A rea
 
 **Evidence** — [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`.github/workflows/build-on-tag.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml)
 
-- [ ] In progress — [public manifest](verification-362.json) and [repeat instructions](../../packaging/smoke/README.md) cover .362. Candidate automation, skip accounting and rollback proof remain · F70
+- [ ] In progress — [public manifest](verification-362.json) and [repeat instructions](../../packaging/smoke/README.md) cover .362. The candidate JSON report adds per-job skip accounting. Per-artifact qualification, skipped test evidence and rollback proof remain · F70
 
 ### F76
 
@@ -1166,7 +1166,7 @@ At audit time, 340 historical records included 329 Verified, 10 Accepted and one
 
 **Evidence** — [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs) · [`src/web/src/components/Player/PlayerBar.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/Player/PlayerBar.jsx) · [`src/web/src/components/System/AdminPolicies/index.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx)
 
-- [ ] In progress — [Download job tracking](../../src/slskd/Transfers/MultiSource/DownloadJobTracker.cs) is now independent of the transfer worker. [Tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/DownloadJobTrackerTests.cs) cover duplicates, retry, eviction and immutable snapshots. [Network profile serialization](../../src/web/src/lib/networkProfile.js) is isolated from the editor. [Browser media lifecycle](../../src/web/src/components/Player/usePlayerMediaSession.js) clears system controls, playback position and track metadata on unmount. Before/after measurements remain · F69
+- [x] Verified — [Download job tracking](../../src/slskd/Transfers/MultiSource/DownloadJobTracker.cs) is now independent of the transfer worker. [Tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/DownloadJobTrackerTests.cs) cover duplicates, retry, eviction and immutable snapshots. [Network profile serialization](../../src/web/src/lib/networkProfile.js) is isolated from the editor. [Browser media lifecycle](../../src/web/src/components/Player/usePlayerMediaSession.js) clears system controls, playback position and track metadata on unmount. [Admin policy writes](../../src/web/src/components/System/AdminPolicies/policyYaml.js) are also independent of the component. [Measurements and characterization](policy-extraction-checks.md) cover the three extractions · F69
 
 ### F74
 

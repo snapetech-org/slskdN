@@ -1,5 +1,6 @@
-# ng-runner-policy: public-hosted-only-v1
+# ng-runner-policy: private-jit-only-v1
 name: Security audit
+run-name: ${{ format('action:{0}:pool:{1}', inputs.action || 'ci', inputs.runner_pool || 'private') }}
 
 on:
   pull_request:
@@ -8,6 +9,18 @@ on:
   schedule:
     - cron: '57 8 * * 1'
   workflow_dispatch:
+    inputs:
+      action:
+        description: Run security checks
+        type: choice
+        options: [ci]
+        required: true
+      runner_pool:
+        description: Private ephemeral JIT runners
+        type: choice
+        options: [private]
+        default: private
+        required: true
 
 permissions:
   contents: read
@@ -19,7 +32,11 @@ concurrency:
 jobs:
   dependencies:
     name: Audit NuGet and npm dependencies
-    runs-on: ubuntu-latest
+    # PRs and non-main refs may only request the isolated untrusted pool.
+    runs-on: >-
+      ${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') &&
+          fromJSON(format('{{"group":"public-fork-jit","labels":["self-hosted","linux","x64","public-pr-slskdn","ng-public-run-{0}"]}}', github.run_id)) ||
+          fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-dependencies"]}}', github.run_id)) }}
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -49,7 +66,7 @@ jobs:
   security-regression:
     name: Login, network and packaging regression tests
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-security-regression"]}}', github.run_id)) }}
     timeout-minutes: 40
     steps:
       - name: Checkout
@@ -70,10 +87,11 @@ jobs:
         with:
           node-version: '26.15.0'
 
-      - name: Install packaging check dependencies
+      - name: Verify runner packaging dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y jq ripgrep python3-yaml python3-cryptography python3-requests
+          command -v jq
+          command -v rg
+          /usr/bin/python3 -c 'import yaml, cryptography, requests'
 
       - name: Set up Helm
         uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
@@ -82,6 +100,7 @@ jobs:
 
       - name: Test report forms and release safeguards offline
         run: |
+          python3 -B scripts/test_build_warnings.py
           python3 -B scripts/test_issue_forms.py
           python3 -B scripts/test_verify_github_target.py
           python3 -B scripts/test_release_evidence.py
@@ -102,10 +121,12 @@ jobs:
           bash scripts/check-route-inventory.sh
       - name: Exercise security, discovery and reconnect policies
         run: |
+          set -o pipefail
           dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
-            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~slskd.Tests.Unit.Shares.API.Controllers.SharesControllerTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~DhtRendezvousControllerTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~StartupFileSystemTests|FullyQualifiedName~AtomicFileWriterTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~WebServiceCollectionExtensionsTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests' \
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~slskd.Tests.Unit.Shares.API.Controllers.SharesControllerTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~DhtRendezvousControllerTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~StartupFileSystemTests|FullyQualifiedName~AtomicFileWriterTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~WebServiceCollectionExtensionsTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests|FullyQualifiedName~DownloadJobTrackerTests|FullyQualifiedName~ExperimentalHostedServiceGateTests|FullyQualifiedName~UserServiceTests|FullyQualifiedName~CapabilityFileServiceTests|FullyQualifiedName~PodMessageRouterTests|FullyQualifiedName~RelayClientTests|FullyQualifiedName~FileServiceTests' \
             --logger 'trx;LogFileName=security-regression.trx' \
-            --results-directory artifacts/security-regression
+            --results-directory artifacts/security-regression 2>&1 | tee "$RUNNER_TEMP/unit-release.log"
+          python3 scripts/check_build_warnings.py "$RUNNER_TEMP/unit-release.log" --summary "$GITHUB_STEP_SUMMARY"
           python3 scripts/test-closure-evidence.py
           python3 scripts/check-feature-inventory.py
           python3 scripts/test-release-components.py
@@ -117,7 +138,14 @@ jobs:
           python3 scripts/test-soak-dht-rendezvous.py
       - name: Report backend test totals and skipped tests
         if: always()
-        run: python3 scripts/summarize-dotnet-trx.py artifacts/security-regression/*.trx --fail-on-skipped
+        run: >-
+          python3 scripts/summarize-dotnet-trx.py artifacts/security-regression/*.trx
+          --fail-on-skipped --minimum-passed 825
+          --require-class TransferStartOffsetMigrationTests --require-class YamlConfigurationSourceTests
+          --require-class ApplicationLifecycleTests --require-class ConnectionWatchdogTests
+          --require-class StartupFileSystemTests --require-class FileServiceTests
+          --require-class DownloadJobTrackerTests --require-class PodMessageRouterTests
+          --require-class RelayClientTests
       - name: Retain backend test results
         if: always() && hashFiles('artifacts/security-regression/*.trx') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -130,7 +158,7 @@ jobs:
         run: |
           python3 scripts/check-locale-counts.py
           pnpm install --frozen-lockfile
-          pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/RouteRecovery.test.jsx src/components/AppRoutes.test.jsx src/registerServiceWorker.test.js src/serviceWorkerCaching.test.js src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js
+          pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/RouteRecovery.test.jsx src/components/AppRoutes.test.jsx src/registerServiceWorker.test.js src/serviceWorkerCaching.test.js src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js src/lib/networkProfile.test.js src/lib/networkHealthScore.test.js src/lib/soulseekStatus.test.js src/components/Transfers/TransfersHeader.test.jsx src/components/Player/PlayerBar.test.jsx
       - name: Verify local transfers, messaging and System Info after reconnect
         run: bash scripts/test-core-soulseek-journeys.sh --prepare
       - name: Retain synthetic user journey screenshots
@@ -143,7 +171,11 @@ jobs:
 
   container:
     name: Scan the ${{ matrix.suffix }} release container
-    runs-on: ubuntu-latest
+    # PRs and non-main refs may only request the isolated untrusted pool.
+    runs-on: >-
+      ${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') &&
+          fromJSON(format('{{"group":"public-fork-jit","labels":["self-hosted","linux","x64","public-pr-slskdn","ng-public-run-{0}"]}}', github.run_id)) ||
+          fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-{1}-container"]}}', github.run_id, strategy.job-index)) }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -219,7 +251,11 @@ jobs:
 
   vpn-relay:
     name: Scan the VPN relay container
-    runs-on: ubuntu-latest
+    # PRs and non-main refs may only request the isolated untrusted pool.
+    runs-on: >-
+      ${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') &&
+          fromJSON(format('{{"group":"public-fork-jit","labels":["self-hosted","linux","x64","public-pr-slskdn","ng-public-run-{0}"]}}', github.run_id)) ||
+          fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-vpn-relay"]}}', github.run_id)) }}
     timeout-minutes: 30
     env:
       TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2

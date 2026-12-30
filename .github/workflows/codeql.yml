@@ -1,0 +1,57 @@
+# ng-runner-policy: private-jit-only-v1
+name: CodeQL
+run-name: action:ci:pool:private
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '33 7 * * 3'
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-{1}-analyze"]}}', github.run_id, strategy.job-index)) }}
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy: &matrix
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        language: [actions, csharp, javascript-typescript, python, ruby]
+    steps: &scan
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  analyze-pr:
+    name: PR analysis (${{ matrix.language }})
+    if: github.event_name == 'pull_request'
+    runs-on:
+      group: public-fork-jit
+      labels: ["self-hosted", "linux", "x64", "public-pr-slskdn", "ng-public-run-${{ github.run_id }}"]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy: *matrix
+    steps: *scan

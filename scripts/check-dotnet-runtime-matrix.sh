@@ -82,18 +82,16 @@ ci_workflow = workflow_directory / "ci.yml"
 tag_workflow = workflow_directory / "build-on-tag.yml"
 ci_text = ci_workflow.read_text()
 tag_text = tag_workflow.read_text()
-ci_public_enabled = all(token in ci_text for token in (
-    "options: [public, private]",
-    "default: public",
+ci_private_enabled = all(token in ci_text for token in (
+    "options: [private]",
+    "default: private",
     "github.ref == 'refs/heads/main'",
     "github.actor == 'snapetech'",
-    "inputs.runner_pool == 'public'",
     "inputs.runner_pool == 'private'",
-    "ubuntu-latest",
     '"group":"ng-shared-main-jit"',
     '"ng-main-run-{0}"',
     '"gha-{0}-',
-))
+)) and "inputs.runner_pool == 'public'" not in ci_text
 tag_runner_labels = set(re.findall(r"(?m)^\s+public_runner: ([^\s]+)$", tag_text))
 tag_events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", tag_text)
 tag_dispatch_only = (
@@ -115,8 +113,8 @@ tag_public_enabled = (
     and tag_dispatch_only
     and tag_runner_labels == approved_tag_runner_labels
 )
-if not ci_public_enabled:
-    print("ci.yml must expose the public runner choice only alongside its scoped private JIT route", file=sys.stderr)
+if not ci_private_enabled:
+    print("ci.yml must require scoped private JIT runners", file=sys.stderr)
     sys.exit(1)
 if not tag_public_enabled:
     print("build-on-tag.yml must restrict public runners to guarded main releases and the native runtime matrix", file=sys.stderr)
@@ -146,7 +144,6 @@ allowed_groups = {
     "public-fork-jit",
 }
 public_hosted_workflows = {
-    "security-audit.yml",
     "semgrep-community.yml",
     "trivy-filesystem.yml",
 }
@@ -171,6 +168,33 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
         # Pinned publisher jobs are separate from the native build matrix.
         job_index = next((i for i in range(index - 1, -1, -1) if re.fullmatch(r"  [\w-]+:", lines[i])), None)
         job_name = lines[job_index].strip()[:-1] if job_index is not None else ""
+        if workflow.name in {"security-audit.yml", "windows-smoke.yml"}:
+            text = "\n".join(lines)
+            if (hosted_runner.search(block) or "pull_request_target:" in text
+                    or not re.search(r"(?m)^permissions:\n  contents: read$", text)):
+                errors.append(f"{workflow.name}:{index + 1} requires private runners and read-only permissions")
+                continue
+            if workflow.name == "windows-smoke.yml":
+                if not all(guard in text for guard in (
+                    "github.ref == 'refs/heads/main'", "inputs.runner_pool == 'private'",
+                    '"group":"packer-windows"', '"Windows","X64"', '"gha-{0}-dotnet"'
+                )):
+                    errors.append("Windows smoke must use the private Windows x64 group on main")
+            else:
+                trusted = """fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-JOB"]}}', github.run_id))""".replace("-JOB", "-" + job_name)
+                if job_name == "container":
+                    trusted = trusted.replace("gha-{0}-container", "gha-{0}-{1}-container").replace("github.run_id))", "github.run_id, strategy.job-index))")
+                isolated = """fromJSON(format('{{"group":"public-fork-jit","labels":["self-hosted","linux","x64","public-pr-slskdn","ng-public-run-{0}"]}}', github.run_id))"""
+                if job_name == "security-regression":
+                    expected = "${{ " + trusted + " }}"
+                    if "if: github.event_name == 'push' && github.ref == 'refs/heads/main'" not in lines[index-1]:
+                        errors.append("Regression checks require a trusted main push")
+                else:
+                    expected = "${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') && " + isolated + " || " + trusted + " }}"
+                selector = " ".join(block.split("runs-on:", 1)[1].strip().removeprefix(">-").split())
+                if selector != expected:
+                    errors.append(f"{workflow.name}:{index + 1} must isolate untrusted refs and scope trusted jobs to this run")
+                continue
         publishers = {
             "release-copr.yml": {"build-and-upload"},
             "release-ppa.yml": {"build-and-upload"},
@@ -237,13 +261,11 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
                 errors.append(f"{workflow.name}:{index + 1} must use the explicit read-only hosted route and main-only release writer")
                 continue
 
-            if workflow.name in {"package-smoke.yml", "windows-smoke.yml"}:
-                windows = workflow.name == "windows-smoke.yml"
+            if workflow.name == "package-smoke.yml":
                 workflow_text = "\n".join(lines)
                 events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", workflow_text)
                 if (
-                    value == ("windows-latest" if windows else "ubuntu-latest")
-                    and (not windows or "github.ref == 'refs/heads/main'" in workflow_text)
+                    value == "ubuntu-latest"
                     and "# ng-runner-policy: public-hosted-only-v1" in lines[:2]
                     and events is not None
                     and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == ["workflow_dispatch"]
@@ -278,11 +300,6 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
                 ):
                     continue
                 errors.append(f"{workflow.name}:{index + 1} violates its public hosted runner policy")
-                continue
-            if (workflow.name == "ci.yml"
-                    and "ubuntu-latest" in value
-                    and "ng-shared-main-jit" in value
-                    and ci_public_enabled):
                 continue
             errors.append(f"{workflow.name}:{index + 1} selects hosted capacity outside an explicit public route")
             continue

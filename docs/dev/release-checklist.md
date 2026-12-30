@@ -25,9 +25,12 @@ revision. The helper pins the tag to the commit checked by CI.
 ## Compare the candidate with the previous release
 
 From a clean checkout of the pushed candidate, run
-`python3 scripts/release_evidence.py "$PREVIOUS_TAG" --version "$VERSION"`.
+`python3 scripts/release_evidence.py "$PREVIOUS_TAG" --version "$VERSION" --json-out "$NEW_MANIFEST"`.
 Use the previous stable tag including its `v` and the proposed logical version
-without the prefix. Save the Markdown report with the release evidence.
+without the prefix. Set `NEW_MANIFEST` to a new file outside the checkout.
+Keep the JSON and Markdown reports together. They list candidate job outcomes,
+including skips, and reject incomplete or mismatched job lists. Artifact digests
+and rollback require independent verification.
 It links the candidate tree, latest main checks for each included commit,
 and the candidate CI and smoke runs. It invokes the existing CI verifier
 and validates a new dated notes section. Review missing or cancelled runs
@@ -42,18 +45,18 @@ record the reason and the checks that covered it before promotion.
 The repository pre-push hook checks every commit being added to an existing
 main branch. It permits the stable metadata subject only with modifications
 to known paths. Confirm the diff is mechanical even when the paths match.
-The hook applies only where the repository hooks are installed. For a
-standalone check, use full commit IDs with
-`python3 scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"`.
-Remove unintended skip markers from unpublished work before pushing.
-Preserve published history and record the missing validation in the report.
+Full CI checks main history after the last validated baseline at
+`f9857f317`, including commits pushed by clients without hooks. Use
+`python3 -B scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"` with full
+commit IDs to check a range locally. Preserve published history and review
+any prior skips in the release report.
 
 ## Release validation bar
 
-Run the `CI` workflow from `main` with `action=ci` and select
-`runner_pool=public` or `runner_pool=private`. GitHub-hosted public runners are
-supported for trusted `main` validation; private JIT runners remain available
-for workflows that need them.
+Run the `CI` workflow from `main` with `action=ci` and `runner_pool=private`.
+Confirm runner group access, deployed workflow admission and capacity first.
+Use only private ephemeral JIT runners. If a workflow still selects hosted
+capacity, resolve its route before dispatch.
 
 After both jobs pass for the exact current `main` commit, provide the run ID to
 the guarded release helper:
@@ -61,8 +64,7 @@ the guarded release helper:
 `scripts/create-release-tag.sh --validation-run <run-id> <tag>`
 
 The helper verifies the repository, workflow, exact commit, and successful
-validation jobs before creating the tag. It accepts either the supported
-GitHub-hosted runner labels or the private JIT runner group and per-run labels.
+validation jobs before creating the tag. It requires the private JIT runner group, repository label and per-run job labels.
 
 If the release claims to fix a reported bug, also run the reproduce-first workflow in [bugfix-verification-checklist.md](bugfix-verification-checklist.md). Green generic validation is not enough on its own.
 
@@ -105,8 +107,8 @@ gate does not prove that publishing or platform installer workflows succeeded.
 
 ## Release flow
 
-1. Get the exact `main` commit green through the `CI` workflow using the public
-   or private runner route. The workflow runs the release gate and Nix package
+1. Get the exact `main` commit green through the `CI` workflow using the private
+   JIT runner route. The workflow runs the release gate and Nix package
    smoke.
 2. For any build that claims to fix a reported issue:
    - capture the repro contract
@@ -127,7 +129,7 @@ gate does not prove that publishing or platform installer workflows succeeded.
    - Legacy main: `scripts/create-release-tag.sh --validation-run <run-id> build-main-YYYYMMDDHH-slskdn.N`
    - Dev: `scripts/create-release-tag.sh --validation-run <run-id> build-dev-MAJOR.MINOR.PATCH.dev.YYYYMMDD.HHMMSS`
 7. On `main`, dispatch the `Build on Tag` workflow with `action=release`,
-   `runner_pool=public`, and the selected `release_tag`. Use publisher retry
+   `runner_pool=private`, and the selected `release_tag`. Use publisher retry
    inputs only for targets that did not complete.
 8. After GitHub publishes the release, verify the actual assets:
    - `scripts/verify-release-artifacts.sh <tag>`

@@ -69,23 +69,15 @@ if ! jq -e --arg run_id "$run_id" '
         .name == $name
         and .status == "completed"
         and .conclusion == "success"
-        and (
-          (
-            .runner_group_name == "ng-shared-main-jit"
-            and ((.labels // []) | index("self-hosted") != null)
-            and ((.labels // []) | index("ng-main-run-" + $run_id) != null)
-            and ((.labels // []) | index($job_label) != null)
-          )
-          or
-          (
-            ((.labels // []) | index("self-hosted") == null)
-            and ((.labels // []) | index("ubuntu-latest") != null or index("ubuntu-24.04") != null)
-          )
-        ));
+        and .runner_group_name == "ng-shared-main-jit"
+        and ((.labels // []) | index("self-hosted") != null)
+        and ((.labels // []) | index("ng-shared-main-slskdn") != null)
+        and ((.labels // []) | index("ng-main-run-" + $run_id) != null)
+        and ((.labels // []) | index($job_label) != null));
     valid_gate_job("Build and Test"; "gha-\($run_id)-build")
     and valid_gate_job("Nix Package Smoke"; "gha-\($run_id)-nix-smoke")
   ' <<<"$jobs_json" >/dev/null; then
-    echo "CI run ${run_id} did not complete both release-gate jobs on supported public or private runners." >&2
+    echo "CI run ${run_id} did not complete both release-gate jobs on private ephemeral JIT runners." >&2
     exit 1
 fi
 
