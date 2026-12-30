@@ -213,6 +213,14 @@ async function setDhtPolicyAndRestart(
     saveButton = page.getByRole('button', { name: 'Save YAML', exact: true });
   }
   await expect(saveButton).toBeEnabled();
+  // On the first transition, keep an independent, dirty form open at the old values.
+  const stale = enabled && lanOnly ? await page.context().newPage() : null;
+  if (stale) {
+    await stale.goto(page.url(), { waitUntil: 'domcontentloaded' });
+    await stale.getByText('Enable DHT rendezvous', { exact: true }).click();
+    await expect(stale.getByRole('checkbox', { name: 'Enable DHT rendezvous', exact: true })).not.toBeChecked();
+  }
+  const saveName = await saveButton.innerText();
   const policySaved = page.waitForResponse((response) =>
     new URL(response.url()).pathname === '/api/v0/options/dht-policy' &&
     response.request().method() === 'PUT',
@@ -222,6 +230,17 @@ async function setDhtPolicyAndRestart(
   const saveBody = await saveResponse.text();
   expect(saveResponse.status(), saveBody).toBe(200);
   expect((JSON.parse(saveBody) as { restartRequired?: boolean }).restartRequired).toBe(true);
+
+  if (stale) {
+    const conflict = stale.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/v0/options/dht-policy' &&
+      response.request().method() === 'PUT',
+    );
+    await stale.getByRole('button', { name: saveName, exact: true }).click();
+    expect((await conflict).status()).toBe(409);
+    await expect(stale.getByText('Settings changed. Reload the page before saving again.', { exact: true })).toBeVisible();
+    await stale.close();
+  }
 
   const savedOptions = YAML.parse(
     await fs.readFile(path.join(node.getAppDir(), 'config', 'slskd.yml'), 'utf8'),
@@ -274,6 +293,7 @@ async function downloadSharedFileThroughUi(
   filename: string,
   sourcePath: string,
   baseUrl = client.nodeCfg.baseUrl,
+  duringDownload?: (bytes: number) => Promise<void>,
 ): Promise<void> {
   const source = await fs.readFile(sourcePath);
   await page.goto(baseUrl + '/searches', {
@@ -302,12 +322,11 @@ async function downloadSharedFileThroughUi(
   await expect(selection).toBeChecked();
   await peerResult.getByRole('button', { name: 'Download', exact: true }).click();
 
-  let localFilename = '';
-  await expect.poll(async () => {
+  const readDownload = async () => {
     const response = await request.get(client.apiUrl + '/api/v0/transfers/downloads', {
       headers: { Authorization: 'Bearer ' + clientToken },
     });
-    if (!response.ok()) return false;
+    if (!response.ok()) return undefined;
     const transfers = await response.json() as Array<{
       directories?: Array<{ files?: Array<{
         bytesTransferred?: number;
@@ -317,21 +336,28 @@ async function downloadSharedFileThroughUi(
       }> }>;
       username?: string;
     }>;
-    return transfers.some((user) =>
-      user.username === host.nodeCfg.username &&
-      user.directories?.some((directory) =>
-        directory.files?.some((file) => {
-          if (
-            !file.filename?.includes(filename) ||
-            file.state !== 'Completed, Succeeded' ||
-            Number(file.bytesTransferred) < source.length ||
-            !file.localFilename
-          ) return false;
-          localFilename = file.localFilename;
-          return true;
-        }),
-      ),
-    );
+    return transfers.find((user) => user.username === host.nodeCfg.username)
+      ?.directories?.flatMap((directory) => directory.files ?? [])
+      .find((file) => file.filename?.includes(filename));
+  };
+
+  if (duringDownload) {
+    let progress = 0;
+    await expect.poll(async () => {
+      const file = await readDownload();
+      progress = Number(file?.bytesTransferred);
+      return file?.state === 'InProgress' && progress > 0 && progress < source.length;
+    }, { intervals: [250, 500], timeout: 30_000 }).toBe(true);
+    await duringDownload(progress);
+  }
+
+  let localFilename = '';
+  await expect.poll(async () => {
+    const file = await readDownload();
+    if (file?.state !== 'Completed, Succeeded' ||
+        Number(file.bytesTransferred) !== source.length || !file.localFilename) return false;
+    localFilename = file.localFilename;
+    return true;
   }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toBe(true);
   expect((await fs.readFile(localFilename)).equals(source)).toBe(true);
 
@@ -559,7 +585,11 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     await fs.writeFile(disabledTransferPath, 'ordinary Soulseek transfer while DHT is disabled');
 
     for (const filename of reconnectFiles) {
-      await fs.writeFile(path.join(lifecycleFolderPath, filename), 'reconnect transfer ' + filename);
+      // Keep the first download active across the controlled outage at 512 KiB/s.
+      const contents = filename === reconnectFiles[0]
+        ? Buffer.alloc(16 * 1024 * 1024, 'reconnect payload ')
+        : 'reconnect transfer ' + filename;
+      await fs.writeFile(path.join(lifecycleFolderPath, filename), contents);
     }
 
     const hostPort = await findFreePort();
@@ -587,6 +617,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         soulseekServerPort: proxyPort,
         soulseekEndpointOverrides: { nodeB: clientPort },
         soulseekListenPort: hostPort,
+        uploadLimitKiB: 512,
       },
     );
     hostStarted = true;
@@ -1146,12 +1177,12 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       record('logged-in');
     }
 
-    const transfer = async (filename: string) => {
+    const transfer = async (filename: string, duringDownload?: (bytes: number) => Promise<void>) => {
       const other = await page.context().newPage();
       try {
         await downloadSharedFileThroughUi(
           other, request, host, client, await authenticate(request, host), token,
-          filename, path.join(lifecycleFolderPath, filename), baseUrl,
+          filename, path.join(lifecycleFolderPath, filename), baseUrl, duringDownload,
         );
         record('transferred-' + filename);
       } finally {
@@ -1169,42 +1200,44 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         await idle.goto(baseUrl + '/system/info', { waitUntil: 'domcontentloaded' });
         const idleOverview = idle.getByTestId('system-overview');
         await expect(idleOverview.getByText('Connected', { exact: true })).toBeVisible();
-        await page.bringToFront();
-        const session = await page.context().newCDPSession(idle);
-        await session.send('Page.setWebLifecycleState', { state: 'frozen' });
-        try {
-          // Drop both peers' actual server sockets. Do not request a manual reconnect.
-          server.setOffline(true);
-          record('server-unavailable');
-          await expect.poll(async () => {
-            const response = await request.get(endpoint, { headers });
-            return response.ok() && (await response.json()).isLoggedIn === false;
-          }, { timeout: 30_000 }).toBe(true);
-          await expect.poll(() => overview.innerText(), { timeout: 30_000 }).toMatch(
-            /Disconnected|Connecting|Connected, not logged in/,
-          );
-          record('outage-visible');
-          await session.send('Page.setWebLifecycleState', { state: 'active' });
-          await idle.bringToFront();
-          await expect.poll(() => idleOverview.innerText(), { timeout: 30_000 }).toMatch(
-            /Disconnected|Connecting|Connected, not logged in/,
-          );
-          record('resumed-tab-observed-outage');
-        } finally {
-          server.setOffline(false);
-        }
-        await Promise.all([
-          waitForSoulseekLogin(request, host, hostToken),
-          waitForSoulseekLogin(request, client, token),
-        ]);
-        await expect(idleOverview.getByText('Connected', { exact: true })).toBeVisible();
-        await expect(idleOverview).toContainText(client.nodeCfg.username);
-        await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
-        record('automatic-reconnect');
+        await transfer(reconnectFiles[0], async (bytes) => {
+          record('download-in-progress-' + bytes);
+          await page.bringToFront();
+          const session = await page.context().newCDPSession(idle);
+          await session.send('Page.setWebLifecycleState', { state: 'frozen' });
+          try {
+            // Drop both peers' actual server sockets. Do not request a manual reconnect.
+            server.setOffline(true);
+            record('server-unavailable');
+            await expect.poll(async () => {
+              const response = await request.get(endpoint, { headers });
+              return response.ok() && (await response.json()).isLoggedIn === false;
+            }, { timeout: 30_000 }).toBe(true);
+            await expect.poll(() => overview.innerText(), { timeout: 30_000 }).toMatch(
+              /Disconnected|Connecting|Connected, not logged in/,
+            );
+            record('outage-visible');
+            await session.send('Page.setWebLifecycleState', { state: 'active' });
+            await idle.bringToFront();
+            await expect.poll(() => idleOverview.innerText(), { timeout: 30_000 }).toMatch(
+              /Disconnected|Connecting|Connected, not logged in/,
+            );
+            record('resumed-tab-observed-outage');
+          } finally {
+            server.setOffline(false);
+          }
+          await Promise.all([
+            waitForSoulseekLogin(request, host, hostToken),
+            waitForSoulseekLogin(request, client, token),
+          ]);
+          await expect(idleOverview.getByText('Connected', { exact: true })).toBeVisible();
+          await expect(idleOverview).toContainText(client.nodeCfg.username);
+          await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+          record('automatic-reconnect');
+        });
       } finally {
         await idle.close();
       }
-      await transfer(reconnectFiles[0]);
     }
 
     await page.reload({ waitUntil: 'domcontentloaded' });

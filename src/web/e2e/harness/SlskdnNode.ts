@@ -27,6 +27,7 @@ export type NodeConfig = {
     soulseekServerPort?: number;
     soulseekEndpointOverrides?: Record<string, number>;
     soulseekListenPort?: number;
+    uploadLimitKiB?: number;
     trustedPrivateOwnerOrigins?: string[];
   };
   nodeName: string;
@@ -671,6 +672,9 @@ ${dhtYaml}flags:
         SLSKDN_E2E_SERVER_PROBE: '1',
         SLSKDN_E2E_SHARE_ANNOUNCE: '1',
         SLSKDN_E2E_SKIP_BRIDGE_PROXY: '1',
+        ...(this.config.flags?.uploadLimitKiB
+          ? { SLSKD_UPLOAD_SPEED_LIMIT: String(this.config.flags.uploadLimitKiB) }
+          : {}),
         ...(soulseekEndpointOverrides ? { SLSKDN_TEST_USER_ENDPOINT_OVERRIDES: soulseekEndpointOverrides } : {}),
       },
       stdio: ['ignore', 'pipe', 'pipe'],

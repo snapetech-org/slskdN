@@ -33,6 +33,7 @@ export class MultiPeerHarness {
       soulseekServerPort?: number;
       soulseekEndpointOverrides?: Record<string, number>;
       soulseekListenPort?: number;
+      uploadLimitKiB?: number;
       trustedPrivateOwnerOrigins?: string[];
     },
   ): Promise<SlskdnNode> {
