@@ -690,7 +690,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — the next DHT change adds a controlled loopback UDP endpoint and counts actual bootstrap datagrams: public mode must contact the configured router, while LAN-only and disabled modes must send none. Exact-SHA hosted verification is pending. The in-app switch/restart browser lifecycle and ordinary-transfer checks after each policy change remain · F41
+- [ ] In progress — run #113 on `76c8125568fe0d6e6a949ca4e875a85d7becd6bb` passed 660 backend tests, 55 Web tests and all three browser journeys. The controlled loopback router received the public-mode bootstrap datagram and no datagram in LAN-only or disabled mode. Image-scan completion and the in-app switch/restart browser lifecycle with ordinary transfers remain · F41
 
 ### F42
 
@@ -803,7 +803,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [ ] In progress — the two-peer journey includes two aliases and a nested excluded subtree. Run #112 on `e743c69724bc15cc3b4ef3cd0798437aae9176be` passed all 656 backend tests, 55 Web tests and three browser journeys, including the alias browse/search/download journey and renamed-file rescan/cache-refresh assertion. The E2E rename is file-only; directory rename and byte parity after the rescan remain · F48
+- [ ] In progress — run #112 on `e743c69724bc15cc3b4ef3cd0798437aae9176be` passed the two-peer alias browse/search/download journey and file-rescan assertion. This change renames a nested folder, rescans, downloads the refreshed result from the peer, compares received bytes with the source and checks the sender upload bytes. Exact-SHA hosted verification is pending · F48
 
 ### F49
 

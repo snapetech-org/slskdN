@@ -217,6 +217,8 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   let sharedFilePath = '';
   let excludedFixtureDirectory = '';
   let lifecycleFixtureDirectory = '';
+  let lifecycleFolderName = '';
+  let lifecycleFolderPath = '';
   let lifecycleFilename = '';
   let lifecycleFilePath = '';
   let sharedFilename = '';
@@ -242,9 +244,12 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     await fs.mkdir(excludedFixtureDirectory, { recursive: true });
     await fs.writeFile(path.join(excludedFixtureDirectory, excludedFilename), 'excluded fixture');
     lifecycleFixtureDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'slskdn-e2e-share-lifecycle-'));
+    lifecycleFolderName = ['before-rescan', process.pid, Date.now()].join('-');
+    lifecycleFolderPath = path.join(lifecycleFixtureDirectory, lifecycleFolderName);
+    await fs.mkdir(lifecycleFolderPath);
     lifecycleFilename = ['slskdn-e2e-cache-before-rescan', process.pid, Date.now()].join('-') + '.txt';
-    lifecycleFilePath = path.join(lifecycleFixtureDirectory, lifecycleFilename);
-    await fs.writeFile(lifecycleFilePath, 'before rescan');
+    lifecycleFilePath = path.join(lifecycleFolderPath, lifecycleFilename);
+    await fs.writeFile(lifecycleFilePath, 'after folder rescan');
 
     const hostPort = await findFreePort();
     let clientPort = await findFreePort();
@@ -472,17 +477,18 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
             Number(file.bytesTransferred) === source.length)));
       }, { timeout: 30_000 }).toBe(true);
 
-      const renamedLifecycleFilename = [
-        'slskdn-e2e-cache-after-rescan',
+      const renamedLifecycleFolderName = [
+        'after-rescan',
         process.pid,
         Date.now(),
-      ].join('-') + '.txt';
-      const renamedLifecycleFilePath = path.join(
+      ].join('-');
+      const renamedLifecycleFolderPath = path.join(
         lifecycleFixtureDirectory,
-        renamedLifecycleFilename,
+        renamedLifecycleFolderName,
       );
-      await fs.rename(lifecycleFilePath, renamedLifecycleFilePath);
-      lifecycleFilePath = renamedLifecycleFilePath;
+      await fs.rename(lifecycleFolderPath, renamedLifecycleFolderPath);
+      lifecycleFolderPath = renamedLifecycleFolderPath;
+      lifecycleFilePath = path.join(lifecycleFolderPath, lifecycleFilename);
       const lifecycleRescan = await request.put(`${host.apiUrl}/api/v0/shares`, {
         headers: { Authorization: `Bearer ${hostToken}` },
       });
@@ -495,10 +501,100 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       );
       const refreshedBrowseBody = await refreshedBrowse.text();
       expect(refreshedBrowse.ok(), refreshedBrowseBody).toBe(true);
-      expect(refreshedBrowseBody).toContain(renamedLifecycleFilename);
+      expect(refreshedBrowseBody).toContain(renamedLifecycleFolderName);
+      expect(refreshedBrowseBody).toContain(lifecycleFilename);
       expect(refreshedBrowseBody).toContain('Lifecycle');
-      expect(refreshedBrowseBody).not.toContain(lifecycleFilename);
+      expect(refreshedBrowseBody).not.toContain(lifecycleFolderName);
       expect(refreshedBrowseBody).not.toContain(excludedFilename);
+
+      await page.goto(`${client.nodeCfg.baseUrl}/searches`, {
+        waitUntil: 'domcontentloaded',
+      });
+      const lifecycleSearchInput = page.getByTestId('search-input');
+      await expect(lifecycleSearchInput).toBeEnabled({ timeout: 30_000 });
+      await lifecycleSearchInput.fill(lifecycleFilename);
+      const lifecycleSearchCreated = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === '/api/v0/searches' &&
+        response.request().method() === 'POST',
+      );
+      await lifecycleSearchInput.press('Enter');
+      const lifecycleSearchResponse = await lifecycleSearchCreated;
+      expect(lifecycleSearchResponse.ok(), await lifecycleSearchResponse.text()).toBe(true);
+      await expect(page).toHaveURL(/\/searches\/[^/]+$/);
+
+      await page.getByRole('textbox').fill('');
+      const lifecyclePeerResult = page
+        .locator('.result-card')
+        .filter({ hasText: host.nodeCfg.username });
+      await expect(lifecyclePeerResult).toBeVisible({ timeout: 60_000 });
+      const lifecycleFileRow = lifecyclePeerResult
+        .locator('.filelist-table tbody tr')
+        .filter({ hasText: lifecycleFilename });
+      await expect(lifecycleFileRow).toBeVisible();
+      const lifecycleFileSelection = lifecycleFileRow.getByRole('checkbox', {
+        name: lifecycleFilename,
+      });
+      await lifecycleFileSelection.focus();
+      await page.keyboard.press('Space');
+      await expect(lifecycleFileSelection).toBeChecked();
+      await lifecyclePeerResult.getByRole('button', { name: 'Download', exact: true }).click();
+
+      const lifecycleSource = await fs.readFile(lifecycleFilePath);
+      let lifecycleLocalFilename = '';
+      await expect.poll(async () => {
+        const response = await request.get(
+          `${client.apiUrl}/api/v0/transfers/downloads`,
+          { headers: { Authorization: `Bearer ${clientToken}` } },
+        );
+        if (!response.ok()) return false;
+        const transfers = (await response.json()) as Array<{
+          directories?: Array<{
+            files?: Array<{
+              bytesTransferred?: number;
+              filename?: string;
+              localFilename?: string;
+              state?: string;
+            }>;
+          }>;
+          username?: string;
+        }>;
+        return transfers.some((user) =>
+          user.username === host.nodeCfg.username &&
+          user.directories?.some((directory) =>
+            directory.files?.some((file) => {
+              if (
+                !file.filename?.includes(lifecycleFilename) ||
+                file.state !== 'Completed, Succeeded' ||
+                Number(file.bytesTransferred) < lifecycleSource.length ||
+                !file.localFilename
+              ) {
+                return false;
+              }
+
+              lifecycleLocalFilename = file.localFilename;
+              return true;
+            }),
+          ),
+        );
+      }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toBe(true);
+
+      expect((await fs.readFile(lifecycleLocalFilename)).equals(lifecycleSource)).toBe(true);
+      await expect.poll(async () => {
+        const response = await request.get(
+          `${host.apiUrl}/api/v0/transfers/uploads?includeRemoved=true`,
+          { headers: { Authorization: `Bearer ${hostToken}` } },
+        );
+        if (!response.ok()) return false;
+        const uploads = (await response.json()) as Array<{
+          username: string;
+          directories: Array<{ files: Array<{ filename: string; state: string; bytesTransferred: number }> }>;
+        }>;
+        return uploads.some((user) => user.username === client.nodeCfg.username &&
+          user.directories.some((directory) => directory.files.some((file) =>
+            file.filename.includes(lifecycleFilename) &&
+            file.state === 'Completed, Succeeded' &&
+            Number(file.bytesTransferred) === lifecycleSource.length)));
+      }, { timeout: 30_000 }).toBe(true);
     } finally {
       await context.close();
     }
