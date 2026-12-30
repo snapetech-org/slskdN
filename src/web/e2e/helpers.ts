@@ -9,6 +9,21 @@ import {
   type Response,
 } from '@playwright/test';
 
+// Startup indexing can still hold the scan lock after login. Only a busy
+// scanner is retryable. Require an accepted request before checking results.
+export async function requestShareScan(
+  request: APIRequestContext,
+  apiUrl: string,
+  headers: Record<string, string>,
+): Promise<void> {
+  await expect.poll(async () => {
+    const response = await request.put(`${apiUrl}/api/v0/shares`, { headers });
+    if (response.status() === 409) return false;
+    if (!response.ok()) throw new Error(`Share scan failed with HTTP ${response.status()}`);
+    return true;
+  }, { intervals: [250, 500, 1_000], timeout: 30_000 }).toBe(true);
+}
+
 function logWithTimestamp(message: string): void {
   const timestamp = new Date().toISOString();
   console.log(`[${timestamp}] ${message}`);

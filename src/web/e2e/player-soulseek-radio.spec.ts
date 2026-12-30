@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { MultiPeerHarness } from './harness/MultiPeerHarness';
 import { makeTone } from './fixtures/player-tone';
-import { login } from './helpers';
+import { login, requestShareScan } from './helpers';
 
 type TestNode = ReturnType<MultiPeerHarness['getNode']>;
 type ShareFile = { filename: string; size: number };
@@ -180,8 +180,7 @@ test.describe('player radio during local Soulseek transfers', () => {
     }, { timeout: 90_000 }).toBe(true);
 
     for (const [node, headers] of [[host, hostHeaders], [listener, listenerHeaders]] as const) {
-      const scan = await request.put(`${node.apiUrl}/api/v0/shares`, { headers });
-      expect(scan.ok(), await scan.text()).toBe(true);
+      await requestShareScan(request, node.apiUrl, headers);
     }
 
     const connection = await request.post(`${listener.apiUrl}/api/v0/overlay/connect`, {

@@ -13,7 +13,7 @@ import * as YAML from 'yaml';
 import { LatencyTcpProxy } from './harness/LatencyTcpProxy';
 import { MultiPeerHarness } from './harness/MultiPeerHarness';
 import { SoulseekPrivateMessageIdProxy } from './harness/SoulseekPrivateMessageIdProxy';
-import { login, waitForHealth } from './helpers';
+import { login, requestShareScan, waitForHealth } from './helpers';
 import {
   expect,
   test,
@@ -713,10 +713,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       waitForSoulseekLogin(request, client, clientToken),
     ]);
 
-    const scan = await request.put(`${host.apiUrl}/api/v0/shares`, {
-      headers: { Authorization: `Bearer ${hostToken}` },
-    });
-    expect(scan.ok(), await scan.text()).toBe(true);
+    await requestShareScan(request, host.apiUrl, { Authorization: `Bearer ${hostToken}` });
     await waitForShareScanIdle(request, host, hostToken);
 
     const meshConnection = await request.post(
@@ -868,10 +865,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       await fs.rename(lifecycleFolderPath, renamedLifecycleFolderPath);
       lifecycleFolderPath = renamedLifecycleFolderPath;
       lifecycleFilePath = path.join(lifecycleFolderPath, lifecycleFilename);
-      const lifecycleRescan = await request.put(`${host.apiUrl}/api/v0/shares`, {
-        headers: { Authorization: `Bearer ${hostToken}` },
-      });
-      expect(lifecycleRescan.ok(), await lifecycleRescan.text()).toBe(true);
+      await requestShareScan(request, host.apiUrl, { Authorization: `Bearer ${hostToken}` });
       await waitForShareScanIdle(request, host, hostToken);
 
       const refreshedBrowse = await request.get(

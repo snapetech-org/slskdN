@@ -151,8 +151,7 @@ public class TwoNodeMeshFullInstanceTests
         alphaClient.DefaultRequestHeaders.TryAddWithoutValidation("X-API-Key", "integration-test");
         betaClient.DefaultRequestHeaders.TryAddWithoutValidation("X-API-Key", "integration-test");
 
-        var scanResponse = await betaClient.PutAsync("/api/v0/shares", content: null);
-        scanResponse.EnsureSuccessStatusCode();
+        await ShareScan.RequestAsync(betaClient);
 
         var contentId = $"content:test:{probeId}";
         await WaitForAsync(
@@ -259,10 +258,7 @@ public class TwoNodeMeshFullInstanceTests
         testLogger.LogInformation("[LIVE-MESH] Both Soulseek sessions are logged in");
 
         testLogger.LogInformation("[LIVE-MESH] Scanning beta shares");
-        var scanResponse = await betaClient.PutAsync("/api/v0/shares", content: null);
-        Assert.True(
-            scanResponse.IsSuccessStatusCode,
-            $"Share scan request failed: {(int)scanResponse.StatusCode} {await scanResponse.Content.ReadAsStringAsync()}");
+        await ShareScan.RequestAsync(betaClient);
 
         var contentId = $"content:live-test:{probeId}";
         testLogger.LogInformation("[LIVE-MESH] Seeding content item {ContentId}", contentId);

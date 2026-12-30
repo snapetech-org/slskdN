@@ -70,10 +70,7 @@ public class SlskdnSoulseekRuntimeInteropTests
 
         await WaitForSoulseekLoggedInAsync(slskdnClient, "slskdN");
 
-        var scanResponse = await slskdnClient.PutAsync("/api/v0/shares", content: null);
-        Assert.True(
-            scanResponse.IsSuccessStatusCode,
-            $"Share scan request failed: {(int)scanResponse.StatusCode} {await scanResponse.Content.ReadAsStringAsync()}");
+        await ShareScan.RequestAsync(slskdnClient);
 
         using var runtimeClient = CreateRuntimeClient(accounts.AlphaUsername, slskdn.SoulseekListenPort.Value, runtimeListenPort);
         await ConnectWithRetryAsync(runtimeClient, accounts.BetaUsername, accounts.BetaPassword);
