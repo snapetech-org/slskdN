@@ -26,6 +26,7 @@ def preview(args):
     roots = [("downloads", args.downloads), ("incomplete", args.incomplete)]
     roots.extend((f"destination[{i}]", path) for i, path in enumerate(args.destination))
     roots.extend((f"share[{i}]", path) for i, path in enumerate(args.share))
+    roots.extend((f"file[{i}]", path.parent) for i, path in enumerate(args.target_file))
     for name, raw in roots:
         share = name.startswith("share[")
         try:
@@ -47,6 +48,34 @@ def preview(args):
             print(name, "unknown")
             unsafe = True
 
+    destinations = [entry[0] for name, entry in outputs.items() if not name.startswith("file[")]
+    seen = set()
+    for i, file in enumerate(args.target_file):
+        label = f"file[{i}]"
+        if label not in outputs:
+            continue
+        parent, device, backing = outputs[label]
+        identity = (device, backing / file.name)
+        if not file.name or ".." in file.parts or parent != file.parent or not any(
+                parent.is_relative_to(root) for root in destinations):
+            print(label, "outside destination or indirect path")
+            unsafe = True
+        elif identity in seen:
+            print(label, "duplicate target")
+            unsafe = True
+        else:
+            try:
+                file.lstat()
+            except FileNotFoundError:
+                print(label, "new target")
+            except OSError:
+                print(label, "unknown")
+                unsafe = True
+            else:
+                print(label, "existing target, check for replacement")
+                unsafe = True
+        seen.add(identity)
+
     def overlap(a, b):
         return a.is_relative_to(b) or b.is_relative_to(a)
 
@@ -62,6 +91,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("downloads", "incomplete"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--target-file", type=Path, action="append", default=[],
+                        help="Preview an absolute output path with an existing parent, without writing")
     parser.add_argument("--share", type=Path, action="append", required=True)
     parser.add_argument("--destination", type=Path, action="append", default=[])
     try:

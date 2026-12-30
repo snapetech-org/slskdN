@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Storage review.** The Linux preview can check individual proposed files for collisions, duplicate targets and overlap with shares without writing to disk.
+
 - **Web login.** The security guide now includes a loopback configuration tested with YAML, environment and command-line passwords.
 
 - **Chart credentials.** Helm and TrueNAS now require the selected Secret key when a Soulseek Secret is named. Check the reference before upgrading. Both charts document Web login recovery.

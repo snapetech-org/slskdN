@@ -117,6 +117,35 @@ if __name__ == "__main__":
                     raise RuntimeError("Incorrect preview")
             if (root / "missing").exists():
                 raise RuntimeError("Preview created missing root")
+            planned = incoming / "download.txt"
+            shortcut = incoming / "shortcut"
+            shortcut.symlink_to(alias, target_is_directory=True)
+            dangling = incoming / "dangling"
+            dangling.symlink_to(root / "missing")
+            for targets, code, expected in [
+                ([planned], 0, "new target"),
+                ([planned, planned], 1, "duplicate target"),
+                ([dangling], 1, "existing target"),
+                ([shortcut / "new.txt"], 1, "overlaps"),
+                ([incoming / ".." / "other.txt"], 1, "outside destination"),
+                ([incoming / "missing" / "new.txt"], 1, "unknown"),
+            ]:
+                flags = [value for target in targets for value in ("--target-file", target)]
+                result = subprocess.run(command + flags, capture_output=True, text=True)
+                if result.returncode != code or expected not in result.stdout or str(root) in result.stdout:
+                    raise RuntimeError(f"Unexpected preview for {expected}")
+            if planned.exists() or (incoming / "missing").exists():
+                raise RuntimeError("Preview wrote to disk")
+            planned.write_bytes(b"previous")
+            backup = root / "backup"
+            backup.write_bytes(planned.read_bytes())
+            collision = subprocess.run(command + ["--target-file", planned], capture_output=True, text=True)
+            if collision.returncode != 1 or "existing target" not in collision.stdout or planned.read_bytes() != b"previous":
+                raise RuntimeError("Existing output was not protected during preview")
+            planned.write_bytes(b"disposable replacement")
+            backup.replace(planned)
+            if planned.read_bytes() != b"previous":
+                raise RuntimeError("Failed to recover original output")
             exercise(app, library, incoming, stage, alias)
         if marker.read_text() != "original" or set(source.rglob("*")) != {marker, alias}:
             raise RuntimeError("Library changed")
