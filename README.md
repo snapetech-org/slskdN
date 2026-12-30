@@ -7,11 +7,11 @@
   is an unofficial fork of
   <a href="https://github.com/slskd/slskd"><strong>slskd</strong></a>.
 </p>
-<h3 align="center">🚧 <strong>Rust rewrite testers wanted</strong></h3>
+<h3 align="center">🚧 <strong>Testers Wanted for Rust rewrite!</strong></h3>
 <p align="center">
-  <strong><a href="https://github.com/snapetech/slskr">slskr</a></strong>
-  is an independent Rust implementation targeting slskdN feature parity and Soulseek-network compatibility.
-  It is the forward-looking daemon/API/Web UI stack for testers who can run live searches, browse peers, transfer files, or stress a long-lived node.
+  <strong><a href="https://github.com/snapetech/slskR">slskr</a></strong>
+  is an independent Rust implementation targeting full slskd & slskdN feature parity and Soulseek-network compatibility.
+  It is an extremely fast, efficient, and forward-looking daemon/API/Web UI.
   Please report findings in <a href="https://github.com/snapetech/slskr">snapetech/slskr</a> or join the
   <a href="https://discord.gg/5PyXBfvS6T">Discord</a>.
 </p>
