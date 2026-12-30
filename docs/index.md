@@ -315,6 +315,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 ### Engineering R
 
 - [Release Checklist](dev/release-checklist.md)
+- [Release confidence on 2026-12-30](dev/release-confidence-20261230.md)
 - [Release Copy Budgets](dev/release-copy.md)
 - [Remediation Review Checklist](REMEDIATION_REVIEW_CHECKLIST.md)
 - [Repeat reports and verification](dev/repeat-report-evidence.md)
