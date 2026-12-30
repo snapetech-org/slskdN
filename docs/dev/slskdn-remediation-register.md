@@ -508,7 +508,7 @@ Unix bootstrap creation requests 0600. Windows inherits directory permissions. T
 
 **Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L24) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md) · [`packaging/docker/slskdn-container-start`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/docker/slskdn-container-start) · [`Dockerfile#L112`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L112)
 
-- [ ] Open · F30
+- [ ] In progress — the Linux launcher on a tmpfs bind mount with a 0755 parent and umask 0022 allowed another UID to read the config, backup, database and log. The 0600 bootstrap password stayed private. Strict 0770 blocked unrelated users but allowed group access. A private 0700 parent with strict mode off blocked both non-owners. Windows, NAS and Docker storage drivers remain unverified · F30
 
 ### F31
 
@@ -674,7 +674,7 @@ The UI reads several DHT aliases, then writes canonical dht keys. It fetches cur
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L191`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L191) · [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs)
 
-- [ ] In progress — [controller tests](../../tests/slskd.Tests.Unit/Core/API/OptionsControllerTests.cs) cover four spelling styles, ambiguous aliases, external edits and unchanged backups. The daemon returned 409 for stale switches and 412 for stale YAML. The [browser journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) now submits a second dirty tab before restart. Verify the conflict message on the hosted run · F38
+- [x] Verified — [controller tests](../../tests/slskd.Tests.Unit/Core/API/OptionsControllerTests.cs) cover four spelling styles, ambiguous aliases, external edits and unchanged backups. The daemon returned 409 for stale switches and 412 for stale YAML. The two-tab case in [#133](https://github.com/snapetech-org/slskdN/actions/runs/52790808026/job/163403241534) passed the conflict message, first save and restart assertions. A separate transfer test failed in that run · F38
 
 ### F39
 
@@ -775,7 +775,7 @@ The reporter's final update still described later disconnects and empty System I
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — [#132 on 1c1c1370a](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed two reconnect cycles each on direct (6.555 s) and delayed reverse-proxy (50.108 s) paths using hosted Linux, Chromium and local Soulfind. After both server sockets dropped, the resumed tab showed the outage at 4.148 s and both peers recovered automatically by 15.012 s. Downloads matched before and after reload. The next test interrupts an active transfer. Long-session reporter conditions remain unverified · F44
+- [ ] In progress — [#132 on 1c1c1370a](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed two reconnect cycles each on direct (6.555 s) and delayed reverse-proxy (50.108 s) paths using hosted Linux, Chromium and local Soulfind. After both server sockets dropped, the resumed tab showed the outage at 4.148 s and both peers recovered automatically by 15.012 s. Downloads matched before and after reload. [#133](https://github.com/snapetech-org/slskdN/actions/runs/52790808026/job/163403241534) interrupted a 16 MiB download at 65,535 bytes. Both peers reconnected in 8.057 seconds, but no completed download was observed within the next 90 seconds. Check explicit retry separately from automatic reconnect. Long-session reporter conditions remain unverified · F44
 
 ### F45
 
@@ -859,7 +859,7 @@ Historical cases include scan loops, cache crashes, excessive connections and lo
 
 **Evidence** — [Issue 193](https://github.com/snapetech-org/slskdN/issues/193) · [Issue 199](https://github.com/snapetech-org/slskdN/issues/199) · [Issue 70](https://github.com/snapetech-org/slskdN/issues/70) · [Issue 35](https://github.com/snapetech-org/slskdN/issues/35) · [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs)
 
-- [ ] Open · F51
+- [ ] In progress — Linux x64 on 5dc8ca13e, .NET 11.0.1, isolated loopback, tmpfs and 0, 2,000 and 50,000 synthetic text files. With eleven optional features off and on, the first 50,000-file runs were ready in 3.348 and 3.637 seconds. Active media transfers, browser latency and regression thresholds remain · F51
 
 ### F52
 

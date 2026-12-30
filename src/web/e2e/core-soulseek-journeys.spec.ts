@@ -2,7 +2,7 @@
 // Copyright (c) slskdN Team. All rights reserved.
 // </copyright>
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import * as dgram from 'node:dgram';
 import * as fs from 'node:fs/promises';
 import * as http from 'node:http';
@@ -329,6 +329,7 @@ async function downloadSharedFileThroughUi(
     if (!response.ok()) return undefined;
     const transfers = await response.json() as Array<{
       directories?: Array<{ files?: Array<{
+        batchId?: string;
         bytesTransferred?: number;
         filename?: string;
         localFilename?: string;
@@ -336,9 +337,12 @@ async function downloadSharedFileThroughUi(
       }> }>;
       username?: string;
     }>;
-    return transfers.find((user) => user.username === host.nodeCfg.username)
+    const matches = transfers.find((user) => user.username === host.nodeCfg.username)
       ?.directories?.flatMap((directory) => directory.files ?? [])
-      .find((file) => file.filename?.includes(filename));
+      .filter((file) => file.filename?.includes(filename)) ?? [];
+    const successes = matches.filter((file) => file.state === 'Completed, Succeeded');
+    expect(successes.length).toBeLessThanOrEqual(1);
+    return successes[0] ?? matches.find((file) => !file.state?.includes('Completed')) ?? matches[0];
   };
 
   if (duringDownload) {
@@ -352,8 +356,32 @@ async function downloadSharedFileThroughUi(
   }
 
   let localFilename = '';
+  let retried = false;
+  let lastState = '';
   await expect.poll(async () => {
     const file = await readDownload();
+    if (duringDownload && file?.state && lastState !== file.state) {
+      lastState = file.state;
+      console.log(JSON.stringify({ downloadState: lastState, bytes: file.bytesTransferred }));
+    }
+    // The default direct transfer budget is one attempt. Reconnecting to the
+    // server does not restart a terminated transfer. Use the same enqueue
+    // endpoint as Retry, once, only after both peers are authenticated again.
+    if (duringDownload && !retried && file?.filename &&
+        file.state?.includes('Completed') && file.state !== 'Completed, Succeeded') {
+      retried = true;
+      const retry = await request.post(
+        client.apiUrl + '/api/v0/transfers/downloads/' + encodeURIComponent(host.nodeCfg.username),
+        {
+          headers: { Authorization: 'Bearer ' + clientToken },
+          data: [{ batchId: file.batchId, filename: file.filename, size: source.length }],
+        },
+      );
+      expect(retry.status()).toBe(201);
+      expect((await retry.json()).enqueued).toHaveLength(1);
+      console.log('Requested one retry of the interrupted download');
+      return false;
+    }
     if (file?.state !== 'Completed, Succeeded' ||
         Number(file.bytesTransferred) !== source.length || !file.localFilename) return false;
     localFilename = file.localFilename;
@@ -587,7 +615,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     for (const filename of reconnectFiles) {
       // Keep the first download active across the controlled outage at 512 KiB/s.
       const contents = filename === reconnectFiles[0]
-        ? Buffer.alloc(16 * 1024 * 1024, 'reconnect payload ')
+        ? randomBytes(16 * 1024 * 1024)
         : 'reconnect transfer ' + filename;
       await fs.writeFile(path.join(lifecycleFolderPath, filename), contents);
     }
