@@ -100,6 +100,31 @@ scripts/check-config-option-drift.sh
 scripts/check-systemd-permission-matrix.sh
 ```
 
+## Recurring checks registry
+
+The 2026-12-30 review of 340 historical entries found 330 verified defect
+records and ten recurring checks. No unresolved defect remained in that
+snapshot. Historical severity describes the impact of a regression. It
+does not measure current exposure. Retain the original IDs for traceability.
+
+Run `bash scripts/check-remediation-baseline.sh` from the repository root.
+Each owner area below maintains its check. If a check fails, record the
+revision and reproduce the failure before opening and rating a new defect.
+All ten checks passed individually on Linux on the date shown.
+
+| Original ID | Control | Owner area | Last passed | Check |
+| --- | --- | --- | --- | --- |
+| BUG-20260505-001 | Direct links and route state | web | 2026-12-30 | [`scripts/check-web-url-intent.sh`](../../scripts/check-web-url-intent.sh) |
+| BUG-20260505-002 | JSON string request bodies | web/backend | 2026-12-30 | [`scripts/check-web-json-string-bodies.sh`](../../scripts/check-web-json-string-bodies.sh) |
+| BUG-20260505-003 | Roles for mutating endpoints | backend | 2026-12-30 | [`scripts/check-mutating-role-requirements.sh`](../../scripts/check-mutating-role-requirements.sh) |
+| BUG-20260505-004 | Outbound HTTP and redirect policy | backend | 2026-12-30 | [`scripts/check-outbound-http-guards.sh`](../../scripts/check-outbound-http-guards.sh) |
+| BUG-20260505-005 | Filesystem containment | backend | 2026-12-30 | [`scripts/check-path-containment.sh`](../../scripts/check-path-containment.sh) |
+| BUG-20260505-006 | Soulseek network health | backend/web | 2026-12-30 | [`scripts/check-soulseek-network-health.sh`](../../scripts/check-soulseek-network-health.sh) |
+| BUG-20260505-007 | Workflow publication triggers | packaging | 2026-12-30 | [`scripts/check-workflow-trigger-policy.sh`](../../scripts/check-workflow-trigger-policy.sh) |
+| BUG-20260505-008 | Release asset matrix | packaging | 2026-12-30 | [`scripts/check-release-asset-matrix.sh`](../../scripts/check-release-asset-matrix.sh) |
+| BUG-20260505-009 | Configuration examples | docs/backend | 2026-12-30 | [`scripts/check-config-option-drift.sh`](../../scripts/check-config-option-drift.sh) |
+| BUG-20260505-010 | Systemd service permissions | packaging | 2026-12-30 | [`scripts/check-systemd-permission-matrix.sh`](../../scripts/check-systemd-permission-matrix.sh) |
+
 ## Ranked Ledger
 
 Extended process fields for every row:
@@ -110,22 +135,16 @@ Extended process fields for every row:
 - `Verification command`: command required before `Verified`.
 - `False positive reason`: required when confidence becomes `False Positive`.
 
-| ID | Domain | Class | Severity | Confidence | Evidence | Impact | Fix owner area | Regression requirement | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BUG-20260505-001 | Tests/Tooling | Weak or misleading test coverage | Medium | Confirmed | `scripts/check-web-url-intent.sh`; ADR-0001 `0z290` | Route-state-only user navigation can regress silently and break new-tab/direct-load Browse, Users, or Chat workflows. | web | Keep `scripts/check-web-url-intent.sh` in `npm run check:remediation`; add focused route tests for any new user-targeted page. | Accepted |
-| BUG-20260505-002 | Tests/Tooling | Primitive JSON body mismatches | Medium | Confirmed | `scripts/check-web-json-string-bodies.sh`; ADR-0001 `0z291` | Web helpers can post invalid JSON to ASP.NET `[FromBody] string` actions, causing room/config/content operations to fail before controller logic runs. | web/backend | Keep `scripts/check-web-json-string-bodies.sh` in `npm run check:remediation`; add helper tests when introducing `[FromBody] string` endpoints. | Accepted |
-| BUG-20260505-003 | Backend/Security | API auth/role drift | High | Confirmed | `scripts/check-mutating-role-requirements.sh`; ADR-0001 `0z287` | New mutating endpoints can accidentally inherit read-only authenticated access. | backend | Keep `scripts/check-mutating-role-requirements.sh` in `npm run check:remediation`; add controller authorization tests for new mutating APIs. | Accepted |
-| BUG-20260505-004 | Backend/Security | SSRF/redirect/outbound fetch bypass | High | Confirmed | `scripts/check-outbound-http-guards.sh`; ADR-0001 `0z288` | Guarded outbound callers can validate the first URI but follow redirects or use an unguarded client for the actual request. | backend | Keep `scripts/check-outbound-http-guards.sh` in `npm run check:remediation`; add no-redirect/guard tests for any new remote URL feature. | Accepted |
-| BUG-20260505-005 | Backend/Security | Filesystem/path containment | High | Confirmed | `scripts/check-path-containment.sh`; ADR-0001 `0z288` | Remote or user-derived filenames can escape intended roots or write unbounded data if path guards are bypassed. | backend | Keep `scripts/check-path-containment.sh` in `npm run check:remediation`; add path traversal and copy-size regressions for new file write paths. | Accepted |
-| BUG-20260505-006 | Network Health | Soulseek network-health regressions | High | Confirmed | `scripts/check-soulseek-network-health.sh`; ADR-0001 `0z289` | Saved searches or automations can use protocol scopes or missing cancellation/limiter metadata that behave differently from manual network searches. | backend/web | Keep `scripts/check-soulseek-network-health.sh` in `npm run check:remediation`; add focused tests for any automated Soulseek-facing producer. | Accepted |
-| BUG-20260505-007 | Release/Ops | Release/tag/package/version drift | High | Confirmed | `scripts/check-workflow-trigger-policy.sh`; tag-only build policy in `AGENTS.md` | Branch-push release builds or workflow drift can publish unintended artifacts or miss intended tag builds. | packaging | Keep `scripts/check-workflow-trigger-policy.sh` in `npm run check:remediation`; validate workflow trigger changes before release work. | Accepted |
-| BUG-20260505-008 | Release/Ops | Release/tag/package/version drift | Medium | Confirmed | `scripts/check-release-asset-matrix.sh`; `packaging/scripts/validate-packaging-metadata.sh` | Workflow asset names can drift away from AUR/RPM/PPA/Homebrew/Winget expectations. | packaging | Keep `scripts/check-release-asset-matrix.sh` in `npm run check:remediation`; update package metadata checks with any asset rename. | Accepted |
-| BUG-20260505-009 | Docs/Config | Config/docs/example drift | Medium | Confirmed | `scripts/check-config-option-drift.sh`; `config/slskd.example.yml` | New operator options can ship without an example or documentation anchor. | docs/backend | Keep `scripts/check-config-option-drift.sh` in `npm run check:remediation`; update config docs when adding option classes. | Accepted |
-| BUG-20260505-010 | Release/Ops | Installer/systemd/container permission bugs | High | Confirmed | `scripts/check-systemd-permission-matrix.sh`; ADR-0001 `0z286` | Linux packages can install a daemon that cannot write config/data paths as its service user. | packaging | Keep `scripts/check-systemd-permission-matrix.sh` in `npm run check:remediation`; validate tmpfiles/sysusers/service changes together. | Accepted |
-
 ## Council Intake
 
-These rows came from read-only expert review and still need adversarial triage before implementation.
+For new entries, reproduce the reported behavior and record the result
+before changing the status. The last outstanding fix, BUG-20260505-015,
+passed both focused suites on Linux on 2026-12-30 (15 tests). The web
+owner can repeat the check with the following command.
+
+```bash
+pnpm --filter @slskdn/web exec vitest run src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx
+```
 
 | ID | Domain | Class | Severity | Confidence | Evidence | Impact | Fix owner area | Regression requirement | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -133,7 +152,7 @@ These rows came from read-only expert review and still need adversarial triage b
 | BUG-20260505-012 | Frontend/Workflow | UI action wiring/state persistence bugs | Medium | Confirmed | Browse, Chat, and Rooms loaded `parsed.tabs || []` and later called `tabs.map`. Fixed by accepting only `Array.isArray(parsed.tabs)`. | Valid JSON with wrong shape, such as `{"tabs":{}}`, could crash core tabbed journeys on load. | web | `cd src/web && npm test -- Browse.test.jsx Chat.test.jsx Rooms.test.jsx` covers corrupted tab storage. | Verified |
 | BUG-20260505-013 | Frontend/Workflow | Workflow semantic drift across manual vs automated paths | Medium | Confirmed | `RoomCreateModal` passed `isPrivate`, but `Rooms.createRoom(roomName, isPrivate)` delegated to `joinRoom(roomName)`. Fixed by disabling unsupported private-room creation and throwing if called programmatically. | User could select Private Room, but the UI performed the same public join/create behavior. | web | `cd src/web && npm test -- RoomCreateModal.test.jsx Rooms.test.jsx` verifies unsupported private-room posture. | Verified |
 | BUG-20260505-014 | Frontend/Workflow | Web API helper contract drift | Low | Confirmed | Room API helpers warned and returned `undefined` on non-array payloads. Fixed by returning `[]` for malformed list responses. | Future callers could crash or render stale state if they did not add their own `|| []`. | web | `cd src/web && npm test -- rooms.test.js` verifies malformed payloads return `[]`. | Verified |
-| BUG-20260505-015 | Frontend/Workflow | UI action wiring/state persistence bugs | Low | Confirmed | Chat and Room send actions/context buttons lacked discoverable labels/tooltips. Fixed by adding action labels/titles and room context `Popup` wrappers. | Violated the repo tooltip rule and made icon actions harder to discover/test. | web | `cd src/web && npm run lint` validates the touched JSX; future UI-specific coverage remains useful. | Fixed |
+| BUG-20260505-015 | Frontend/Workflow | UI action wiring/state persistence bugs | Low | Confirmed | Chat and Room send actions/context buttons lacked discoverable labels/tooltips. Fixed by adding action labels/titles and room context `Popup` wrappers. | Violated the repo tooltip rule and made icon actions harder to discover/test. | web | 2026-12-30 Linux · [Chat send label and title](../../src/web/src/components/Chat/ChatSession.test.jsx) and [room send and context actions](../../src/web/src/components/Rooms/RoomSession.test.jsx) passed the focused Vitest command above. | Verified |
 | BUG-20260505-016 | Network Health | Soulseek network-health regressions | High | Confirmed | `MultiSourceDownloadService.FindVerifiedSourcesAsync` called `_client.SearchAsync` directly rather than a safety limiter. Fixed by consuming the Soulseek search limiter before source discovery. | Remediation/swarm verification could bypass search safety budgets and create bursty network searches. | backend | `dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --no-restore --filter FullyQualifiedName~MultiSourceDownloadServiceSanitizationTests` verifies exhausted limiter prevents Soulseek search. | Verified |
 | BUG-20260505-017 | Network Health | Async/concurrency/lifecycle hazards | High | Confirmed | `BackfillFileAsync` waited on a semaphore with cancellation, then unconditionally decremented/released in `finally`. Fixed by tracking whether the semaphore was acquired. | Cancellation while waiting could over-release concurrency and make active backfill accounting negative. | backend | `dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --no-restore --filter FullyQualifiedName~BackfillSchedulerServiceTests` covers cancellation while waiting. | Verified |
 | BUG-20260505-018 | Network Health | Protocol trust/signature fail-open | High | Confirmed | `ParseFlacHeader` returned `string.Empty` on invalid data; caller checked only `hash != null`. Fixed by returning `null` for invalid/non-FLAC headers and requiring a non-blank hash. | Failed probes could be recorded as successful empty hashes and propagated to HashDb/mesh. | backend | `dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj --no-restore --filter FullyQualifiedName~BackfillSchedulerServiceTests` covers invalid FLAC headers. | Verified |

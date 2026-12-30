@@ -53,6 +53,12 @@ describe('ChatSession', () => {
     vi.restoreAllMocks();
   });
 
+  it('names the send action and describes its recipient', async () => {
+    render(<ChatSession active user={{ username: 'me' }} username="alice" />);
+    expect(await screen.findByRole('button', { name: 'Send chat message' }))
+      .toHaveAttribute('title', 'Send chat message to this user');
+  });
+
   it('ignores malformed conversation message lists', async () => {
     chat.get.mockResolvedValueOnce({
       hasUnAcknowledgedMessages: true,

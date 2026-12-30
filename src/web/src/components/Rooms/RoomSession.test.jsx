@@ -49,6 +49,20 @@ describe('RoomSession', () => {
     expect(rooms.getUsers).not.toHaveBeenCalled();
   });
 
+  it('labels the composer and describes the message context actions', async () => {
+    vi.useRealTimers();
+    rooms.getMessages.mockResolvedValue([
+      { id: 'actions', message: 'Open actions', timestamp: '2026-10-13T12:00:00.000Z', username: 'peer' },
+    ]);
+    render(<RoomSession active roomName="slskdn" />);
+    fireEvent.contextMenu(await screen.findByText('Open actions'));
+    expect(screen.getByRole('button', { name: 'Send room message' }))
+      .toHaveAttribute('title', 'Send message to this room');
+    for (const title of ['Reply to this message', 'Open user profile', 'Browse user shares']) {
+      expect(screen.getByTitle(title)).toHaveAccessibleName();
+    }
+  });
+
   it('does not focus the composer when room message text is clicked', async () => {
     const roomSessionRef = React.createRef();
     rooms.getMessages.mockResolvedValue([

@@ -1132,13 +1132,13 @@ The existing bug form captures version, environment, symptoms and reproduction. 
 
 **Bug ledger status needs reconciliation** · P2 · Confirmed gap
 
-Of 340 historical records, 329 say Verified, 10 Accepted and one Fixed. Six Accepted entries are rated High. Several represent ongoing guardrails whose scripts already pass.
+At audit time, 340 historical records included 329 Verified, 10 Accepted and one Fixed. Six Accepted entries had a High rating. Several described recurring checks.
 
 **Work and acceptance** — Assign an owner and evidence date to the 11 residual rows. Move ongoing controls to a checks registry. Reproduce any open defect before assigning risk. Do not count all 340 as current bugs.
 
 **Evidence** — [`docs/dev/bug-burndown-ledger.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bug-burndown-ledger.md) · [`scripts/check-remediation-baseline.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/check-remediation-baseline.sh)
 
-- [ ] Open · F66
+- [x] Verified — the [registry](bug-burndown-ledger.md#recurring-checks-registry) retains the original ten control IDs with owner areas and evidence dates. All ten checks passed individually on Linux on 2026-12-30. The [remaining fix](bug-burndown-ledger.md#council-intake) passed 15 focused chat and room tests. All 340 IDs are accounted for, with 330 verified defect records and no unresolved defects in that snapshot · F66
 
 ### F67
 
