@@ -16,25 +16,6 @@ trap 'stop; rm -rf -- "$work"' EXIT
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 url="http://127.0.0.1:$port/api/v0/session"
 secret="$work/data/security/initial-web-password.txt"
-api_key="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
-cat > "$work/slskd.yml" <<YAML
-remote_configuration: true
-feature:
-  dht: false
-  mesh: false
-  pods: false
-  virtual_soulfind: false
-  social_federation: false
-dht:
-  enabled: false
-  lan_only: true
-web:
-  authentication:
-    api_keys:
-      integration:
-        key: $api_key
-        role: readonly
-YAML
 start() {
   SLSKD_PASSWORD="$1" dotnet src/slskd/bin/Release/net11.0/slskd.dll \
     --app-dir "$work" --config "$work/slskd.yml" --no-connect --no-https \
@@ -62,6 +43,48 @@ session_status() {
   curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $1" "$url"
 }
+# Use a loopback-only network namespace. The default starts public discovery.
+if [[ "${1:-}" == --fresh-dht ]]; then
+  [[ "$(ip -j link show | jq -r ".[].ifname")" == lo ]] || { echo "A private network namespace is required" >&2; exit 1; }
+  request() {
+    curl --noproxy '*' --max-time 10 -sS -H "Authorization: Bearer $token" "$@"
+  }
+  for expected in true false; do
+    start slskd
+    login "$(cat "$secret")" 200
+    token="$(jq -r '.token' "$work/result")"
+    request -f "${url%/session}/dht/status" | jq -e --argjson enabled "$expected" \
+      '.isEnabled == $enabled and .lanOnly == ($enabled | not)' >/dev/null
+    [[ "$(request -o /dev/null -w '%{http_code}' "${url%/session}/options/yaml")" == 403 ]]
+    if [[ "$expected" == true ]]; then
+      request -f -X PUT -H 'Content-Type: application/json' \
+        -d '{"enabled":false,"lanOnly":true}' "${url%/session}/options/dht-policy" |
+        jq -e '.restartRequired == true' >/dev/null
+    fi
+    stop
+  done
+  echo "Fresh DHT opt-out persisted with remote editing disabled."
+  exit 0
+fi
+api_key="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+cat > "$work/slskd.yml" <<YAML
+remote_configuration: true
+feature:
+  dht: false
+  mesh: false
+  pods: false
+  virtual_soulfind: false
+  social_federation: false
+dht:
+  enabled: false
+  lan_only: true
+web:
+  authentication:
+    api_keys:
+      integration:
+        key: $api_key
+        role: readonly
+YAML
 check_integration() {
   local status
   status="$(curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \

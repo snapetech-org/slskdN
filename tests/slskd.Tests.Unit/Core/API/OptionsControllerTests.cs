@@ -169,14 +169,16 @@ public class OptionsControllerTests
         Assert.Equal("DHT policy requires enabled and lanOnly boolean values", badRequest.Value);
     }
 
-    [Fact]
-    public void UpdateDhtPolicy_PersistsOnlyDhtSwitchesWhenRemoteYamlEditingIsDisabled()
+    [Theory]
+    [InlineData("")]
+    [InlineData("# Example settings\n#remote_configuration: false")]
+    [InlineData("custom:\n  keep: preserved\ndht:\n  enabled: true\n  lan_only: false\n  dht_port: 50300\n")]
+    public void UpdateDhtPolicy_PersistsOnlyDhtSwitchesWhenRemoteYamlEditingIsDisabled(string originalYaml)
     {
         var originalConfigurationFile = Program.ConfigurationFile;
         var appDirectory = Path.Combine(Path.GetTempPath(), $"slskdn-dht-policy-{Guid.NewGuid():N}");
         Directory.CreateDirectory(appDirectory);
         var configurationFile = Path.Combine(appDirectory, "slskd.yml");
-        const string originalYaml = "custom:\n  keep: preserved\ndht:\n  enabled: true\n  lan_only: false\n  dht_port: 50300\n";
         File.WriteAllText(configurationFile, originalYaml);
 
         if (!OperatingSystem.IsWindows())
@@ -215,8 +217,17 @@ public class OptionsControllerTests
             var dht = Assert.IsType<YamlMappingNode>(root.Children[new YamlScalarNode("dht")]);
             Assert.Equal("false", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("enabled")]).Value);
             Assert.Equal("true", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("lan_only")]).Value);
-            Assert.Equal("50300", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("dht_port")]).Value);
-            Assert.Contains("keep: preserved", File.ReadAllText(configurationFile));
+            if (originalYaml.StartsWith("custom:", StringComparison.Ordinal))
+            {
+                Assert.Equal("50300", Assert.IsType<YamlScalarNode>(dht.Children[new YamlScalarNode("dht_port")]).Value);
+                Assert.Contains("keep: preserved", File.ReadAllText(configurationFile));
+            }
+            else
+            {
+                Assert.Single(root.Children);
+                Assert.StartsWith(originalYaml, File.ReadAllText(configurationFile));
+            }
+
             Assert.Equal(originalYaml, File.ReadAllText($"{configurationFile}.bak"));
 
             if (!OperatingSystem.IsWindows())

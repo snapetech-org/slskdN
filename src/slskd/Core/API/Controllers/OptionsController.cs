@@ -279,9 +279,18 @@ namespace slskd.Core.API
                 lock (ConfigurationFileSync)
                 {
                     var stream = new YamlStream();
-                    using (var reader = new StringReader(IOFile.ReadAllText(Program.ConfigurationFile)))
+                    var originalYaml = IOFile.ReadAllText(Program.ConfigurationFile);
+                    using (var reader = new StringReader(originalYaml))
                     {
                         stream.Load(reader);
+                    }
+
+                    // The shipped example is entirely comments. Keep its instructions
+                    // and append the first active mapping on a fresh install.
+                    var empty = stream.Documents.Count == 0;
+                    if (empty)
+                    {
+                        stream.Add(new YamlDocument(new YamlMappingNode()));
                     }
 
                     if (stream.Documents.Count != 1 || stream.Documents[0].RootNode is not YamlMappingNode root)
@@ -309,6 +318,11 @@ namespace slskd.Core.API
                     string updatedYaml;
                     using (var writer = new StringWriter())
                     {
+                        if (empty && originalYaml.Length > 0)
+                        {
+                            writer.WriteLine(originalYaml);
+                        }
+
                         stream.Save(writer);
                         updatedYaml = writer.ToString();
                     }
