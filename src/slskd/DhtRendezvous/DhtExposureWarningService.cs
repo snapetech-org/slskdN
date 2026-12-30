@@ -12,23 +12,22 @@ using Microsoft.Extensions.Options;
 using LoggingSanitizer = slskd.Common.Security.LoggingSanitizer;
 
 /// <summary>
-///     Periodically reminds operators that enabling DHT rendezvous publishes their node's
-///     <c>(ip, port)</c> to the public BitTorrent DHT.
+///     Periodically reminds operators that public DHT rendezvous can expose this node's
+///     network source address and, for beacon-capable nodes, its advertised overlay endpoint.
 /// </summary>
 /// <remarks>
 ///     <para>
-///         HARDENING-2026-04-20 H12: DHT is <c>Enabled=true</c> by default, which means a
-///         first-run install announces the operator's residential IP to the public DHT
-///         bootstrap nodes (router.bittorrent.com, router.utorrent.com, dht.transmissionbt.com)
-///         and thereafter to every DHT peer that queries for our content hashes. This is the
-///         standard BitTorrent DHT threat model but it surprises people.
+///         Public mode sends UDP discovery traffic to configured bootstrap routers and the DHT
+///         peers contacted during lookup. Those peers see the source address used by this node.
+///         A beacon-capable node may also announce its reachable overlay endpoint under the shared
+///         slskdN rendezvous keys. These are peer-discovery keys; Soulseek file hashes are not
+///         announced in the DHT.
 ///     </para>
 ///     <para>
-///         A one-shot log at startup is easy to miss. This service re-emits a warning every
-///         60 minutes for as long as DHT is on and <c>LanOnly</c> is off. Operators who accept
-///         the exposure can acknowledge it and move on; operators who'd rather keep their IP
-///         off the public DHT have a persistent nudge pointing them at the <c>LanOnly</c>
-///         toggle.
+///         A one-shot log at startup is easy to miss. This service repeats an operator reminder
+///         every 60 minutes while <c>Enabled</c> is true and <c>LanOnly</c> is false. Set
+///         <c>LanOnly</c> to use private or local discovery paths, or set <c>Enabled</c> to false
+///         to disable DHT peer discovery.
 ///     </para>
 /// </remarks>
 public sealed class DhtExposureWarningService : BackgroundService
@@ -58,11 +57,11 @@ public sealed class DhtExposureWarningService : BackgroundService
                 if (dht != null && dht.Enabled && !dht.LanOnly)
                 {
                     _logger.LogWarning(
-                        "[DHT] HARDENING-2026-04-20 H12: DHT rendezvous is enabled and publishing " +
-                        "this node's IP to public BitTorrent DHT bootstrap nodes ({BootstrapCount} configured). " +
-                        "Residential IPs and listen ports are discoverable by anyone on the public DHT. " +
-                        "Set dht.lan_only: true to disable public DHT bootstrap, or dht.enabled: false " +
-                        "to disable DHT peer discovery entirely.",
+                        "[DHT] Public rendezvous is enabled ({BootstrapCount} configured bootstrap routers). " +
+                        "Routers and DHT peers contacted during discovery can observe this node's source address. " +
+                        "Beacon-capable nodes may announce their reachable overlay endpoint under slskdN rendezvous " +
+                        "keys; Soulseek file hashes are not announced. Set dht.lan_only: true to avoid public " +
+                        "bootstrap and use private or local discovery paths, or dht.enabled: false to disable DHT.",
                         dht.BootstrapRouters?.Length ?? 0);
                 }
             }
