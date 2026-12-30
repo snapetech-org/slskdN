@@ -61,6 +61,23 @@ public static class StartupConfiguration
         configuration.GetSection(appName)
             .Bind(optionsAtStartup, o => { o.BindNonPublicProperties = true; });
 
+        var passwordSource = WebPasswordConfigurationSource.Describe(configuration, appName);
+        var configuredPassword = optionsAtStartup.Web.Authentication.Password;
+        var effectivePasswordSource = optionsAtStartup.Web.Authentication.Disabled
+            ? "disabled"
+            : string.IsNullOrWhiteSpace(configuredPassword)
+                || string.Equals(configuredPassword.Trim(), appName, StringComparison.OrdinalIgnoreCase)
+                ? "temporary bootstrap"
+                : passwordSource.EffectiveSource;
+        log.Information("[Config] Web UI password source: {PasswordSource}", effectivePasswordSource);
+        if (!optionsAtStartup.Web.Authentication.Disabled && passwordSource.HasMultipleSources)
+        {
+            log.Warning(
+                "[Config] Web UI password is set by multiple providers ({ConfiguredSources}); {EffectiveSource} takes precedence. Remove stale values if this was not intended. Password values are not logged.",
+                string.Join(" -> ", passwordSource.ConfiguredSources),
+                passwordSource.EffectiveSource);
+        }
+
         log.Debug("[Config] After binding OptionsAtStartup.Security.Enabled = {Enabled}, Profile = {Profile}",
             optionsAtStartup.Security?.Enabled ?? false,
             optionsAtStartup.Security?.Profile.ToString() ?? "null");

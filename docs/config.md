@@ -1131,7 +1131,10 @@ The Web UI and API require authentication by default. The username defaults to
 legacy value `slskd`, the daemon writes a fresh password on each start to
 `data/security/initial-web-password.txt` under the application directory.
 The Unix file mode is 0600. See [first login](getting-started.md#first-run)
-before upgrading. Restart after changing credentials.
+before upgrading. YAML overrides `SLSKD_PASSWORD`; `--password` overrides
+YAML. Startup identifies the winning source without logging its value and
+warns when multiple providers supply a password. Restart after changing
+credentials.
 
 When authentication is disabled (`web.authentication.disabled: true` or
 `SLSKD_NO_AUTH=true`), unauthenticated access is limited to loopback by

@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **6 verified, 37 in progress, 41 open**. Do not count
+pass. Current count: **6 verified, 38 in progress, 40 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -63,9 +63,10 @@ source edits as runtime or release evidence.
 
 ### Not established in this pass
 
-- Backend unit tests did not run. `dotnet restore` was stopped by automatic
-  approval review after it unexpectedly attempted a cloud metadata endpoint;
-  no workaround was attempted.
+- Backend unit tests did not run in this workspace because the `dotnet` CLI is
+  not installed. The new F27 mixed-provider tests therefore remain unexecuted.
+  An earlier restore attempt was stopped by approval review after it tried a
+  cloud metadata endpoint; no workaround was attempted.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -397,7 +398,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] Open · F27
+- [ ] In progress — startup now identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security and configuration docs now state the actual order: environment, YAML, command line, then runtime overlay. Mixed-provider tests cover YAML masking the environment password and command-line precedence; they remain unexecuted because `dotnet` is unavailable in this workspace · F27
 
 ### F28
 

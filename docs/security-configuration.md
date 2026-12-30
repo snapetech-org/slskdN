@@ -15,10 +15,13 @@ web:
     password: "replace-with-a-unique-password"
 ```
 
-`SLSKD_PASSWORD` can supply the same Web UI password. The variable takes
-precedence over YAML. This is separate from `soulseek.password`, which is used
-to sign in to Soulseek. Do not put either password in a public issue or support
-diagnostic.
+`SLSKD_PASSWORD` can supply the same Web UI password. Configuration providers
+are applied in order: YAML overrides environment variables, and the
+`--password` command-line option overrides YAML. Startup reports the winning
+source without printing its value and warns when multiple providers supply a
+password. Remove an old YAML value if you intend to use `SLSKD_PASSWORD`. This
+is separate from `soulseek.password`, which is used to sign in to Soulseek. Do
+not put either password in a public issue or support diagnostic.
 
 Bind the Web UI to loopback when it only needs local access. For remote use,
 restrict access with a trusted reverse proxy, firewall, and TLS. See the
