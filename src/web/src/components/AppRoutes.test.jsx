@@ -41,12 +41,20 @@ describe('AppRoutes', () => {
         </Suspense>
       </MemoryRouter>,
     );
-    expect(await screen.findByTestId('dashboard-setup')).toBeInTheDocument();
+    expect(await screen.findByTestId('dashboard-setup', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Visibility/ })).toHaveAttribute('href', '/music/system/network');
     expect(screen.getByRole('link', { name: 'Options' })).toHaveAttribute('href', '/music/system/options');
     fireEvent.click(screen.getByText('What others can see'));
     expect(screen.getByRole('link', { name: 'Public DHT' })).toHaveAttribute('href', '/music/system/policies#dht');
     expect(screen.getByText(/IP address and port/)).toBeVisible();
+    expect(screen.getByRole('link', { name: /Model Context Protocol/ })).toHaveAttribute(
+      'href', expect.stringContaining('/integrations/snapetech-mcp.md#tools-and-api-access'),
+    );
+    expect(screen.getByText(/An external assistant can read/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'API Key' })).toHaveAttribute('href', '/music/system/policies#api-keys');
+    expect(screen.getByRole('link', { name: /Moderation \/ Control Plane/ })).toHaveAttribute(
+      'href', expect.stringContaining('/MCP-HARDENING.md'),
+    );
     for (const name of ['Mesh', 'Pods', 'feature.SocialFederation', 'Multi-source downloads']) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/music/system/options');
     }

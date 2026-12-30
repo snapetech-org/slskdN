@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **First use.** The dashboard explains what an external Model Context Protocol assistant can read and links to its API key settings and the separate moderation design.
+
 - **Validation.** CodeQL, security audits, CI and Windows smoke use private ephemeral runners. Release evidence records skipped jobs and checks each job against the candidate commit.
 
 - **Cancellation.** Shutdown can interrupt Soulseek startup configuration. Share announcement delivery also observes the supplied cancellation token.

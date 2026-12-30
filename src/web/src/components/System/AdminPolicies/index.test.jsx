@@ -380,6 +380,7 @@ web:
     });
 
     const name = screen.getByLabelText('API key policy name');
+    expect(name).toHaveAttribute('id', 'api-keys');
     await user.clear(name);
     await user.type(name, 'replacement');
 

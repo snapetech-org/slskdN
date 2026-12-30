@@ -323,8 +323,9 @@ const AdminPolicies = ({ options = {} }) => {
   }, [options]);
 
   useEffect(() => {
-    if (window.location.hash === '#dht') {
-      document.getElementById('dht')?.scrollIntoView?.({ block: 'center' });
+    const section = window.location.hash.slice(1);
+    if (section === 'dht' || section === 'api-keys') {
+      document.getElementById(section)?.scrollIntoView?.({ block: 'center' });
     }
   }, []);
 
@@ -971,6 +972,7 @@ const AdminPolicies = ({ options = {} }) => {
               </Form.Group>
               <Form.Group widths="equal">
                 <Form.Input
+                  id="api-keys"
                   aria-label={interfaceText("API key policy name")}
                   disabled={!remoteConfiguration || saving}
                   label={interfaceText("API Key Name")}

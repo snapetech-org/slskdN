@@ -64,6 +64,24 @@ const SetupPrompt = ({ options, state }) => {
             <Link to="/system/options"><LocalizedText source="Multi-source downloads" /></Link>
             {' — '}<LocalizedText source="Requests for parts of a file" />
           </li>
+          <li>
+            <a
+              href="https://github.com/snapetech-org/slskdN/blob/main/docs/integrations/snapetech-mcp.md#tools-and-api-access"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <bdi>Model Context Protocol (MCP)</bdi> · <LocalizedText source="Bridge" />
+            </a>
+            {' — '}<LocalizedText source="An external assistant can read server status, downloads and transfer statistics." />
+            {' '}<Link to="/system/policies#api-keys"><LocalizedText source="API Key" /></Link>
+            {' · '}<a
+              href="https://github.com/snapetech-org/slskdN/blob/main/docs/MCP-HARDENING.md"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <bdi>Moderation / Control Plane</bdi> (<LocalizedText source="Security and Access" />)
+            </a>
+          </li>
         </ul>
         <a
           href="https://github.com/snapetech-org/slskdN/blob/main/docs/reference/glossary.md#what-other-people-can-see"
