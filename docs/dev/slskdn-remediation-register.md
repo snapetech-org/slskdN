@@ -65,9 +65,12 @@ source edits as runtime or release evidence.
   localization stage, dependency audit, packaging checks, amd64 and arm64
   container scans, VPN relay scan and full local-transfer/reconnect browser
   journey. This run includes the F27 password-source tests, F35 DHT route
-  tests, F36 invalid-draft UI regression and F44 live reconnect journey. The
-  F28 live session lifecycle additions are newer local work and have not run in
-  CI yet.
+  tests, F36 invalid-draft UI regression and F44 live reconnect journey. Run
+  #98 passed all 656 selected backend tests but the expanded F28 smoke test
+  received HTTP 400 when submitting the live YAML password update. The test now
+  prints the validation response so the next run can identify and verify the
+  corrected configuration; image scan jobs were still running when this was
+  recorded.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -96,9 +99,9 @@ source edits as runtime or release evidence.
   and incomplete-draft UI regression passed the hosted Web UI stage in #97. The
   repeated live System Info reconnect journey passed in #97; duration-matched,
   reverse-proxy and reporter-environment verification remain for F44.
-  The F28 daemon smoke script now also covers session survival after a password
-  change, explicit logout revocation and invalidation after restart; that script
-  change is local and pending its next hosted run. An earlier local restore
+  The expanded F28 smoke script ran in #98, but the password update returned
+  HTTP 400 before the session lifecycle assertions; the script now prints that
+  response detail for diagnosis. An earlier local restore
   attempt was stopped by approval review after it tried a cloud metadata endpoint.
   An earlier local restore attempt was stopped by approval review after it
   tried a cloud metadata endpoint.
@@ -446,7 +449,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now asserts existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and token invalidation after restart. That expanded script has not run in CI yet; multi-tab/OIDC boundaries still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now covers existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and invalidation after restart. In run #98, all 656 selected backend tests passed, but the live YAML password update returned HTTP 400; diagnostic response output was added locally and the smoke flow needs a valid accepted configuration before it can verify session behavior. Multi-tab/OIDC boundaries still need runtime tests · F28
 
 ### F29
 

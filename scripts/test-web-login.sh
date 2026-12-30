@@ -88,7 +88,11 @@ status="$(curl --noproxy '*' --max-time 10 -sS -o "$work/update-result" -w '%{ht
   -X PUT -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $temporary_token" --data-binary "@$work/update.json" \
   "http://127.0.0.1:$port/api/v0/options/yaml")"
-if [[ "$status" != 200 ]]; then echo "Expected password update HTTP 200, received $status" >&2; exit 1; fi
+if [[ "$status" != 200 ]]; then
+  echo "Expected password update HTTP 200, received $status" >&2
+  cat "$work/update-result" >&2
+  exit 1
+fi
 sleep 0.5
 [[ "$(session_status "$temporary_token")" == 200 ]]
 login "$temporary" 401
