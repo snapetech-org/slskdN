@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **10 verified, 38 in progress, 36 open**. Do not count
+pass. Current count: **11 verified, 37 in progress, 36 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -102,6 +102,7 @@ source edits as runtime or release evidence.
 - `git diff --check` passed.
 
 - Hosted Security audit run [#114](https://github.com/snapetech-org/slskdN/actions/runs/52696635831) on `77272349de256269ad15f6fbbd302090d0e86305` passed install/package checks, **660 backend tests (0 failed, 0 skipped)**, **55 Web tests**, NuGet/npm dependency audits, and amd64, arm64 and VPN-relay container scans. The first E2E journey failed because the F48 test searched serialized browse JSON and matched the previous folder identifier inside the fixture filename; the response itself listed the renamed directory and omitted the excluded file. The other two browser journeys did not run. The assertion now parses directory and file entries; an exact-SHA rerun is pending.
+- Hosted Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs successfully. The selected backend suite reported **660 passed, 0 failed, 0 skipped** and retained TRX artifact [18218957889](https://github.com/snapetech-org/slskdN/actions/runs/52698005510/artifacts/18218957889). The Web suite reported **55 passed, 0 failed**; all three browser journeys passed, including F48's two-alias nested-exclusion, folder-rename, rescan and exact-byte transfer verification. NuGet/npm audits and amd64, arm64 and VPN-relay scans passed; full and blocking reports were retained.
 ### Not established in this pass
 
 - The backend unit suite cannot run locally because the `dotnet` CLI is not
@@ -804,7 +805,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [ ] In progress — Security audit run #114 on `77272349de256269ad15f6fbbd302090d0e86305` passed 660 backend tests, 55 Web tests and all package/security scans. Its first E2E journey failed at a broad substring assertion: the old folder token also appeared inside the fixture filename, while the browse response showed the renamed directory and omitted the excluded file. The check now parses directory basenames and listed filenames. Exact-SHA rerun pending · F48
+- [x] Verified — Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs. The regression stage passed 660 backend tests (0 failed, 0 skipped), 55 Web tests, and all three browser journeys. The two-peer scenario exercised two aliases, a nested exclusion, a folder rename and share rescan; it confirmed the excluded file stayed out of browse results, downloaded the refreshed permitted file, compared received bytes with the source, and confirmed the sender recorded the exact upload bytes · F48
 
 ### F49
 
