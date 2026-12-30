@@ -1,5 +1,11 @@
 # SnapeTech MCP
 
+<!-- manual-nav -->
+[Manual](../README.md) · [Integrations](README.md) · [A–Z](../index.md)
+
+[Tools and API access](#tools-and-api-access) · [Credential and data boundaries](#credential-and-data-boundaries) · [Competitor feature coverage](#competitor-feature-coverage)
+<!-- /manual-nav -->
+
 slskdN does not run a Model Context Protocol server in its application
 runtime. Its `MCP-HARDENING.md` uses **MCP** to mean Moderation / Control Plane;
 that feature remains separate. The shared `snapetech-mcp` process calls

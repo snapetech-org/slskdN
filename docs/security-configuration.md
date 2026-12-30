@@ -1,5 +1,11 @@
 # Security configuration
 
+<!-- manual-nav -->
+[Manual](README.md) · [Security and privacy](security/README.md) · [A–Z](index.md)
+
+[Web UI access](#web-ui-access) · [Shared files and downloads](#shared-files-and-downloads) · [DHT discovery](#dht-discovery) · [Feature maturity](#feature-maturity)
+<!-- /manual-nav -->
+
 Use the settings below to configure protections that are present in the
 daemon. The older examples in this guide described `appsettings.*` sections,
 security profiles, `NetworkGuard`, and `PeerReputation`; those examples do not

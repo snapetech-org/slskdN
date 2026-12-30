@@ -1,5 +1,11 @@
 # Security Roadmap
 
+<!-- manual-nav -->
+[Manual](../README.md) · [Security and privacy](README.md) · [A–Z](../index.md)
+
+[Roadmap-only until proven otherwise](#roadmap-only-until-proven-otherwise) · [Promotion requirements](#promotion-requirements) · [Documentation rule](#documentation-rule)
+<!-- /manual-nav -->
+
 This document is for proposed or partially designed security systems that are not yet verified as shipped controls. These items must not be presented in the README as stable or implemented unless they are moved to `implemented-security.md` with concrete code, call sites, tests, and smoke notes.
 
 ## Roadmap-only until proven otherwise

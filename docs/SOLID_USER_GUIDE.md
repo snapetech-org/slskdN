@@ -1,5 +1,11 @@
 # Solid Integration User Guide
 
+<!-- manual-nav -->
+[Manual](README.md) · [Messages and community](community/README.md) · [A–Z](index.md)
+
+[Overview](#overview) · [Quick Start](#quick-start) · [Using the Web UI](#using-the-web-ui) · [Using the API](#using-the-api) · [Client ID Document](#client-id-document) · [Configuration Reference](#configuration-reference) · [Security Considerations](#security-considerations) · [Troubleshooting](#troubleshooting) · [Examples](#examples) · [Future Features](#future-features) · [Related Documentation](#related-documentation) · [Getting Help](#getting-help)
+<!-- /manual-nav -->
+
 This guide explains how to use slskdn's Solid integration for WebID resolution and Solid-OIDC support.
 
 ## Overview

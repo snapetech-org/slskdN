@@ -31,9 +31,6 @@ check_file "docs/security/security-non-goals.md"
 check_file "docs/dependencies.md"
 check_file "docs/analyzer-suppressions.md"
 
-# README is intentionally warning-only for this first branch because the current
-# README is very large. The README maturity rewrite should be a separate patch
-# that can be reviewed without hiding the docs/CI scaffolding in a giant diff.
 warn_missing_readme_pointer "FEATURE_INVENTORY.md"
 warn_missing_readme_pointer "docs/status.md"
 

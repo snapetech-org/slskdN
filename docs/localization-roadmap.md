@@ -1,5 +1,11 @@
 # UI localization roadmap
 
+<!-- manual-nav -->
+[Manual](README.md) · [About slskdN](project/README.md) · [A–Z](index.md)
+
+[December 2026: 34 languages](#december-2026-34-languages) · [Current support and verified scope](#current-support-and-verified-scope) · [First-pass locale order](#first-pass-locale-order) · [Translation boundaries and acceptance](#translation-boundaries-and-acceptance) · [Current implementation](#current-implementation) · [Remaining work](#remaining-work)
+<!-- /manual-nav -->
+
 ## December 2026: 34 languages
 
 The interface now offers English and 33 other languages. The 21 added here (it, nl, pl, pt-PT, ru, uk, tr, cs, hu, sv, da, nb, bg, fa, he, th, ms, bn, az, kk, uz) are machine-drafted and not yet reviewed by native speakers. Persian and Hebrew render right-to-left like Arabic. The first-pass language ordering and demand estimates below remain historical context.

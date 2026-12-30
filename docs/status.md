@@ -1,5 +1,11 @@
 # slskdN Implementation Status
 
+<!-- manual-nav -->
+[Manual](README.md) · [About slskdN](project/README.md) · [A–Z](index.md)
+
+[What works today](#what-works-today) · [Experimental in slskdN](#experimental-in-slskdn) · [Design documents / roadmap only](#design-documents--roadmap-only) · [Moved or likely moving to slskr](#moved-or-likely-moving-to-slskr) · [Known gaps](#known-gaps) · [Release rule](#release-rule)
+<!-- /manual-nav -->
+
 This page summarizes what slskdN should claim publicly. `FEATURE_INVENTORY.md` is the canonical table; this document is the user/contributor-facing summary.
 
 ## What works today
@@ -53,7 +59,7 @@ These must not be marketed as implemented unless real runtime call sites, tests,
 
 ## Moved or likely moving to slskr
 
-The README identifies `snapetech/slskr` as a separate Rust implementation. Any feature whose active implementation target has moved there should be clearly marked as moved instead of presented as slskdN-stable.
+The [project overview](project/README.md) distinguishes the separate Rust implementation. Any feature whose active implementation target has moved there should be clearly marked as moved instead of presented as slskdN-stable.
 
 Candidates requiring classification:
 
@@ -63,7 +69,6 @@ Candidates requiring classification:
 
 ## Known gaps
 
-- README feature claims are broader than the verified stable implementation set.
 - `Program.cs` still owns process/configuration bootstrapping, but runtime service composition lives in `Bootstrap/RuntimeServiceCollectionExtensions.cs`, ASP.NET service registration lives in `Bootstrap/WebServiceCollectionExtensions.cs`, the request pipeline lives in `Bootstrap/WebApplicationPipelineExtensions.cs`, application-host wiring lives in `Bootstrap/ApplicationHostServiceCollectionExtensions.cs`, core app services live in `Bootstrap/CoreApplicationServiceCollectionExtensions.cs`, integration/media registration lives in `Bootstrap/IntegrationAndMediaServiceCollectionExtensions.cs`, multi-source feature registration lives in `Bootstrap/MultiSourceFeatureServiceCollectionExtensions.cs`, VirtualSoulfind registration lives in `Bootstrap/VirtualSoulfindServiceCollectionExtensions.cs`, transfer-discovery registration lives in `Bootstrap/TransferDiscoveryServiceCollectionExtensions.cs`, the remaining experimental feature graph lives in `Bootstrap/ExperimentalFeatureGraphServiceCollectionExtensions.cs`, and user-data persistence registration lives in `Bootstrap/UserDataServiceCollectionExtensions.cs`; continue splitting the broad experimental module into smaller bounded registrations.
 - Some security documentation is written as implementation plans and pseudo-code, not shipped behavior.
 - Startup hardening now uses bind exposure analysis instead of treating “port enabled” as equivalent to “non-loopback bind”; broader startup matrix tests still need to be added around full host construction.

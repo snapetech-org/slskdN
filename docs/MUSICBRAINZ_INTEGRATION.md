@@ -1,5 +1,11 @@
 # MusicBrainz & Discogs Integration Design
 
+<!-- manual-nav -->
+[Manual](README.md) · [Music discovery](discovery/README.md) · [A–Z](index.md)
+
+[Philosophy](#philosophy) · [Three-Phase Approach](#three-phase-approach) · [Data Model & Schema Extensions](#data-model--schema-extensions) · [Message Protocol Extensions](#message-protocol-extensions) · [Implementation Roadmap](#implementation-roadmap) · [Success Metrics](#success-metrics) · [Security & Privacy Considerations](#security--privacy-considerations) · [Open Questions & Future Work](#open-questions--future-work) · [Future Enhancements (Beyond Phase 3)](#future-enhancements-beyond-phase-3) · [References](#references)
+<!-- /manual-nav -->
+
 > **Status**: Experimental Design
 >
 > **Current Branch**: `main`

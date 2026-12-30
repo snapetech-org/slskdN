@@ -1,5 +1,11 @@
 # OpenID Connect sign-in
 
+<!-- manual-nav -->
+[Manual](README.md) · [Security and privacy](security/README.md) · [A–Z](index.md)
+
+[Sign in with Apple](#sign-in-with-apple) · [Enable, verify, and recover](#enable-verify-and-recover) · [Troubleshooting](#troubleshooting) · [Recovering a browser session](#recovering-a-browser-session)
+<!-- /manual-nav -->
+
 slskdN supports optional browser sign-in through an OpenID Connect provider.
 Ordinary providers use Authorization Code with PKCE; Apple uses its documented
 form-post flow without PKCE. Sign-in creates the normal slskdN JWT after

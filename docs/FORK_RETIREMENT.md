@@ -1,5 +1,11 @@
 # What slskd needs before slskdN can disappear
 
+<!-- manual-nav -->
+[Manual](README.md) · [About slskdN](project/README.md) · [A–Z](index.md)
+
+[How this was checked](#how-this-was-checked) · [The gates](#the-gates) · [Languages](#languages) · [Keeping this page current](#keeping-this-page-current)
+<!-- /manual-nav -->
+
 **Last checked: December 28, 2026.**
 
 slskdN is a fork of [slskd](https://github.com/slskd/slskd). slskd aims to be a focused Soulseek client with a good

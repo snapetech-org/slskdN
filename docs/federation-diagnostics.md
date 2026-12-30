@@ -1,5 +1,9 @@
 # Federation Diagnostics
 
+<!-- manual-nav -->
+[Manual](README.md) · [Messages and community](community/README.md) · [A–Z](index.md)
+<!-- /manual-nav -->
+
 System -> Integrations includes a read-only federation diagnostics panel for ActivityPub and pod-signing posture.
 
 The panel checks:

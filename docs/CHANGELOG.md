@@ -1,5 +1,7 @@
 # Changelog
 
+[Browse by release](project/versions.md) · [Manual](README.md)
+
 All notable changes to slskdN are documented here. GitHub release pages use
 [`scripts/generate-release-notes.sh`](../scripts/generate-release-notes.sh),
 which prefers the matching version section below and otherwise falls back to
@@ -7,6 +9,8 @@ the commit delta since the previous release tag. Tagged releases must never
 publish the rolling unreleased notes.
 
 ## [Unreleased]
+
+- **Documentation.** Start with the [task index](README.md) or [visual tour](user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
 
 - **Breaking change — Web UI password.** If you still use the default, choose a unique password before upgrading. Set the `SLSKD_PASSWORD` environment variable or edit `web.authentication.password` in `slskd.yml`. Existing custom passwords keep working. Update any integrations that sign in with the old password. Your Soulseek account password is unchanged.
   - **Already upgraded?** If the Web UI password is missing, blank or `slskd`, the daemon generates a new password on every start. Read `data/security/initial-web-password.txt` under the application directory (`/app/data/security/initial-web-password.txt` in Docker). Set a persistent password before restarting.

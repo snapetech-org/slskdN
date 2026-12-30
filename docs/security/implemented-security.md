@@ -1,5 +1,11 @@
 # Implemented Security Controls
 
+<!-- manual-nav -->
+[Manual](../README.md) · [Security and privacy](README.md) · [A–Z](../index.md)
+
+[PathGuard](#pathguard) · [ContentSafety](#contentsafety) · [BindExposureAnalyzer](#bindexposureanalyzer) · [HardeningValidator](#hardeningvalidator) · [Authentication, metrics, and diagnostics posture](#authentication-metrics-and-diagnostics-posture) · [Documentation rule](#documentation-rule)
+<!-- /manual-nav -->
+
 This document is intentionally limited to security controls that have concrete implementation in this repository. Roadmap items and pseudo-code belong in `docs/security/security-roadmap.md`.
 
 ## PathGuard

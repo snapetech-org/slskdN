@@ -1,5 +1,11 @@
 # Security Non-Goals
 
+<!-- manual-nav -->
+[Manual](../README.md) · [Security and privacy](README.md) · [A–Z](../index.md)
+
+[Non-goals for current slskdN builds](#non-goals-for-current-slskdn-builds) · [Operator expectations](#operator-expectations) · [Documentation rule](#documentation-rule)
+<!-- /manual-nav -->
+
 This document keeps security claims narrow and testable. It should prevent design language from being mistaken for active protection.
 
 ## Non-goals for current slskdN builds

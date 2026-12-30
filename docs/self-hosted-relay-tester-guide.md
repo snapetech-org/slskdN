@@ -1,5 +1,11 @@
 # Self-Hosted Relay Tester Guide
 
+<!-- manual-nav -->
+[Manual](README.md) · [Networking and remote access](networking/README.md) · [A–Z](index.md)
+
+[1. Record The Two Tailscale Addresses](#1-record-the-two-tailscale-addresses) · [2. Enable OCI As An Exit Node](#2-enable-oci-as-an-exit-node) · [3. Install The Released Relay Companion On OCI](#3-install-the-released-relay-companion-on-oci) · [4. Put Only slskdN Behind The OCI Exit Node](#4-put-only-slskdn-behind-the-oci-exit-node) · [5. Configure slskdN](#5-configure-slskdn) · [6. Acceptance Checks](#6-acceptance-checks) · [7. Fail-Closed Check](#7-fail-closed-check) · [8. Report Results](#8-report-results)
+<!-- /manual-nav -->
+
 This checklist tests the Tailscale-native CGNAT design: slskdN and all shares
 remain on the home server, while an OCI VPS exposes one public Soulseek TCP port
 and supplies outbound internet access only to the slskdN container. Tailscale is

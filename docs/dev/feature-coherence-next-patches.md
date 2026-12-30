@@ -4,11 +4,7 @@ This branch establishes the truth table, maturity-first README draft, security d
 
 ## 1. Keep the maturity-first README current
 
-Status: completed and revalidated 2026-10-02. The maturity-first landing
-README was previously introduced, then the root README regrew into an
-unqualified feature catalogue. README.md now matches the reviewed concise
-landing page; setup and feature maturity links are prominent, and the separate
-feature inventory remains authoritative. The copy check prevents drift.
+The [project README](../../README.md) is the only maintained landing page. The checks follow its links to the security and installation guides.
 
 Validation:
 
@@ -16,7 +12,7 @@ Validation:
 bash scripts/audit-feature-coherence.sh
 bash scripts/audit-readme-maturity-draft.sh
 bash scripts/audit-roadmap-claims.sh
-cmp README.md README.maturity.md
+python3 scripts/check-manual.py
 ```
 
 Acceptance criteria:

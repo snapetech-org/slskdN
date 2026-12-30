@@ -1,5 +1,11 @@
 # Runtime Feature Gates and Network Defaults
 
+<!-- manual-nav -->
+[Manual](README.md) · [Networking and remote access](networking/README.md) · [A–Z](index.md)
+
+[Feature and service lifecycle gates](#feature-and-service-lifecycle-gates) · [Explicit reduction profile](#explicit-reduction-profile) · [Upstream-like reduction](#upstream-like-reduction) · [Pods and Gold Star Club](#pods-and-gold-star-club) · [DHT controls](#dht-controls) · [Existing configurations](#existing-configurations)
+<!-- /manual-nav -->
+
 slskdN-specific network features are enabled by default. Operators can disable
 them individually or use the reduction profile below. The upstream Soulseek
 client, shares, search, transfers, and Gluetun integration continue to operate

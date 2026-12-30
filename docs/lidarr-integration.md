@@ -1,5 +1,11 @@
 # Lidarr Integration
 
+<!-- manual-nav -->
+[Manual](README.md) · [Automation](automation/README.md) · [A–Z](index.md)
+
+[What It Does](#what-it-does) · [Setup Checklist](#setup-checklist) · [Configuration](#configuration) · [Wishlist Reconciliation](#wishlist-reconciliation) · [Edition Matching](#edition-matching) · [Duplicate-Download Prevention](#duplicate-download-prevention) · [Docker Volume Pattern](#docker-volume-pattern) · [API](#api) · [Import Behavior](#import-behavior) · [Recommended Rollout](#recommended-rollout) · [Manual Operation](#manual-operation)
+<!-- /manual-nav -->
+
 Lidarr support is built into slskdN as a first-class music acquisition workflow.
 No Lidarr plugin is required. slskdN talks to Lidarr's supported HTTP API, pulls
 Wanted/Missing albums and tracks into Wishlist, downloads through the normal

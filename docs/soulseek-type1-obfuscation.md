@@ -1,5 +1,11 @@
 # Soulseek Type-1 Obfuscation
 
+<!-- manual-nav -->
+[Manual](README.md) · [Networking and remote access](networking/README.md) · [A–Z](index.md)
+
+[What We Know](#what-we-know) · [Current Runtime Status](#current-runtime-status) · [Modes](#modes) · [Configuration](#configuration) · [Network Health Rules](#network-health-rules) · [Adjacent Mesh Privacy Work](#adjacent-mesh-privacy-work) · [Deferred Server Transport Wrapping](#deferred-server-transport-wrapping) · [Validation Work](#validation-work)
+<!-- /manual-nav -->
+
 slskdN treats Soulseek type-1 peer-message, distributed-message, and file-transfer obfuscation as a first-class feature option. The option defaults on in `compatibility` mode, so regular Soulseek paths remain available and obfuscated reachability is added for compatible clients. The option is intentionally conservative: it is configurable, validated, visible in the Network tab, and keeps legacy-client fallback enabled.
 
 ## What We Know

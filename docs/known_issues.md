@@ -1,12 +1,20 @@
 # Known Issues
 
+<!-- manual-nav -->
+[Manual](README.md) · [Diagnostic guides](troubleshooting/README.md) · [A–Z](index.md)
+
+[Any device with an ARMv6 or earlier processor](#any-device-with-an-armv6-or-earlier-processor) · [Raspberry Pi Zero models](#raspberry-pi-zero-models) · [Devices using a copy-on-write filesystem such as BTRFS or ZFS](#devices-using-a-copy-on-write-filesystem-such-as-btrfs-or-zfs) · [AWS EC2 t3a.nano with Ubuntu Linux](#aws-ec2-t3anano-with-ubuntu-linux)
+<!-- /manual-nav -->
+
 ## Any device with an ARMv6 or earlier processor
 
 Not supported by the .NET runtime.  This may change in future versions.
 
-## Raspberry Pi Zero (any variant)
+<a id="raspberry-pi-zero-any-variant"></a>
 
-At the moment all Pi Zeros are ARMv6.
+## Raspberry Pi Zero models
+
+Check the actual processor architecture and [published archive](installation/archives.md). Original ARMv6 models cannot use the arm64 archive.
 
 ## Devices using a copy-on-write filesystem such as BTRFS or ZFS
 

@@ -1,5 +1,11 @@
 # Running Behind a Reverse Proxy
 
+<!-- manual-nav -->
+[Manual](README.md) · [Networking and remote access](networking/README.md) · [A–Z](index.md)
+
+[NGINX](#nginx) · [Caddy](#caddy) · [SWAG](#swag) · [Apache](#apache) · [IIS (Windows)](#iis-windows)
+<!-- /manual-nav -->
+
 ## NGINX
 
 Because slskd uses websockets in addition to standard HTTP traffic, a couple of headers need to be defined along with the standard `proxy_pass` to enable everything to work properly.
@@ -8,7 +14,7 @@ Assuming a default NGINX installation, create `/etc/nginx/conf.d/slskd.conf` and
 
 ### At a Subdirectory
 
-In this scenario `URL_BASE` must be set to `/slskd`
+In this scenario `SLSKD_URL_BASE` must be set to `/slskd`
 
 ```
 server {
@@ -28,7 +34,7 @@ server {
 
 ### At the Root
 
-In this scenario `URL_BASE` is left to the default value of `/`
+In this scenario `SLSKD_URL_BASE` is left to the default value of `/`
 
 ```
 server {
@@ -154,7 +160,7 @@ server {
 
 ## Apache
 
-With `URL_BASE` set to `/slskd`:
+With `SLSKD_URL_BASE` set to `/slskd`:
 
 ```
 ProxyPass /slskd/ http://the.local.ip.address:5030/slskd/ upgrade=websocket
@@ -166,7 +172,7 @@ From [discussion #890](https://github.com/slskd/slskd/discussions/890)
 
 ## IIS (Windows)
 
-You'll need the [URL rewrite module](https://learn.microsoft.com/en-us/iis/extensions/url-rewrite-module/using-the-url-rewrite-module) installed before you begin, and you'll need to set `URL_BASE` to `/slskd` in the slskd config.
+You'll need the [URL rewrite module](https://learn.microsoft.com/en-us/iis/extensions/url-rewrite-module/using-the-url-rewrite-module) installed before you begin, and you'll need to set `SLSKD_URL_BASE` to `/slskd` in the slskd config.
 
 Update the `web.config` for your root site to add a rewrite rule.  Here's an example that rewrites `<your site>/slskd`:
 

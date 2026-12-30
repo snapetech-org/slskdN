@@ -1,5 +1,11 @@
 # Virtual Soulfind User Guide
 
+<!-- manual-nav -->
+[Manual](README.md) · [Music discovery](discovery/README.md) · [A–Z](index.md)
+
+[Overview](#overview) · [Key Features](#key-features) · [Configuration](#configuration) · [Using Disaster Mode](#using-disaster-mode) · [Joining Scenes](#joining-scenes) · [Monitoring](#monitoring) · [Troubleshooting](#troubleshooting) · [Best Practices](#best-practices) · [Advanced: Scene Chat](#advanced-scene-chat) · [Support](#support)
+<!-- /manual-nav -->
+
 > **Project Note**: This is a fork of [slskd](https://github.com/slskd/slskd). See [../README.md](../README.md#acknowledgments) for attribution.
 
 > **DHT terminology**: Shadow Index and scene records use the slskdN **mesh

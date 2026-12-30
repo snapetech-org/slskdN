@@ -1,5 +1,11 @@
 # Relay Mode
 
+<!-- manual-nav -->
+[Manual](README.md) · [Networking and remote access](networking/README.md) · [A–Z](index.md)
+
+[What is Relay Mode?](#what-is-relay-mode) · [Why use Relay Mode?](#why-use-relay-mode) · [Is Relay Mode Secure?](#is-relay-mode-secure) · [Quick Start](#quick-start)
+<!-- /manual-nav -->
+
 ## What is Relay Mode?
 
 Relay mode refers to an optional configuration that allows two or more instances of slskd to work together over a network as one client.
