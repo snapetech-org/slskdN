@@ -9,7 +9,7 @@ package evidence. Hardware and long-duration checks remain separate.
 
 | Lane | Event and source | Runner and trust | Coverage | Evidence and limits |
 | --- | --- | --- | --- | --- |
-| CodeQL | Main pushes and Wednesday schedule | Private Linux JIT | Actions, C#, JavaScript/TypeScript, Python and Ruby | Verify all five analysis categories on the exact commit. PRs require isolated runner approval. |
+| CodeQL | Main pushes and Wednesday schedule | Private Linux JIT | Actions, C#, JavaScript/TypeScript, Python and Ruby | Verify all five analysis categories on the exact commit. Labeled public forks use the pinned read-only workflow with one matrix job at a time. The isolated group must approve that pin. Same-repository PRs have no isolated route. |
 | Security audit, pull request | PR to the repository | Disposable, isolated `public-fork-jit` pool only | Dependency audit and container scans | Requires an approved immutable workflow in the isolated pool. No trusted main access or secrets. |
 | Security audit, main push | Push to main | Private Linux JIT | Release warnings, 825 selected backend tests locally, focused Web tests and eight browser journeys | Backend TRX must contain at least 825 passes, zero skips and passes in all nine required classes. Upload retains TRX for 14 days. |
 | Scheduled checks | Monday or manual Security audit | Private JIT | Dependencies and containers | No nightly full regression lane. A scheduled run omits the push-only regression job. |

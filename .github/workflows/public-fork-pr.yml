@@ -24,4 +24,4 @@ jobs:
       github.event.pull_request.base.ref == 'main'
     permissions:
       contents: read
-    uses: snapetech-org/slskdN/.github/workflows/feature-coherence-validation.yml@eaab02b142481601adda2230aeef9a1852320a0d
+    uses: snapetech-org/slskdN/.github/workflows/feature-coherence-validation.yml@ca06033294c1bfd992ad99c32dfeaf3c369ddca8

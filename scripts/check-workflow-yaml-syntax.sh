@@ -26,7 +26,7 @@ fi
 
 parse_workflows() {
   if command -v ruby >/dev/null; then
-    ruby -e 'require "yaml"; ARGV.each { |path| YAML.safe_load(File.read(path), aliases: true) }' "$@"
+    ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path) }' "$@"
   else
     python3 -c 'import sys, yaml
 for path in sys.argv[1:]:

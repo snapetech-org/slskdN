@@ -268,6 +268,20 @@ if not re.search(r"uses: aquasecurity/setup-trivy@[0-9a-f]{40}", security_audit)
 if "--exit-code 1" not in security_audit:
     raise SystemExit("the release container scan must fail on HIGH/CRITICAL findings")
 fork_validation = texts["feature-coherence-validation.yml"]
+codeql = texts["codeql.yml"]
+languages = "actions, csharp, javascript-typescript, python, ruby"
+if ("language: [" + languages + "]" not in codeql
+        or "language: [coherence, " + languages + "]" not in fork_validation
+        or "max-parallel: 1" not in fork_validation
+        or "pull_request:" in codeql or "pull_request_target:" in codeql
+        or '"group":"ng-shared-main-jit"' not in codeql
+        or "security-events: write" in fork_validation):
+    raise SystemExit("CodeQL must keep five main languages and serialize isolated fork jobs")
+for action in ("init", "analyze"):
+    pattern = r"uses: github/codeql-action/" + action + r"@([0-9a-f]{40})\b"
+    pins = re.findall(pattern, codeql)
+    if len(pins) != 1 or pins != re.findall(pattern, fork_validation):
+        raise SystemExit("main and isolated fork CodeQL actions must share the same immutable pins")
 checkout = re.search(r"(?ms)^      - uses: actions/checkout@.*?^      - name:", fork_validation)
 if not checkout or "ref: ${{ github.event.pull_request.head.sha }}" not in checkout.group(0):
     raise SystemExit("fork validation must check out the exact pull request head SHA")
