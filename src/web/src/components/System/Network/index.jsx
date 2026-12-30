@@ -1,3 +1,4 @@
+import NetworkServices from './NetworkServices';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 
@@ -114,7 +115,7 @@ const LocalizedMeshWarning = ({ source, locale }) => {
   );
 };
 
-const Network = ({ state = {}, theme }) => {
+const Network = ({ options = {}, state = {}, theme }) => {
   useInterfaceLanguage();
   const regionalLocale = useRegionalLocale();
   const formatNumber = (value) => {
@@ -131,6 +132,7 @@ const Network = ({ state = {}, theme }) => {
   const mountedRef = useRef(false);
   const pollIntervalRef = useRef(null);
   const [loading, setLoading] = useState(true);
+  const [stale, setStale] = useState(false);
   const [stats, setStats] = useState({});
   const [meshPeers, setMeshPeers] = useState([]);
   const [discoveredPeers, setDiscoveredPeers] = useState([]);
@@ -176,11 +178,13 @@ const Network = ({ state = {}, theme }) => {
 
       if (!mountedRef.current) return;
 
+      setStale(!statsData);
       setStats(statsData || {});
       setMeshPeers(asArray(statsData?.meshPeers));
       setDiscoveredPeers(asArray(statsData?.discoveredPeers));
     } catch (error) {
       if (!mountedRef.current) return;
+      setStale(true);
       console.error('Failed to fetch network stats:', error);
       // Don't show toast on every poll failure
     } finally {
@@ -383,6 +387,12 @@ const Network = ({ state = {}, theme }) => {
           />
           <LocalizedText source={"Loading network status"} /></Message>
       )}
+      <NetworkServices
+        gates={featureGates}
+        options={options}
+        state={state}
+        stats={stale ? undefined : stats}
+      />
       {restartPending && (
         <Message
           className="network-diagnostic-message"
@@ -426,7 +436,7 @@ const Network = ({ state = {}, theme }) => {
           <p>
             <LocalizedText source={"Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths."} />
           </p>
-          <a href="/system/policies#dht"><LocalizedText source={"Policies"} /></a>
+          <a href={`${urlBase}/system/policies#dht`}><LocalizedText source={"Policies"} /></a>
         </Message>
       )}
       {shouldWarnAboutConnectivity && (

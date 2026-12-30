@@ -79,6 +79,34 @@ describe('Network', () => {
     });
   });
 
+  it('separates configured switches from current traffic without fetching more data', async () => {
+    slskdnAPI.getSlskdnStats.mockResolvedValue({
+      dht: {
+        isEnabled: true,
+        isDhtRunning: true,
+        lastSuccessfulDhtContactAt: '2026-12-30T21:00:00Z',
+        activeMeshConnections: 0,
+      },
+      swarmJobs: [],
+    });
+    render(<Network
+      options={{ feature: { mesh: true, pods: true } }}
+      state={{ pendingDhtPolicy: { enabled: false, lanOnly: true } }}
+    />);
+    await userEvent.click(await screen.findByText('Network Configuration'));
+    const dht = (await screen.findByText('dht.enabled')).closest('tr');
+    expect(dht.cells[1]).toHaveTextContent('Off');
+    expect(dht.cells[2]).toHaveTextContent('On');
+    expect(dht.querySelector('time')).toHaveAttribute('datetime', '2026-12-30T21:00:00.000Z');
+    expect(dht.querySelector('a')).toHaveAttribute('href', '/system/policies#dht');
+    const table = dht.closest('table');
+    const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
+    expect(row('feature.Mesh').cells[2]).toHaveTextContent('Off');
+    expect(row('feature.Pods').cells[2]).toHaveTextContent('Unknown');
+    expect(row('feature.Pods').querySelector('a')).toHaveAttribute('href', '/system/options');
+    expect(slskdnAPI.getSlskdnStats).toHaveBeenCalledTimes(1);
+  });
+
   it('disables mesh actions and labels gated network features when unavailable', async () => {
     useFeatureGates.mockReturnValue({
       featureGates: {

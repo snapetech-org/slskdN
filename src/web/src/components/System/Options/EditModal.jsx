@@ -1,5 +1,6 @@
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
+import { hasNetworkProfile, toggleNetworkProfile } from '../../../lib/networkProfile';
 import { getApiErrorMessage } from '../../../lib/apiErrorMessages';
 import {
   getYaml,
@@ -30,11 +31,16 @@ const EditModal = ({ onClose, open, theme }) => {
   });
   const [yamlError, setYamlError] = useState();
   const [updateError, setUpdateError] = useState();
+  const [profileError, setProfileError] = useState(false);
   const [saving, setSaving] = useState(false);
   const validationRequestId = useRef(0);
 
   const get = async () => {
     setLoading({ error: false, loading: true });
+    setProfileError(false);
+    setYamlError(undefined);
+    setUpdateError(undefined);
+    validationRequestId.current += 1;
 
     try {
       const [locationResult, yamlResult] = await Promise.all([
@@ -69,6 +75,7 @@ const EditModal = ({ onClose, open, theme }) => {
   };
 
   const update = async (newYaml) => {
+    setProfileError(false);
     setYaml({ isDirty: true, location, version, yaml: newYaml });
     setYamlError(undefined);
     await validate(newYaml);
@@ -152,6 +159,36 @@ const EditModal = ({ onClose, open, theme }) => {
         </Switch>
       </Modal.Content>
       <Modal.Actions>
+        {!loading && !error && version && !hasNetworkProfile(yaml) && (
+          <p><LocalizedText source="Disables optional network services and clears the Soulseek description." /></p>
+        )}
+        {!loading && !error && version && (
+          <Button
+            disabled={saving}
+            onClick={() => {
+              try {
+                void update(toggleNetworkProfile(yaml));
+              } catch {
+                setProfileError(true);
+              }
+            }}
+            type="button"
+          >
+            <LocalizedText source={hasNetworkProfile(yaml)
+              ? 'Restore network settings'
+              : 'Soulseek network profile'} />
+          </Button>
+        )}
+        {profileError && (
+          <Message negative role="alert">
+            <LocalizedText source="Check the network settings in YAML." />
+          </Message>
+        )}
+        {hasNetworkProfile(yaml) && !loading && !error && (
+          <Message warning role="status">
+            <LocalizedText source="Restart required" />
+          </Message>
+        )}
         {(yamlError || updateError) && (
           <Message
             className="no-grow left-align"

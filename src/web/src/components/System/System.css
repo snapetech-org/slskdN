@@ -988,3 +988,24 @@
     width: 100%;
   }
 }
+
+.network-service-summary > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.45rem 0;
+}
+
+.network-service-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.network-service-scroll th[scope='row'] {
+  padding: 0.65rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.network-service-scroll td {
+  white-space: nowrap;
+}

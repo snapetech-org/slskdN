@@ -149,3 +149,40 @@ describe('EditModal', () => {
     expect(getYaml).toHaveBeenCalledTimes(2);
   });
 });
+
+it('stages the Soulseek profile, validates before saving and restores a saved profile after reopen', async () => {
+  vi.clearAllMocks();
+  const yaml = 'feature:\n  Pods: true\nweb:\n  port: 5030\n';
+  getYaml.mockResolvedValue({ version: '"v1"', yaml });
+  getYamlLocation.mockResolvedValue('config.yml');
+  validateYaml.mockResolvedValue('');
+  updateYaml.mockResolvedValue({});
+  const onClose = vi.fn();
+  const modal = render(<EditModal onClose={onClose} open theme="dark" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Soulseek network profile' }));
+  const staged = screen.getByLabelText('Options YAML').value;
+  expect(staged).toContain('Pods: false');
+  expect(validateYaml).toHaveBeenCalledWith({ yaml: staged });
+  expect(updateYaml).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  expect(updateYaml).toHaveBeenCalledWith({ yaml: staged, version: '"v1"' });
+  modal.unmount();
+  getYaml.mockResolvedValue({ version: '"v2"', yaml: staged });
+  render(<EditModal onClose={onClose} open theme="dark" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore network settings' }));
+  expect(screen.getByLabelText('Options YAML').value).toEqual(yaml);
+  expect(updateYaml).toHaveBeenCalledTimes(1);
+});
+
+it('leaves unsupported YAML intact and does not send it to the server', async () => {
+  vi.clearAllMocks();
+  const yaml = 'feature: false';
+  getYaml.mockResolvedValue({ version: '"v1"', yaml });
+  render(<EditModal onClose={vi.fn()} open theme="dark" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Soulseek network profile' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Check the network settings in YAML.');
+  expect(screen.getByLabelText('Options YAML').value).toBe(yaml);
+  expect(updateYaml).not.toHaveBeenCalled();
+  expect(validateYaml).not.toHaveBeenCalled();
+});

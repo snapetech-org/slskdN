@@ -264,7 +264,62 @@ public class YamlConfigurationSourceTests
         }
     }
 
-    private static Options ReadOptions(string yaml)
+    [Theory]
+    [InlineData("''", "")]
+    [InlineData("'null'", "null")]
+    [InlineData("'~'", "~")]
+    [InlineData("null", null)]
+    [InlineData("~", null)]
+    [InlineData("", null)]
+    public void QuotedDescriptionCanClearProfileWithoutChangingOtherDefaults(string input, string? expected)
+    {
+        var options = ReadOptions($"soulseek:\n  description: {input}\nweb:\n  authentication:\n    username: ''\n");
+        var defaults = new Options();
+        Assert.Equal(expected ?? defaults.Soulseek.Description, options.Soulseek.Description);
+        Assert.Equal(defaults.Web.Authentication.Username, options.Web.Authentication.Username);
+    }
+
+    [Fact]
+    public void ReductionProfile_DisablesOptionalServicesWithoutChangingSoulseekLogin()
+    {
+        var guide = File.ReadAllText(FindRepositoryFile("docs", "runtime-feature-gating.md"));
+        var profile = guide.Split("## Explicit reduction profile")[1].Split("```yaml")[1].Split("```")[0];
+        var options = ReadOptions(profile + "  username: trial-user\n", root =>
+        {
+            var mesh = root.GetSection("Mesh").Get<slskd.Mesh.MeshOptions>();
+            Assert.NotNull(mesh);
+            Assert.False(mesh.EnableDht);
+            Assert.False(mesh.EnableOverlay);
+            Assert.False(mesh.EnableStun);
+            Assert.False(mesh.EnableSoulseekCapabilityHandshake);
+            Assert.False(mesh.EnableSoulseekRendezvous);
+            Assert.False(mesh.ProbeSoulseekRendezvousCapabilities);
+            Assert.False(root.GetValue<bool?>("Overlay:Enable"));
+            Assert.False(root.GetValue<bool?>("OverlayData:Enable"));
+        });
+
+        Assert.False(options.Feature.Mesh);
+        Assert.False(options.Feature.Dht);
+        Assert.False(options.Feature.Pods);
+        Assert.False(options.Feature.SocialFederation);
+        Assert.False(options.Feature.VirtualSoulfind);
+        Assert.False(options.Feature.MultiSourceDownloads);
+        Assert.False(options.Feature.MeshPublishAvailability);
+        Assert.False(options.Feature.MeshParallelSearch);
+        Assert.False(options.Feature.IdentityFriends);
+        Assert.False(options.LanDiscovery.Advertise);
+        Assert.False(options.DhtRendezvous.Enabled);
+        Assert.True(options.DhtRendezvous.LanOnly);
+        Assert.False(options.DhtRendezvous.EnableStun);
+        Assert.False(options.VirtualSoulfindV2.Enabled);
+        Assert.False(options.SignalSystem.Enabled);
+        Assert.False(options.SignalSystem.MeshChannel.Enabled);
+        Assert.False(options.SignalSystem.BtExtensionChannel.Enabled);
+        Assert.Equal("trial-user", options.Soulseek.Username);
+        Assert.Equal(string.Empty, options.Soulseek.Description);
+    }
+
+    private static Options ReadOptions(string yaml, Action<IConfigurationSection>? inspect = null)
     {
         var directory = Path.Combine(Path.GetTempPath(), "slskd-yaml-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
@@ -283,6 +338,7 @@ public class YamlConfigurationSourceTests
                     provider: provider)
                 .Build();
 
+            inspect?.Invoke(configuration.GetSection("slskd"));
             var options = new Options();
             slskd.Bootstrap.StartupConfiguration.PrepareDhtBinding(options, configuration.GetSection("slskd"));
             configuration.GetSection("slskd").Bind(options, o => { o.BindNonPublicProperties = true; });

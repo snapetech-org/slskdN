@@ -55,6 +55,26 @@ works while automatic advertising is off.
 
 ## Explicit reduction profile
 
+In **System → Network & Mesh → Network**, expand **Network Configuration**.
+Configured shows the reported setting. Active reflects the DHT engine,
+connected mesh peers or running multi-source jobs. Last contact uses the
+last successful DHT contact or recorded mesh sync. Unknown means the daemon
+did not supply that observation. Opening the table sends no probes.
+
+With administrator YAML editing enabled, open **System → Advanced → Options →
+Edit → Soulseek network profile**. Review the draft below and select **Save**
+to write it. The profile clears the base Soulseek description and disables the
+listed services. External integrations and Now Playing have separate controls.
+An application restart may be needed. Public DHT remains the default on an
+unchanged installation.
+
+Keep the first-line profile comment in the configuration file. It records the
+previous switch values and base description for **Restore network settings**.
+To revert, reopen the editor, select that action, review and save. Other edits
+are retained. If a managed setting changed in the meantime, the editor refuses
+to restore over it. Use your backup for unsupported YAML or a missing comment.
+If remote editing is disabled, back up the file and use the manual example.
+
 Use the following settings when an operator wants the upstream Soulseek path
 without slskdN's DHT, mesh, pod, federation, or VirtualSoulfind services:
 

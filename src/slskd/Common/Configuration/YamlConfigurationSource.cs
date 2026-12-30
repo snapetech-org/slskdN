@@ -186,16 +186,16 @@ namespace slskd.Configuration
         {
             if (root is YamlScalarNode scalar)
             {
-                var value = scalar.Value == null || NullValues.Contains(scalar.Value.ToLower()) ? null : scalar.Value;
+                var normalizedPath = Normalize(path);
 
-                if (value != null)
+                // An explicit quoted description can clear the built-in profile text.
+                // Keep the established null/default handling for other options, including credentials.
+                var explicitDescription = scalar.Style is ScalarStyle.SingleQuoted or ScalarStyle.DoubleQuoted &&
+                    string.Equals(normalizedPath, $"{Namespace}:soulseek:description", StringComparison.OrdinalIgnoreCase);
+                if (normalizedPath != null && scalar.Value != null &&
+                    (explicitDescription || !NullValues.Contains(scalar.Value, StringComparer.OrdinalIgnoreCase)))
                 {
-                    var normalizedPath = Normalize(path);
-                    var storedValue = scalar.Value == null || NullValues.Contains(scalar.Value.ToLower()) ? null : scalar.Value;
-                    if (normalizedPath != null)
-                    {
-                        Data[normalizedPath] = storedValue;
-                    }
+                    Data[normalizedPath] = scalar.Value;
                 }
             }
             else if (root is YamlMappingNode map)
