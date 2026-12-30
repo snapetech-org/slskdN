@@ -78,6 +78,35 @@ describe('AdminPolicies', () => {
     expect(saved.transfers.upload.slots).toBe(22);
   });
 
+  it('keeps numeric-looking identifiers and passwords intact when saving another policy', async () => {
+    const user = userEvent.setup();
+    const yaml = 'web:\n  authentication:\n    password: 0000345 # retain\ncustom:\n  002: 1e04\n  id: 123456789012345678901234567890\n';
+    optionsApi.getYaml.mockResolvedValueOnce({ yaml, version: '"original"' });
+    optionsApi.updateYaml.mockResolvedValueOnce({});
+    renderPolicies();
+    await user.clear(screen.getByLabelText('Global upload slots'));
+    await user.type(screen.getByLabelText('Global upload slots'), '23');
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    await waitFor(() => expect(optionsApi.updateYaml).toHaveBeenCalledOnce());
+    const update = optionsApi.updateYaml.mock.calls[0][0];
+    expect(update.version).toBe('"original"');
+    expect(update.yaml).toContain(yaml);
+    expect(YAML.parse(update.yaml).transfers.upload.slots).toBe(23);
+  });
+
+  it('refuses a mixed update if the DHT switch changed since the form loaded', async () => {
+    const user = userEvent.setup();
+    optionsApi.getYaml.mockResolvedValueOnce({ yaml: 'dht:\n  enabled: false\n', version: '"newer"' });
+    renderPolicies();
+    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.clear(screen.getByLabelText('Global upload slots'));
+    await user.type(screen.getByLabelText('Global upload slots'), '22');
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    expect(await screen.findByText('Settings changed. Reload the page before saving again.')).toBeInTheDocument();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+    expect(optionsApi.updateDhtPolicy).not.toHaveBeenCalled();
+  });
+
   it('writes only the changed policy field and preserves other YAML values', async () => {
     const user = userEvent.setup();
     const existing = {

@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Admin policies.** Saving a policy now preserves leading zeros, large numeric identifiers and numeric-looking passwords in unrelated YAML settings.
+
 - **Documentation.** Start with the [task index](README.md) or [visual tour](user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
 
 - **Breaking change — Web UI password.** If you still use the default, choose a unique password before upgrading. Set the `SLSKD_PASSWORD` environment variable or edit `web.authentication.password` in `slskd.yml`. Existing custom passwords keep working. Update any integrations that sign in with the old password. Your Soulseek account password is unchanged.
