@@ -213,10 +213,26 @@ for job, retry_input in {
         if "ref:" in block or 'gh release download "${{ needs.parse.outputs.release_tag }}"' not in block:
             raise SystemExit(f"{job} must pack the selected release binary with current packaging")
     elif (
-        "ref: ${{ inputs.release_tag" not in block
-        and f"ref: ${{{{ inputs.{retry_input} && github.sha || inputs.release_tag" not in block
+        "ref: ${{ needs.parse.outputs.source_sha" not in block
+        and f"ref: ${{{{ inputs.{retry_input} && github.sha || needs.parse.outputs.source_sha" not in block
     ):
         raise SystemExit(f"{job} must read source from the selected release tag during recovery")
+
+for retry in ("ANNOUNCE", "HOMEBREW", "AUR", "PPA", "COPR", "NIX", "CHOCOLATEY", "DOCKER", "DOCKER_OMNIBUS"):
+    if f'"$RETRY_{retry}" == true' not in parse_job:
+        raise SystemExit(f"Missing existing-release validation on {retry} recovery")
+for required in ('git rev-parse "refs/tags/$TAG^{commit}"',
+                 'git merge-base --is-ancestor "$tag_commit" "$GITHUB_SHA"',
+                 'echo "source_sha=$tag_commit"', '--json isDraft'):
+    if required not in parse_job:
+        raise SystemExit(f"Missing release source validation: {required}")
+for publisher in ("copr-main", "ppa-main", "docker-main", "docker-omnibus", "aur-main",
+                  "nix-main", "chocolatey-main", "announce-main", "homebrew-main"):
+    if "!cancelled() && needs.parse.result == 'success'" not in job_block(tag_workflow, publisher):
+        raise SystemExit(f"{publisher} must stop after cancellation or failed source validation")
+for job in ("build", "publish", "release-main"):
+    if "ref: ${{ needs.parse.outputs.source_sha }}" not in job_block(tag_workflow, job):
+        raise SystemExit(f"{job} must check out the qualified commit")
 
 for job in ("build", "publish", "release-main"):
     block = job_block(tag_workflow, job)
@@ -275,5 +291,7 @@ fi
 if [ "$failed" -ne 0 ]; then
   exit 1
 fi
+
+python3 -B "$repo_root/scripts/test_download_release_linux.py"
 
 printf 'Workflow release dispatch and recovery policies are consistent.\n'

@@ -2,7 +2,7 @@ name: Build on Tag
 
 # ng-runner-policy: public-and-private-v1
 
-# Dispatch from main with an existing v*, build-main-*, or build-dev-* source tag.
+# Dispatch from main with an existing v* or build-main-* source tag.
 
 
 run-name: ${{ format('action:{0}:pool:{1}:tag:{2}', inputs.action, inputs.runner_pool, inputs.release_tag) }}
@@ -22,7 +22,7 @@ on:
         default: public
         required: true
       release_tag:
-        description: Existing v*, build-main-*, or build-dev-* source tag on the default branch
+        description: Existing v* or build-main-* source tag on main
         required: true
         type: string
       recovery_run:
@@ -75,12 +75,30 @@ on:
         default: false
         type: boolean
 
+concurrency:
+  group: slskdn-release-${{ inputs.runner_pool }}-${{ inputs.release_tag }}
+  queue: max
+
 env:
   DOTNET_VERSION: '11.0.101'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 permissions: {}
 jobs:
+  reject-invalid-apple-recovery:
+    if: >-
+      inputs.runner_pool == 'private' &&
+      (inputs.recovery_run == '' || inputs.retry_aur || inputs.retry_ppa || inputs.retry_copr ||
+       inputs.retry_chocolatey || inputs.retry_announce || inputs.retry_docker ||
+       inputs.retry_docker_omnibus || inputs.retry_nix || inputs.retry_homebrew)
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::Private Apple recovery requires the original run ID and no publisher retries."
+          exit 1
+
   recover-apple-arm64:
     name: Recover Apple silicon archive
     if: >-
@@ -90,7 +108,10 @@ jobs:
       github.actor == 'snapetech' &&
       inputs.action == 'release' &&
       inputs.runner_pool == 'private' &&
-      inputs.recovery_run != ''
+      inputs.recovery_run != '' &&
+      !(inputs.retry_aur || inputs.retry_ppa || inputs.retry_copr || inputs.retry_chocolatey ||
+        inputs.retry_announce || inputs.retry_docker || inputs.retry_docker_omnibus ||
+        inputs.retry_nix || inputs.retry_homebrew)
     runs-on: ${{ fromJSON(format('{{"group":"private-apple-builds","labels":["self-hosted","macOS","ARM64","private-apple","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-recover-apple-arm64"]}}', github.run_id)) }}
     timeout-minutes: 30
     permissions:
@@ -101,7 +122,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: refs/tags/${{ inputs.release_tag }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -116,6 +137,7 @@ jobs:
           [[ "$RECOVERY_RUN" =~ ^[1-9][0-9]*$ ]]
           tag_sha=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
           test "$tag_sha" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$tag_sha" "$GITHUB_SHA"
           git merge-base --is-ancestor "$tag_sha" origin/main
           export TAG_SHA="$tag_sha"
 
@@ -222,7 +244,7 @@ jobs:
       (
         true
       )
-    timeout-minutes: 120
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -230,11 +252,12 @@ jobs:
       channel: ${{ steps.parse.outputs.channel }}
       version: ${{ steps.parse.outputs.version }}
       release_tag: ${{ steps.parse.outputs.release_tag }}
+      source_sha: ${{ steps.parse.outputs.source_sha }}
     steps:
       - name: Checkout main for source-tag verification
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -249,9 +272,16 @@ jobs:
           RETRY_DOCKER: ${{ inputs.retry_docker }}
           RETRY_DOCKER_OMNIBUS: ${{ inputs.retry_docker_omnibus }}
           RETRY_NIX: ${{ inputs.retry_nix }}
+          RETRY_ANNOUNCE: ${{ inputs.retry_announce }}
+          RETRY_HOMEBREW: ${{ inputs.retry_homebrew }}
+          RECOVERY_RUN: ${{ inputs.recovery_run }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if [[ -n "$RECOVERY_RUN" ]]; then
+            echo "::error::Apple archive recovery needs the private pool."
+            exit 1
+          fi
           TAG="${REQUESTED_TAG:-$GITHUB_REF_NAME}"
           export LC_ALL=C
           if (( ${#TAG} > 128 )); then
@@ -283,8 +313,10 @@ jobs:
               echo "::error::Manual release requires an existing v* or build-main-* tag"
               exit 1
             fi
-            git fetch --no-tags origin main "refs/tags/$TAG:refs/tags/$TAG"
+            git show-ref --verify --quiet "refs/tags/$TAG"
             tag_commit="$(git rev-parse "refs/tags/$TAG^{commit}")"
+            git merge-base --is-ancestor "$tag_commit" "$GITHUB_SHA"
+            echo "source_sha=$tag_commit" >> "$GITHUB_OUTPUT"
             git merge-base --is-ancestor "$tag_commit" origin/main || {
               echo "::error::Selected source tag $TAG is not on main."
               exit 1
@@ -295,11 +327,23 @@ jobs:
           echo "Channel: $CHANNEL"
           echo "Version: $VERSION"
 
+          # A queued duplicate must not rebuild a release that just finished.
+          if [[ "$RETRY_CHOCOLATEY" != true && "$RETRY_AUR" != true && "$RETRY_COPR" != true &&
+                "$RETRY_PPA" != true && "$RETRY_DOCKER" != true && "$RETRY_DOCKER_OMNIBUS" != true &&
+                "$RETRY_NIX" != true && "$RETRY_ANNOUNCE" != true && "$RETRY_HOMEBREW" != true ]]; then
+            status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG")"
+            case "$status" in
+              404) ;;
+              200) echo "::error::Release already exists. Select only the publishers that need recovery."; exit 1 ;;
+              *) echo "::error::Cannot verify release state (HTTP $status)."; exit 1 ;;
+            esac
+          fi
           # Fresh releases have no retry inputs. Recovery selections require an
           # existing release so they cannot accidentally bypass the normal build.
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] && \
-             [[ "$RETRY_CHOCOLATEY" == true || "$RETRY_AUR" == true || "$RETRY_COPR" == true || "$RETRY_PPA" == true || "$RETRY_DOCKER" == true || "$RETRY_DOCKER_OMNIBUS" == true || "$RETRY_NIX" == true ]] && \
-             ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+             [[ "$RETRY_CHOCOLATEY" == true || "$RETRY_AUR" == true || "$RETRY_COPR" == true || "$RETRY_PPA" == true || "$RETRY_DOCKER" == true || "$RETRY_DOCKER_OMNIBUS" == true || "$RETRY_NIX" == true || "$RETRY_ANNOUNCE" == true || "$RETRY_HOMEBREW" == true ]] && \
+             ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx false; then
             echo "::error::Publisher recovery requires an existing published release for $RELEASE_TAG"
             exit 1
           fi
@@ -309,6 +353,8 @@ jobs:
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
   build:
+    permissions:
+      contents: read
     name: Build
     needs: parse
     if: >-
@@ -329,7 +375,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Install release-gate tools
@@ -369,6 +416,8 @@ jobs:
           retention-days: 7
 
   publish:
+    permissions:
+      contents: read
     name: Publish ${{ matrix.runtime }}
     needs: [parse, build]
     if: >-
@@ -406,7 +455,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up .NET
@@ -592,7 +642,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Download All Artifacts
@@ -634,6 +685,8 @@ jobs:
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: ${{ needs.parse.outputs.release_tag }}
+          target_commitish: ${{ needs.parse.outputs.source_sha }}
+          fail_on_unmatched_files: true
           name: "🔋 slskdN ${{ needs.parse.outputs.version }} - The Batteries-Included Fork"
           body_path: release/RELEASE_NOTES.md
           prerelease: false
@@ -668,7 +721,7 @@ jobs:
     name: Announce Main Release to Discord
     needs: [parse, release-main]
     if: >-
-      always() &&
+      always() && !cancelled() && needs.parse.result == 'success' &&
       (
         github.event_name != 'workflow_dispatch' ||
         (
@@ -834,6 +887,11 @@ jobs:
           fi
 
   aur-main:
+    permissions:
+      contents: read
+    concurrency:
+      group: slskdn-aur-publish
+      queue: max
     name: Publish to AUR (Main - Source & Binary)
     needs: [parse, release-main]
     if: >-
@@ -846,7 +904,7 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_aur || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_aur || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     timeout-minutes: 120
     runs-on: ubuntu-latest
@@ -856,7 +914,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.retry_aur && github.sha || inputs.release_tag || github.ref }}
+          ref: ${{ inputs.retry_aur && github.sha || needs.parse.outputs.source_sha }}
 
       - name: Get commit info
         id: info
@@ -1027,6 +1085,11 @@ jobs:
           bash ../packaging/scripts/push-aur-repo.sh . slskdn-bin "Update to ${{ needs.parse.outputs.version }}"
 
   copr-main:
+    permissions:
+      contents: read
+    concurrency:
+      group: slskdn-copr-publish
+      queue: max
     name: Publish to COPR (Main)
     needs: [parse, release-main]
     if: >-
@@ -1039,16 +1102,17 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_copr || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_copr || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
-    continue-on-error: true
+    continue-on-error: ${{ inputs.retry_copr != true }}
     timeout-minutes: 120
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
 
       - name: Download from Release
         env:
@@ -1061,8 +1125,10 @@ jobs:
       - name: Setup RPM Build
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates krb5-user krb5-k5tls krb5-pkinit libkrb5-dev oathtool python3-pip rpm
-          pip3 install copr-cli rich requests-gssapi
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates krb5-user krb5-k5tls krb5-pkinit libkrb5-dev oathtool python3-venv rpm
+          python3 -m venv "$RUNNER_TEMP/copr-cli"
+          "$RUNNER_TEMP/copr-cli/bin/python" -m pip install copr-cli rich requests-gssapi
+          echo "$RUNNER_TEMP/copr-cli/bin" >> "$GITHUB_PATH"
           rpm_top="$(mktemp -d "/tmp/slskdn-rpmbuild-${{ needs.parse.outputs.version }}.XXXXXX")"
           mkdir -p "$rpm_top"/{SOURCES,SPECS,SRPMS}
           echo "SLSKDN_RPM_TOP=$rpm_top" >> "$GITHUB_ENV"
@@ -1227,6 +1293,8 @@ jobs:
           done
 
   ppa-main:
+    permissions:
+      contents: read
     name: Publish to PPA (Main)
     needs: [parse, release-main]
     if: >-
@@ -1239,19 +1307,21 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_ppa || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_ppa || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
-    continue-on-error: true
-    timeout-minutes: 120
-    runs-on: ubuntu-latest
+    continue-on-error: ${{ inputs.retry_ppa != true }}
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
     concurrency:
       group: slskdn-ppa-jammy
+      queue: max
       cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
 
       - name: Download from Release
         env:
@@ -1504,7 +1574,7 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_docker || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_docker || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     timeout-minutes: 120
     runs-on: ubuntu-latest
@@ -1518,7 +1588,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
 
       - name: Download from Release
         env:
@@ -1630,7 +1701,7 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((needs.release-main.result == 'success' && needs.docker-main.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.retry_docker_omnibus && ((inputs.retry_docker && needs.docker-main.result == 'success') || (!inputs.retry_docker && needs.docker-main.result == 'skipped'))))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((needs.release-main.result == 'success' && needs.docker-main.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.retry_docker_omnibus && ((inputs.retry_docker && needs.docker-main.result == 'success') || (!inputs.retry_docker && needs.docker-main.result == 'skipped'))))
       )
     timeout-minutes: 120
     runs-on: ubuntu-latest
@@ -1641,7 +1712,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: ${{ needs.parse.outputs.source_sha }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Docker Buildx
@@ -1685,6 +1757,8 @@ jobs:
           echo "This image is linux/amd64 only and intentionally includes the heavyweight optional media toolchain."
 
   chocolatey-main:
+    permissions:
+      contents: read
     name: Publish to Chocolatey (Stable)
     needs: [parse, release-main]
     if: >-
@@ -1697,11 +1771,11 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_chocolatey || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_chocolatey || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
-    continue-on-error: true
-    timeout-minutes: 120
-    runs-on: windows-latest
+    continue-on-error: ${{ inputs.retry_chocolatey != true }}
+    timeout-minutes: 60
+    runs-on: windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1836,7 +1910,7 @@ jobs:
         )
       ) &&
       (
-        always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_nix || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
+        always() && !cancelled() && needs.parse.result == 'success' && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_nix || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     timeout-minutes: 120
     runs-on: ubuntu-latest
@@ -1846,7 +1920,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.retry_nix && github.sha || inputs.release_tag || github.ref }}
+          ref: ${{ inputs.retry_nix && github.sha || needs.parse.outputs.source_sha }}
           fetch-depth: 0
 
       - name: Install Nix
@@ -1963,7 +2037,7 @@ jobs:
     name: Update Homebrew Tap (Main)
     needs: [parse, release-main]
     if: >-
-      always() &&
+      always() && !cancelled() && needs.parse.result == 'success' &&
       (
         github.event_name != 'workflow_dispatch' ||
         (

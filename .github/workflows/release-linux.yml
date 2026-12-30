@@ -3,7 +3,7 @@ name: Release Linux Packages
 
 
 run-name: >-
-  ${{ format('action:{0}:pool:{1}:tag:{2}:publish-linux', inputs.action, inputs.runner_pool, inputs.release_tag) }}
+  ${{ format('action:{0}:pool:{1}:tag:{2}', inputs.action, inputs.runner_pool, inputs.release_tag) }}
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +18,7 @@ on:
         options: [private]
         required: true
       release_tag:
+        type: string
         description: 'Release tag to build'
         required: true
 
@@ -54,7 +55,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: refs/tags/${{ inputs.release_tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the selected release commit on the dispatched main history
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]
+          sha="$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")"
+          test "$(git rev-parse HEAD)" = "$sha"
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -148,6 +161,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'publish'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          fail_on_unmatched_files: true
           files: |
             slskdn-main-linux-glibc-${{ matrix.arch }}.zip
         env:
@@ -161,6 +176,11 @@ jobs:
 
   update-aur:
     needs: build-linux
+    permissions:
+      contents: read
+    concurrency:
+      group: slskdn-aur-publish
+      queue: max
     if: >-
       (
         github.event_name != 'workflow_dispatch' ||
@@ -175,11 +195,13 @@ jobs:
       )
     timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-update-aur"]}}', github.run_id)) }}
-    # Run the exact selected release tag through the private JIT route.
-    
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Get Version
         id: version
@@ -198,41 +220,15 @@ jobs:
           PKGVER="${BASE_TAG//-slskdn/.slskdn}"
           printf 'tag=%s\npkgver=%s\n' "$TAG" "$PKGVER" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for Linux Release Asset
-        timeout-minutes: 6
-        id: wait_for_linux_asset
+      - name: Verify and download the published Linux archive
+        timeout-minutes: 5
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          CURL_AUTH_ARGS=()
-          if [ -n "$GH_TOKEN" ]; then
-            CURL_AUTH_ARGS=(-H "Authorization: Bearer ${GH_TOKEN}")
-          fi
-
-          ASSET_NAMES=(
-            "slskdn-main-linux-glibc-x64.zip"
-          )
-
-          for attempt in {1..4}; do
-            for ASSET_NAME in "${ASSET_NAMES[@]}"; do
-              ASSET_URL="https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/${ASSET_NAME}"
-              echo "Attempt $attempt: checking ${ASSET_NAME}..."
-
-              if curl -fsSL "${CURL_AUTH_ARGS[@]}" -H "Accept: application/octet-stream" "$ASSET_URL" -o release-linux-x64.zip; then
-                echo "Found Linux asset: ${ASSET_NAME}"
-                exit 0
-              fi
-            done
-
-            if [ "$attempt" -eq 4 ]; then
-              echo "Failed to download a Linux x64 asset after four attempts"
-              exit 1
-            fi
-
-            echo "Assets not ready, waiting 15s..."
-            sleep 15
-          done
+          set -euo pipefail
+          python3 scripts/download_release_linux.py
+          mv slskdn-main-linux-glibc-x64.zip release-linux-x64.zip
 
       - name: Update PKGBUILDs
         env:

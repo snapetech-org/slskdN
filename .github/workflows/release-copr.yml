@@ -1,9 +1,9 @@
-# ng-runner-policy: private-jit-only-v1
+# ng-runner-policy: github-hosted-primary-v1
 name: Upload to COPR
 
 
 run-name: >-
-  ${{ format('action:{0}:pool:{1}:tag:{2}:publish-copr', inputs.action, inputs.runner_pool, inputs.release_tag) }}
+  ${{ format('action:{0}:pool:{1}:tag:{2}', inputs.action, inputs.runner_pool, inputs.release_tag) }}
 on:
   workflow_dispatch:
     inputs:
@@ -13,16 +13,20 @@ on:
         options: [publish]
         required: true
       runner_pool:
-        description: Required private JIT runner pool
+        description: Disposable hosted Linux required for privileged package setup
         type: choice
-        options: [private]
+        options: [public]
         required: true
       release_tag:
+        type: string
         description: 'Release tag to upload to COPR'
         required: true
 
 permissions:
   contents: read
+concurrency:
+  group: slskdn-copr-publish
+  queue: max
 jobs:
   build-and-upload:
     if: >-
@@ -31,19 +35,21 @@ jobs:
         (
           github.ref == 'refs/heads/main' &&
           inputs.action == 'publish' &&
-          inputs.runner_pool == 'private' && inputs.release_tag != ''
+          inputs.runner_pool == 'public' && inputs.release_tag != ''
         )
       ) &&
       (
         true
       )
-    timeout-minutes: 120
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-build-and-upload"]}}', github.run_id)) }}
+    timeout-minutes: 45
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Get Version
         id: version
@@ -65,84 +71,23 @@ jobs:
           VERSION="${BASE_TAG//-slskdn/.slskdn}"
           printf 'tag=%s\nversion=%s\n' "$TAG" "$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: '11.0.101'
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
-        with:
-          version: 12.30.1
-          install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26.15.0'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Build Frontend
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter @slskdn/web build
-          pnpm --filter @slskdn/web check:bundle
-
-      - name: Build Backend
-        run: |
-          dotnet publish src/slskd/slskd.csproj \
-            -c Release \
-            -o publish-linux-x64 \
-            --self-contained true \
-            -r linux-x64 \
-            -p:AllowMissingPrunePackageData=true
-
-          dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj \
-            -c Release \
-            -o publish-linux-x64/vpn-agent \
-            --self-contained true \
-            -r linux-x64 \
-            -p:PublishSingleFile=true
-          cp src/slskdN.VpnAgent/README.md publish-linux-x64/vpn-agent/README.md
-          cp src/slskdN.VpnAgent/GETTING_STARTED.md publish-linux-x64/vpn-agent/GETTING_STARTED.md
-          cp src/slskdN.VpnAgent/manual-linux-wireguard.md publish-linux-x64/vpn-agent/manual-linux-wireguard.md
-          cp src/slskdN.VpnAgent/external-tunnel.md publish-linux-x64/vpn-agent/external-tunnel.md
-          cp src/slskdN.VpnAgent/self-hosted-relay.md publish-linux-x64/vpn-agent/self-hosted-relay.md
-          cp src/slskdN.VpnAgent/windows-macos.md publish-linux-x64/vpn-agent/windows-macos.md
-          cp src/slskdN.VpnAgent/api-contract.md publish-linux-x64/vpn-agent/api-contract.md
-          cp docs/self-hosted-relay-tester-guide.md publish-linux-x64/vpn-agent/self-hosted-relay-tester-guide.md
-          cp -r src/slskdN.VpnAgent/systemd publish-linux-x64/vpn-agent/
-          cp -r src/slskdN.VpnAgent/examples publish-linux-x64/vpn-agent/
-          cp src/slskdN.VpnAgent/Dockerfile.relay src/slskdN.VpnAgent/compose.relay.yml src/slskdN.VpnAgent/Program.cs src/slskdN.VpnAgent/slskdN-vpn-agent.csproj publish-linux-x64/vpn-agent/
-          cp src/slskdN.VpnAgent/install.sh publish-linux-x64/vpn-agent/install.sh
-          chmod +x publish-linux-x64/vpn-agent/slskdN-vpn-agent publish-linux-x64/vpn-agent/install.sh
-
-      - name: Copy Web Assets
-        run: |
-          mkdir -p publish-linux-x64/wwwroot
-          cp -r src/web/build/* publish-linux-x64/wwwroot/
-
-      - name: Verify Publish Output
-        run: |
-          test -x publish-linux-x64/slskd || { echo 'missing slskd apphost'; exit 1; }
-          test -x publish-linux-x64/vpn-agent/slskdN-vpn-agent || { echo 'missing VPN helper'; exit 1; }
-          test -f publish-linux-x64/vpn-agent/systemd/slskdN-vpn-ingress.service || { echo 'missing VPN helper systemd units'; exit 1; }
-          find publish-linux-x64 -name 'libcoreclrtraceptprovider.so' -print || true
-
-      - name: Create Zip
+      - name: Verify and download the published Linux archive
+        timeout-minutes: 5
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          cd publish-linux-x64
-          zip -r "../slskdn-${RELEASE_TAG}-linux-x64.zip" .
-          cd ..
+          set -euo pipefail
+          python3 scripts/download_release_linux.py
+          mv slskdn-main-linux-glibc-x64.zip "slskdn-${RELEASE_TAG}-linux-x64.zip"
 
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates krb5-user krb5-k5tls krb5-pkinit libkrb5-dev oathtool python3-pip rpm
-          pip3 install copr-cli rich requests-gssapi
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates krb5-user krb5-k5tls krb5-pkinit libkrb5-dev oathtool python3-venv rpm
+          python3 -m venv "$RUNNER_TEMP/copr-cli"
+          "$RUNNER_TEMP/copr-cli/bin/python" -m pip install copr-cli rich requests-gssapi
+          echo "$RUNNER_TEMP/copr-cli/bin" >> "$GITHUB_PATH"
 
       - name: Configure COPR
         env:

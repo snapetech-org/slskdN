@@ -1,9 +1,9 @@
-# ng-runner-policy: private-jit-only-v1
+# ng-runner-policy: github-hosted-primary-v1
 name: Build Linux Packages
 
 
 run-name: >-
-  ${{ format('action:{0}:pool:{1}:tag:{2}:publish-packages', inputs.action, inputs.runner_pool, inputs.release_tag) }}
+  ${{ format('action:{0}:pool:{1}:tag:{2}', inputs.action, inputs.runner_pool, inputs.release_tag) }}
 on:
   workflow_dispatch:
     inputs:
@@ -13,11 +13,12 @@ on:
         options: [publish]
         required: true
       runner_pool:
-        description: Required private JIT runner pool
+        description: Disposable hosted Linux required for privileged package setup
         type: choice
-        options: [private]
+        options: [public]
         required: true
       release_tag:
+        type: string
         description: 'Release tag to build packages for'
         required: true
 
@@ -36,17 +37,21 @@ jobs:
         (
           github.ref == 'refs/heads/main' &&
           inputs.action == 'publish' &&
-          inputs.runner_pool == 'private' && inputs.release_tag != ''
+          inputs.runner_pool == 'public' && inputs.release_tag != ''
         )
       ) &&
       (
         true
       )
-    timeout-minutes: 120
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-build-deb"]}}', github.run_id)) }}
+    timeout-minutes: 45
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Get Version
         id: version
@@ -69,42 +74,15 @@ jobs:
           VERSION="${BASE_TAG//-slskdn/.slskdn}"
           printf 'tag=%s\nversion=%s\n' "$TAG" "$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for Release Asset
-        timeout-minutes: 6
+      - name: Verify and download the published Linux archive
+        timeout-minutes: 5
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          # Allow brief upload propagation after publication
-          CURL_AUTH_ARGS=()
-          if [ -n "$GH_TOKEN" ]; then
-            CURL_AUTH_ARGS=(-H "Authorization: Bearer ${GH_TOKEN}")
-          fi
-
-          ASSET_NAMES=(
-            "slskdn-main-linux-glibc-x64.zip"
-            "slskdn-main-linux-x64.zip"
-            "slskdn-${RELEASE_TAG}-linux-x64.zip"
-          )
-
-          for i in {1..4}; do
-            for ASSET_NAME in "${ASSET_NAMES[@]}"; do
-              ASSET_URL="https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/${ASSET_NAME}"
-              echo "Attempt $i: Checking ${ASSET_NAME}..."
-              if curl -fsSL "${CURL_AUTH_ARGS[@]}" -H "Accept: application/octet-stream" "$ASSET_URL" -o slskdn.zip; then
-                echo "Asset downloaded successfully"
-                break 2
-              fi
-            done
-
-            if [ $i -eq 4 ]; then
-              echo "Asset not available after four attempts"
-              exit 1
-            fi
-            echo "Asset not ready, waiting 15s..."
-            sleep 15
-          done
-          unzip -q slskdn.zip -d slskdn-build
+          set -euo pipefail
+          python3 scripts/download_release_linux.py
+          unzip -q slskdn-main-linux-glibc-x64.zip -d slskdn-build
 
       - name: Install Build Dependencies
         run: |
@@ -155,18 +133,27 @@ jobs:
         (
           github.ref == 'refs/heads/main' &&
           inputs.action == 'publish' &&
-          inputs.runner_pool == 'private' && inputs.release_tag != ''
+          inputs.runner_pool == 'public' && inputs.release_tag != ''
         )
       ) &&
       (
         true
       )
-    timeout-minutes: 120
-    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-build-rpm"]}}', github.run_id)) }}
+    timeout-minutes: 45
+    runs-on: ubuntu-24.04
     container: fedora:latest
+    defaults:
+      run:
+        shell: bash
     steps:
+      - name: Install Git and Python before checkout in the Fedora container
+        run: dnf install -y git-core python3
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Get Version
         id: version
@@ -190,47 +177,21 @@ jobs:
 
       - name: Install Build Dependencies
         run: |
-          dnf install -y rpm-build rpmdevtools unzip curl systemd-rpm-macros patchelf
+          dnf install -y rpm-build rpmdevtools unzip systemd-rpm-macros patchelf
 
       - name: Setup RPM Build Environment
         run: rpmdev-setuptree
 
-      - name: Wait for Release Asset and Setup Sources
-        timeout-minutes: 6
+      - name: Verify and download the published Linux archive
+        timeout-minutes: 5
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          # Allow brief upload propagation after publication
-          CURL_AUTH_ARGS=()
-          if [ -n "$GH_TOKEN" ]; then
-            CURL_AUTH_ARGS=(-H "Authorization: Bearer ${GH_TOKEN}")
-          fi
+          set -euo pipefail
+          python3 scripts/download_release_linux.py
+          cp slskdn-main-linux-glibc-x64.zip ~/rpmbuild/SOURCES/
 
-          ASSET_NAMES=(
-            "slskdn-main-linux-glibc-x64.zip"
-            "slskdn-main-linux-x64.zip"
-            "slskdn-${RELEASE_TAG}-linux-x64.zip"
-          )
-
-          for i in {1..4}; do
-            for ASSET_NAME in "${ASSET_NAMES[@]}"; do
-              ASSET_URL="https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/${ASSET_NAME}"
-              echo "Attempt $i: Checking ${ASSET_NAME}..."
-              if curl -fsSL "${CURL_AUTH_ARGS[@]}" -H "Accept: application/octet-stream" "$ASSET_URL" -o ~/rpmbuild/SOURCES/slskdn-main-linux-glibc-x64.zip; then
-                echo "Asset downloaded successfully"
-                break 2
-              fi
-            done
-
-            if [ $i -eq 4 ]; then
-              echo "Asset not available after four attempts"
-              exit 1
-            fi
-            echo "Asset not ready, waiting 15s..."
-            sleep 15
-          done
-          
           # Copy supporting files to SOURCES
           cp packaging/aur/slskd.service ~/rpmbuild/SOURCES/
           cp packaging/aur/slskd.yml ~/rpmbuild/SOURCES/
@@ -257,7 +218,8 @@ jobs:
       - name: Find RPM
         id: find_rpm
         run: |
-          RPM_FILE=$(find /github/home/rpmbuild/RPMS -name "*.rpm" | head -1)
+          RPM_FILE=$(find "$HOME/rpmbuild/RPMS" -name "*.rpm" -print -quit)
+          test -n "$RPM_FILE" && test -s "$RPM_FILE" || exit 1
           echo "rpm_path=$RPM_FILE" >> $GITHUB_OUTPUT
           echo "Found RPM: $RPM_FILE"
 
