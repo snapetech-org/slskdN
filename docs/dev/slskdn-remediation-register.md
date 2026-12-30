@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**26 verified, 52 in progress, 6 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+**26 verified, 53 in progress, 5 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
 ### 2026-12-30 verification on 6e25a709d
 
@@ -875,7 +875,7 @@ The inventory separates automatic source replacement from experimental swarm dow
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/multipart-downloads.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/multipart-downloads.md) · [`tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs)
 
-- [ ] Open · F52
+- [ ] In progress — [Sequential fixtures](../../tests/slskd.Tests.Unit/Transfers/MultiSource/MultiSourceDownloadServiceFailoverTests.cs) exercise withdrawal, an actual timed stall, duplicate peers, offset resume and a failed final hash without replacing the original. [Completion methods](../multipart-downloads.md#checking-how-a-file-finished) cover synchronous responses and recent background jobs. Separate automatic rescue and parallel mesh journeys remain · F52
 
 ### F53
 

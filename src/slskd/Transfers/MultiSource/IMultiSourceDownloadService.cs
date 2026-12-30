@@ -53,7 +53,7 @@ namespace slskd.Transfers.MultiSource
             CancellationToken cancellationToken = default);
 
         /// <summary>
-        ///     Gets the status of an ongoing multi-source download.
+        ///     Gets current progress or a recent completion summary without peer or file identifiers.
         /// </summary>
         /// <param name="downloadId">The download ID.</param>
         /// <returns>The download status, or null if not found.</returns>
@@ -131,6 +131,11 @@ namespace slskd.Transfers.MultiSource
     /// </summary>
     public class MultiSourceDownloadResult
     {
+        /// <summary>
+        ///     Gets or sets the method that published the verified output, or null on failure.
+        /// </summary>
+        public string? CompletionMethod { get; set; }
+
         /// <summary>
         ///     Gets or sets the download ID.
         /// </summary>
@@ -289,6 +294,11 @@ namespace slskd.Transfers.MultiSource
         private int completedChunks;
         private int activeWorkers;
         private long bestSpeedBps;
+
+        /// <summary>
+        ///     Gets or sets the method that completed this download.
+        /// </summary>
+        public string? CompletionMethod { get; set; }
 
         /// <summary>
         ///     Gets or sets the download ID.

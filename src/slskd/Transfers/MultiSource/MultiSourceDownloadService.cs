@@ -50,6 +50,8 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private const double DefaultLocalQualityThreshold = 0.85;
     private const string LowThroughputChunkError = "Chunk download timed out due to low throughput";
 
+    private const int CompletionHistoryLimit = 128;
+    private readonly List<MultiSourceDownloadStatus> _recentCompletions = new();
     private readonly ILogger<MultiSourceDownloadService> _logger;
     private readonly ISoulseekClient _client;
     private readonly IContentVerificationService _contentVerification;
@@ -601,6 +603,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             Telemetry.SwarmMetrics.SwarmDownloadsActive.Inc();
             Telemetry.SwarmMetrics.SwarmDownloadsTotal.WithLabels("started").Inc();
             ActiveDownloads[request.Id] = status;
+            lock (_recentCompletions)
+            {
+                _recentCompletions.RemoveAll(item => item.Id == request.Id);
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -973,6 +979,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             stopwatch.Stop();
             result.TotalTimeMs = stopwatch.ElapsedMilliseconds;
             result.BytesDownloaded = request.FileSize;
+            status.CompletionMethod = result.CompletionMethod = "parallel_chunks";
             result.Success = true;
             status.State = MultiSourceDownloadState.Completed;
 
@@ -1012,6 +1019,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             activity?.SetTag("swarm.download.error", LoggingSanitizer.SanitizeExternalIdentifier(ex.Message));
             activity?.SetStatus(ActivityStatusCode.Error, LoggingSanitizer.SanitizeExternalIdentifier(ex.Message));
             _logger.LogError("SWARM DOWNLOAD FAILED: {Exception}", LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
+            result.CompletionMethod = null;
             result.Error = "Multi-source download failed";
             result.Success = false;
             status.State = MultiSourceDownloadState.Failed;
@@ -1048,6 +1056,30 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             {
                 Telemetry.SwarmMetrics.SwarmDownloadsActive.Dec();
                 activity?.Dispose();
+
+                // Keep only the counters needed by job polling. Active status also contains peer data.
+                if (result.Success)
+                {
+                    lock (_recentCompletions)
+                    {
+                        if (_recentCompletions.Count == CompletionHistoryLimit)
+                        {
+                            _recentCompletions.RemoveAt(0);
+                        }
+
+                        _recentCompletions.Add(new MultiSourceDownloadStatus
+                        {
+                            Id = request.Id,
+                            FileSize = request.FileSize,
+                            BytesDownloaded = result.BytesDownloaded,
+                            TotalChunks = status.TotalChunks,
+                            CompletedChunks = status.CompletedChunks,
+                            State = MultiSourceDownloadState.Completed,
+                            CompletionMethod = result.CompletionMethod,
+                        });
+                    }
+                }
+
                 ActiveDownloads.TryRemove(request.Id, out _);
             }
         }
@@ -1165,7 +1197,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             try
             {
                 fileStream.Seek(bytesReceived, SeekOrigin.Begin);
-                using var counter = new ProgressCountingStream(fileStream, b => Interlocked.Add(ref bytesReceived, b));
+                using var counter = new ProgressCountingStream(fileStream, written =>
+                {
+                    status.BytesDownloaded = Interlocked.Add(ref bytesReceived, written);
+                });
 
                 try
                 {
@@ -1317,6 +1352,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         cancellationToken.ThrowIfCancellationRequested();
         ContentSafety.PublishStagedFile(stagingOutputPath, finalOutputPath, outputRoot, overwrite: true);
 
+        status.CompletionMethod = result.CompletionMethod = sourcesUsed > 1 ? "sequential_failover" : "single_source";
         result.Success = true;
         status.State = MultiSourceDownloadState.Completed;
         activity?.SetTag("swarm.download.success", true);
@@ -1652,7 +1688,15 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     /// <inheritdoc/>
     public MultiSourceDownloadStatus? GetStatus(Guid downloadId)
     {
-        return ActiveDownloads.TryGetValue(downloadId, out var status) ? status : null;
+        if (ActiveDownloads.TryGetValue(downloadId, out var status))
+        {
+            return status;
+        }
+
+        lock (_recentCompletions)
+        {
+            return _recentCompletions.FindLast(item => item.Id == downloadId);
+        }
     }
 
     private List<(int Index, long StartOffset, long EndOffset)> CalculateChunks(long fileSize, int sourceCount)

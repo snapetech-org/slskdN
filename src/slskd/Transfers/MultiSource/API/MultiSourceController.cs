@@ -754,7 +754,14 @@ namespace slskd.Transfers.MultiSource.API
             return Ok(new
             {
                 mode = "SWARM",
-                description = "All sources grabbing chunks from shared queue. Fast users do more!",
+                completionMethod = downloadResult.CompletionMethod,
+                description = downloadResult.CompletionMethod switch
+                {
+                    "single_source" => "One peer supplied the file.",
+                    "sequential_failover" => "The download switched peers and resumed from the last received byte.",
+                    "parallel_chunks" => "Mesh peers downloaded chunks from a shared queue.",
+                    _ => "No completion method recorded.",
+                },
                 success = downloadResult.Success,
                 fileSize = request.Size,
                 fileSizeMB = $"{request.Size / 1024.0 / 1024.0:F1} MB",
@@ -935,7 +942,7 @@ namespace slskd.Transfers.MultiSource.API
         [Authorize(Policy = AuthPolicy.Any)]
         public IActionResult GetJobStatus(Guid jobId)
         {
-            if (!MultiSource.ActiveDownloads.TryGetValue(jobId, out var status))
+            if (MultiSource.GetStatus(jobId) is not { } status)
             {
                 return NotFound(new { error = "Job not found. It may have completed or been cancelled." });
             }
@@ -944,12 +951,13 @@ namespace slskd.Transfers.MultiSource.API
             {
                 jobId,
                 state = status.State.ToString(),
+                completionMethod = status.CompletionMethod,
                 totalChunks = status.TotalChunks,
                 completedChunks = status.CompletedChunks,
-                percentComplete = status.TotalChunks > 0 ? (status.CompletedChunks * 100.0 / status.TotalChunks) : 0,
+                percentComplete = status.State == MultiSourceDownloadState.Completed ? 100 : status.PercentComplete,
                 activeWorkers = status.ActiveWorkers,
-                chunksPerSecond = status.ChunksPerSecond,
-                estimatedSecondsRemaining = status.EstimatedSecondsRemaining,
+                chunksPerSecond = status.State == MultiSourceDownloadState.Completed ? 0 : status.ChunksPerSecond,
+                estimatedSecondsRemaining = status.State == MultiSourceDownloadState.Completed ? 0 : status.EstimatedSecondsRemaining,
                 bytesDownloaded = status.BytesDownloaded,
                 bytesDownloadedMB = status.BytesDownloaded / 1024.0 / 1024.0,
             });
@@ -969,7 +977,7 @@ namespace slskd.Transfers.MultiSource.API
                 state = kvp.Value.State.ToString(),
                 totalChunks = kvp.Value.TotalChunks,
                 completedChunks = kvp.Value.CompletedChunks,
-                percentComplete = kvp.Value.TotalChunks > 0 ? (kvp.Value.CompletedChunks * 100.0 / kvp.Value.TotalChunks) : 0,
+                percentComplete = kvp.Value.PercentComplete,
                 chunksPerSecond = kvp.Value.ChunksPerSecond,
             }).ToList();
 
@@ -1360,6 +1368,7 @@ namespace slskd.Transfers.MultiSource.API
             var downloadResult = await MultiSource.DownloadAsync(downloadRequest, HttpContext.RequestAborted);
 
             testResult.DownloadSuccess = downloadResult.Success;
+            testResult.CompletionMethod = downloadResult.CompletionMethod;
             testResult.DownloadTimeMs = downloadResult.TotalTimeMs;
             testResult.BytesDownloaded = downloadResult.BytesDownloaded;
             testResult.SourcesUsed = downloadResult.SourcesUsed;
@@ -1564,6 +1573,9 @@ namespace slskd.Transfers.MultiSource.API
 
         /// <summary>Gets or sets sources used.</summary>
         public int SourcesUsed { get; set; }
+
+        /// <summary>Gets or sets the download completion method.</summary>
+        public string? CompletionMethod { get; set; }
 
         /// <summary>Gets or sets the output path.</summary>
         public string OutputPath { get; set; } = string.Empty;

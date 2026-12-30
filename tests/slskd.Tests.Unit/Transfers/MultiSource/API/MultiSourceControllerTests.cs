@@ -16,6 +16,36 @@ using Xunit;
 public class MultiSourceControllerTests
 {
     [Fact]
+    public void GetJobStatus_ReturnsCompletedSequentialTransferWithoutChunkCounts()
+    {
+        var id = System.Guid.NewGuid();
+        var downloads = new Mock<IMultiSourceDownloadService>();
+        downloads.Setup(service => service.GetStatus(id)).Returns(new MultiSourceDownloadStatus
+        {
+            State = MultiSourceDownloadState.Completed,
+            CompletionMethod = "sequential_failover",
+            Filename = "private-name.mp3",
+            FileSize = 17,
+            BytesDownloaded = 17,
+        });
+        var controller = new MultiSourceController(
+            downloads.Object,
+            Mock.Of<ISoulseekClient>(),
+            Mock.Of<ITransferService>(),
+            Mock.Of<ISourceDiscoveryService>(),
+            Mock.Of<IContentVerificationService>(),
+            Mock.Of<slskd.Common.Security.ISoulseekSafetyLimiter>());
+
+        var result = Assert.IsType<OkObjectResult>(controller.GetJobStatus(id));
+        var body = System.Text.Json.JsonSerializer.SerializeToElement(result.Value);
+        Assert.Equal("sequential_failover", body.GetProperty("completionMethod").GetString());
+        Assert.Equal(100, body.GetProperty("percentComplete").GetDouble());
+        Assert.Equal(0, body.GetProperty("estimatedSecondsRemaining").GetDouble());
+        Assert.DoesNotContain("private-name", body.GetRawText());
+        Assert.IsType<NotFoundObjectResult>(controller.GetJobStatus(System.Guid.NewGuid()));
+    }
+
+    [Fact]
     public async Task GetTopUsers_WhenSearchSafetyBudgetExhausted_DoesNotSearchSoulseek()
     {
         var soulseekClient = new Mock<ISoulseekClient>();

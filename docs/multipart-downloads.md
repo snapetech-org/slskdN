@@ -72,6 +72,18 @@ In the worst case (the file pulls bytes from N peers), this produces **at most N
 
 When all sources are `VerificationMethod.MeshOverlay`, `DownloadAsync` keeps the original parallel-chunk worker pool: shared work queue, per-source workers, retries. Mesh-overlay peers expect this protocol; the cancellation noise concern doesn't apply. The DHT layers help locate or describe those peers, but do not carry the chunk bytes.
 
+## Checking how a file finished
+
+On main, the multi-source download response includes `completionMethod` after publication. For a background job, poll `GET /api/v0/multisource/jobs/{jobId}` and check for `state` equal to `Completed`. The server keeps the last 128 successful summaries in memory until restart. They omit filenames, paths, fingerprints and peer names. A missing job does not establish success.
+
+| Method | What completed the file |
+| --- | --- |
+| `single_source` | The first Soulseek peer supplied the file. |
+| `sequential_failover` | The service switched peers and continued from the number of bytes already written. That offset can be zero. |
+| `parallel_chunks` | The mesh chunk scheduler assembled the output. This identifies the algorithm, even if only one worker supplied data. |
+
+A requested swarm or a count of candidate sources does not establish the completion method. Ordinary downloads and automatic replacement outside this service have separate histories.
+
 ## Observability
 
 | Metric | What it tells you |
