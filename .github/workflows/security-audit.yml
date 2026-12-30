@@ -94,8 +94,21 @@ jobs:
       - name: Exercise security, discovery and reconnect policies
         run: |
           dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
-            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests'
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests' \
+            --logger 'trx;LogFileName=security-regression.trx' \
+            --results-directory artifacts/security-regression
           bash scripts/test-web-login.sh
+      - name: Report backend test totals and skipped tests
+        if: always()
+        run: python3 scripts/summarize-dotnet-trx.py artifacts/security-regression/*.trx --fail-on-skipped
+      - name: Retain backend test results
+        if: always() && hashFiles('artifacts/security-regression/*.trx') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-regression-trx-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/security-regression/*.trx
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify Web UI controls and localization
         run: |
           pnpm install --frozen-lockfile
