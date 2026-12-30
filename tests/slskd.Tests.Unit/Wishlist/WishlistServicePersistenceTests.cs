@@ -67,6 +67,32 @@ public sealed class WishlistServicePersistenceTests
         }
     }
 
+    [Theory]
+    [InlineData(0, new[] { "never", "old", "boundary", "recent" })]
+    [InlineData(3600, new[] { "never", "old", "boundary" })]
+    public async Task SelectDueItems_SkipsItemsSearchedWithinCooldown(int cooldownSeconds, string[] expected)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<WishlistDbContext>().UseSqlite(connection).Options;
+        await using var context = new WishlistDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+        var now = new DateTime(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc);
+        context.WishlistItems.AddRange(
+            new WishlistItem { SearchText = "recent", Enabled = true, LastSearchedAt = now.AddSeconds(-3599) },
+            new WishlistItem { SearchText = "boundary", Enabled = true, LastSearchedAt = now.AddSeconds(-3600) },
+            new WishlistItem { SearchText = "old", Enabled = true, LastSearchedAt = now.AddDays(-1) },
+            new WishlistItem { SearchText = "never", Enabled = true, LastSearchedAt = null },
+            new WishlistItem { SearchText = "disabled", Enabled = false, LastSearchedAt = null });
+        await context.SaveChangesAsync();
+
+        var due = await WishlistService.SelectDueItems(context.WishlistItems, cooldownSeconds, now)
+            .Select(item => item.SearchText)
+            .ToListAsync();
+
+        Assert.Equal(expected, due);
+    }
+
     [Fact]
     public async Task FindBySearchTextAsync_UsesCaseInsensitiveIndexAndHydratesOneRow()
     {
