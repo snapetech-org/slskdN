@@ -45,9 +45,19 @@ def validate_public_progress(payload: dict, now: dt.datetime, started_at: dt.dat
             raise ValueError('No successful DHT announce was observed before startup grace expired')
         return None
     age = (now - last_announce).total_seconds()
+    if age < 0:
+        raise ValueError('Last successful DHT announce is in the future')
     if age > max_announce_age_seconds:
         raise ValueError(f'Last successful DHT announce is stale ({int(age)} seconds old)')
     return last_announce
+
+
+def validate_interval(previous, observed, interval_seconds, request_timeout_seconds):
+    if previous is None:
+        return
+    elapsed = (observed - previous).total_seconds()
+    if elapsed <= 0 or elapsed > interval_seconds + request_timeout_seconds:
+        raise ValueError(f'Invalid telemetry interval ({elapsed:.2f} seconds)')
 
 
 def process_resources(pid: int) -> dict:
@@ -122,12 +132,21 @@ def main(argv=None) -> int:
         parser.error('token file is empty')
 
     output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        output.touch(mode=0o600, exist_ok=False)
+    except FileExistsError:
+        parser.error('output already exists; use a fresh telemetry file')
+    previous = None
     started_at = dt.datetime.now(dt.timezone.utc)
-    deadline = time.monotonic() + args.duration_hours * 3600
     try:
         while True:
-            observed_at = dt.datetime.now(dt.timezone.utc)
             payload = fetch_status(args.base_url, token, args.request_timeout_seconds)
+            observed_at = dt.datetime.now(dt.timezone.utc)
+            validate_interval(previous, observed_at, args.interval_seconds, args.request_timeout_seconds)
+            if previous is None:
+                deadline = time.monotonic() + args.duration_hours * 3600
+            previous = observed_at
             last_announce = validate_public_progress(
                 payload, observed_at, started_at,
                 args.startup_grace_seconds, args.max_announce_age_seconds,
@@ -158,6 +177,7 @@ def main(argv=None) -> int:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 return 0
+            # Measure the requested duration between samples, including the final fetch.
             time.sleep(min(args.interval_seconds, remaining))
     except KeyboardInterrupt:
         print('Soak interrupted; the recorded interval is incomplete.', file=sys.stderr)
