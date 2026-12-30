@@ -16,6 +16,10 @@ const switches = [
   value: key === 'soulseek.description' ? '' : key === 'dht.lan_only',
 }));
 
+// Unquoted nulls select the daemon default. Quoting the same text overrides it.
+const usesDefault = (value, style) =>
+  !['QUOTE_SINGLE', 'QUOTE_DOUBLE'].includes(style) && /^(?:null|~|)$/i.test(value);
+
 const marker = '# slskdN network profile v1 ';
 export const hasNetworkProfile = (text) => text?.startsWith(marker) ?? false;
 const norm = (key) => key.replace(/[_-]/g, '').toLowerCase();
@@ -66,15 +70,19 @@ export function toggleNetworkProfile(text) {
   if (restoring) {
     const saved = JSON.parse(text.slice(marker.length, newline));
     if (!Array.isArray(saved) || saved.length !== fields.length) reject();
-    fields.forEach(({ keys, original, value }, i) => {
+    fields.forEach(({ keys, original, style, value }, i) => {
       const entry = saved[i];
       if (original !== value || !Array.isArray(entry)) reject();
-      const [depth, previous] = entry;
+      if (value === '' && usesDefault(original, style)) reject();
+      const [depth, previous, mode] = entry;
       if (!Number.isInteger(depth) || depth < 0 || depth > keys.length) reject();
       if (depth === keys.length) {
-        if (typeof previous !== typeof value) reject();
+        if (typeof previous !== typeof value || entry.length > 3) reject();
+        if (entry.length === 3 && (mode !== 'default' || value !== '' || !usesDefault(previous, 'PLAIN'))) reject();
         doc.setIn(keys, String(previous));
+        if (mode === 'default') doc.getIn(keys, true).type = 'PLAIN';
       } else {
+        if (entry.length !== 1) reject();
         doc.deleteIn(keys);
         for (let n = keys.length - 1; n > depth; n -= 1) {
           const parent = keys.slice(0, n);
@@ -87,12 +95,14 @@ export function toggleNetworkProfile(text) {
 
   // Save only the controlled scalar values and missing-parent depths. Never
   // duplicate the configuration, authentication settings or arbitrary YAML.
-  const saved = fields.map(({ keys, depth, original, value }) => {
+  const saved = fields.map(({ keys, depth, original, style, value }) => {
     if (depth === keys.length && typeof original !== typeof value) reject();
     doc.setIn(keys, String(value));
     // An empty plain scalar means "use the default" to the daemon.
     if (value === '') doc.getIn(keys, true).type = 'QUOTE_DOUBLE';
-    return depth === keys.length ? [depth, original] : [depth];
+    if (depth !== keys.length) return [depth];
+    if (value === '' && usesDefault(original, style)) return [depth, original, 'default'];
+    return [depth, original];
   });
   return marker + JSON.stringify(saved) + '\n' + doc.toString({ lineWidth: 0 });
 }

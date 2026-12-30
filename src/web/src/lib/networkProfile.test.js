@@ -25,6 +25,14 @@ describe('Soulseek network profile', () => {
     expect(YAML.parse(toggleNetworkProfile(changed))).toEqual(YAML.parse(initial));
   });
 
+  it.each(['', '~', 'NULL', 'null', '""', '"null"'])('restores description semantics for %s', (input) => {
+    const original = ('soulseek:\n  description: ' + input).trimEnd() + '\n';
+    const changed = toggleNetworkProfile(original);
+    expect(changed).toContain('description: ""');
+    expect(toggleNetworkProfile(changed)).toEqual(original);
+    expect(() => toggleNetworkProfile(changed.replace('description: ""', 'description:'))).toThrow();
+  });
+
   it('keeps scalar spelling for credentials and identifiers outside the preset', () => {
     const original = 'web:\n  authentication:\n    password: 0000345\nother: 1e04\n';
     const reduced = toggleNetworkProfile(original);
