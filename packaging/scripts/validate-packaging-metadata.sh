@@ -359,7 +359,11 @@ reject_literal packaging/truenas-scale/charts/slskdn/values.yaml 'SLSKD_SOULSEEK
 
 expect_literal packaging/synology-spk/conf/slskd.yml '  listen_port: 50300'
 expect_literal packaging/synology-spk/conf/slskd.yml 'shares:'
-expect_literal packaging/synology-spk/conf/slskd.yml '  address: "0.0.0.0"'
+expect_literal packaging/synology-spk/conf/slskd.yml '  address: "127.0.0.1"'
+expect_literal packaging/synology-spk/scripts/postinst '  address: "127.0.0.1"'
+expect_literal packaging/synology-spk/scripts/postinst 'config/data/security/initial-web-password.txt'
+reject_literal packaging/synology-spk/scripts/postinst '--add-rule packages slskdn tcp 5030 5030'
+reject_literal packaging/synology-spk/scripts/common '--add-rule packages "$PACKAGE_NAME" tcp 5030 5030'
 expect_literal packaging/synology-spk/scripts/postinst '  listen_port: 50300'
 expect_literal packaging/synology-spk/scripts/postinst 'synofirewall --add-rule packages slskdn udp 50300 50300'
 reject_literal packaging/synology-spk/conf/slskd.yml '  listen:'

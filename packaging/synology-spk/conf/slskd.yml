@@ -1,11 +1,11 @@
 # slskdN Synology configuration template. Keys follow the current slskd.yml schema.
 web:
-  address: "0.0.0.0"
+  address: "127.0.0.1"
   port: 5030
   authentication:
     disabled: false
     username: slskd
-    password: "" # Generated once at first start; see config/security/initial-web-password.txt
+    password: "" # Generated at startup; see config/data/security/initial-web-password.txt
 soulseek:
   username: ""
   password: ""

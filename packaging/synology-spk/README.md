@@ -21,13 +21,21 @@ Install slskdN, an unofficial fork of slskd, on Synology NAS devices through Pac
 
 ### First-Time Setup
 
-After installation:
+New installations bind the Web UI to NAS loopback. Use a restricted reverse
+proxy or an existing SSH account with local forwarding. DSM versions below
+7.0-40000 are unsupported. The Linux fixture tests configuration and daemon
+restart. Native DSM installation, upgrade and reboot remain unverified.
 
-1. **Start slskdN**: Package Center → Installed → slskdN → Run
-2. **Access Web UI**: Open http://your-nas-ip:5030
-3. **Set Web UI credentials**: Configure a unique Web UI password before allowing remote access
-4. **Configure Soulseek**: Enter your Soulseek credentials
-5. **Set Up Shares**: Configure shared folders
+1. Start slskdN in Package Center.
+2. From your workstation, substitute your SSH account and NAS address and keep this tunnel open.
+
+   ```sh
+   ssh -N -L 127.0.0.1:15030:127.0.0.1:5030 user@your-nas-ip
+   ```
+
+3. Read the temporary password on the NAS using the command below. Sign in as
+   `slskd` at <http://127.0.0.1:15030>.
+4. Set a unique persistent password, configure Soulseek and review your shares.
 
 ## Configuration
 
@@ -48,11 +56,11 @@ sudo vi /var/packages/slskdn/shares/slskdn/config/slskd.yml
 
 Then restart the package from Package Center.
 
-On first start, the daemon writes a temporary Web UI password with owner-only
+Until you set a persistent password, each start creates a temporary password with owner-only
 permissions. Read it through DSM SSH with:
 
 ```sh
-sudo cat /var/packages/slskdn/shares/slskdn/config/security/initial-web-password.txt
+sudo cat /var/packages/slskdn/shares/slskdn/config/data/security/initial-web-password.txt
 ```
 
 For a password that survives restarts, replace the blank
@@ -65,11 +73,10 @@ package. The current configuration keys are `soulseek.listen_port`,
 ```
 /var/packages/slskdn/
 ├── shares/slskdn/
-│   ├── config/          # Configuration files
+│   ├── config/          # Configuration, data/ and logs/
 │   ├── shared/          # Files you're sharing
 │   ├── downloads/       # Downloaded files
-│   ├── incomplete/      # Temporary downloads
-│   └── logs/           # Application logs
+│   └── incomplete/      # Temporary downloads
 ├── target/              # Application binaries
 └── var/                 # Runtime data
 ```
@@ -79,7 +86,6 @@ package. The current configuration keys are `soulseek.listen_port`,
 ### Starting/Stopping
 
 - **Via Package Center**: Select slskdN → Run/Stop
-- **Via DSM Desktop**: Click slskdN icon
 - **Via Command Line**:
   ```bash
   sudo /usr/local/etc/rc.d/slskdn.sh start
@@ -89,7 +95,7 @@ package. The current configuration keys are `soulseek.listen_port`,
 
 ### Accessing Web UI
 
-- **URL**: http://your-nas-ip:5030
+- **URL**: http://127.0.0.1:15030 through the tunnel
   - **Credentials**: Use the configured Web UI account and password
 - **Features**:
   - Search and access community content
@@ -101,7 +107,7 @@ package. The current configuration keys are `soulseek.listen_port`,
 
 - **Listen Port**: 50300 (TCP Soulseek and UDP public DHT)
 - **Web UI Port**: 5030 (HTTP)
-- **Firewall**: Automatically configured if enabled
+- **Firewall**: The installer requests peer TCP and UDP rules on 50300 when synofirewall is active.
 
 ## Storage Management
 
@@ -176,8 +182,8 @@ system:
 
 3. **Check port conflicts**:
    ```bash
-   netstat -tln | grep :5030
-   netstat -tln | grep :50300
+   netstat -tln | grep -E '[:](5030|5031|50300)[[:space:]]'
+   netstat -uln | grep -E ':50300[[:space:]]'
    ```
 
 ### Cannot Connect to Soulseek
@@ -258,11 +264,12 @@ It fails if the payload does not contain an executable `slskd`.
 
 ## Security
 
-The package does not configure DSM firewall rules or claim to make the Web UI
-private. Set a unique Web UI password before allowing remote access. Restrict
-the Web UI with DSM firewall rules or a trusted reverse proxy, and check the
-package's configuration and share permissions after installation. Public DHT
-discovery is enabled by default and is described below.
+New installs bind HTTP and HTTPS to 127.0.0.1 and skip the Web UI firewall
+opening. Upgrades preserve existing YAML and may retain older firewall rules.
+Review both Web UI ports (5030 and 5031) and remove obsolete allow rules.
+For local-only access set `web.address` to `127.0.0.1` and restart the package.
+Review peer rules separately if you change the default port. Public DHT
+discovery is enabled by default.
 
 ## Advanced Features
 

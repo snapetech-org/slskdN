@@ -105,8 +105,8 @@ register_dsm_app() {
     "url": "/webman/3rdparty/${PACKAGE_NAME}/",
     "urlOpenType": "openUrl",
     "openWith": "iframe",
-    "adminOnly": false,
-    "allUsers": true
+    "adminOnly": true,
+    "allUsers": false
 }
 EOF
 
@@ -125,9 +125,6 @@ unregister_dsm_app() {
 setup_firewall() {
     if synofirewall --status >/dev/null 2>&1; then
         log_step "Setting up firewall rules..."
-
-        # Allow web UI port
-        synofirewall --add-rule packages "$PACKAGE_NAME" tcp 5030 5030 2>/dev/null || true
 
         # Allow Soulseek port
         synofirewall --add-rule packages "$PACKAGE_NAME" tcp 50300 50300 2>/dev/null || true
