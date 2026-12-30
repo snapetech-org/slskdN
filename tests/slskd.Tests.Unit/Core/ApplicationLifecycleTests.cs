@@ -42,6 +42,22 @@ namespace slskd.Tests.Unit.Core;
 public class ApplicationLifecycleTests
 {
     [Fact]
+    public void Readiness_IsLimitedToTheStartedHostBeforeShutdown()
+    {
+        using var started = new CancellationTokenSource();
+        using var stopping = new CancellationTokenSource();
+        var lifetime = new Mock<IHostApplicationLifetime>();
+        lifetime.SetupGet(x => x.ApplicationStarted).Returns(started.Token);
+        lifetime.SetupGet(x => x.ApplicationStopping).Returns(stopping.Token);
+
+        Assert.False(slskd.Bootstrap.WebApplicationPipelineExtensions.IsReady(lifetime.Object));
+        started.Cancel();
+        Assert.True(slskd.Bootstrap.WebApplicationPipelineExtensions.IsReady(lifetime.Object));
+        stopping.Cancel();
+        Assert.False(slskd.Bootstrap.WebApplicationPipelineExtensions.IsReady(lifetime.Object));
+    }
+
+    [Fact]
     public void DownloadDeniedEvent_EscapesPeerFieldsBeforeLogging()
     {
         var sink = new CapturingLogSink();

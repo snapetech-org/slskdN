@@ -78,6 +78,13 @@ configuration permissions are preserved. Check existing files, database
 and log access separately. `SLSKD_UMASK=0077` restricts new process files
 and can affect access to new downloads. Keep media on separate mounts.
 
+On main, `/health/live` reports that HTTP responds. `/health/ready` returns
+503 during host startup and shutdown, and 200 while the host accepts work.
+The service can be ready while offline or still scanning. To check background
+progress, sign in and read `shares.scanPending`, `shares.scanning` and
+`shares.ready` from `GET /api/v0/application`. The probes expose no share
+paths or remote account details.
+
 For multiple download destinations, `:rw` only makes the Docker mount writable;
 the host directory must also be writable by the container's runtime UID/GID.
 See [Docker Download Permissions](../docker-download-permissions.md) for the

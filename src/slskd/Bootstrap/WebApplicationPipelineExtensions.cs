@@ -35,6 +35,9 @@ using slskd.Telemetry;
 
 public static class WebApplicationPipelineExtensions
 {
+    internal static bool IsReady(Microsoft.Extensions.Hosting.IHostApplicationLifetime lifetime)
+        => lifetime.ApplicationStarted.IsCancellationRequested && !lifetime.ApplicationStopping.IsCancellationRequested;
+
     public static WebApplication UseSlskdWebPipeline(this WebApplication app, OptionsAtStartup optionsAtStartup)
     {
         // STEP 1: Verify middleware is in the built pipeline by inspecting the ApplicationBuilder
@@ -404,10 +407,12 @@ public static class WebApplicationPipelineExtensions
                 Predicate = check => check.Tags.Contains("mesh"),
             }).AllowAnonymous();
 
-            // Liveness and readiness confirm the HTTP pipeline is running without
-            // depending on remote Soulseek, DHT, or optional integration health.
+            // Keep public probes independent of remote dependencies. Authenticated
+            // clients can inspect background share progress via /api/v0/application.
             endpoints.MapGet("/health/live", () => Results.Text("live")).AllowAnonymous();
-            endpoints.MapGet("/health/ready", () => Results.Text("ready")).AllowAnonymous();
+            endpoints.MapGet("/health/ready", () => IsReady(app.Lifetime)
+                ? Results.Text("ready")
+                : Results.Text("not ready", statusCode: StatusCodes.Status503ServiceUnavailable)).AllowAnonymous();
 
             // Test-only route listing endpoint for E2E diagnostics
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SLSKDN_E2E_SHARE_ANNOUNCE")))
