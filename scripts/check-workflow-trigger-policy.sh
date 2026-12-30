@@ -7,6 +7,7 @@ failed=0
 release_workflows=(
   "$repo_root/.github/workflows/build-on-tag.yml"
   "$repo_root/.github/workflows/ci.yml"
+  "$repo_root/.github/workflows/freebsd.yml"
 )
 
 for workflow in "${release_workflows[@]}"; do

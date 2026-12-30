@@ -2,6 +2,7 @@
 // Copyright (c) slskdN Team. All rights reserved.
 // </copyright>
 
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as net from 'node:net';
 import * as path from 'node:path';
@@ -28,6 +29,82 @@ const coverFixturePath = path.resolve(
   'cover.jpg',
 );
 const musicFixtureDirectory = path.dirname(path.dirname(coverFixturePath));
+
+interface FixturePermission {
+  path: string;
+  mode: number;
+}
+
+async function collectFixturePermissions(root: string): Promise<FixturePermission[]> {
+  const permissions: FixturePermission[] = [];
+  const visit = async (directory: string): Promise<void> => {
+    const names = (await fs.readdir(directory)).sort();
+    for (const name of names) {
+      const childPath = path.join(directory, name);
+      const stat = await fs.lstat(childPath);
+      if (stat.isSymbolicLink()) {
+        throw new Error(`Unexpected symbolic link in read-only fixture: ${childPath}`);
+      }
+
+      permissions.push({ path: childPath, mode: stat.mode & 0o777 });
+      if (stat.isDirectory()) await visit(childPath);
+      else if (!stat.isFile()) throw new Error(`Unsupported fixture entry: ${childPath}`);
+    }
+  };
+
+  const rootStat = await fs.lstat(root);
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+    throw new Error(`Expected a real fixture directory: ${root}`);
+  }
+  permissions.push({ path: root, mode: rootStat.mode & 0o777 });
+  await visit(root);
+  return permissions;
+}
+
+async function makeFixtureTreeReadOnly(root: string): Promise<FixturePermission[]> {
+  const permissions = await collectFixturePermissions(root);
+  const locked: FixturePermission[] = [];
+  try {
+    for (const entry of permissions) {
+      await fs.chmod(entry.path, entry.mode & ~0o222);
+      locked.push(entry);
+    }
+  } catch (error) {
+    for (const entry of locked) await fs.chmod(entry.path, entry.mode);
+    throw error;
+  }
+  return permissions;
+}
+
+async function restoreFixturePermissions(permissions: FixturePermission[]): Promise<void> {
+  let firstError: unknown;
+  for (const entry of permissions) {
+    try {
+      await fs.chmod(entry.path, entry.mode);
+    } catch (error) {
+      firstError ??= error;
+    }
+  }
+  if (firstError) throw firstError;
+}
+
+async function snapshotFixtureTree(root: string): Promise<string> {
+  const entries = await collectFixturePermissions(root);
+  const snapshot = [] as Array<{ path: string; mode: number; size: number; sha256: string | null }>;
+  for (const entry of entries) {
+    const stat = await fs.lstat(entry.path);
+    const sha256 = stat.isFile()
+      ? createHash('sha256').update(await fs.readFile(entry.path)).digest('hex')
+      : null;
+    snapshot.push({
+      path: path.relative(root, entry.path) || '.',
+      mode: stat.mode & 0o777,
+      size: stat.size,
+      sha256,
+    });
+  }
+  return JSON.stringify(snapshot);
+}
 
 async function findFreePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -123,6 +200,8 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   let excludedFixtureDirectory = '';
   let sharedFilename = '';
   let excludedFilename = '';
+  let readOnlyFixturePermissions: FixturePermission[] = [];
+  let fixtureBeforeReadOnly = '';
   let host: TestNode;
   let client: TestNode;
   let soulseekProxy: SoulseekPrivateMessageIdProxy | null = null;
@@ -181,11 +260,19 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       try {
         await soulseekProxy?.close();
       } finally {
-        if (sharedFilePath) {
-          await fs.rm(sharedFilePath, { force: true });
-        }
-        if (excludedFixtureDirectory) {
-          await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
+        try {
+          if (readOnlyFixturePermissions.length > 0) {
+            await restoreFixturePermissions(readOnlyFixturePermissions);
+            readOnlyFixturePermissions = [];
+            expect(await snapshotFixtureTree(musicFixtureDirectory)).toBe(fixtureBeforeReadOnly);
+          }
+        } finally {
+          if (sharedFilePath) {
+            await fs.rm(sharedFilePath, { force: true });
+          }
+          if (excludedFixtureDirectory) {
+            await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
+          }
         }
       }
     }
@@ -195,6 +282,13 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     browser,
     request,
   }) => {
+    test.skip(
+      typeof process.getuid !== 'function' || process.getuid() === 0,
+      'The read-only collection check requires an unprivileged Unix test process.',
+    );
+
+    fixtureBeforeReadOnly = await snapshotFixtureTree(musicFixtureDirectory);
+    readOnlyFixturePermissions = await makeFixtureTreeReadOnly(musicFixtureDirectory);
     await waitForHealth(request, host.nodeCfg.baseUrl);
     await waitForHealth(request, client.nodeCfg.baseUrl);
     const [hostToken, clientToken] = await Promise.all([
@@ -320,6 +414,12 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
 
       const downloaded = await fs.readFile(localFilename);
       expect(downloaded.equals(source)).toBe(true);
+      const relativeDownloadPath = path.relative(musicFixtureDirectory, path.resolve(localFilename));
+      expect(
+        relativeDownloadPath === '..' || relativeDownloadPath.startsWith(`..${path.sep}`),
+      ).toBe(true);
+      expect((await fs.readFile(sharedFilePath)).equals(source)).toBe(true);
+      expect((await fs.stat(sharedFilePath)).mode & 0o222).toBe(0);
 
       // Check the sender as well. Receiving the right file alone cannot show
       // whether the remote upload queue recorded a successful completion.

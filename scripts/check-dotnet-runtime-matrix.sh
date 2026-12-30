@@ -193,6 +193,26 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
             continue
 
         if hosted_runner.search(value) or hosted_runner.search(block):
+            if workflow.name == "freebsd.yml":
+                workflow_text = "\n".join(lines)
+                events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", workflow_text)
+                attach = re.search(r"(?ms)^  attach:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", workflow_text)
+                if (
+                    value == "ubuntu-24.04"
+                    and "# ng-runner-policy: public-hosted-only-v1" in lines[:2]
+                    and events is not None
+                    and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == ["workflow_call", "push", "workflow_dispatch"]
+                    and re.search(r"(?m)^  push:\n    branches: \[main\]\n    paths: \['\.github/workflows/freebsd\.yml'\]$", events.group(1))
+                    and re.search(r"(?m)^permissions:\n  contents: read$", workflow_text)
+                    and "if: github.repository == 'snapetech-org/slskdN'" in workflow_text
+                    and attach is not None
+                    and re.search(r"(?m)^    if: github.ref == 'refs/heads/main' && \(inputs.freebsd_tag != '' \|\| github.event.release.tag_name != ''\)$", attach.group(1))
+                    and re.search(r"(?m)^    permissions:\n      contents: write$", attach.group(1))
+                ):
+                    continue
+                errors.append(f"{workflow.name}:{index + 1} must use the explicit read-only hosted route and main-only release writer")
+                continue
+
             if workflow.name == "package-smoke.yml":
                 workflow_text = "\n".join(lines)
                 events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", workflow_text)

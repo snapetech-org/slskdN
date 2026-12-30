@@ -1,3 +1,4 @@
+# ng-runner-policy: public-hosted-only-v1
 name: FreeBSD amd64 release archive
 
 on:
@@ -211,7 +212,7 @@ jobs:
 
   attach:
     needs: build
-    if: inputs.freebsd_tag != '' || github.event.release.tag_name != ''
+    if: github.ref == 'refs/heads/main' && (inputs.freebsd_tag != '' || github.event.release.tag_name != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -250,3 +251,4 @@ jobs:
             gh release upload "$TAG" "$name"
           fi
           gh release upload "$TAG" "$name.sha256"
+
