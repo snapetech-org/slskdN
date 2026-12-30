@@ -45,6 +45,9 @@ source edits as runtime or release evidence.
   read-only, custom-port and DHT-disabled assertions. The generic chart also
   passes the public-DHT NetworkPolicy assertion.
 - Packaging metadata and release-copy validator passed.
+- Both AUR PKGBUILD checksum validators pass after the post-push regression job
+  found the shared `slskd.yml` hash stale in both recipes. The hosted rerun for
+  that correction remains pending.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only

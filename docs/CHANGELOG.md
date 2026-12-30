@@ -19,6 +19,7 @@ publish the rolling unreleased notes.
 - **First login help.** The login form and native Linux installer completion output link to secret-free password setup and recovery guidance. The guide now covers Docker, native installs and Flatpak.
 - **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. YAML overrides `SLSKD_PASSWORD`; `--password` overrides YAML.
 - **Bootstrap password cleanup.** On startup with a persistent Web UI password or disabled authentication, remove a stale temporary password file only when its contents match the generated credential format. Preserve unrelated files and symlinks.
+- **AUR packaging.** Refresh source checksums for the shipped default configuration in both AUR recipes.
 - **Documentation links.** Add a baseline check for local Markdown destinations and heading anchors across current tracked docs and release-note fragments; fix broken attribution, security, and swarm-guide links.
 - **Build tooling.** Update pnpm, the image-size parser and minimatch. Repair dependency patches for reproducible installs.
 - **LAN-only mode.** Allow an empty router list and preserve the requested UDP bind when interface enumeration is restricted.
