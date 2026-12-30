@@ -847,7 +847,7 @@ Issues 120 and 352 raise database size and transfer retention. Existing indexes 
 
 **Evidence** — [Issue 120](https://github.com/snapetech-org/slskdN/issues/120) · [Issue 352](https://github.com/snapetech-org/slskdN/issues/352) · [`docs/transfer-operations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/transfer-operations.md)
 
-- [ ] Open · F50
+- [ ] In progress — [offline retention replay](../../scripts/test-retention-runtime.py) on c92c5083b, Linux x64 tmpfs, .NET 11.0.1 and four logical processors. The 304.68-second run inserted 12,200 synthetic downloads and 3,200 searches into fresh daemon databases. Scheduled cleanup preserved 200 active records, 3,000 recent successes, 3,000 older failures and 200 recent searches. It marked 3,000 successes removed, deleted 3,000 older tombstones and expired 3,000 searches. Both SQLite checks passed. Across 59 samples the two database files totaled 7,647,232 bytes, combined WAL grew from 8,985,784 to 11,886,264 bytes and sampled RSS peaked at 353,878,016 bytes. The process wrote 162,245,949 logical bytes. This measures one retention cycle with synthetic rows. Sustained live queue churn, cache growth, physical disk I/O and long-run limits remain · F50
 
 ### F51
 
