@@ -26,8 +26,15 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **15 verified, 41 in progress, 28 open**. Do not count
+pass. Current count: **17 verified, 41 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
+
+### 2026-12-30 verification on 6e25a709d
+
+- [Linux CI](https://github.com/snapetech-org/slskdN/actions/runs/52784248251) passed the exact release gate, Nix, 1,380 Web tests, 5,954 unit tests and 74 additional backend tests. The smoke subsets are counted separately.
+- [Windows x64](https://github.com/snapetech-org/slskdN/actions/runs/52784199813) passed 5,954 unit, 295 integration and 74 other backend tests with zero skips. The workflow is enabled for manual GitHub-hosted validation.
+- [Audit #131](https://github.com/snapetech-org/slskdN/actions/runs/52784101747) passed all five jobs including seven browser checks. [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52784100272) passed.
+- Public .362 validation passed the [glibc x64 archive](https://github.com/snapetech-org/slskdN/actions/runs/52784305820), [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52784311433) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52784316605). These results do not qualify a new release.
 
 ### 2026-12-30 follow-up
 
@@ -149,10 +156,10 @@ source edits as runtime or release evidence.
 - Security audit run [#118](https://github.com/snapetech-org/slskdN/actions/runs/52704559134) on `e5922e36846d4fe7aa46b93174072ced96e69d46` passed install/package checks, **660 backend tests (0 failed, 0 skipped)**, **55 Web tests**, dependency audits and amd64, arm64 and VPN-relay scans. The browser suite passed its first journey but the new DHT journey timed out clicking a visually hidden Semantic UI checkbox because the visible label intercepted pointer events; the following two journeys did not run. Run [#119](https://github.com/snapetech-org/slskdN/actions/runs/52706609978) passed the same non-browser gates and the visible-label change reached daemon restart, but the existing health helper surfaced the expected transient connection refusal as a test failure; the remaining browser journeys did not run. Both failures are recorded against F41, which remains in progress.
 ### Not established in this pass
 
-- Real OIDC provider recovery, reporter-environment reconnect behavior,
+- External identity providers, reporter-environment reconnect behavior,
   container recreation, stored integration and multi-host exposure checks
   remain. The isolated DHT run cannot finish before 2027-01-04 15:24:47 UTC.
-- Native Windows smoke, a complete candidate qualification and per-channel
+- A complete candidate qualification and per-channel
   upgrade and rollback results remain outstanding.
 - No full clean-host or upstream-present Linux installation was run. The
   installer fixture simulates an existing upstream unit and verifies that the
@@ -292,7 +299,7 @@ The catalog calls .325 current, binds the daemon to all interfaces, publishes 50
 
 **Evidence** — [`packaging/catalogs/compose.yaml#L3`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/compose.yaml#L3) · [`packaging/catalogs/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/README.md) · [Issue 325](https://github.com/snapetech-org/slskdN/issues/325) · [Docker ports](https://docs.docker.com/engine/network/port-publishing/)
 
-- [ ] In progress — Compose now requires a unique `SLSKD_PASSWORD`, binds the Web UI to loopback and keeps TCP/UDP peer ports separate; a separate-host exposure test is pending · F02
+- [ ] In progress — Compose now requires a unique `SLSKD_PASSWORD`, binds the Web UI to loopback and keeps TCP/UDP peer ports separate; the rendered mappings passed a two-namespace Docker proxy test with synthetic listeners. Remote TCP administration was refused while TCP and UDP peer traffic arrived. Full deployment exposure remains pending · F02
 
 ### F09
 
@@ -352,7 +359,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
-- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; all six public .362 root launchers were inspected. Native execution beyond Linux glibc x64 remains · F14
+- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; all six public .362 root launchers were inspected. Linux musl x64 also reported the expected version in an isolated Alpine container. Linux arm64, macOS and Windows ZIP execution remain · F14
 
 ### F23
 
@@ -477,7 +484,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Run #129 passed shared logout across tabs and independent callback-token survival. Full OIDC provider recovery remains · F28
+- [x] Verified — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Run #129 passed shared logout across tabs and independent callback-token survival. The [local provider exchange](../../scripts/test-oidc-recovery.py) reproduced a lost return path. After the callback fix, PKCE, signed ID tokens, cancelled and denied logins, independent local access, logout and fresh sign-in passed. This covers the standard code flow. Apple form-post and vendor-specific deployments were not exercised · F28
 
 ### F29
 
@@ -768,7 +775,7 @@ The reporter's final update still described later disconnects and empty System I
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — repeated disconnect/reconnect with live System Info assertions passed the core Soulseek browser journey in run #108 on the exact current source. Duration-matched, reverse-proxy and reporter-environment verification remain · F44
+- [ ] In progress — [#131](https://github.com/snapetech-org/slskdN/actions/runs/52784101747/job/163380239732) passed two direct and two delayed reverse-proxy reconnects plus reloads. The observation windows were 1.521 and 3.901 seconds. The expanded journey drops server sockets and checks a suspended tab plus real transfers. Longer reporter conditions remain · F44
 
 ### F45
 
@@ -816,7 +823,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [ ] In progress — [#130](https://github.com/snapetech-org/slskdN/actions/runs/52782736438) observed a stale peer listing before cache publication. The reader now waits for active publication and uses the length of the open stream. Hosted confirmation remains. Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs. The regression stage passed 660 backend tests (0 failed, 0 skipped), 55 Web tests, and all three browser journeys. The two-peer scenario exercised two aliases, a nested exclusion, a folder rename and share rescan; it confirmed the excluded file stayed out of browse results, downloaded the refreshed permitted file, compared received bytes with the source, and confirmed the sender recorded the exact upload bytes · F48
+- [x] Verified — [#130](https://github.com/snapetech-org/slskdN/actions/runs/52782736438) observed a stale peer listing before cache publication. The reader now waits for active publication and uses the length of the open stream. [#131](https://github.com/snapetech-org/slskdN/actions/runs/52784101747/job/163380239732) passed the full rename and transfer journey after the fix. Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs. The regression stage passed 660 backend tests (0 failed, 0 skipped), 55 Web tests, and all three browser journeys. The two-peer scenario exercised two aliases, a nested exclusion, a folder rename and share rescan; it confirmed the excluded file stayed out of browse results, downloaded the refreshed permitted file, compared received bytes with the source, and confirmed the sender recorded the exact upload bytes · F48
 
 ### F49
 
@@ -929,7 +936,7 @@ The Linux installer retains previous binaries, then handles VPN units, directori
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L391`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L391) · [`docs/migrations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/migrations.md) · [`scripts/test-linux-installer-safety.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-linux-installer-safety.sh)
 
-- [ ] Open · F10
+- [ ] In progress — all three offline .362 profile restores in F01 passed. Installer fault injection, service ownership and post-restore transfers remain · F10
 
 ### F18
 
@@ -1220,7 +1227,7 @@ The audited GitHub release was .362. Its source still supplies the shared Web UI
 
 **Evidence** — [Latest release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) · [Released login](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/src/slskd/Core/Options.cs#L3616) · [Released HTTPS](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/src/slskd/Bootstrap/WebHostConfigurationExtensions.cs#L75) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] Open · F01
+- [ ] In progress — Linux glibc x64 upgrade from .362 to the local 6e25a709d build passed blank, legacy and custom password profiles. All three preserved loopback binding, read-only API key access and unchanged YAML. Restoring the saved offline profile with the old binary passed for each profile. Channel qualification and rollout remain · F01
 
 ## Find a task by priority
 
