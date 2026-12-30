@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug or regression in slskdN.
+description: For consistent failures. Choose Intermittent problem for occasional or delayed failures.
 title: "[Bug]: "
 labels:
   - bug
@@ -8,7 +8,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search existing issues first if you can. Remove passwords, Soulseek credentials or usernames, API tokens, private IP addresses, and private file paths from public reports. Report vulnerabilities through the private [Security Advisory form](https://github.com/snapetech-org/slskdN/security/advisories/new).
+        For a failed retest, reply on the original issue with the build tested and the result. Avoid opening a duplicate.
+
+        Use the choices below to summarize your setup without sharing a support bundle, configuration or raw logs. Remove passwords, Soulseek credentials or usernames, API tokens, private IP addresses, and private file paths from public reports. Report vulnerabilities through the private [Security Advisory form](https://github.com/snapetech-org/slskdN/security/advisories/new).
   - type: input
     id: version
     attributes:
@@ -34,16 +36,43 @@ body:
     id: reproduction
     attributes:
       label: Steps to reproduce
-      description: Give the steps, or explain if the problem is intermittent or you cannot reproduce it reliably.
+      description: List the smallest set of steps that trigger the problem.
       placeholder: |
         1.
         2.
         3.
     validations:
       required: true
-  - type: textarea
-    id: context
+
+  - type: dropdown
+    id: connection
     attributes:
-      label: Additional details and redacted logs
-      description: Include relevant context or short log excerpts. Redact credentials, usernames, private IP addresses, and private paths.
-      render: shell
+      label: How do you reach the Web UI?
+      options:
+        - Direct connection
+        - Reverse proxy or tunnel
+        - API or other client
+        - Unknown or unrelated
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: What stopped working?
+      options:
+        - Starting or upgrading
+        - Signing in
+        - Searching or browsing
+        - Transfers or queue progress
+        - Messages
+        - Status or settings
+        - Other or unknown
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I removed private details, credentials and raw diagnostic data.
+          required: true

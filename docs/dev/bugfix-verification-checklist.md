@@ -117,3 +117,25 @@ Before cutting a bugfix build, answer all of these:
 - Which sub-symptoms remain unresolved or unverified?
 
 If those answers are missing, the build is not ready to be described as a fix release.
+
+## Intermittent problems and automated checks
+
+Use the [intermittent form](../../.github/ISSUE_TEMPLATE/01-intermittent.yml)
+for delayed failures. For an existing report, keep the original thread.
+Summarize connection type, affected feature, approximate elapsed time and
+recovery outcome using the form choices. Record the last working and tested
+versions if known. Keep raw logs, support bundles, paths and account details
+out of public replies.
+
+A maintainer owns the response. Keep one status comment per report and edit
+it when checks finish. Label each automated check with its run link, build,
+scenario, duration and result. Keep reporter observations separate. Ask for
+one retest with a specific expected outcome and a way to report failure.
+
+**After one failed retest, stop automated follow-ups.** A human maintainer
+must read the original symptoms and the new evidence, record what differed
+from the test setup, and decide the next investigation before requesting
+another test or closing the issue. Reopen the investigation if the symptom
+persists. Record the reviewer, date, tested build and observed outcome in
+the verification entry. A passing automated check or lack of response alone
+cannot establish reporter confirmation.

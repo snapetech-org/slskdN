@@ -1126,7 +1126,7 @@ The existing bug form captures version, environment, symptoms and reproduction. 
 
 **Evidence** — [`.github/ISSUE_TEMPLATE/01-bug-report.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/01-bug-report.yml) · [Issue 200](https://github.com/snapetech-org/slskdN/issues/200) · [Issue 201](https://github.com/snapetech-org/slskdN/issues/201)
 
-- [ ] Open · F55
+- [ ] In progress — [separate intermittent reports](../../.github/ISSUE_TEMPLATE/01-intermittent.yml) require timing, last working version and recovery. Both forms use bounded diagnostic choices with privacy reminders. The [maintainer checklist](bugfix-verification-checklist.md) requires a single labeled update and human review after one failed retest. [Offline checks](../../scripts/test_issue_forms.py) passed. No issue-reply workflow was present to consolidate. External bot behavior and live triage remain unverified · F55
 
 ### F66
 

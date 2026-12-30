@@ -1,0 +1,108 @@
+name: Intermittent problem
+description: For problems that appear after a delay, come and go, or return after recovery.
+title: "[Bug]: "
+labels:
+  - bug
+  - "type: bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a failed retest, reply on the original issue with the build tested and the result. Avoid opening a duplicate.
+
+        Use the choices below to summarize your setup without sharing a support bundle, configuration or raw logs. Remove passwords, Soulseek credentials or usernames, API tokens, private IP addresses, and private file paths from public reports. Report vulnerabilities through the private [Security Advisory form](https://github.com/snapetech-org/slskdN/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: slskdN version or commit
+      description: Include the release version or commit you are running.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Platform and deployment method
+      description: Include OS/version, architecture, and whether you use Docker, a package, Kubernetes, or a source build.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: Describe the observed behavior and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe what was running beforehand and how often the problem occurs. Include any sleep, network change or restart.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How do you reach the Web UI?
+      options:
+        - Direct connection
+        - Reverse proxy or tunnel
+        - API or other client
+        - Unknown or unrelated
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: What stopped working?
+      options:
+        - Starting or upgrading
+        - Signing in
+        - Searching or browsing
+        - Transfers or queue progress
+        - Messages
+        - Status or settings
+        - Other or unknown
+    validations:
+      required: true
+  - type: input
+    id: elapsed
+    attributes:
+      label: Time until failure
+      description: Estimate how long the app or tab was open. Enter unknown if necessary.
+      placeholder: About 2 hours after starting a transfer
+    validations:
+      required: true
+  - type: input
+    id: last-good
+    attributes:
+      label: Last known working version
+      description: Enter a build number, never worked, or unknown.
+    validations:
+      required: true
+  - type: dropdown
+    id: recovery
+    attributes:
+      label: What restored normal operation?
+      description: Report only what you already tried. Keep your settings and data intact.
+      options:
+        - Recovered on its own
+        - Reloading the page
+        - Signing in again
+        - Restarting the app
+        - Other workaround
+        - Still failing
+        - Unknown or untested
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I removed private details, credentials and raw diagnostic data.
+          required: true
