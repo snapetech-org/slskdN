@@ -9,7 +9,7 @@ internal static class ShareScan
 {
     // Full instances start indexing during startup. A conflict means that
     // our request was rejected, so require a separate accepted scan.
-    public static async Task RequestAsync(HttpClient client)
+    public static async Task<HttpStatusCode> RequestAsync(HttpClient client)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         while (true)
@@ -18,7 +18,7 @@ internal static class ShareScan
             if (response.StatusCode != HttpStatusCode.Conflict)
             {
                 response.EnsureSuccessStatusCode();
-                return;
+                return response.StatusCode;
             }
 
             await Task.Delay(250, deadline.Token);

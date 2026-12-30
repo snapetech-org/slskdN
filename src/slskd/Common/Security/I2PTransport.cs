@@ -16,6 +16,8 @@ public class I2PTransport : IAnonymityTransport
     private readonly AnonymityTransportStatus _status = new();
     private readonly object _statusLock = new();
 
+    internal TimeProvider ProbeClock { get; init; } = TimeProvider.System;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="I2PTransport"/> class.
     /// </summary>
@@ -44,7 +46,7 @@ public class I2PTransport : IAnonymityTransport
         try
         {
             using var client = new TcpClient();
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5), ProbeClock);
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, cancellationToken);
 
             // Connect to SAM bridge

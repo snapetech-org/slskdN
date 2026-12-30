@@ -37,29 +37,20 @@ public class CsrfPortScopedTokenIntegrationTests
         using var bootstrapResponse = await client.GetAsync("/api/v0/session/enabled");
         bootstrapResponse.EnsureSuccessStatusCode();
 
-        var setCookieHeaders = bootstrapResponse.Headers.TryGetValues("Set-Cookie", out var rawSetCookieHeaders)
-            ? string.Join(" || ", rawSetCookieHeaders)
-            : "<none>";
         var cookies = handler.CookieContainer.GetCookies(new Uri(runner.ApiUrl)).Cast<Cookie>().ToList();
-        var cookieSummary = string.Join("; ", cookies.Select(cookie => $"{cookie.Name}={cookie.Value}"));
+        var cookieSummary = string.Join("; ", cookies.Select(cookie => cookie.Name));
         Assert.True(
             cookies.Any(cookie => cookie.Name == $"XSRF-COOKIE-{runner.ApiPort}"),
-            $"Expected antiforgery cookie XSRF-COOKIE-{runner.ApiPort}. Set-Cookie: {setCookieHeaders}. Cookies: {cookieSummary}");
+            $"Expected antiforgery cookie XSRF-COOKIE-{runner.ApiPort}. Cookie names: {cookieSummary}");
         Assert.True(
             cookies.Any(cookie => cookie.Name == $"XSRF-TOKEN-{runner.ApiPort}"),
-            $"Expected request token cookie XSRF-TOKEN-{runner.ApiPort}. Set-Cookie: {setCookieHeaders}. Cookies: {cookieSummary}");
+            $"Expected request token cookie XSRF-TOKEN-{runner.ApiPort}. Cookie names: {cookieSummary}");
         var requestToken = cookies.Single(cookie => cookie.Name == $"XSRF-TOKEN-{runner.ApiPort}").Value;
 
-        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/v0/shares");
-        request.Headers.TryAddWithoutValidation("X-CSRF-TOKEN", requestToken);
-
-        using var response = await client.SendAsync(request);
-        var body = await response.Content.ReadAsStringAsync();
-
-        Assert.True(
-            response.StatusCode != HttpStatusCode.BadRequest,
-            $"Expected CSRF validation to pass, but received {(int)response.StatusCode} {response.StatusCode}. Body: {body}");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // Startup indexing can return 409. Keep both the cookie and matching
+        // header on each attempt, and still require a separately accepted scan.
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", requestToken);
+        Assert.Equal(HttpStatusCode.OK, await ShareScan.RequestAsync(client));
     }
 
     [Fact]
