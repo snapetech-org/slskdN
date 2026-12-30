@@ -23,6 +23,11 @@ on:
 
 permissions:
   contents: write
+concurrency:
+  group: release-linux-${{ inputs.release_tag }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   build-linux:
     if: >-
@@ -194,6 +199,7 @@ jobs:
           printf 'tag=%s\npkgver=%s\n' "$TAG" "$PKGVER" >> "$GITHUB_OUTPUT"
 
       - name: Wait for Linux Release Asset
+        timeout-minutes: 6
         id: wait_for_linux_asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -208,7 +214,7 @@ jobs:
             "slskdn-main-linux-glibc-x64.zip"
           )
 
-          for attempt in {1..20}; do
+          for attempt in {1..4}; do
             for ASSET_NAME in "${ASSET_NAMES[@]}"; do
               ASSET_URL="https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/${ASSET_NAME}"
               echo "Attempt $attempt: checking ${ASSET_NAME}..."
@@ -219,13 +225,13 @@ jobs:
               fi
             done
 
-            if [ "$attempt" -eq 20 ]; then
-              echo "Failed to download a Linux x64 asset after 10 minutes"
+            if [ "$attempt" -eq 4 ]; then
+              echo "Failed to download a Linux x64 asset after four attempts"
               exit 1
             fi
 
-            echo "Assets not ready, waiting 30s..."
-            sleep 30
+            echo "Assets not ready, waiting 15s..."
+            sleep 15
           done
 
       - name: Update PKGBUILDs
