@@ -62,6 +62,7 @@ LOCAL_IDENTITY_SCAN_COMMITS="${LOCAL_IDENTITY_SCAN_COMMITS:-1}" "$repo_root/scri
 "$repo_root/scripts/check-config-option-drift.sh"
 "$repo_root/scripts/check-systemd-permission-matrix.sh"
 "$repo_root/scripts/check-linux-installer-safety.sh"
+bash "$repo_root/scripts/test-package-targets.sh"
 "$repo_root/scripts/check-release-branch-sync.sh"
 "$repo_root/scripts/check-remediation-script-registry.sh"
 python3 "$repo_root/scripts/check-markdown-links.py"

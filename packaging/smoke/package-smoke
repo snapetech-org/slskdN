@@ -159,12 +159,7 @@ release_url() {
   printf 'https://github.com/%s/releases/download/%s/%s' "$GITHUB_REPOSITORY" "$version" "$asset"
 }
 
-find_release_asset() {
-  local pattern="$1"
-  local api="https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$version"
-  have jq || die "jq is required to resolve release asset patterns"
-  curl -fsSL "$api" | jq -r --arg pattern "$pattern" '.assets[].name | select(test($pattern))' | head -1
-}
+source "$script_dir/archive-target.sh"
 
 smoke_binary() {
   local bin="${1:-$BINARY}"
@@ -203,62 +198,39 @@ smoke_http_process() {
 }
 
 install_github_archive() {
-  local asset="$LINUX_ARCHIVE_ASSET"
-  case "$(uname -s)" in
-    Darwin) asset="$MACOS_ARCHIVE_ASSET" ;;
-    MINGW*|MSYS*|CYGWIN*) asset="$WINDOWS_ARCHIVE_ASSET" ;;
-  esac
+  local os libc="" info target asset
+  os="$(uname -s)"
+  if [[ "$os" == Linux ]]; then
+    info="$(ldd --version 2>&1 || true)"
+    case "$info" in
+      *musl*) libc=musl ;;
+      *GLIBC*|*"GNU libc"*) libc=glibc ;;
+      *) die "cannot identify Linux libc for $arch" ;;
+    esac
+  fi
+  target="$(archive_target "$os" "$arch" "$libc")" || die "no release archive for $os $libc $arch"
+  [[ "$(archive_cpu "$arch")" == "$(archive_cpu "$(uname -m)")" ]] || die "use a native $arch runner for $target"
+  asset="$RELEASE_ASSET_PREFIX-$target.zip"
   local url; url="$(release_url "$asset")"
   wait_for_url "$url" 30 20 || die "release archive unavailable: $url"
   local archive="$tmp_dir/$asset"
   mv "$tmp_dir/download" "$archive"
   mkdir -p "$tmp_dir/archive"
-  case "$asset" in
-    *.zip) run unzip -q "$archive" -d "$tmp_dir/archive" ;;
-    *.tar.gz|*.tgz) run tar -xzf "$archive" -C "$tmp_dir/archive" ;;
-    *) die "unsupported archive: $asset" ;;
-  esac
-  local bin
-  bin="$(find "$tmp_dir/archive" -type f \( -name "$BINARY" -o -name "$BINARY.exe" \) -perm /111 | head -1)"
-  [[ -n "$bin" ]] || die "archive did not contain executable $BINARY"
+  run unzip -q "$archive" -d "$tmp_dir/archive"
+  local bin="$tmp_dir/archive/$BINARY"
+  if [[ "$target" == win-* ]]; then bin+=".exe"; fi
+  [[ -x "$bin" ]] || die "archive lacks the executable root launcher for $target"
   smoke_binary "$bin"
   uninstall_status="removed extracted archive"
-}
-
-install_deb() {
-  have apt-get || die "apt-get is required for deb smoke"
-  local asset; asset="$(find_release_asset '.*\.deb$')"
-  [[ -n "$asset" ]] || die "no .deb asset found for $version"
-  wait_for_url "$(release_url "$asset")" 30 20 || die ".deb asset unavailable"
-  local package_file="$tmp_dir/$asset"
-  mv "$tmp_dir/download" "$package_file"
-  run sudo apt-get update
-  run sudo apt-get install -y "$package_file"
-  cleanup_cmds+=("sudo apt-get remove -y '$PROJECT'")
-  smoke_binary "$BINARY"
-  uninstall_status="scheduled apt remove"
-}
-
-install_rpm() {
-  have dnf || die "dnf is required for rpm smoke"
-  local asset; asset="$(find_release_asset '.*\.rpm$')"
-  [[ -n "$asset" ]] || die "no .rpm asset found for $version"
-  wait_for_url "$(release_url "$asset")" 30 20 || die ".rpm asset unavailable"
-  local package_file="$tmp_dir/$asset"
-  mv "$tmp_dir/download" "$package_file"
-  run sudo dnf install -y "$package_file"
-  cleanup_cmds+=("sudo dnf remove -y '$PROJECT'")
-  smoke_binary "$BINARY"
-  uninstall_status="scheduled dnf remove"
 }
 
 install_container() {
   have docker || die "docker is required for container smoke"
   local image="$GHCR_IMAGE"
   [[ "$channel" == "container-dockerhub" ]] && image="$DOCKERHUB_IMAGE"
-  local platform="linux/amd64"
-  [[ "$arch" == "arm64" || "$arch" == "aarch64" ]] && platform="linux/arm64"
-  [[ "$arch" == "arm/v7" || "$arch" == "armv7" ]] && platform="linux/arm/v7"
+  local cpu platform
+  cpu="$(archive_cpu "$arch")" || die "no container for $arch"
+  platform="linux/${cpu/x64/amd64}"
   run docker pull --platform "$platform" "$image:$registry_tag"
   set +e
   local version_out
@@ -420,8 +392,8 @@ install_synology_spk() {
 echo "package-smoke project=$project channel=$channel version=$version arch=$arch registry_tag=$registry_tag"
 case "$channel" in
   github-archive) install_github_archive ;;
-  deb) install_deb ;;
-  rpm) install_rpm ;;
+  deb) die "no standalone DEB release asset; use the ppa channel on Ubuntu" ;;
+  rpm) die "no standalone RPM release asset; use the copr channel on Fedora" ;;
   container-ghcr|container-dockerhub) install_container ;;
   aur|aur-bin|slskdn|slskdn-bin) install_aur ;;
   copr) install_copr ;;

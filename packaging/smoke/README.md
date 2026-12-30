@@ -17,4 +17,35 @@ Other channels in the driver still need a dedicated runner and post-install
 acceptance path. A metadata parse or successful `--version` command does not
 count as a full install or service smoke test.
 
-Channels currently wired: `github-archive`, `deb`, `rpm`, `container-ghcr`, `container-dockerhub`, `aur`, `aur-bin`, `copr`, `ppa`, `snap`, `chocolatey`, `winget`, `homebrew`, `nix`, `flatpak`, `helm`, `unraid`, `proxmox-lxc`, and `synology-spk`.
+Channels currently wired: `github-archive`, `container-ghcr`, `container-dockerhub`, `aur`, `aur-bin`, `copr`, `ppa`, `snap`, `chocolatey`, `winget`, `homebrew`, `nix`, `flatpak`, `helm`, `unraid`, `proxmox-lxc`, and `synology-spk`.
+
+## Public release 2026121619-slskdn.362
+
+On 2026-12-30 all 11 files matched the release checksum list. The
+[verification manifest](../../docs/dev/verification-362.json) records source,
+digests, commands and test depth. The six ZIPs contain the expected launcher
+at the root. Use `./slskd --version` on Linux and macOS or
+`.\slskd.exe --version` in Windows PowerShell. Only the Linux glibc x64
+archive was executed. Both amd64 container pulls reported the same digest
+and passed readiness. This release predates the new installer checks.
+The published Jammy package has missing native libraries. First login,
+transfers, upgrade and rollback are unqualified.
+
+To repeat from a disposable native Linux x64 host, run
+
+```bash
+tag=v2026121619-slskdn.362
+packaging/smoke/package-smoke slskdn github-archive "$tag" --arch amd64
+packaging/smoke/package-smoke slskdn container-ghcr "${tag#v}" --arch amd64
+packaging/smoke/package-smoke slskdn container-dockerhub "${tag#v}" --arch amd64
+```
+
+Archive checks use the host OS, libc and CPU. Supported selectors are
+Linux glibc and macOS on x64 or arm64, plus Linux musl and Windows on x64.
+Use a matching runner. To check the selector without executing binaries, run
+`bash scripts/test-package-targets.sh /absolute/path/to/downloaded-zips`.
+Use the PPA or COPR channel for repository testing on disposable hosts.
+Before any upgrade, retain the previous immutable package and a matching
+offline copy of configuration and databases. Restore them together on an
+isolated host before reconnecting. No downgrade of migrated databases has
+been established.

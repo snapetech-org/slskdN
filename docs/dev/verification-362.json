@@ -1,0 +1,126 @@
+{
+  "tag": "v2026121619-slskdn.362",
+  "source": "https://github.com/snapetech-org/slskdN/commit/c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "release": "https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362",
+  "maintainer": "snapetech-org/slskdN",
+  "checked": "2026-12-30",
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-arm64.zip",
+      "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "command": "./slskd --version"
+    },
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "sha256": "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a",
+      "checks": [
+        "checksum",
+        "root-launcher",
+        "version"
+      ],
+      "command": "./slskd --version",
+      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52779039238"
+    },
+    {
+      "name": "slskdn-main-linux-musl-x64.zip",
+      "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "command": "./slskd --version"
+    },
+    {
+      "name": "slskdn-main-osx-arm64.zip",
+      "sha256": "c4944de2e9dbc3dcc77e7aba3f8adcb4810094dc18c5d48bf24d7f66a7a8d799",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "command": "./slskd --version"
+    },
+    {
+      "name": "slskdn-main-osx-x64.zip",
+      "sha256": "9401fb40ce51b16f69006e89298a18dedff229b191130e165e4a640d36a3fca5",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "command": "./slskd --version"
+    },
+    {
+      "name": "slskdn-main-win-x64.zip",
+      "sha256": "671656dda85f31da13af380536b7cdc68ced8e24a22a050c506db258c99bcf8a",
+      "checks": [
+        "checksum",
+        "root-launcher"
+      ],
+      "command": ".\\slskd.exe --version"
+    },
+    {
+      "name": "slskd.service",
+      "sha256": "123cb6af52ee33d04f308751929f662c1437221937eeca9a896a60f746074177",
+      "checks": [
+        "checksum"
+      ]
+    },
+    {
+      "name": "slskd.yml",
+      "sha256": "d1f8914fe41681eabfbf0c9da33202ab1079a1016dfd00fde5d36a327919c39e",
+      "checks": [
+        "checksum"
+      ]
+    },
+    {
+      "name": "slskd.sysusers",
+      "sha256": "28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056",
+      "checks": [
+        "checksum"
+      ]
+    },
+    {
+      "name": "slskd.tmpfiles",
+      "sha256": "949f950aeb0f24725c901ed9d73a4f679ae8eb4abdfaf108b80e62e6247b85e5",
+      "checks": [
+        "checksum"
+      ]
+    },
+    {
+      "name": "install-linux-release.sh",
+      "sha256": "a42cab2792e25caa9f2d872626dfe664dc7d972277f9668cc73bde4e50ebf07c",
+      "checks": [
+        "checksum"
+      ]
+    },
+    {
+      "name": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "platform": "linux/amd64",
+      "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "checks": [
+        "version",
+        "HTTP 200 /health/ready"
+      ],
+      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780422406"
+    },
+    {
+      "name": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
+      "platform": "linux/amd64",
+      "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "checks": [
+        "version",
+        "HTTP 200 /health/ready"
+      ],
+      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780427248"
+    }
+  ],
+  "limitations": [
+    "No workflow attestation for this release",
+    "No upgrade, first login, transfer or rollback qualification",
+    "Only Linux glibc x64 archive and amd64 containers executed",
+    "No standalone DEB or RPM on the release"
+  ]
+}
