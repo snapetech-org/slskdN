@@ -799,7 +799,7 @@ Issues 148, 200 and 223 describe browser or System failures. Current overview ha
 
 **Evidence** — [Issue 148](https://github.com/snapetech-org/slskdN/issues/148) · [Issue 200](https://github.com/snapetech-org/slskdN/issues/200) · [Issue 223](https://github.com/snapetech-org/slskdN/issues/223) · [Issue 348](https://github.com/snapetech-org/slskdN/issues/348) · [`src/web/e2e/ui-regressions.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/ui-regressions.spec.ts)
 
-- [ ] Open · F46
+- [ ] In progress — [route recovery](../../src/web/src/components/RouteRecovery.jsx) keeps navigation and manual refresh available after a failed lazy import. [Prefix and session tests](../../src/web/src/components/RouteRecovery.test.jsx) and app-scoped worker retirement tests passed locally. [Browser fixture](../../src/web/e2e/core-soulseek-journeys.spec.ts) serves a missing chunk then restores it. Long-idle restart, expired login and lost-event combinations remain · F46
 
 ### F47
 
@@ -1198,7 +1198,7 @@ Commit volume, user taste and bot attribution are poor substitutes for actual re
 
 **Evidence** — [Issues](https://github.com/snapetech-org/slskdN/issues?q=is%3Aissue+is%3Aclosed) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] Open · F84
+- [ ] In progress — the [December 30 snapshot](release-confidence-20261230.md) separates 100 closed issues by label, identifies 11 without comments or linked closing PRs, records four investigated symptoms and measures Docker Hub push timing for .362. Confirmation dates, regression escapes and attempted upgrades remain incomplete · F84
 
 
 ## W10

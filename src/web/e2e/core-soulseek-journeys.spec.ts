@@ -1179,6 +1179,39 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     }
   });
 
+  test('recovers from a missing route chunk without clearing browser state', async ({ page }) => {
+    const { baseUrl } = client.nodeCfg;
+    await login(page, client.nodeCfg);
+    await page.goto(baseUrl + '/dashboard', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('dashboard-root')).toBeVisible();
+    await page.evaluate(() => sessionStorage.setItem('journey-marker', 'retained'));
+    await page.getByTestId('nav-group-discover').click();
+    const wishlist = page.getByTestId('nav-wishlist');
+    await expect(wishlist).toBeVisible();
+    const chunks = /\.js(?:\?.*)?$/;
+    let blocked = 0;
+    await page.route(chunks, async (route) => {
+      if (new URL(route.request().url()).origin !== new URL(baseUrl).origin) {
+        await route.continue();
+        return;
+      }
+      blocked++;
+      await route.fulfill({ status: 404, contentType: 'text/plain', body: 'Retired fixture chunk' });
+    });
+    try {
+      await wishlist.click();
+      await expect(page.getByTestId('route-recovery')).toBeVisible();
+      await expect(page.getByTestId('nav-search')).toBeVisible();
+      expect(blocked).toBeGreaterThan(0);
+    } finally {
+      await page.unroute(chunks);
+    }
+    await page.getByTestId('route-recovery').getByRole('button', { name: 'Refresh' }).click();
+    await expect(page).toHaveURL(/\/wishlist$/);
+    await expect(page.locator('.wishlist-container')).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => sessionStorage.getItem('journey-marker'))).toBe('retained');
+  });
+
   test('revokes a remembered login across tabs and preserves a tab-only callback', async ({
     page, request,
   }) => {

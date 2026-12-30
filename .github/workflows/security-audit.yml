@@ -106,6 +106,7 @@ jobs:
             --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~slskd.Tests.Unit.Shares.API.Controllers.SharesControllerTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~DhtRendezvousControllerTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~StartupFileSystemTests|FullyQualifiedName~AtomicFileWriterTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~WebServiceCollectionExtensionsTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests' \
             --logger 'trx;LogFileName=security-regression.trx' \
             --results-directory artifacts/security-regression
+          python3 scripts/test-closure-evidence.py
           python3 scripts/test-release-components.py
           python3 scripts/test-verify-attribution.py
           python3 scripts/verify-attribution.py src/slskd/bin/Release/net11.0
@@ -128,7 +129,7 @@ jobs:
         run: |
           python3 scripts/check-locale-counts.py
           pnpm install --frozen-lockfile
-          pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/AppRoutes.test.jsx src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js
+          pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/RouteRecovery.test.jsx src/components/AppRoutes.test.jsx src/registerServiceWorker.test.js src/serviceWorkerCaching.test.js src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js
       - name: Verify local transfers, messaging and System Info after reconnect
         run: bash scripts/test-core-soulseek-journeys.sh --prepare
       - name: Retain synthetic user journey screenshots

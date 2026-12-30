@@ -14,6 +14,7 @@ import { useExperiencePreference } from '../lib/experiencePreferences';
 
 import AppContext from './AppContext';
 import AppRoutes from './AppRoutes';
+import RouteRecovery from './RouteRecovery';
 import ApplicationActions from './ApplicationActions';
 import ConnectionStatusMenuItem from './ConnectionStatusMenuItem';
 import LoginForm from './LoginForm';
@@ -734,12 +735,14 @@ class App extends Component {
                     </Segment>
                   }
                 >
-                  <AppRoutes
-                    applicationOptions={applicationOptions}
-                    applicationState={applicationState}
-                    isAgent={isAgent}
-                    theme={semanticTheme}
-                  />
+                  <RouteRecovery>
+                    <AppRoutes
+                      applicationOptions={applicationOptions}
+                      applicationState={applicationState}
+                      isAgent={isAgent}
+                      theme={semanticTheme}
+                    />
+                  </RouteRecovery>
                 </Suspense>
               </AppContext.Provider>
             </Sidebar.Pusher>
