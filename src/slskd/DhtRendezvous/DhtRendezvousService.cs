@@ -1059,7 +1059,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             foreach (var infoHash in new[] { MainInfohash, BackupInfohash1, BackupInfohash2 })
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var announce = AnnounceHashAsync(infoHash);
+                var announce = dhtEngine.AnnounceWithResponseAsync(infoHash, advertisedOverlayPort);
                 if (!await WaitForAnnounceAsync(announce, AnnounceTimeout, cancellationToken).ConfigureAwait(false))
                 {
                     lock (_lifecycleSync)
@@ -1073,15 +1073,17 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
                     _logger.LogWarning("DHT announce timed out after {Seconds}s. Continuing peer discovery.", AnnounceTimeout.TotalSeconds);
                     return;
                 }
+
+                if (!await announce.ConfigureAwait(false) || dhtEngine != _dhtEngine)
+                {
+                    _logger.LogDebug("DHT announcement was not acknowledged by the active engine");
+                    return;
+                }
+
+                RecordSuccessfulDhtContact();
             }
 
             _lastAnnounceTime = DateTimeOffset.UtcNow;
-            RecordSuccessfulDhtContact(_lastAnnounceTime);
-
-            async Task AnnounceHashAsync(InfoHash hash)
-            {
-                await dhtEngine.AnnounceAsync(hash, advertisedOverlayPort).ConfigureAwait(false);
-            }
         }
         finally
         {
@@ -1143,8 +1145,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             try
             {
                 _logger.LogInformation("Querying DHT for rendezvous infohash {Index}: {Hash}", index + 1, infoHashes[index]);
-                await dhtEngine.GetPeersAsync(infoHashes[index]).ConfigureAwait(false);
-                RecordSuccessfulDhtContact();
+                if (await dhtEngine.GetPeersWithResponseAsync(infoHashes[index]).ConfigureAwait(false) &&
+                    dhtEngine == _dhtEngine)
+                {
+                    RecordSuccessfulDhtContact();
+                }
             }
             catch (Exception ex)
             {

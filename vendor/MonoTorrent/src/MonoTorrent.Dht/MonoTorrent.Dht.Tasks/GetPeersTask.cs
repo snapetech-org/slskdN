@@ -88,6 +88,8 @@ namespace MonoTorrent.Dht.Tasks
                     continue;
 
                 var response = KrpcMessage.Parse (query.Response);
+                if (response.MessageType != KrpcType.Response)
+                    continue;
 
                 // Values is a bencoded list: l <peer> <peer> ... e
                 if (!response.Response.Values.IsEmpty && FoundPeers.Count < MaxPeers) {

@@ -75,6 +75,17 @@ public class DhtRendezvousServiceTests
     }
 
     [Fact]
+    public async Task EmptyTraversal_DoesNotConfirmDiscoveryOrAnnouncement()
+    {
+        using var engine = new DhtEngine();
+        // A previously ready engine can lose all reachable nodes during an outage.
+        typeof(DhtEngine).GetProperty(nameof(DhtEngine.State))!.SetValue(engine, DhtState.Ready);
+        var hash = InfoHash.FromMemory(new byte[20]);
+        Assert.False(await engine.GetPeersWithResponseAsync(hash));
+        Assert.False(await engine.AnnounceWithResponseAsync(hash, 50300));
+    }
+
+    [Fact]
     public async Task Announce_StalledQueryReleasesCallerAndObservesLateFailure()
     {
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -56,7 +56,7 @@ namespace MonoTorrent.Dht.Tasks
             this.port = port;
         }
 
-        public async Task ExecuteAsync ()
+        public async Task<bool> ExecuteAsync ()
         {
             DhtEngine.MainLoop.CheckThread ();
 
@@ -78,10 +78,14 @@ namespace MonoTorrent.Dht.Tasks
                 }
             }
 
+            bool acknowledged = false;
             while (pending > 0) {
-                await channel.Reader.ReadAsync ().ConfigureAwait (false);
+                var result = await channel.Reader.ReadAsync ().ConfigureAwait (false);
+                if (!result.TimedOut && KrpcMessage.Parse (result.Response).MessageType == KrpcType.Response)
+                    acknowledged = true;
                 pending--;
             }
+            return acknowledged;
         }
     }
 }

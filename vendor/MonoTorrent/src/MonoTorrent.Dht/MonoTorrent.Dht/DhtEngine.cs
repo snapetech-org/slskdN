@@ -158,6 +158,10 @@ namespace MonoTorrent.Dht
         }
 
         public async ReusableTask AnnounceAsync (InfoHash infoHash, int port)
+            => await AnnounceWithResponseAsync (infoHash, port);
+
+        // A completed traversal may consist entirely of timeouts or errors.
+        public async Task<bool> AnnounceWithResponseAsync (InfoHash infoHash, int port)
         {
             CheckDisposed ();
             if (infoHash is null)
@@ -168,9 +172,9 @@ namespace MonoTorrent.Dht
             try {
                 await MainLoop;
                 var task = new AnnounceTask (this, infoHash, port);
-                await task.ExecuteAsync ();
+                return await task.ExecuteAsync ();
             } catch {
-                // Ignore?
+                return false;
             }
         }
 
@@ -192,6 +196,10 @@ namespace MonoTorrent.Dht
         }
 
         public async ReusableTask GetPeersAsync (InfoHash infoHash)
+            => await GetPeersWithResponseAsync (infoHash);
+
+        // A completed traversal may consist entirely of timeouts or errors.
+        public async Task<bool> GetPeersWithResponseAsync (InfoHash infoHash)
         {
             CheckDisposed ();
             if (infoHash == null)
@@ -202,9 +210,9 @@ namespace MonoTorrent.Dht
             try {
                 await MainLoop;
                 var task = new GetPeersTask (this, infoHash);
-                await task.ExecuteAsync ();
+                return (await task.ExecuteAsync ()).Any ();
             } catch {
-                // Ignore?
+                return false;
             }
         }
 
