@@ -198,10 +198,11 @@
 #                  # socket also carries the mesh overlay control channel and QUIC control/data planes -- see `overlay` and
 #                  # `overlay_data` below. Forward/allow-list this port (UDP) if rendezvous is enabled.
 #  bootstrap_routers:
-#    # Router hostnames use MonoTorrent's standard bootstrap port (6881).
+#    # Host-only entries use UDP 6881; host:port entries support custom routers.
 #    - router.bittorrent.com
 #    - router.utorrent.com
 #    - dht.transmissionbt.com
+#    # - "127.0.0.1:49001" # example for a controlled local test router
 #  announce_interval_seconds: 900
 #  discovery_interval_seconds: 600
 #  min_neighbors: 3

@@ -15,6 +15,7 @@ published stable release is
   is disabled. When a restart is needed, the Network pane shows the active and
   saved DHT switch values. The recurring daemon reminder clarifies that Soulseek
   file hashes are not published to DHT.
+- **DHT bootstrap endpoints.** Router settings accept `host:port` for custom endpoints; host-only entries keep the standard UDP port 6881.
 - **Package identity.** Package descriptions identify slskdN as SnapeTech's
   unofficial slskd fork. The AUR guide documents its upstream package conflict,
   migration paths, and configuration/data backup requirements.

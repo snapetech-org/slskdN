@@ -661,9 +661,25 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
     {
         return configuredRouters?
             .Where(router => !string.IsNullOrWhiteSpace(router))
-            .Select(router => new BootstrapRouter(router.Trim(), DefaultBootstrapRouterPort))
+            .Select(ParseBootstrapRouter)
             .Distinct()
             .ToArray() ?? Array.Empty<BootstrapRouter>();
+    }
+
+    private static BootstrapRouter ParseBootstrapRouter(string configuredRouter)
+    {
+        var value = configuredRouter.Trim();
+        if (Uri.TryCreate($"udp://{value}", UriKind.Absolute, out var endpoint) &&
+            !endpoint.IsDefaultPort &&
+            string.IsNullOrEmpty(endpoint.UserInfo) &&
+            endpoint.AbsolutePath == "/" &&
+            string.IsNullOrEmpty(endpoint.Query) &&
+            string.IsNullOrEmpty(endpoint.Fragment))
+        {
+            return new BootstrapRouter(endpoint.Host, endpoint.Port);
+        }
+
+        return new BootstrapRouter(value, DefaultBootstrapRouterPort);
     }
 
     internal static bool ShouldProxyQuicOnSharedDhtPort(DhtRendezvousOptions dhtOptions, OverlayOptions overlayOptions)

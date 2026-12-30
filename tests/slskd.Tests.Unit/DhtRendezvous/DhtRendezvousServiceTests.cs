@@ -143,6 +143,89 @@ public class DhtRendezvousServiceTests
         Assert.All(routers, router => Assert.Equal(6881, router.Port));
     }
 
+    [Fact]
+    public void CreateBootstrapRouters_UsesExplicitPortForControlledRouter()
+    {
+        var router = Assert.Single(DhtRendezvousService.CreateBootstrapRouters(new[] { "127.0.0.1:49152" }));
+
+        Assert.Equal("127.0.0.1", router.Host);
+        Assert.Equal(49152, router.Port);
+    }
+
+    [Fact]
+    public async Task PublicDht_SendsBootstrapDatagramToConfiguredRouter()
+    {
+        using var router = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var routerPort = ((IPEndPoint)router.Client.LocalEndPoint!).Port;
+        var service = CreateDhtService(new DhtRendezvousOptions
+        {
+            Enabled = true,
+            DhtPort = 0,
+            BootstrapRouters = new[] { "127.0.0.1:" + routerPort },
+        });
+
+        try
+        {
+            await InvokeInitializeDhtAsync(service);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var datagram = await router.ReceiveAsync(timeout.Token);
+
+            Assert.NotEmpty(datagram.Buffer);
+            Assert.Equal(IPAddress.Loopback, datagram.RemoteEndPoint.Address);
+        }
+        finally
+        {
+            await service.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task LanOnly_DoesNotSendBootstrapDatagramToConfiguredRouter()
+    {
+        using var router = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var routerPort = ((IPEndPoint)router.Client.LocalEndPoint!).Port;
+        var service = CreateDhtService(new DhtRendezvousOptions
+        {
+            Enabled = true,
+            LanOnly = true,
+            DhtPort = 0,
+            BootstrapRouters = new[] { "127.0.0.1:" + routerPort },
+        });
+
+        try
+        {
+            await InvokeInitializeDhtAsync(service);
+            await AssertNoDhtTrafficAsync(router);
+        }
+        finally
+        {
+            await service.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task DisabledDht_DoesNotSendBootstrapDatagramToConfiguredRouter()
+    {
+        using var router = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var routerPort = ((IPEndPoint)router.Client.LocalEndPoint!).Port;
+        var service = CreateDhtService(new DhtRendezvousOptions
+        {
+            Enabled = false,
+            DhtPort = 0,
+            BootstrapRouters = new[] { "127.0.0.1:" + routerPort },
+        });
+
+        try
+        {
+            await service.StartAsync(CancellationToken.None);
+            await AssertNoDhtTrafficAsync(router);
+        }
+        finally
+        {
+            await service.StopAsync(CancellationToken.None);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -747,6 +830,31 @@ public class DhtRendezvousServiceTests
                 discoveredPeerCount,
                 totalConnectionsAttempted,
                 totalConnectionsSucceeded));
+    }
+
+    private static DhtRendezvousService CreateDhtService(DhtRendezvousOptions options)
+    {
+        return new DhtRendezvousService(
+            NullLogger<DhtRendezvousService>.Instance,
+            Mock.Of<IMeshOverlayServer>(),
+            Mock.Of<IMeshOverlayConnector>(),
+            new MeshNeighborRegistry(NullLogger<MeshNeighborRegistry>.Instance),
+            new MeshPeerManager(NullLogger<MeshPeerManager>.Instance),
+            options);
+    }
+
+    private static async Task InvokeInitializeDhtAsync(DhtRendezvousService service)
+    {
+        var method = typeof(DhtRendezvousService).GetMethod("InitializeDhtAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("InitializeDhtAsync was not found.");
+        await (Task)method.Invoke(service, new object[] { CancellationToken.None })!;
+    }
+
+    private static async Task AssertNoDhtTrafficAsync(UdpClient router)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => router.ReceiveAsync(timeout.Token).AsTask());
     }
 
     private static void SetLastAttempt(DhtRendezvousService service, string peerId, DateTimeOffset lastAttempt)
