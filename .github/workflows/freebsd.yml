@@ -1,0 +1,252 @@
+name: FreeBSD amd64 release archive
+
+on:
+  workflow_call:
+    inputs:
+      freebsd_tag:
+        type: string
+        required: true
+  push:
+    branches: [main]
+    paths: ['.github/workflows/freebsd.yml']
+  workflow_dispatch:
+    inputs:
+      freebsd_tag:
+        description: Existing GitHub release tag (omit for a build-only check)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freebsd-amd64-${{ inputs.freebsd_tag || github.event.release.tag_name || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'snapetech-org/slskdN'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    env:
+      TAG: ${{ inputs.freebsd_tag || github.event.release.tag_name || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.sha }}
+          persist-credentials: false
+      - name: Record the exact build source
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -z "$TAG" || "$TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._+-]*$ ]]
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${TAG:-snapshot}" > .freebsd-version
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+          package-manager-cache: false
+      - name: Build web resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install -g pnpm@12.30.1
+          pnpm install --frozen-lockfile
+          pnpm --filter @slskdn/web build
+          mkdir -p src/slskd/wwwroot
+          cp -R src/web/build/. src/slskd/wwwroot/
+          test -s src/slskd/wwwroot/index.html
+      - name: Publish portable managed applications for the FreeBSD .NET host
+        shell: bash
+        run: |
+          set -euo pipefail
+          public=${TAG#build-main-}
+          public=${public#v}
+          public=${public:-0.0.0-snapshot}
+          version=${public/.dev./-dev-}
+          if [[ "$public" =~ ^([0-9]{8,10})-slskdn\.([0-9]+)$ ]]; then
+            version="0.0.0-slskdn.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          fi
+          opts=(-c Release --self-contained false -p:UseAppHost=false -p:PublishSingleFile=false
+                -p:Version="$version" -p:InformationalVersion="$public" -p:PackageVersion="$version")
+          dotnet publish src/slskd/slskd.csproj "${opts[@]}" -o "$RUNNER_TEMP/managed"
+          dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj "${opts[@]}" -o "$RUNNER_TEMP/managed/vpn-agent"
+          cp src/slskdN.VpnAgent/README.md "$RUNNER_TEMP/managed/vpn-agent/"
+          test -s "$RUNNER_TEMP/managed/wwwroot/index.html"
+          printf '%s\n' "$public" > "$RUNNER_TEMP/managed/VERSION"
+          mv "$RUNNER_TEMP/managed" managed
+      - name: Boot the official FreeBSD cloud image
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils genisoimage seabios acl
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          mkdir -m 700 "$RUNNER_TEMP/freebsd"
+          cd "$RUNNER_TEMP/freebsd"
+          base=https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest
+          disk=FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2
+          curl --retry 4 -fsSLO "$base/$disk.xz"
+          curl --retry 4 -fsSLO "$base/CHECKSUM.SHA256"
+          awk -v f="($disk.xz)" '$2 == f {print $4}' CHECKSUM.SHA256 > digest
+          printf '%s  %s\n' "$(cat digest)" "$disk.xz" | sha256sum --check --strict
+          xz -d "$disk.xz"
+          qemu-img resize -f qcow2 "$disk" 36G
+          ssh-keygen -q -t ed25519 -N '' -f key
+          printf 'instance-id: freebsd-%s\nlocal-hostname: freebsd-ci\n' "$GITHUB_RUN_ID" > meta-data
+          cat > user-data <<EOF
+          #!/bin/sh
+          set -eu
+          install -d -m 700 /root/.ssh
+          echo "$(cat key.pub)" > /root/.ssh/authorized_keys
+          chmod 600 /root/.ssh/authorized_keys
+          echo 'PermitRootLogin prohibit-password' >> /etc/ssh/sshd_config
+          service sshd restart
+          EOF
+          genisoimage -quiet -output seed.iso -volid cidata -joliet -rock user-data meta-data
+          qemu-system-x86_64 -enable-kvm -cpu host -smp 3 -m 8G \
+            -display none -daemonize -pidfile vm.pid -serial file:console.log \
+            -drive "file=$disk,if=virtio,format=qcow2" -cdrom seed.iso \
+            -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=net0
+          cat > ssh-config <<EOF
+          Host bsd
+            HostName 127.0.0.1
+            Port 2222
+            User root
+            IdentityFile $PWD/key
+            BatchMode yes
+            ConnectTimeout 5
+            StrictHostKeyChecking accept-new
+            UserKnownHostsFile $PWD/known_hosts
+            ServerAliveInterval 30
+          EOF
+          for attempt in {1..100}; do
+            if ssh -F ssh-config bsd 'uname -sr' 2>/dev/null; then exit 0; fi
+            sleep 5
+          done
+          tail -n 60 console.log
+          exit 1
+      - name: Package in FreeBSD
+        shell: bash
+        run: |
+          set -euo pipefail
+          config="$RUNNER_TEMP/freebsd/ssh-config"
+          trap 'kill "$(cat "$RUNNER_TEMP/freebsd/vm.pid")" || true' EXIT
+          git log -1 --format=%ct > .freebsd-epoch
+          tar -czf - managed | ssh -F "$config" bsd 'mkdir /src && cd /src && tar -xzf -'
+          ssh -F "$config" bsd 'sh -se' <<'BUILD'
+          set -eu
+          cd /src
+          export ASSUME_ALWAYS_YES=yes
+          pkg bootstrap -fy
+          set -eu
+          pkg install -y ca_root_nss icu libunwind libinotify sqlite3 krb5
+          set -eu
+          test "$(uname -s)" = FreeBSD
+          test "$(uname -m)" = amd64
+          export CARGO_TARGET_DIR=/tmp/target
+          mkdir -p /tmp/bundle
+          # Smoke-test with a pinned FreeBSD SDK. It is not shipped in the archive.
+          fetch -o /tmp/sdk.tar.gz https://github.com/sec/dotnet-core-freebsd-source-build/releases/download/11.0.100-vmr/dotnet-sdk-11.0.100-freebsd.15-x64.tar.gz
+          test "$(sha256 -q /tmp/sdk.tar.gz)" = 2bfb2348ac016ae68151ebf9c93708682e1e3283182b65b78a2c441ba2bcdc26
+          mkdir -p /tmp/dotnet
+          tar -xzf /tmp/sdk.tar.gz -C /tmp/dotnet
+          export DOTNET_ROOT=/tmp/dotnet PATH="/tmp/dotnet:$PATH"
+          cp -R managed/. /tmp/bundle/
+          install -m 644 /usr/local/lib/libsqlite3.so /tmp/bundle/libe_sqlite3.so
+          (
+            cd /tmp/bundle
+            test -s slskd.dll
+            test -s vpn-agent/slskdN-vpn-agent.dll
+            cat > slskd <<'SH'
+          #!/bin/sh
+          set -eu
+          base=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+          exec dotnet "$base/slskd.dll" "$@"
+          SH
+            chmod 755 slskd
+            cat > FREEBSD.txt <<'TXT'
+          FreeBSD 15 amd64, framework-dependent build
+          Install the .NET 11 ASP.NET Core shared runtime for FreeBSD and add dotnet to PATH.
+          Dependencies include icu, libunwind, libinotify, sqlite3 and krb5.
+          Check with dotnet --list-runtimes and ./slskd --version. Run ./slskd to start.
+          The optional VPN agent is managed code. Linux firewall helpers do not apply on FreeBSD.
+          TXT
+            dotnet --list-runtimes | grep 'Microsoft.AspNetCore.App 11\.'
+            ./slskd --version > /tmp/slskd-version
+            grep -F "$(cat VERSION)" /tmp/slskd-version
+          )
+          mkdir -p freebsd-out
+          tar -czf freebsd-out/package.tar.gz -C /tmp/bundle .
+          tar -tzf freebsd-out/package.tar.gz >/dev/null
+          BUILD
+          mkdir -p freebsd-out
+          scp -F "$config" bsd:/src/freebsd-out/package.tar.gz freebsd-out/
+      - name: Verify and checksum the FreeBSD archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd freebsd-out
+          test -s package.tar.gz
+          test ! -L package.tar.gz
+          tar -tzf package.tar.gz > "$RUNNER_TEMP/freebsd-contents"
+          test -s "$RUNNER_TEMP/freebsd-contents"
+          name="slskdn-${TAG:-snapshot}-freebsd-amd64.tar.gz"
+          mv package.tar.gz "$name"
+          sha256sum "$name" > "$name.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freebsd-amd64-${{ github.run_id }}
+          path: freebsd-out/*.tar.gz*
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
+  attach:
+    needs: build
+    if: inputs.freebsd_tag != '' || github.event.release.tag_name != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # The writer never checks out source or runs the downloaded binaries.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: freebsd-amd64-${{ github.run_id }}
+          path: assets
+      - name: Attach to the existing release only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.freebsd_tag || github.event.release.tag_name }}
+          BUILT_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._+-]*$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)" = "$BUILT_COMMIT"
+          cd assets
+          name="slskdn-$TAG-freebsd-amd64.tar.gz"
+          test -s "$name"
+          sha256sum "$name" | cmp - "$name.sha256"
+          gh release view "$TAG" --json assets > "$RUNNER_TEMP/release.json"
+          # On a retry, finish a partial upload using the original archive.
+          if jq -e --arg f "$name" '.assets[] | select(.name == $f)' "$RUNNER_TEMP/release.json" >/dev/null; then
+            if jq -e --arg f "$name.sha256" '.assets[] | select(.name == $f)' "$RUNNER_TEMP/release.json" >/dev/null; then
+              echo "Both release assets already exist."
+              exit 0
+            fi
+            gh release download "$TAG" -p "$name" --clobber
+            sha256sum "$name" > "$name.sha256"
+          else
+            gh release upload "$TAG" "$name"
+          fi
+          gh release upload "$TAG" "$name.sha256"
