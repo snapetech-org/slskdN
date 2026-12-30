@@ -366,7 +366,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
 
                     if (waitingForFirstReady)
                     {
-                        LogPeriodicSummaryIfDue();
+                        LogBootstrapStatusIfDue(bootstrap.Elapsed, timeout);
                         await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
                         continue;
                     }
@@ -1266,6 +1266,27 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         }
 
         return DateTimeOffset.UtcNow - _lastDiscoveryTime.Value > TimeSpan.FromSeconds(_options.DiscoveryIntervalSeconds);
+    }
+
+    private void LogBootstrapStatusIfDue(TimeSpan elapsed, int timeoutSeconds)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (_lastSummaryLogTime.HasValue && now - _lastSummaryLogTime.Value < SummaryLogInterval)
+        {
+            return;
+        }
+
+        _lastSummaryLogTime = now;
+        _logger.LogInformation(
+            "DHT bootstrap pending: state={State} nodes={NodeCount} elapsedSeconds={ElapsedSeconds} timeoutSeconds={TimeoutSeconds} recoveryAttempts={RecoveryAttempts} lastRecoveryAt={LastRecoveryAt} recoveryReason={RecoveryReason} lastSuccessfulContact={LastSuccessfulDhtContactAt}",
+            _dhtEngine?.State ?? DhtState.NotReady,
+            DhtNodeCount,
+            (long)elapsed.TotalSeconds,
+            timeoutSeconds,
+            Interlocked.Read(ref _totalDhtRecoveryAttempts),
+            ReadUtcTimestamp(Interlocked.Read(ref _lastDhtRecoveryAtUtcTicks)),
+            Volatile.Read(ref _lastDhtRecoveryReason) ?? "none",
+            ReadUtcTimestamp(Interlocked.Read(ref _lastSuccessfulDhtContactAtUtcTicks)));
     }
 
     private void LogPeriodicSummaryIfDue()
