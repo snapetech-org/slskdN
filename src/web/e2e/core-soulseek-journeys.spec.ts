@@ -1275,26 +1275,38 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     const overview = page.getByTestId('system-overview');
     await expect(overview).toBeVisible();
 
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const disconnected = await request.delete(endpoint, {
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        data: JSON.stringify(`Local reconnect test ${attempt + 1}`),
-      });
-      expect(disconnected.status()).toBe(204);
-      await expect.poll(async () => {
-        const response = await request.get(endpoint, { headers });
-        return response.ok() && (await response.json()).isLoggedIn === false;
-      }).toBe(true);
-      await expect.poll(() => overview.innerText()).toMatch(
-        /Disconnected|Connecting|Connected, not logged in/,
-      );
+    const searchPage = await page.context().newPage();
+    try {
+      await searchPage.goto(baseUrl + '/searches', { waitUntil: 'domcontentloaded' });
+      const searchInput = searchPage.getByTestId('search-input');
+      await expect(searchInput).toBeEnabled();
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const disconnected = await request.delete(endpoint, {
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          data: JSON.stringify(`Local reconnect test ${attempt + 1}`),
+        });
+        expect(disconnected.status()).toBe(204);
+        await expect.poll(async () => {
+          const response = await request.get(endpoint, { headers });
+          return response.ok() && (await response.json()).isLoggedIn === false;
+        }).toBe(true);
+        await expect.poll(() => overview.innerText()).toMatch(
+          /Disconnected|Connecting|Connected, not logged in|Retrying\.\.\./,
+        );
 
-      record('disconnected');
-      expect((await request.put(endpoint, { headers })).ok()).toBe(true);
-      await waitForSoulseekLogin(request, client, token);
-      await expect(overview).toContainText(client.nodeCfg.username);
-      await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
-      record('logged-in');
+        await expect(searchInput).toBeDisabled();
+        await expect(searchPage.locator('[data-connection-phase]')).not.toHaveAttribute('data-connection-phase', 'authenticated');
+        record('disconnected');
+        expect((await request.put(endpoint, { headers })).ok()).toBe(true);
+        await waitForSoulseekLogin(request, client, token);
+        await expect(overview).toContainText(client.nodeCfg.username);
+        await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+        await expect(searchPage.locator('[data-connection-phase]')).toHaveAttribute('data-connection-phase', 'authenticated');
+        await expect(searchInput).toBeEnabled();
+        record('logged-in');
+      }
+    } finally {
+      await searchPage.close();
     }
 
     const transfer = async (filename: string, duringDownload?: (bytes: number) => Promise<void>) => {
@@ -1334,13 +1346,13 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
               return response.ok() && (await response.json()).isLoggedIn === false;
             }, { timeout: 30_000 }).toBe(true);
             await expect.poll(() => overview.innerText(), { timeout: 30_000 }).toMatch(
-              /Disconnected|Connecting|Connected, not logged in/,
+              /Disconnected|Connecting|Connected, not logged in|Retrying\.\.\./,
             );
             record('outage-visible');
             await session.send('Page.setWebLifecycleState', { state: 'active' });
             await idle.bringToFront();
             await expect.poll(() => idleOverview.innerText(), { timeout: 30_000 }).toMatch(
-              /Disconnected|Connecting|Connected, not logged in/,
+              /Disconnected|Connecting|Connected, not logged in|Retrying\.\.\./,
             );
             record('resumed-tab-observed-outage');
           } finally {

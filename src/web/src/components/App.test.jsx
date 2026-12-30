@@ -105,9 +105,9 @@ describe('App', () => {
       on: vi.fn((event, handler) => {
         hubHandlers[event] = handler;
       }),
-      onclose: vi.fn(),
-      onreconnected: vi.fn(),
-      onreconnecting: vi.fn(),
+      onclose: vi.fn((handler) => { hubHandlers.close = handler; }),
+      onreconnected: vi.fn((handler) => { hubHandlers.reconnected = handler; }),
+      onreconnecting: vi.fn((handler) => { hubHandlers.reconnecting = handler; }),
       start: vi.fn(() => new Promise(() => {})),
       stop: vi.fn(() => Promise.resolve()),
     };
@@ -132,6 +132,24 @@ describe('App', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     document.documentElement.className = '';
+  });
+
+  it('waits for a new login snapshot after the application socket reopens', async () => {
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    act(() => hubHandlers.reconnecting());
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.reconnected());
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: false } }));
+    expect(phase()).toBe('authenticating');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    act(() => hubHandlers.close());
+    expect(phase()).toBe('stale');
   });
 
   it('routes the home page to Dashboard without logging a route miss', async () => {

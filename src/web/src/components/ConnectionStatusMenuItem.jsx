@@ -1,3 +1,4 @@
+import { soulseekStatus } from '../lib/soulseekStatus';
 import LocalizedText from "./Shared/LocalizedText";
 import { interfaceText, interfaceTextProps } from "../lib/interfaceLocale";
 import * as relayAPI from '../lib/relay';
@@ -63,54 +64,11 @@ const ConnectionStatusMenuItem = ({
     );
   }
 
-  if (server?.isConnected) {
-    const description = 'Disconnect from the Soulseek server.';
-
-    return (
-      <Popup
-        content={description}
-        trigger={(
-          <Menu.Item
-            aria-label={description}
-            onClick={() => disconnect()}
-            title={description}
-          >
-            <Icon.Group className="menu-icon-group">
-              <Icon
-                color={pendingReconnect ? 'yellow' : 'green'}
-                name="plug"
-              />
-              {user?.privileges?.isPrivileged && (
-                <Icon
-                  className="menu-icon-no-shadow"
-                  color="yellow"
-                  corner
-                  name="star"
-                />
-              )}
-            </Icon.Group>
-            <LocalizedText source={"Connected"} /></Menu.Item>
-        )}
-      />
-    );
-  }
-
-  // The server is disconnected, and we need to give the user some information about what the client is doing.
-  // It may be idle, actively connecting, or waiting for the next connection attempt.
-  let icon = 'close';
-  let color = 'red';
-
-  if (connectionWatchdog?.isAttemptingConnection) {
-    icon = 'clock';
-    color = 'yellow';
-  }
-
-  if (server?.isConnecting || server?.IsLoggingIn) {
-    icon = 'sync alternate loading';
-    color = 'green';
-  }
-
-  const description = 'Connect to the Soulseek server.';
+  const status = soulseekStatus(server, connectionWatchdog);
+  const canAct = status.ready || status.phase === 'disconnected' || status.phase === 'retrying';
+  const description = status.ready
+    ? 'Disconnect from the Soulseek server.'
+    : canAct ? 'Connect to the Soulseek server.' : interfaceText(status.label);
 
   return (
     <Popup
@@ -118,22 +76,30 @@ const ConnectionStatusMenuItem = ({
       trigger={(
         <Menu.Item
           aria-label={description}
-          onClick={() => connect()}
+          data-connection-phase={status.phase}
+          disabled={!canAct}
+          onClick={canAct ? () => status.ready ? disconnect() : connect() : undefined}
           title={description}
         >
           <Icon.Group className="menu-icon-group">
             <Icon
-              color="grey"
+              color={status.ready && pendingReconnect ? 'yellow' : status.color}
               name="plug"
             />
-            <Icon
-              className="menu-icon-no-shadow"
-              color={color}
-              corner="bottom right"
-              name={icon}
-            />
+            {status.ready && user?.privileges?.isPrivileged && (
+              <Icon className="menu-icon-no-shadow" color="yellow" corner name="star" />
+            )}
+            {!status.ready && (
+              <Icon
+                className="menu-icon-no-shadow"
+                color={status.color}
+                corner="bottom right"
+                name={status.phase === 'disconnected' ? 'close' : 'clock'}
+              />
+            )}
           </Icon.Group>
-          <LocalizedText source={"Disconnected"} /></Menu.Item>
+          <LocalizedText source={status.label} />
+        </Menu.Item>
       )}
     />
   );

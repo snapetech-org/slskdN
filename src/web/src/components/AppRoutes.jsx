@@ -92,7 +92,7 @@ const AppRoutes = ({ applicationOptions, applicationState, isAgent, theme }) => 
       <Route
         element={(
           <div className="view">
-            <Searches server={applicationState.server} />
+            <Searches connectionWatchdog={applicationState.connectionWatchdog} server={applicationState.server} />
           </div>
         )}
         path="/searches"
@@ -100,7 +100,7 @@ const AppRoutes = ({ applicationOptions, applicationState, isAgent, theme }) => 
       <Route
         element={(
           <div className="view">
-            <Searches server={applicationState.server} />
+            <Searches connectionWatchdog={applicationState.connectionWatchdog} server={applicationState.server} />
           </div>
         )}
         path="/searches/:id"

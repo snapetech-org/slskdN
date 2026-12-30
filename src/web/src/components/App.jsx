@@ -309,6 +309,16 @@ class App extends Component {
     const update = (state) => {
       if (this.applicationHub === appHub) this.setState(state);
     };
+    // A reopened transport can precede its first application snapshot. Never
+    // revive the previous authenticated state during that interval.
+    const invalidate = (retriesExhausted) => update((previous) => ({
+      applicationState: {
+        ...previous.applicationState,
+        server: { snapshotStale: true, isConnected: false, isLoggedIn: false },
+      },
+      error: true,
+      retriesExhausted,
+    }));
     appHub.on('state', (state) => {
       update({ applicationState: state });
     });
@@ -317,12 +327,8 @@ class App extends Component {
       update({ applicationOptions: options });
     });
 
-    appHub.onreconnecting(() =>
-      update({ error: true, retriesExhausted: false }),
-    );
-    appHub.onclose(() =>
-      update({ error: true, retriesExhausted: true }),
-    );
+    appHub.onreconnecting(() => invalidate(false));
+    appHub.onclose(() => invalidate(true));
     appHub.onreconnected(() =>
       update({ error: false, retriesExhausted: false }),
     );

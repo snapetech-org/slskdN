@@ -186,6 +186,31 @@ describe('Searches', () => {
     expect(screen.getByTestId('search-list')).toHaveTextContent('older-search');
   });
 
+  it('waits for login before consuming a search URL and submits it only once', async () => {
+    const view = (server) => (
+      <MemoryRouter initialEntries={['/searches?q=deferred']}>
+        <Routes>
+          <Route element={<Searches server={server} />} path="/searches" />
+          <Route element={<div>results</div>} path="/searches/:id" />
+        </Routes>
+      </MemoryRouter>
+    );
+    createSearchHubConnection.mockReturnValue({
+      on: vi.fn((event, callback) => { callbacks[event] = callback; }),
+      onclose: vi.fn(), onreconnecting: vi.fn(), onreconnected: vi.fn(),
+      start: vi.fn(async () => { callbacks.list?.([]); }), stop: vi.fn(),
+    });
+    const { rerender } = render(view({ snapshotStale: true, isConnected: true }));
+    expect(await screen.findByTestId('search-input')).toBeDisabled();
+    rerender(view({ isConnected: true, isLoggedIn: false }));
+    expect(screen.getByTestId('search-input')).toBeDisabled();
+    expect(screen.getByText('Connected, not logged in')).toBeInTheDocument();
+    expect(library.create).not.toHaveBeenCalled();
+    rerender(view({ isConnected: true, isLoggedIn: true }));
+    await screen.findByText('results');
+    expect(library.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ searchText: 'deferred' }));
+  });
+
   it('explains the disconnected search state and opens Soulseek settings', async () => {
     const input = await renderSearches({ server: { isConnected: false } });
 

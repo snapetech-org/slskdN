@@ -1,3 +1,4 @@
+import { soulseekStatus } from '../../lib/soulseekStatus';
 import { interfaceText, interfaceTextProps, useInterfaceLanguage, interfaceLanguageDirection } from "../../lib/interfaceLocale";
 import './Search.css';
 import {
@@ -185,16 +186,16 @@ const CollapsibleSection = ({
   );
 };
 
-const Searches = ({ server } = {}) => {
+const Searches = ({ connectionWatchdog, server } = {}) => {
   const { language, t, languageFor, directionFor } = useInterfaceLanguage();
   const localized = (source, parameters) => (
     <span dir={directionFor(source)} lang={languageFor(source)}>
       {t(source, parameters)}
     </span>
   );
-  const normalizedServer = server ?? { isConnected: false };
-  const isServerConnecting =
-    normalizedServer.isConnecting || normalizedServer.IsLoggingIn;
+  const availability = soulseekStatus(server, connectionWatchdog);
+  const searchReady = availability.ready;
+  const isServerConnecting = availability.phase !== 'disconnected';
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState(undefined);
   const [searches, setSearches] = useState({});
@@ -348,6 +349,7 @@ const Searches = ({ server } = {}) => {
 
     if (
       queryParameter &&
+      searchReady &&
       !creating &&
       !searchId &&
       !processedUrlSearchRef.current.has(location.search)
@@ -366,7 +368,7 @@ const Searches = ({ server } = {}) => {
         routerNavigate('/searches', { replace: true });
       });
     }
-  }, [location.search, creating, searchId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [location.search, creating, searchId, searchReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onConnecting = () => {
     setConnecting(true);
@@ -530,6 +532,7 @@ const Searches = ({ server } = {}) => {
   // create a new search, and optionally navigate to it to display the details
   // we do this if the user clicks the search icon, or repeats an existing search
   const create = async ({ navigate = false, search } = {}) => {
+    if (!searchReady) return;
     const ref = inputRef?.current;
     const searchText = search || ref?.value;
     const id = uuidv4();
@@ -681,6 +684,7 @@ const Searches = ({ server } = {}) => {
   };
 
   const researchSelected = async (selectedSearches) => {
+    if (!searchReady) return [];
     const searchable = selectedSearches.filter(
       (search) => typeof search.searchText === 'string' && search.searchText.trim(),
     );
@@ -716,7 +720,7 @@ const Searches = ({ server } = {}) => {
       return (
         <SearchDetail
           creating={creating}
-          disabled={!normalizedServer.isConnected}
+          disabled={!searchReady}
           onCreate={create}
           onRemove={remove}
           onStop={stop}
@@ -767,7 +771,7 @@ const Searches = ({ server } = {}) => {
                       aria-label={t('Queue search')}
                       dir={directionFor('Queue search')}
                       lang={languageFor('Queue search')}
-                      disabled={creating || !normalizedServer.isConnected}
+                      disabled={creating || !searchReady}
                       icon="plus"
                       onClick={create}
                     />
@@ -781,7 +785,7 @@ const Searches = ({ server } = {}) => {
                       aria-label={t('Search and open results')}
                       dir={directionFor('Search and open results')}
                       lang={languageFor('Search and open results')}
-                      disabled={creating || !normalizedServer.isConnected}
+                      disabled={creating || !searchReady}
                       icon="search"
                       onClick={() => create({ navigate: true })}
                     />
@@ -790,7 +794,7 @@ const Searches = ({ server } = {}) => {
               </>
             }
             className="search-input"
-            disabled={creating || !normalizedServer.isConnected}
+            disabled={creating || !searchReady}
             input={
               <input
                 data-lpignore="true"
@@ -799,7 +803,7 @@ const Searches = ({ server } = {}) => {
                 dir={directionFor('Search phrase')}
                 lang={languageFor('Search phrase')}
                 placeholder={
-                  normalizedServer.isConnected
+                  searchReady
                     ? t('Search phrase')
                     : isServerConnecting
                       ? t('Connecting to Soulseek…')
@@ -816,16 +820,16 @@ const Searches = ({ server } = {}) => {
             ref={inputRef}
             size="big"
           />
-          {!normalizedServer.isConnected && (
+          {!searchReady && (
             <Message
               className="search-connection-notice"
               info
               size="small"
             >
               <Message.Header>
-                {localized(isServerConnecting
+                {localized(availability.phase === 'connecting'
                   ? 'Connecting to Soulseek'
-                  : 'Soulseek connection needed')}
+                  : isServerConnecting ? availability.label : 'Soulseek connection needed')}
               </Message.Header>
               <p>
                 {localized(isServerConnecting
@@ -951,28 +955,28 @@ const Searches = ({ server } = {}) => {
           storageKey="slskdn.search.section.songid"
           title={interfaceText("SongID")}
          {...interfaceTextProps("SongID")}>
-          <SongIDPanel disabled={!normalizedServer.isConnected} />
+          <SongIDPanel disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
           storageKey="slskdn.search.section.musicbrainz"
           title={interfaceText("MusicBrainz Lookup")}
          {...interfaceTextProps("MusicBrainz Lookup")}>
-          <MusicBrainzLookup disabled={!normalizedServer.isConnected} />
+          <MusicBrainzLookup disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
           storageKey="slskdn.search.section.discographyCoverage"
           title={interfaceText("Discography Concierge")}
          {...interfaceTextProps("Discography Concierge")}>
-          <DiscographyCoveragePanel disabled={!normalizedServer.isConnected} />
+          <DiscographyCoveragePanel disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
           storageKey="slskdn.search.section.artistReleaseRadar"
           title={interfaceText("Artist Release Radar")}
          {...interfaceTextProps("Artist Release Radar")}>
-          <ArtistReleaseRadarPanel disabled={!normalizedServer.isConnected} />
+          <ArtistReleaseRadarPanel disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
@@ -980,7 +984,7 @@ const Searches = ({ server } = {}) => {
           title={interfaceText("Soulseek Discovery")}
          {...interfaceTextProps("Soulseek Discovery")}>
           <SoulseekDiscoveryPanel
-            disabled={!normalizedServer.isConnected}
+            disabled={!searchReady}
             onSearch={(search) => create({ navigate: true, search })}
           />
         </CollapsibleSection>
@@ -989,21 +993,21 @@ const Searches = ({ server } = {}) => {
           storageKey="slskdn.search.section.federatedTaste"
           title={interfaceText("Federated Taste")}
          {...interfaceTextProps("Federated Taste")}>
-          <FederatedTasteRecommendationsPanel disabled={!normalizedServer.isConnected} />
+          <FederatedTasteRecommendationsPanel disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
           storageKey="slskdn.search.section.discoveryGraphAtlas"
           title={interfaceText("Discovery Graph Atlas")}
          {...interfaceTextProps("Discovery Graph Atlas")}>
-          <DiscoveryGraphAtlasPanel disabled={!normalizedServer.isConnected} />
+          <DiscoveryGraphAtlasPanel disabled={!searchReady} />
         </CollapsibleSection>
         <CollapsibleSection
           defaultOpen={false}
           storageKey="slskdn.search.section.albumCompletion"
           title={interfaceText("Album Completion")}
          {...interfaceTextProps("Album Completion")}>
-          <AlbumCompletionPanel disabled={!normalizedServer.isConnected} onSearch={(search) => create({ navigate: true, search })} />
+          <AlbumCompletionPanel disabled={!searchReady} onSearch={(search) => create({ navigate: true, search })} />
         </CollapsibleSection>
       </CollapsibleSection>
       <CollapsibleSection
