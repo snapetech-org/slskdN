@@ -71,6 +71,18 @@ public class ConnectionFingerprintServicePerformanceTests
     }
 
     [Fact]
+    public void ConcurrentAdmissions_KeepExactlyTheBoundedHistory()
+    {
+        var service = CreateService();
+        Parallel.For(0, ConnectionFingerprintService.MaxFingerprints * 2, index =>
+        {
+            service.RecordConnection(IPAddress.Loopback, index, "same-user", null, null, null);
+        });
+
+        Assert.Equal(ConnectionFingerprintService.MaxFingerprints, service.GetStats().TotalFingerprints);
+    }
+
+    [Fact]
     public void AtCapacityEvictsOldestWithBoundedAllocation()
     {
         var service = CreateService();

@@ -19,7 +19,11 @@ using Microsoft.Extensions.Logging;
 public sealed class ConnectionFingerprintService
 {
     private readonly ILogger<ConnectionFingerprintService> _logger;
-    private readonly ConcurrentDictionary<string, ConnectionFingerprint> _fingerprints = new();
+    // Serialize admission so simultaneous connections cannot both claim
+    // the last slot. One pre-sized stripe prevents a resize on eviction.
+    private readonly object _admission = new();
+    private readonly ConcurrentDictionary<string, ConnectionFingerprint> _fingerprints =
+        new(concurrencyLevel: 1, capacity: MaxFingerprints);
     private readonly ConcurrentQueue<ConnectionEvent> _eventLog = new();
     private int _eventLogSize;
 
@@ -73,25 +77,27 @@ public sealed class ConnectionFingerprintService
             IpHash = HashIp(ip),
         };
 
-        // Enforce max size
-        if (_fingerprints.Count >= MaxFingerprints)
+        lock (_admission)
         {
-            ConnectionFingerprint? oldest = null;
-            foreach (var entry in _fingerprints)
+            if (_fingerprints.Count >= MaxFingerprints)
             {
-                if (oldest == null || entry.Value.Timestamp < oldest.Timestamp)
+                ConnectionFingerprint? oldest = null;
+                foreach (var entry in _fingerprints)
                 {
-                    oldest = entry.Value;
+                    if (oldest == null || entry.Value.Timestamp < oldest.Timestamp)
+                    {
+                        oldest = entry.Value;
+                    }
+                }
+
+                if (oldest != null)
+                {
+                    _fingerprints.TryRemove(oldest.Id, out _);
                 }
             }
 
-            if (oldest != null)
-            {
-                _fingerprints.TryRemove(oldest.Id, out _);
-            }
+            _fingerprints[fingerprint.Id] = fingerprint;
         }
-
-        _fingerprints[fingerprint.Id] = fingerprint;
 
         // Log the event
         RecordEvent(new ConnectionEvent
