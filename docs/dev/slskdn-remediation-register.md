@@ -1114,7 +1114,7 @@ The final response on 201 is from the reporter and reports failure. Issue 318 of
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [Issue 318](https://github.com/snapetech-org/slskdN/issues/318) · [Issue 458](https://github.com/snapetech-org/slskdN/issues/458) · [Issue 336](https://github.com/snapetech-org/slskdN/issues/336) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] Open · F54
+- [x] Verified — the [checklist](bugfix-verification-checklist.md) now requires one entry per repeat report. The [four entries](repeat-report-evidence.md) link the latest reports and published releases checked against commit ancestry. Reporter confirmation remains separate from local test outcomes. This closes the tracking gap only · F54
 
 ### F55
 

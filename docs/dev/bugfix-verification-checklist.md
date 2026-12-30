@@ -6,6 +6,11 @@ Use this checklist for any tester-reported or externally reported bug before cal
 
 This exists because issues `#200` and `#201` were treated as fixed based on partial local signals while the tester's actual flows were still broken.
 
+For each repeat report, update the same [verification entry](repeat-report-evidence.md).
+Include the symptom and failing scenario, affected version, candidate or
+verified fix commit, published version, test result, remaining limits and
+whether the reporter confirmed the outcome. Mark missing information as unknown.
+
 ## What remains unconfirmed
 
 The last reporter update in [#201](https://github.com/snapetech-org/slskdN/issues/201)
