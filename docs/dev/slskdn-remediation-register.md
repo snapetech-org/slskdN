@@ -1049,7 +1049,7 @@ Navigation includes Discovery Graph, Playlist Intake, Lidarr, Solid and other op
 
 **Evidence** — [`src/web/src/components/PrimaryNavigation.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/PrimaryNavigation.jsx) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md)
 
-- [ ] In progress — The [compact menu](../../src/web/src/components/PrimaryNavigation.jsx) and [preference test](../../src/web/src/components/PrimaryNavigation.test.jsx) cover both layouts, direct links and restoring the full view. The [local-peer journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) times setup and verified transfer separately and compares configuration bytes. New-user task completion remains unmeasured · F78
+- [ ] In progress — The [compact menu](../../src/web/src/components/PrimaryNavigation.jsx) and [preference test](../../src/web/src/components/PrimaryNavigation.test.jsx) cover both layouts, direct links and restoring the full view. The [local-peer journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) times setup and verified transfer separately and compares configuration bytes. [Audit 149](https://github.com/snapetech-org/slskdN/actions/runs/52835765331/job/163556585952) verified 287,069 bytes on a 320-pixel screen in 19.301 s from Search, including 2.866 s from Download. The menu persisted on reload and restored the full view. New-user task completion remains unmeasured · F78
 
 ### F79
 

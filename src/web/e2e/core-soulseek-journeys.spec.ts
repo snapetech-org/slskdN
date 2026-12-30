@@ -32,7 +32,9 @@ async function captureTask(page: Page, task: string) {
   try {
     for (const width of [320, 1366]) {
       await page.setViewportSize({ width, height: width === 320 ? 800 : 900 });
+      await page.mouse.move(2, width === 320 ? 797 : 897);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await expect(page.locator('.ui.popup.visible')).toHaveCount(0);
       await page.screenshot({
         animations: 'disabled',
         path: path.join('task-screens', revision, task + '-' + width + '.png'),
@@ -904,7 +906,12 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       await page.getByTestId('nav-downloads').click();
       await expect(page.getByTestId('downloads-root')).toBeVisible();
       await expect(page.locator('.transfer-loaded-note')).toBeVisible();
+      await page.setViewportSize({ width: 1366, height: 900 });
+      await page.locator('.hide-completed-toggle label').click();
+      await expect(page.locator('.hide-completed-toggle input')).not.toBeChecked();
+      await expect(page.locator('.transfer-header-cell[data-colkey="size"]')).toBeVisible();
       await captureTask(page, 'downloads');
+      await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(client.nodeCfg.baseUrl + '/browse?user=' + encodeURIComponent(host.nodeCfg.username));
       await expect(page.getByTestId('browse-content')).toBeVisible();
       await expect(page.getByText('Journey', { exact: true }).first()).toBeVisible({ timeout: 30_000 });
