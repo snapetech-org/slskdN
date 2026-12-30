@@ -746,7 +746,7 @@ VPN agent installation and activation are different steps. The network inventory
 
 **Evidence** — [`src/slskdN.VpnAgent/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskdN.VpnAgent/README.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md) · [`tests/slskd.Tests.Unit/Integrations/VPN/VPNServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Integrations/VPN/VPNServiceTests.cs)
 
-- [ ] Open · F33
+- [ ] In progress — The [routing matrix](../../src/slskdN.VpnAgent/README.md#which-connections-use-the-tunnel) distinguishes proxy, port mapping, host enforcement and relay paths, including Linux resolver exceptions. Dual-stack lab results and degraded-state verification remain outstanding · F33
 
 ### F73
 
@@ -1097,7 +1097,7 @@ README has to disambiguate two meanings of MCP. DHT, mesh, pods, federation and 
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] Open · F82
+- [ ] In progress — [First-start guidance](../getting-started.md#before-starting) links [plain-language descriptions, data exchanged and controls](../reference/glossary.md#what-other-people-can-see). In-app first-use explanations and package terminology review remain · F82
 
 
 ## W09

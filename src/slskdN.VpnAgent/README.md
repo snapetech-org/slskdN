@@ -29,6 +29,28 @@ UID split routing, verification, status, watchdog behavior, and ingress cleanup.
 - [API contract](api-contract.md): Gluetun-compatible endpoints, slskdN
   port-forward summary endpoint, runtime state files, and command ownership.
 
+## Which connections use the tunnel?
+
+Installation alone leaves routing unchanged. Check the active policy for the account or executable that actually runs slskdN. A forwarded port confirms an inbound mapping only. A working Web UI or a successful download cannot establish where other traffic went.
+
+| Selected mode | Scope when active | Check separately |
+| --- | --- | --- |
+| [Soulseek connection proxy](../../config/slskd.example.yml#L514) | Outgoing [Soulseek TCP connections](../../vendor/slskNet.Runtime/src/Network/Tcp/Connection.cs#L267) created with [proxy options](../slskd/Application.cs#L826). | Inbound connections, DNS, public DHT discovery, STUN, mesh traffic, QUIC and HTTP integrations need their own routing policy. |
+| [Gluetun-compatible API](api-contract.md) | Reports VPN state and forwarded ports. | Confirm the application shares the intended network namespace or has enforced host routes. API access alone does not change its routes. |
+| [Linux WireGuard](manual-linux-wireguard.md) or [existing tunnel](external-tunnel.md) | The [Linux agent](Program.cs#L500) selects an IPv4 routing table for the service UID, with a fallback blackhole route. This can include TCP, UDP and HTTP under that UID. | Local ranges and resolver addresses have earlier rules using the main table. Check the actual resolver path, including any system resolver process. Verify IPv6 independently. Other accounts and container namespaces can have different routes. |
+| [Windows](windows-macos.md#windows) | Firewall rules target the configured program and the adapters present when applied. | Verify the actual executable, new adapters, system DNS and both address families. Reapply after interface changes. |
+| [macOS](windows-macos.md#macos) | Packet filter rules target the configured service user and tunnel interface. | Verify the active anchor, interface name, service account, resolver and both address families. |
+| [Self-hosted relay](self-hosted-relay.md) | Provides a remote ingress endpoint and can provide egress through the configured tunnel. | Check the outbound path independently of the public listener and relay status. |
+
+### Isolated routing acceptance test
+
+Use a disposable dual-stack lab with local test peers, a test resolver and separate capture points on the ordinary uplink and tunnel. Use synthetic names and files. Keep real account credentials and public services out of the test.
+
+1. Record the build, mode, process identity, network namespace, active routes, allowed exceptions and resolver. Start the application before the tunnel is ready.
+2. Exercise server and peer TCP connections, UDP discovery, mesh, an HTTP integration and a fresh DNS lookup. Record IPv4 and IPv6 outcomes separately. A disabled protocol is untested.
+3. Repeat with the tunnel connected, disconnected, after changing the default route or adapter, and after recovery. Check whether the application reports degraded connectivity while the expected path is absent.
+4. Match each observation to the approved exit interface or an explicit block. Record exceptions separately, including DNS. An unexpected uplink packet, an unobserved path or a misleading healthy state leaves that mode unqualified. Keep sanitized timestamps and counts with the test result.
+
 ## Supported Modes
 
 | Mode | Tunnel owner | Port forwarding | Best for |

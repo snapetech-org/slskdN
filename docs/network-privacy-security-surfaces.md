@@ -2,6 +2,8 @@
 
 This document records remediation rules for features that can publish data, discover peers, or expose local node state. It complements the route/UI parity matrix and should be updated whenever a new external network surface is added.
 
+See [VPN and proxy coverage](../src/slskdN.VpnAgent/README.md#which-connections-use-the-tunnel) for routing boundaries, DNS exceptions and isolated verification steps.
+
 ## Baseline rules
 
 | Rule | Requirement |

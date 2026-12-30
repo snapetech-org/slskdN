@@ -14,7 +14,8 @@
 
 1. Pick a private application directory. Keep downloads separate from any read-only library.
 2. [Set a persistent Web UI password](getting-started/login.md). An existing YAML value overrides `SLSKD_PASSWORD`. Keep the Web UI private.
-3. **Public BitTorrent DHT discovery is on by default on main.** Peers can learn your public IP address and port. To skip public discovery from the first start, [configure LAN-only mode or disable rendezvous](runtime-feature-gating.md#dht-controls) before launching. Ordinary Soulseek downloads still work.
+3. **Public BitTorrent discovery through a distributed hash table (DHT) is on by default on main.** Peers can learn your public IP address and port. To skip public discovery from the first start, [configure LAN-only mode or disable rendezvous](runtime-feature-gating.md#dht-controls) before launching. Ordinary Soulseek downloads still work.
+4. [Check what other people can see](reference/glossary.md#what-other-people-can-see) before using mesh connections, groups, federation or multi-source transfers. Each has its own control.
 
 <a id="building-from-source"></a><a id="docker"></a><a id="linux"></a><a id="macos"></a><a id="manual-installation"></a><a id="multi-source-rescue"></a><a id="quick-install-recommended"></a><a id="windows"></a>
 
