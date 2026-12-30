@@ -111,13 +111,40 @@ for workflow in \
     .github/workflows/ci-enhancements.yml \
     .github/workflows/ci.yml \
     .github/workflows/e2e-tests.yml \
-    .github/workflows/release-copr.yml \
-    .github/workflows/release-linux.yml \
-    .github/workflows/release-ppa.yml; do
+    .github/workflows/release-linux.yml; do
     expect_line "$workflow" 'uses: pnpm/setup@[0-9a-f]{40}[[:space:]]+# v3'
     expect_literal "$workflow" 'install: false'
 done
 reject_line .github/workflows/windows-smoke.yml 'uses:[[:space:]]+(pnpm/setup|actions/setup-node)@'
+# Recovery publishers consume the published archive. Check each job separately
+# so the DEB path cannot mask a missing verification step in the RPM path.
+for workflow in .github/workflows/release-{copr,packages,ppa}.yml; do
+    reject_line "$workflow" 'uses:[[:space:]]+(pnpm/setup|actions/setup-node|actions/setup-dotnet)@|dotnet publish'
+done
+python3 -B scripts/test_download_release_linux.py
+python3 - <<'PY'
+from pathlib import Path
+import re
+
+archive = "slskdn-main-linux-glibc-x64.zip"
+for workflow, job, consume in (
+    ("copr", "build-and-upload", 'mv ' + archive + ' "slskdn-${RELEASE_TAG}-linux-x64.zip"'),
+    ("packages", "build-deb", f"unzip -q {archive} -d slskdn-build"),
+    ("packages", "build-rpm", f"cp {archive} ~/rpmbuild/SOURCES/"),
+    ("ppa", "build-and-upload", f"unzip -q {archive} -d publish-linux-x64"),
+):
+    path = Path(f".github/workflows/release-{workflow}.yml")
+    text = path.read_text()
+    block = re.search(rf"(?ms)^  {job}:\n(.*?)(?=^  [\w-]+:|\Z)", text)
+    commands = [line.strip() for line in block[1].splitlines()] if block else []
+    required = ["RELEASE_TAG: ${{ steps.version.outputs.tag }}", "run: |", "set -euo pipefail",
+                "python3 scripts/download_release_linux.py", consume]
+    if not any(commands[i:i + len(required)] == required for i in range(len(commands))):
+        raise SystemExit(f"{path}: {job} must verify the tagged archive immediately before consumption")
+PY
+expect_literal .github/workflows/release-packages.yml 'Source0:        slskdn-main-linux-glibc-x64.zip'
+expect_literal .github/workflows/release-copr.yml 'Source0:        slskdn-${RELEASE_TAG}-linux-x64.zip'
+expect_literal .github/workflows/build-on-tag.yml 'cp src/slskdN.VpnAgent/GETTING_STARTED.md publish-${{ matrix.runtime }}/vpn-agent/GETTING_STARTED.md'
 expect_literal .github/workflows/windows-smoke.yml 'run: dotnet test slskd.sln --configuration Release --no-build'
 for workflow in .github/workflows/build-on-tag.yml; do
     expect_literal "$workflow" 'sudo apt-get install -y jq ripgrep'
@@ -391,8 +418,6 @@ expect_literal .github/workflows/build-on-tag.yml 'cp src/slskdN.VpnAgent/extern
 expect_literal .github/workflows/build-on-tag.yml 'cp src/slskdN.VpnAgent/api-contract.md publish-${{ matrix.runtime }}/vpn-agent/api-contract.md'
 expect_literal .github/workflows/build-on-tag.yml 'cp docs/self-hosted-relay-tester-guide.md publish-${{ matrix.runtime }}/vpn-agent/self-hosted-relay-tester-guide.md'
 expect_literal .github/workflows/release-linux.yml 'cp src/slskdN.VpnAgent/GETTING_STARTED.md publish-linux-${{ matrix.arch }}/vpn-agent/GETTING_STARTED.md'
-expect_literal .github/workflows/release-ppa.yml 'cp src/slskdN.VpnAgent/GETTING_STARTED.md publish-linux-x64/vpn-agent/GETTING_STARTED.md'
-expect_literal .github/workflows/release-copr.yml 'cp src/slskdN.VpnAgent/GETTING_STARTED.md publish-linux-x64/vpn-agent/GETTING_STARTED.md'
 expect_literal .github/workflows/build-on-tag.yml 'cp src/slskdN.VpnAgent/self-hosted-relay.md publish-${{ matrix.runtime }}/vpn-agent/self-hosted-relay.md'
 expect_literal .github/workflows/build-on-tag.yml 'cp -r src/slskdN.VpnAgent/systemd publish-${{ matrix.runtime }}/vpn-agent/'
 expect_literal .github/workflows/build-on-tag.yml 'cp -r src/slskdN.VpnAgent/examples publish-${{ matrix.runtime }}/vpn-agent/'
@@ -407,7 +432,6 @@ expect_literal .github/workflows/release-ppa.yml 'mkdir -p "$SRC_DIR/usr/lib/tmp
 expect_literal .github/workflows/release-ppa.yml 'cp packaging/aur/slskd.tmpfiles "$SRC_DIR/usr/lib/tmpfiles.d/slskd.conf"'
 expect_literal .github/workflows/release-ppa.yml 'sudo apt-get install -y devscripts debhelper gnupg build-essential patchelf'
 expect_literal .github/workflows/release-ppa.yml 'dpkg-buildpackage -us -uc -b -d'
-expect_literal .github/workflows/release-ppa.yml 'dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj'
 expect_literal .github/workflows/release-ppa.yml 'publish-linux-x64/vpn-agent'
 expect_literal .github/workflows/release-ppa.yml 'test -x publish-linux-x64/vpn-agent/slskdN-vpn-agent'
 expect_literal .github/workflows/release-ppa.yml 'group: slskdn-ppa-${{ matrix.ubuntu_series }}'
@@ -416,15 +440,11 @@ test -x scripts/wait-for-launchpad-ppa-publication.sh || fail 'scripts/wait-for-
 expect_literal .github/workflows/release-linux.yml 'dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj'
 expect_literal .github/workflows/release-linux.yml 'publish-linux-${{ matrix.arch }}/vpn-agent'
 expect_literal .github/workflows/release-linux.yml 'test -x "publish-linux-${ARCH}/vpn-agent/slskdN-vpn-agent"'
-expect_literal .github/workflows/release-copr.yml 'dotnet publish src/slskdN.VpnAgent/slskdN-vpn-agent.csproj'
-expect_literal .github/workflows/release-copr.yml 'publish-linux-x64/vpn-agent'
-expect_literal .github/workflows/release-copr.yml 'test -x publish-linux-x64/vpn-agent/slskdN-vpn-agent'
 expect_literal packaging/homebrew/Formula/slskdn.rb 'slskdN-vpn-agent'
 expect_literal packaging/scripts/update-stable-release-metadata.sh 'slskdN-vpn-agent'
 expect_literal packaging/chocolatey/tools/chocolateyinstall.ps1 'Install-BinFile -Name "slskdN-vpn-agent"'
 
 expect_literal .github/workflows/release-packages.yml 'RELEASE_TAG: ${{ steps.version.outputs.tag }}'
-expect_literal .github/workflows/release-packages.yml 'slskdn-${RELEASE_TAG}-linux-x64.zip'
 
 expect_literal Dockerfile 'gosu'
 expect_literal Dockerfile 'ffmpeg'
@@ -502,13 +522,9 @@ expect_literal .github/workflows/ci-enhancements.yml "DOTNET_VERSION: '${ci_sdk_
 expect_literal .github/workflows/e2e-tests.yml "DOTNET_VERSION: '${ci_sdk_version}'"
 expect_literal global.json "\"version\": \"${ci_sdk_version}\""
 expect_literal .github/workflows/release-linux.yml "dotnet-version: '${ci_sdk_version}'"
-expect_literal .github/workflows/release-copr.yml "dotnet-version: '${ci_sdk_version}'"
-expect_literal .github/workflows/release-ppa.yml "dotnet-version: '${ci_sdk_version}'"
 reject_literal .github/workflows/build-on-tag.yml "DOTNET_VERSION: '10'"
 reject_literal .github/workflows/build-on-tag.yml 'dotnet-version: 10.0.x'
 reject_literal .github/workflows/release-linux.yml 'dotnet-version: 10.0.x'
-reject_literal .github/workflows/release-copr.yml 'dotnet-version: 10.0.x'
-reject_literal .github/workflows/release-ppa.yml 'dotnet-version: 10.0.x'
 
 expect_line packaging/aur/PKGBUILD '^source=\($'
 expect_literal packaging/aur/PKGBUILD-bin '"slskdn-${pkgver}-main-linux-glibc-x64.zip::https://github.com/snapetech-org/slskdN/releases/download/${_release_tag}/slskdn-main-linux-glibc-x64.zip"'
