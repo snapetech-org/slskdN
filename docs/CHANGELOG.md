@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Load testing.** The offline library check now measures WAV transfers, resource use and API latency with optional features on and off.
+
 - **Connection recovery.** The Web UI requests fresh state on wake, reconnect and a missing initial event. Late responses cannot override newer state or revive a disconnected session.
 
 - **Transfer checks.** Offline peers exercise both chart limits, queue fairness, cancellation, retry and restart against a read-only collection.

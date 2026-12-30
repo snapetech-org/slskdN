@@ -33,7 +33,7 @@ def stop(process):
         raise
 
 
-def peer(stack, chart, sender, speed, *, slot=None, files=None):
+def peer(stack, chart, sender, speed, *, slot=None, files=None, prepare=None):
     root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
     direction = "UPLOAD" if sender else "DOWNLOAD"
     username = "fixture" + secrets.token_hex(6)
@@ -58,6 +58,8 @@ def peer(stack, chart, sender, speed, *, slot=None, files=None):
         "    slots_per_user: 1\n    remote_queue_slots: 1\n")
     (Path(env["SLSKD_APP_DIR"]) / "slskd.yml").write_text(
         "dht:\n  enabled: false\nfeature:\n  dht: false\n  mesh: false\n" + limits)
+    if prepare:
+        prepare(root, env)
     return root, username, env, launch(stack, env), direction, speed
 
 
