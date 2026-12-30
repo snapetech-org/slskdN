@@ -29,6 +29,10 @@ still marked “Open” have not received a substantive implementation in this
 pass. The December 29 count was **17 verified, 41 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
 
+### 2026-12-30 current register
+
+**26 verified, 52 in progress, 6 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+
 ### 2026-12-30 verification on 6e25a709d
 
 - [Linux CI](https://github.com/snapetech-org/slskdN/actions/runs/52784248251) passed the exact release gate, Nix, 1,380 Web tests, 5,954 unit tests and 74 additional backend tests. The smoke subsets are counted separately.
@@ -1073,7 +1077,7 @@ The main README is largely text and links. A claim about visual taste cannot be 
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`scripts/live-ui-audit.mjs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/live-ui-audit.mjs) · [`src/web/e2e/ui-regressions.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/ui-regressions.spec.ts)
 
-- [ ] In progress — The [browser journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) captures synthetic search, downloads, browse, messages and preferences at 320 and 1366 pixels for the [hosted audit](../../.github/workflows/security-audit.yml). Publication in the visual tour and new-user measurements remain · F80
+- [ ] In progress — The [browser journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) captures synthetic search, downloads, browse, messages and preferences at 320 and 1366 pixels for the [hosted audit](../../.github/workflows/security-audit.yml). The [visual tour](../user-guide/tour.md#core-tasks-on-desktop-and-mobile) includes all ten images from [audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) on 099eebd8f. New-user measurements remain · F80
 
 ### F81
 
