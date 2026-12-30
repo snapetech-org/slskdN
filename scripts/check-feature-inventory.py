@@ -13,6 +13,14 @@ def check(document):
     if not review or not JOB.search(document.partition('## Status values')[0]):
         raise ValueError('A dated review and CI job link are required')
     date.fromisoformat(review[1])
+    policies = set(re.findall(r'^- \*\*([a-z-]+)\*\* — ', document, re.M))
+    decisions = {
+        'experimental': {'keep', 'gate', 'needs-test'},
+        'stable': {'keep', 'needs-test'},
+        'design-only': {'demote-docs'},
+        'moved-to-slskr': {'move-to-slskr'},
+        'broken': {'remove'},
+    }
     section = ''
     counts = Counter()
     seen = set()
@@ -26,7 +34,11 @@ def check(document):
             raise ValueError(f'Malformed or duplicate row for {cells[0]}')
         seen.add(cells[0])
         feature = cells[0]
-        tests, smoke, status = cells[7:10]
+        tests, smoke, status, decision = cells[7:11]
+        if decision not in decisions.get(status, set()) or decision not in policies:
+            raise ValueError(f'{feature} lacks an applicable maintenance policy')
+        if not cells[11] or not smoke:
+            raise ValueError(f'{feature} needs a scope note and smoke status')
         if section == 'Inventory':
             counts[status] += 1
         elif section == 'Designs and handoffs':
