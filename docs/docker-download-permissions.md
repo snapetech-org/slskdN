@@ -1,5 +1,11 @@
 # Docker Permissions for Download Destinations
 
+<!-- manual-nav -->
+[Manual](README.md) · [Choose an installation](installation/README.md) · [A–Z](index.md)
+
+[The short version](#the-short-version) · [Choose one container identity](#choose-one-container-identity) · [Configure every writable path](#configure-every-writable-path) · [Verify the actual container permissions](#verify-the-actual-container-permissions) · [Troubleshooting](#troubleshooting)
+<!-- /manual-nav -->
+
 This guide explains how to make multiple download destinations writable by
 slskdN when the application runs in Docker or Docker Compose.
 

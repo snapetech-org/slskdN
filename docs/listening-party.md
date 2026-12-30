@@ -1,5 +1,11 @@
 # Listening Party
 
+<!-- manual-nav -->
+[Manual](README.md) · [Playback and collections](media/README.md) · [A–Z](index.md)
+
+[Layer 1: Listen Along](#layer-1-listen-along) · [Host a room from the player](#host-a-room-from-the-player) · [Web Player](#web-player) · [Network And Rights Boundary](#network-and-rights-boundary) · [Layer 1.5: Global Radio Registry](#layer-15-global-radio-registry) · [Deferred: Live Mic / Host Commentary](#deferred-live-mic--host-commentary) · [Listed radio and connection recovery](#listed-radio-and-connection-recovery) · [Listed-radio host routing](#listed-radio-host-routing) · [Stalled radio and manual refresh](#stalled-radio-and-manual-refresh)
+<!-- /manual-nav -->
+
 Last updated: 2026-09-28
 
 slskdN listening parties are metadata-synchronized playback sessions for pods. They intentionally do not relay music bytes through the host.

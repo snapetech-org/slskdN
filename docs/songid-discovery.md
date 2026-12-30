@@ -1,5 +1,11 @@
 # SongID And Discovery
 
+<!-- manual-nav -->
+[Manual](README.md) · [Music discovery](discovery/README.md) · [A–Z](index.md)
+
+[SongID](#songid) · [Result Review](#result-review) · [Discovery Graph](#discovery-graph) · [Remaining Research Scope](#remaining-research-scope)
+<!-- /manual-nav -->
+
 SongID and Discovery Graph form the current music discovery workflow.
 
 ## SongID

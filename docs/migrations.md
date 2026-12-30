@@ -1,5 +1,11 @@
 # Database Migrations
 
+<!-- manual-nav -->
+[Manual](README.md) · [Migrate from upstream slskd](migration/README.md) · [A–Z](index.md)
+
+[Migration Process](#migration-process) · [What to Do If a Migration Fails](#what-to-do-if-a-migration-fails) · [If the Migration Continues to Fail](#if-the-migration-continues-to-fail) · [Preventing Migration Issues](#preventing-migration-issues)
+<!-- /manual-nav -->
+
 Database migrations are used to update the structure of the application's databases to support new features or improve functionality. These migrations are applied automatically when the application starts. If a migration fails, the application will attempt to restore the database to its pre-migration state using backups created before the migration process began.
 
 ## Migration Process
@@ -41,4 +47,3 @@ To minimize the risk of migration failures:
 - Ensure Sufficient Disk Space: Verify that there is enough disk space available for creating backups and applying migrations.
 - Avoid Interruptions: Do not stop the application while a migration is in progress.
 - Monitor Logs: Check the application logs for detailed information about the migration process and any errors encountered.
-

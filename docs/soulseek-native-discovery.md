@@ -1,5 +1,11 @@
 # Soulseek Native Discovery
 
+<!-- manual-nav -->
+[Manual](README.md) · [Music discovery](discovery/README.md) · [A–Z](index.md)
+
+[What This Adds](#what-this-adds) · [API](#api) · [Taste Recommendations](#taste-recommendations) · [UI Integration](#ui-integration) · [Compatibility](#compatibility) · [Safety](#safety)
+<!-- /manual-nav -->
+
 slskdN exposes the native Soulseek interest and recommendation protocol through the backend API. These calls are opt-in and use normal Soulseek server commands; they do not alter search, browse, transfer, room, or private-message behavior unless an operator or UI action calls them.
 
 ## What This Adds

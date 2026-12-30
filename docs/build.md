@@ -1,5 +1,11 @@
 # Building slskd from Source
 
+<!-- manual-nav -->
+[Manual](README.md) · [Development and testing](dev/README.md) · [A–Z](index.md)
+
+[Prerequisites](#prerequisites) · [Easy Way](#easy-way) · [CI/CD Build Process](#cicd-build-process) · [Hard Way](#hard-way)
+<!-- /manual-nav -->
+
 ## Prerequisites
 
 1. [Node.js](https://nodejs.org/en/download/current) 22.22.2 or a later version supported by the frontend test dependencies, with pnpm 12.30.1

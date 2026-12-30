@@ -1,12 +1,18 @@
 # API Documentation
 
-Complete reference for slskdN's REST API.
+<!-- manual-nav -->
+[Manual](README.md) · [Reference](reference/README.md) · [A–Z](index.md)
+
+[Base URL](#base-url) · [Authentication](#authentication) · [API Versioning](#api-versioning) · [Response Format](#response-format) · [API Endpoints](#api-endpoints) · [Common Patterns](#common-patterns) · [API Discovery](#api-discovery) · [Frontend API Libraries](#frontend-api-libraries) · [WebSocket / SignalR](#websocket--signalr) · [Examples](#examples) · [Best Practices](#best-practices) · [Version History](#version-history)
+<!-- /manual-nav -->
+
+Examples for the REST API. Confirm the route and response shape against your running build and the [route inventory](system-surfaces-current.md).
 
 ## Base URL
 
-All API endpoints are prefixed with `/api/v0/` (API version 0).
+Versioned API examples use `/api/v0/` (API version 0).
 
-**Base URL**: `http://localhost:5000/api/v0/`
+**Base URL**: `http://localhost:5030/api/v0/`
 
 ## Authentication
 
@@ -44,7 +50,7 @@ slskdN uses URL-based versioning: `/api/v{version}/`
 
 ```json
 {
-  "data": { ... },
+  "data": {},
   "status": "ok"
 }
 ```
@@ -657,7 +663,7 @@ await connection.start();
 ### Start a Search
 
 ```bash
-curl -X POST http://localhost:5000/api/v0/searches \
+curl -X POST http://localhost:5030/api/v0/searches \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <token>" \
   -d '{
@@ -671,21 +677,21 @@ curl -X POST http://localhost:5000/api/v0/searches \
 ### Download a File
 
 ```bash
-curl -X POST "http://localhost:5000/api/v0/searches/{searchId}/items/{itemId}/download" \
+curl -X POST "http://localhost:5030/api/v0/searches/{searchId}/items/{itemId}/download" \
   -H "Authorization: Bearer <token>"
 ```
 
 ### Get Swarm Job Status
 
 ```bash
-curl http://localhost:5000/api/v0/multisource/jobs/{jobId} \
+curl http://localhost:5030/api/v0/multisource/jobs/{jobId} \
   -H "Authorization: Bearer <token>"
 ```
 
 ### List Jobs with Filtering
 
 ```bash
-curl "http://localhost:5000/api/jobs?type=discography&status=running&limit=20&offset=0" \
+curl "http://localhost:5030/api/jobs?type=discography&status=running&limit=20&offset=0" \
   -H "Authorization: Bearer <token>"
 ```
 

@@ -10,9 +10,8 @@ implemented="docs/security/implemented-security.md"
 roadmap="docs/security/security-roadmap.md"
 non_goals="docs/security/security-non-goals.md"
 readme="README.md"
-readme_draft="README.maturity.md"
 
-for file in "$implemented" "$roadmap" "$non_goals" "$readme" "$readme_draft"; do
+for file in "$implemented" "$roadmap" "$non_goals" "$readme" "docs/security/README.md"; do
   if [[ ! -f "$file" ]]; then
     echo "missing required file: $file" >&2
     failures=$((failures + 1))
@@ -58,8 +57,8 @@ if [[ -f "$implemented" ]]; then
 fi
 
 if [[ -f "$readme" ]]; then
-  if ! grep -q "Roadmap-only security claims" "$readme"; then
-    echo "$readme missing roadmap-only security section" >&2
+  if ! grep -q "Roadmap-only security claims" docs/security/README.md; then
+    echo "security index missing roadmap-only security section" >&2
     failures=$((failures + 1))
   fi
 
@@ -67,11 +66,6 @@ if [[ -f "$readme" ]]; then
     echo "$readme missing feature maturity rule" >&2
     failures=$((failures + 1))
   fi
-fi
-
-if [[ -f "$readme" && -f "$readme_draft" ]] && ! cmp -s "$readme" "$readme_draft"; then
-  echo "README.md and README.maturity.md have drifted" >&2
-  failures=$((failures + 1))
 fi
 
 if [[ "$failures" -ne 0 ]]; then

@@ -1,5 +1,11 @@
 # System Admin Surfaces
 
+<!-- manual-nav -->
+[Manual](README.md) · [Administration](administration/README.md) · [A–Z](index.md)
+
+[Start Here](#start-here) · [Guided Flow Map](#guided-flow-map) · [Policies](#policies) · [Experience](#experience) · [Integrations](#integrations) · [Legacy Client Bridge](#legacy-client-bridge) · [Source Providers](#source-providers) · [Automation Center](#automation-center) · [Security](#security) · [Network And Mesh](#network-and-mesh) · [Library Health](#library-health)
+<!-- /manual-nav -->
+
 This guide maps the current System area to the operator work it supports.
 Advanced features should be controlled from these guided surfaces where
 possible, with raw YAML left as the escape hatch.

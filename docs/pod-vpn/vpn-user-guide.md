@@ -1,5 +1,11 @@
 # slskdN Pod Private Service Gateway
 
+<!-- manual-nav -->
+[Manual](../README.md) · [Messages and community](../community/README.md) · [A–Z](../index.md)
+
+[Overview](#overview) · [Key Features](#key-features) · [Security Model](#security-model) · [Architecture](#architecture) · [Configuration](#configuration) · [Usage](#usage) · [Security Considerations](#security-considerations) · [Troubleshooting](#troubleshooting) · [Advanced Configuration](#advanced-configuration) · [Best Practices](#best-practices) · [API Reference](#api-reference) · [Conclusion](#conclusion)
+<!-- /manual-nav -->
+
 > This guide covers pod-scoped private service tunnels over the slskdN mesh. It
 > is not the host VPN agent for Soulseek traffic and is not an internet exit
 > node. For fail-closed host VPN routing and forwarded-port integration, see
@@ -183,7 +189,7 @@ Registered services can be referenced by name when creating tunnels, providing b
 
 1. **Create Pod with VPN Capability**:
    ```bash
-   curl -X POST http://localhost:5000/api/v0/pods \
+   curl -X POST http://localhost:5030/api/v0/pods \
      -H "Content-Type: application/json" \
      -d '{
        "podId": "secure-services",
@@ -203,7 +209,7 @@ Registered services can be referenced by name when creating tunnels, providing b
 
 2. **Join Pod as Member**:
    ```bash
-   curl -X POST http://localhost:5000/api/v0/pods/secure-services/members \
+   curl -X POST http://localhost:5030/api/v0/pods/secure-services/members \
      -H "Content-Type: application/json" \
      -d '{"peerId": "member-peer-id"}'
    ```
@@ -224,7 +230,7 @@ Registered services can be referenced by name when creating tunnels, providing b
 
 1. **Start Port Forwarding**:
    ```bash
-   curl -X POST http://localhost:5000/api/v0/port-forwarding/start \
+   curl -X POST http://localhost:5030/api/v0/port-forwarding/start \
      -H "Content-Type: application/json" \
      -d '{
        "podId": "secure-services",
@@ -237,12 +243,12 @@ Registered services can be referenced by name when creating tunnels, providing b
 
 2. **Monitor Active Tunnels**:
    ```bash
-   curl http://localhost:5000/api/v0/port-forwarding/status
+   curl http://localhost:5030/api/v0/port-forwarding/status
    ```
 
 3. **Stop Port Forwarding**:
    ```bash
-   curl -X POST http://localhost:5000/api/v0/port-forwarding/stop/8080
+   curl -X POST http://localhost:5030/api/v0/port-forwarding/stop/8080
    ```
 
 ### Accessing Services
@@ -385,13 +391,13 @@ Monitor VPN service health:
 
 ```bash
 # Check active tunnels
-curl http://localhost:5000/api/v0/port-forwarding/status
+curl http://localhost:5030/api/v0/port-forwarding/status
 
 # Check pod membership
-curl http://localhost:5000/api/v0/pods/{podId}
+curl http://localhost:5030/api/v0/pods/{podId}
 
 # Verify mesh connectivity
-curl http://localhost:5000/api/v0/system/status
+curl http://localhost:5030/api/v0/system/status
 ```
 
 ### Performance Tuning
@@ -513,4 +519,3 @@ Implement network segmentation through pod policies:
 The slskdN Pod-Scoped Private Service Network provides a secure, flexible solution for accessing private services within trusted pod communities. By combining strong security controls with comprehensive audit capabilities, it enables organizations to safely extend their private networks through encrypted mesh tunnels while maintaining strict access controls and resource governance.
 
 For additional support or questions, consult the project documentation or community forums.
-

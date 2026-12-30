@@ -1,5 +1,9 @@
 # Dashboard
 
+<!-- manual-nav -->
+[Manual](README.md) · [Search and transfers](user-guide/README.md) · [A–Z](index.md)
+<!-- /manual-nav -->
+
 The Dashboard is the default page after sign-in. It summarizes successful
 downloads and uploads completed during the last seven days, then links directly
 to each transfer list.

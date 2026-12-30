@@ -1,5 +1,11 @@
 # Wishlist & Search Guide
 
+<!-- manual-nav -->
+[Manual](README.md) · [Automation](automation/README.md) · [A–Z](index.md)
+
+[Overview](#overview) · [Wishlist Items](#wishlist-items) · [Item Cooldown](#item-cooldown) · [Auto-Disable Behavior](#auto-disable-behavior) · [Unseen Results Badge](#unseen-results-badge) · [Search History](#search-history) · [View Modes](#view-modes) · [Bulk Operations](#bulk-operations) · [Filter Presets](#filter-presets) · [Ignoring One Persistent False Positive](#ignoring-one-persistent-false-positive) · [Search Retention](#search-retention) · [Search Sources](#search-sources) · [API Endpoints](#api-endpoints)
+<!-- /manual-nav -->
+
 ## Overview
 
 The Wishlist feature lets you save searches that run automatically on a schedule. Each wishlist item tracks its search history, visible hits, hidden locked hits, filtered hits, and downloads. This guide covers how to use wishlist features effectively.

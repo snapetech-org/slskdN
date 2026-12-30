@@ -1,5 +1,11 @@
 # Pods, Rooms, And Messages
 
+<!-- manual-nav -->
+[Manual](README.md) · [Messages and community](community/README.md) · [A–Z](index.md)
+
+[Primary UI Path](#primary-ui-path) · [Rooms](#rooms) · [Direct Messages](#direct-messages) · [Pod Channels](#pod-channels) · [Gold Star Club](#gold-star-club) · [User Actions](#user-actions) · [Network Boundaries](#network-boundaries)
+<!-- /manual-nav -->
+
 This guide explains where pod, room, Gold Star, and direct-message features show
 up for users.
 

@@ -1,5 +1,9 @@
 # System Requirements
 
+<!-- manual-nav -->
+[Manual](README.md) · [Choose an installation](installation/README.md) · [A–Z](index.md)
+<!-- /manual-nav -->
+
 Designed to run on a minimum of a Raspberry Pi 2 (or equivalent), or any system with:
 
 * x86, x86_64, amd64, or ARMv7+ processor

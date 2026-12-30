@@ -31,7 +31,7 @@ done
 
 expect_literal packaging/linux/install-from-release.sh '--isolated-trial'
 expect_literal packaging/linux/install-from-release.sh '--preview'
-expect_literal README.md './install-linux-release.sh --preview --isolated-trial'
+expect_literal docs/installation/linux.md './install-linux-release.sh --preview --isolated-trial'
 expect_literal packaging/proxmox-lxc/README.md 'fresh, dedicated LXC'
 
 bash "$repo_root/scripts/test-linux-installer-safety.sh"

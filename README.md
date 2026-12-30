@@ -1,186 +1,98 @@
-<h1 align="center">slskdN</h1>
-<p align="center"><strong>A web interface and daemon for Soulseek file sharing</strong></p>
-<p align="center">
-  <a href="https://github.com/snapetech-org/slskdN/releases">Releases</a> ·
-  <a href="https://github.com/snapetech-org/slskdN/issues">Issues</a> ·
-  <a href="https://discord.gg/5PyXBfvS6T">Community</a>
-</p>
+# slskdN
 
-slskdN is an unofficial fork of [slskd](https://github.com/slskd/slskd). It
-provides a web UI, REST API, and Soulseek client. It also includes extended
-search, automation, media, and networking features at different levels of
-maturity.
+**A self-hosted Soulseek client with a Web UI, REST API and built-in music discovery.**
 
-> **Check feature maturity before relying on an extension.** The
-> [feature inventory](FEATURE_INVENTORY.md) is the canonical per-feature
-> status. [Implementation status](docs/status.md) summarizes the main groups.
-> Experimental features are not guaranteed stable, and feature gates have
-> feature-specific defaults.
+[Download](https://github.com/snapetech-org/slskdN/releases/latest) · [Get started](docs/getting-started.md) · [Documentation](docs/README.md) · [Troubleshooting](docs/troubleshooting.md) · [Discord](https://discord.gg/5PyXBfvS6T)
 
-For local MCP access, see the [SnapeTech MCP integration guide](docs/integrations/snapetech-mcp.md). This is separate from slskdN's Moderation / Control Plane (MCP) documentation.
+Run the daemon on a computer or home server. Search from a browser, browse a peer’s folders, queue files and come back later to check the transfers. The daemon keeps working when you close the tab.
 
-**Public peer discovery is on by default.** slskdN uses the public BitTorrent
-DHT to find mesh peers. Other peers can learn your public IP address and port.
-File transfers use separate connections. You can [turn off public discovery](docs/runtime-feature-gating.md#dht-controls)
-and keep using Soulseek search and transfers.
+[![Search results grouped by peer, showing bitrate, file size and queue information](docs/assets/readme-showcase/search-cc-track-results.png)](docs/user-guide/tour.md)
 
-## Get started
+[Take the visual tour](docs/user-guide/tour.md) · [See all features](docs/FEATURES.md) · [Look up a setting](docs/config.md)
 
-- [Install and configure slskdN](docs/getting-started.md)
-- [Configuration reference](docs/config.md)
-- [Docker deployment](docs/docker.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [OIDC authentication setup and recovery](docs/oidc-authentication.md) · [shared provider catalog](https://github.com/snapetech-org/seerrng/blob/main/docs/maintainers/oidc-provider-catalog.md)
-- [Build from source](docs/build.md)
+## Contents
 
-**Before upgrading**, read the [unreleased changes](docs/CHANGELOG.md#unreleased)
-and [first login instructions](docs/getting-started.md#first-run). Set a unique
-Web UI password before starting the daemon. Current source builds generate a
-temporary password when the old default is used. Keep the UI private and mount
-existing libraries read-only with separate writable download directories.
+[Why slskdN](#why-slskdn) · [Features](#features) · [Installation](#installation) · [First run](#first-run) · [Documentation](#documentation) · [Privacy and security](#privacy-and-security) · [Project status](#project-status) · [Help and contributions](#help-and-contributions)
 
-### Install the latest stable release on Linux
+## Why slskdN?
 
-**Already running slskd?** The standard Linux installer targets
-`slskd.service`, `/etc/slskd` and `/var/lib/slskd`. It stops before changing an
-unrecognized installation unless you explicitly set
-`SLSKDN_MIGRATE_FROM_SLSKD=1`; back up the service, configuration and data
-before choosing that migration. For a separate trial, use the installer’s
-isolated profile below. Its preview prints the
-service, account, config/data paths and ports before any files or packages are
-changed. The isolated trial does not stop or replace `slskd.service`, reuse its
-configuration or data, or install the optional system-wide VPN helper. Use a
-separate Soulseek login if the existing instance is currently connected.
-The installers on `main` stop before migrating unrecognized installations unless
-you set `SLSKDN_MIGRATE_FROM_SLSKD=1`. Older release installers may skip that check.
-New release assets are attested by the guarded `Build on Tag` workflow. These
-commands select the latest release, download the installer and checksum list,
-verify the installer against the workflow attestation and then check its
-release checksum before running it. If the release has no attestation, stop
-here. The older `.362` installer predates these checks and the isolated trial.
+slskdN is an unofficial fork of [slskd](https://github.com/slskd/slskd). It brings discovery, background searches and playback into the same interface as transfers. For example, you can look up a track, compare sources, save a search for a better copy and listen to the result without setting up a separate automation service.
 
-```bash
-set -euo pipefail
-RELEASE_TAG="$(gh release view --repo snapetech-org/slskdN --json tagName --jq .tagName)"
-gh release download "$RELEASE_TAG" \
-  --repo snapetech-org/slskdN \
-  --pattern install-linux-release.sh \
-  --pattern SHA256SUMS.txt
-gh attestation verify ./install-linux-release.sh \
-  --repo snapetech-org/slskdN \
-  --source-ref refs/heads/main \
-  --signer-workflow snapetech-org/slskdN/.github/workflows/build-on-tag.yml
-awk '$2 == "install-linux-release.sh" { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS.txt |
-  sha256sum --check --strict -
-bash ./install-linux-release.sh --preview --isolated-trial
-```
+Already using slskd? [Compare the workflows](docs/project/comparison.md) or [plan a side-by-side trial](docs/migration/trial.md). Treat the two installations as separate applications with independent data.
 
-Check the paths printed above. For a separate trial, install that same profile
-in the shell where verification succeeded.
+<a id="use-the-main-workflows"></a>
 
-```bash
-sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --isolated-trial
-```
+## Features
 
-The trial uses `slskdn-trial.service`, the `slskdn-trial` account,
-`/opt/slskdn-trial`, `/etc/slskdn-trial`, `/var/lib/slskdn-trial`, Web UI port
-5032 and Soulseek/shared DHT port 50310 by default. The service is installed
-but not started. Set its persistent Web UI password and Soulseek credentials,
-then start it with `sudo systemctl enable --now slskdn-trial.service`. The
-.NET runtime and prerequisites are system-wide package changes even in trial
-mode.
+Ordinary searches, browsing and single-source transfers are the starting point. The extensions below are experimental. Availability depends on the build, configuration, installed tools and sometimes other peers.
 
-For a standard installation, skip the trial installation command. Back up your
-existing configuration and data, then review the standard paths before proceeding.
+| Workflow | What you can do |
+| --- | --- |
+| [Search and browse](docs/user-guide/search.md) | Compare file quality, inspect a peer’s folder and choose the files to queue. |
+| [Manage transfers](docs/transfer-operations.md) | Choose a destination, handle duplicate filenames and review [recent activity](docs/dashboard.md). |
+| [Automate searches](docs/automation/README.md) | Save a [Wishlist](docs/wishlist.md) search or bring missing albums in from [Lidarr](docs/lidarr-integration.md). |
+| [Discover music](docs/songid-discovery.md) | Identify a track with SongID and follow related artists through the Discovery Graph. |
+| [Play music](docs/media/README.md) | Organize collections, play local tracks and try a listening party. |
+| [Talk to people](docs/pods-and-rooms.md) | Use Soulseek chat and rooms or explore separate mesh conversations. |
+| [Manage connections](docs/networking/README.md) | Check incoming ports, public discovery, VPN forwarding and relay options. |
+| [Administer a server](docs/administration/README.md) | Manage storage, review diagnostics and configure [OpenID Connect](docs/oidc-authentication.md). |
+| [Connect another app](docs/integrations/README.md) | Use the [REST API](docs/api-documentation.md), webhooks or the external [SnapeTech MCP bridge](docs/integrations/snapetech-mcp.md). |
 
-```bash
-bash ./install-linux-release.sh --preview
-sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
-```
+[![SongID result with suggested searches](docs/assets/readme-showcase/songid-cc-youtube-result.png)](docs/songid-discovery.md) | [![A collection with playback controls](docs/assets/readme-showcase/player-commons-smoke.png)](docs/listening-party.md) | [![Network health and public discovery notice](docs/assets/readme-showcase/network-health-dashboard.png)](docs/runtime-feature-gating.md#dht-controls)
+--- | --- | ---
+SongID | Collections | Network health
 
-Releases published before this workflow change do not have an attestation and
-will fail the verification command. Do not run those installer assets based
-only on a checksum file downloaded from the same release.
+<a id="get-started"></a>
+<a id="install-the-latest-stable-release-on-linux"></a>
 
-The installer configures the system service. See the [setup guide](docs/getting-started.md)
-for configuration and first-login steps.
+## Installation
 
-## Use the main workflows
-See the [UI localization roadmap](docs/localization-roadmap.md) for supported languages, translated workflows, and remaining gaps.
+**Before starting**, set a unique Web UI password and decide whether to participate in public discovery. **Public peer discovery is on by default** on `main`. Other DHT nodes can see your public IP address and may learn your mesh port. [Turn off public discovery before first launch](docs/runtime-feature-gating.md#dht-controls) to keep using ordinary Soulseek search and transfers without it.
 
+**Existing slskd users** should [back up first](docs/migration/backup.md). The standard Linux service shares paths and a unit name with slskd. Older installers can stop an existing instance. [Check installer compatibility](docs/installation/linux.md) before running commands.
 
-- [Dashboard](docs/dashboard.md) — review successful transfers from the last
-  seven days and open the corresponding download or upload list.
-- [Search and discovery](docs/soulseek-native-discovery.md) — search peers and
-  review optional discovery tools.
-- [Browse and download](docs/advanced-features.md) — select files and folders,
-  choose a destination, and follow transfer progress. [Transfer Operations](docs/transfer-operations.md)
-  explains path templates, file-name collisions, permissions, request history
-  retention, API timestamp format, and paging through long transfer lists.
-- [Wishlist and Lidarr](docs/lidarr-integration.md) — configure background
-  acquisition workflows and their safeguards.
-- [Messages, rooms, and pods](docs/pods-and-rooms.md) — review the distinct
-  Soulseek and mesh messaging surfaces.
-- [Player and listening parties](docs/listening-party.md) — configure local
-  playback and optional shared listening.
-- [System settings](docs/system-surfaces.md) — manage policies, integrations,
-  metrics, diagnostics, and local experience preferences.
+| Environment | Start here |
+| --- | --- |
+| Docker | [Docker Run](docs/docker.md) · [Compose](docs/installation/compose.md) · [Permissions](docs/docker-download-permissions.md) |
+| Linux | [Release archives](docs/installation/archives.md) · [Verified service installer and isolated trial](docs/installation/linux.md) |
+| Windows and macOS | [Choose a release archive](docs/installation/archives.md) |
+| Unraid, Synology, TrueNAS and other hosts | [Deployment and package matrix](docs/installation/README.md) |
+| Existing installations | [Upgrade slskdN](docs/migration/upgrade.md) · [Migrate from slskd](docs/migration/README.md) |
+| Source | [Build locally](docs/build.md) |
 
-## Feature maturity
+## First run
 
-The stable baseline is slskd-compatible daemon behavior, the Web UI and REST
-API, and standard single-source Soulseek transfers. The project also ships
-experimental features; their maturity, gates, tests, and smoke coverage vary.
-Consult the inventory and feature-specific guide before enabling an extension.
+1. Open the [Web UI](docs/getting-started.md#first-run) on the host, normally at `http://127.0.0.1:5030`. Keep it private. [Password recovery](docs/getting-started/login.md) depends on the version and installation method.
+2. Enter your **Soulseek** credentials separately from the Web UI login.
+3. Choose a writable download directory. Sharing is optional. Mount existing libraries read-only and share only the folders you want peers to browse.
+4. Search for a file and check its progress in **Downloads**. You can add automation later.
 
-DHT rendezvous, mesh networking, pods, federation, VirtualSoulfind, and
-multi-source downloads are distinct experimental systems. Their presence in
-the UI, API, configuration, or documentation does not mean they are enabled,
-interoperable, or suitable for production in every setup.
+## Documentation
 
-## Roadmap-only security claims
+[Manual home](docs/README.md) · [A–Z index](docs/index.md) · [FAQ](docs/user-guide/faq.md) · [Glossary](docs/reference/glossary.md) · [Configuration](docs/config.md) · [Offline manual](docs/project/manual.md)
 
-Some proposed security systems remain design-only. See the separate documents
-for [implemented security controls](docs/security/implemented-security.md),
-the [security roadmap](docs/security/security-roadmap.md), and
-[security non-goals](docs/security/security-non-goals.md).
+## Privacy and security
 
-`HashFromAudioFileEnabled` is unavailable in this build; enabling it causes
-startup validation to fail. Runtime SongID capabilities are reported by the
-application and may differ with configuration and installed tools.
+Keep application data, credentials and API keys outside shared folders. Review [network defaults](docs/networking/privacy.md) and [access controls](docs/security-configuration.md) before allowing remote access. Report vulnerabilities [privately](SECURITY.md).
 
-## Project status and contribution
+<a id="feature-maturity"></a>
+<a id="roadmap-only-security-claims"></a>
+<a id="project-status-and-contribution"></a>
 
-Maintainers can commit directly to `main`. Use [the commit history](https://github.com/snapetech-org/slskdN/commits/main/),
-[security checks](https://github.com/snapetech-org/slskdN/actions/workflows/security-audit.yml)
-and [release notes](https://github.com/snapetech-org/slskdN/releases) to review
-an upgrade. A green automated run covers the scenarios it exercised. See
-[how bug reports are verified](docs/dev/bugfix-verification-checklist.md).
+## Project status
 
-- [Feature inventory](FEATURE_INVENTORY.md) — canonical maturity and coverage
-  table.
-- [Implementation status](docs/status.md) — user- and contributor-facing
-  summary.
-- [Feature overview](docs/FEATURES.md) — detailed capability descriptions.
-- [Contributing](CONTRIBUTING.md) — development and contribution guidance.
-- [API documentation](docs/api-documentation.md) — HTTP API reference.
+[Releases](https://github.com/snapetech-org/slskdN/releases) describe published builds. [Unreleased changes](docs/CHANGELOG.md#unreleased) describe work on `main`. Experimental features are not guaranteed stable, even when enabled by default. See the [feature inventory](FEATURE_INVENTORY.md), [implementation status](docs/status.md) and [security boundaries](docs/security/README.md).
 
-slskdN is an unofficial fork. See [what slskd would need before it could
-retire](docs/FORK_RETIREMENT.md). The separate [slskr project](https://github.com/snapetech/slskr)
-is a Rust implementation; consult that repository for its own status and
-compatibility claims.
+<a id="local-security-scanning"></a>
 
-- Support maintenance: [Ko-fi](https://ko-fi.com/snapetech).
+## Help and contributions
+
+[Diagnose a problem](docs/troubleshooting.md) · [Report a bug](https://github.com/snapetech-org/slskdN/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Run security scans](docs/security-scanning.md) · [Support maintenance](https://ko-fi.com/snapetech)
 
 ## Acknowledgments
 
-slskdN is an unofficial fork of slskd. See [NOTICE](NOTICE) for attribution,
-project relationship, and license information.
+Thanks to the upstream slskd team and everyone who contributes fixes, translations and testing. See [NOTICE](NOTICE) for attribution and [project background](docs/project/README.md) for related work.
 
 ## License
 
-GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
-
-## Local security scanning
-
-Run `./scripts/security-scan-local.sh` for local Semgrep CE and the Trivy scanners that fit this repository. The installed pre-commit hook runs Semgrep on staged source/config files only; Trivy runs on demand or in CI. This public repository also runs Semgrep CE in GitHub Actions on changes and weekly. See [security-scanning.md](docs/security-scanning.md). Use `./scripts/update-security-tools.sh` to refresh local scanner data and the Trivy database.
+[GNU Affero General Public License v3.0](LICENSE).

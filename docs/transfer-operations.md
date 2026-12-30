@@ -1,5 +1,11 @@
 # Transfer Operations
 
+<!-- manual-nav -->
+[Manual](README.md) · [Search and transfers](user-guide/README.md) · [A–Z](index.md)
+
+[Completed download destinations](#completed-download-destinations) · [Existing filenames](#existing-filenames) · [File and directory permissions](#file-and-directory-permissions) · [Download request history](#download-request-history) · [API timestamp format](#api-timestamp-format) · [Browsing long lists](#browsing-long-lists) · [CLI and environment variables](#cli-and-environment-variables)
+<!-- /manual-nav -->
+
 This guide covers completed-download destinations, collision behavior, path
 tokens, request retention, UTC timestamps, and paging through search and
 transfer history.
