@@ -10,7 +10,7 @@ Experimental transport selection is limited to selected mesh paths. It does
 not wrap the official Soulseek server connection or the separate public
 BitTorrent DHT rendezvous path. A fallback to the ordinary route may expose the
 same address and traffic metadata as before. See the current
-[configuration reference](../config.md#soulseek-type-1-obfuscation) and
+[Soulseek type-1 obfuscation guide](../soulseek-type1-obfuscation.md) and
 [security non-goals](../security/security-non-goals.md).
 
 Soulseek type-1 obfuscation is a separate protocol feature. It is not encryption

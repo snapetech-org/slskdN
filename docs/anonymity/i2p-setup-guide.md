@@ -9,8 +9,8 @@ The current code includes experimental I2P transport support for selected mesh
 paths. It does not wrap the official Soulseek server connection or the separate
 public BitTorrent DHT rendezvous path. Those paths can still expose the host's
 network address. Review the actual transport route and current status in
-[the configuration reference](../config.md#soulseek-type-1-obfuscation) before
-relying on this feature.
+[the Soulseek type-1 obfuscation guide](../soulseek-type1-obfuscation.md)
+before relying on this feature.
 
 Public DHT remains enabled by default and can be changed in **System → Security
 & Trust → Policies**. See [DHT controls](../runtime-feature-gating.md#dht-controls)

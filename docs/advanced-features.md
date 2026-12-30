@@ -575,7 +575,7 @@ search:
 **Chunk Size Optimization:**
 - Automatically optimized by default
 - Manual override available in API
-- See [Swarm Performance Tuning](../CHANGELOG.md#swarm-performance-tuning)
+- See [Optimizing Swarm Performance](#optimizing-swarm-performance)
 
 ### Security Configuration
 

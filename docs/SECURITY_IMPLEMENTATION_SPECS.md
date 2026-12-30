@@ -62,7 +62,7 @@ sections are lineage notes, not active development targets.
 - [2.4 Byzantine Consensus](#24-byzantine-consensus)
 - [3.1 Probabilistic Verification](#31-probabilistic-verification)
 - [3.2 Temporal Consistency](#32-temporal-consistency)
-- [3.3 Canary Traps](#33-canary-traps)
+- [3.3 Canary Traps](#33-canary-traps-watermarking)
 - [3.4 Asymmetric Disclosure](#34-asymmetric-disclosure)
 - [4.1 Fingerprint Detection](#41-fingerprint-detection)
 - [4.2 Dead Reckoning](#42-dead-reckoning)

@@ -163,6 +163,11 @@ compatibility claims.
 
 - Support maintenance: [Ko-fi](https://ko-fi.com/snapetech).
 
+## Acknowledgments
+
+slskdN is an unofficial fork of slskd. See [NOTICE](NOTICE) for attribution,
+project relationship, and license information.
+
 ## License
 
 GNU Affero General Public License v3.0. See [LICENSE](LICENSE).

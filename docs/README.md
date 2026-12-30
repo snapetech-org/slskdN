@@ -92,3 +92,9 @@ completed workstream notes, and incident reports live under
 **Note**: Prefer this index, [Getting Started](getting-started.md),
 [Configuration](config.md), and feature-specific user guides for current
 behavior.
+
+## Acknowledgments
+
+slskdN is an unofficial fork of slskd. See the repository [NOTICE](../NOTICE)
+for attribution and project relationship, and [LICENSE](../LICENSE) for the
+license terms.

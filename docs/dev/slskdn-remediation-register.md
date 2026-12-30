@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **5 verified, 38 in progress, 41 open**. Do not count
+pass. Current count: **6 verified, 37 in progress, 41 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -54,6 +54,10 @@ source edits as runtime or release evidence.
 - API route inventory passed after fixtures verified line-number-only changes
   normalize away while changed HTTP methods, route templates and authorization
   annotations remain visible.
+- Markdown link validation passed for **572 local destinations across 642
+  tracked current Markdown files**, including release-note fragments used for
+  generated release text. Historical `docs/archive/` snapshots and
+  `memory-bank/` are intentionally excluded from current-user guidance checks.
 - E2E TypeScript check passed; browser journeys were not run.
 - `git diff --check` passed.
 
@@ -67,6 +71,10 @@ source edits as runtime or release evidence.
   guard rejects imports outside the repository. Offline relinking could not
   proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
   tarball. A normal in-repository or hosted-runner build is still required.
+- The full remediation baseline did not complete in this pass. Checks before
+  `check-slsknet-runtime-sync.sh` passed; that check stopped when its Git fetch
+  hit the environment's self-signed certificate chain. Checks after it were
+  not run by that command.
 - No Kubernetes server-side dry-run, package installation, public package
   smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
   soak was performed.
@@ -348,7 +356,7 @@ A relative-link scan of 103 top-level documents and package READMEs found one mi
 
 **Evidence** — [`docs/README.md#L52`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/README.md#L52) · [`docs/security/implemented-security.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/implemented-security.md) · [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md)
 
-- [ ] In progress — the broken security link now targets existing docs; repository-wide relative link and anchor validation remains · F72
+- [x] Verified — `scripts/check-markdown-links.py` validates local Markdown destinations and generated-heading anchors for all tracked current docs and release-note fragments. Its fixture covers missing targets, missing anchors, duplicate headings, custom IDs, and ignored code examples. The baseline invokes it, and the 572-destination/642-file scan passes · F72
 
 ### F75
 

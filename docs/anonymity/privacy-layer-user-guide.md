@@ -17,7 +17,7 @@ traffic is protected.
   anonymity or protection for the official Soulseek server connection. See
   [the current configuration and limits](../soulseek-type1-obfuscation.md).
 - Experimental mesh transport selection has narrower, path-specific behavior.
-  See [the configuration reference](../config.md#soulseek-type-1-obfuscation)
+  See [the Soulseek type-1 obfuscation guide](../soulseek-type1-obfuscation.md)
   and check the feature inventory before relying on it.
 
 These controls do not make slskdN anonymous or isolate it from the network.
