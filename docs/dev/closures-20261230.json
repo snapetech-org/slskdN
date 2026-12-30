@@ -1,0 +1,175 @@
+{
+  "generated": "2026-12-30",
+  "scope": "snapetech-org/slskdN closed issues, grouped by current labels",
+  "cohorts": {
+    "bug": {
+      "count": 12,
+      "medianSecondsToClose": 391.5,
+      "noComments": 9,
+      "linkedPR": 0,
+      "noCommentOrPR": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        34
+      ],
+      "issues": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "closingPRs": {}
+    },
+    "enhancement": {
+      "count": 30,
+      "medianSecondsToClose": 8543662.0,
+      "noComments": 0,
+      "linkedPR": 2,
+      "noCommentOrPR": [],
+      "issues": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        36,
+        37,
+        38,
+        39,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "closingPRs": {
+        "18": [
+          419
+        ],
+        "52": [
+          419
+        ]
+      }
+    },
+    "both": {
+      "count": 0,
+      "medianSecondsToClose": null,
+      "noComments": 0,
+      "linkedPR": 0,
+      "noCommentOrPR": [],
+      "issues": [],
+      "closingPRs": {}
+    },
+    "neither": {
+      "count": 58,
+      "medianSecondsToClose": 114428.5,
+      "noComments": 3,
+      "linkedPR": 3,
+      "noCommentOrPR": [
+        1,
+        40
+      ],
+      "issues": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        35,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        62,
+        66,
+        67,
+        68,
+        69,
+        70,
+        72,
+        117,
+        119,
+        120,
+        148,
+        149,
+        164,
+        165,
+        193,
+        194,
+        199,
+        200,
+        201,
+        202,
+        209,
+        216,
+        221,
+        223,
+        236,
+        277,
+        314,
+        318,
+        336,
+        340,
+        348,
+        352,
+        353,
+        370,
+        382,
+        427,
+        436,
+        437,
+        438,
+        449,
+        458
+      ],
+      "closingPRs": {
+        "336": [
+          337
+        ],
+        "382": [
+          383
+        ],
+        "449": [
+          450
+        ]
+      }
+    }
+  }
+}
