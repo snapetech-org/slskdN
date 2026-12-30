@@ -29,25 +29,40 @@ export async function waitForHealth(
 ) {
   const startTime = Date.now();
   const health = `${baseUrl}/health`;
+  let lastConnectionError: string | undefined;
   logWithTimestamp(`[waitForHealth] Starting health check for ${baseUrl}`);
-  // Server typically starts in 2-5 seconds, so 15 seconds is plenty
+
+  // A restart briefly closes the listener. Treat that expected gap as not-ready
+  // and keep polling until the bounded 15-second startup window expires.
   for (let index = 0; index < 30; index++) {
-    const res = await request.get(health, { failOnStatusCode: false });
-    if (res.ok()) {
-      const elapsed = Date.now() - startTime;
-      logWithTimestamp(
-        `[waitForHealth] Health check passed after ${elapsed}ms`,
-      );
-      return;
+    try {
+      const res = await request.get(health, {
+        failOnStatusCode: false,
+        timeout: 1_000,
+      });
+      if (res.ok()) {
+        const elapsed = Date.now() - startTime;
+        logWithTimestamp(
+          `[waitForHealth] Health check passed after ${elapsed}ms`,
+        );
+        return;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/\b(?:ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ETIMEDOUT|socket hang up)\b/iu.test(message)) {
+        throw error;
+      }
+
+      lastConnectionError = message;
     }
 
-    await new Promise((r) => setTimeout(r, 300)); // Reduced from 500ms
+    await new Promise((r) => setTimeout(r, 500));
   }
 
   const elapsed = Date.now() - startTime;
-  throw new Error(`Timed out waiting for ${health} after ${elapsed}ms`);
+  const detail = lastConnectionError ? `; last connection error: ${lastConnectionError}` : '';
+  throw new Error(`Timed out waiting for ${health} after ${elapsed}ms${detail}`);
 }
-
 export async function login(page: Page, node: NodeCfg) {
   const loginStartTime = Date.now();
   logWithTimestamp(`[Login] Starting login for ${node.baseUrl}`);
