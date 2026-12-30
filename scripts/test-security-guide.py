@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import secrets
 import socket
-import ssl
 import subprocess
 import tempfile
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
+from urllib.request import Request
+
+from offline_tls import loopback_tls
 
 ROOT = Path(__file__).resolve().parents[1]
 DLL = ROOT / "src/slskd/bin/Release/net11.0/slskd.dll"
@@ -35,14 +36,8 @@ def exercise(root, example, source):
     if source == "environment variable":
         config = config.split("  authentication:")[0]
     (root / "slskd.yml").write_text(config)
-    cert, key, pfx = (root / name for name in ("cert.pem", "key.pem", "server.pfx"))
-    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
-                    "-subj", "/CN=localhost", "-addext", "subjectAltName=IP:127.0.0.1",
-                    "-out", cert, "-keyout", key], stderr=subprocess.PIPE, check=True)
-    subprocess.run(["openssl", "pkcs12", "-export", "-in", cert, "-inkey", key, "-out", pfx,
-                    "-passout", "pass:"], check=True)
-    client = build_opener(ProxyHandler({}), HTTPSHandler(context=ssl.create_default_context(cafile=str(cert))))
-    command = ["dotnet", str(DLL), "--https-cert-pfx", str(pfx), "--no-connect", "--no-version-check", "--no-share-scan"]
+    client, pfx = loopback_tls(root)
+    command = ["dotnet", str(DLL), "--https-cert-pfx", pfx, "--no-connect", "--no-version-check", "--no-share-scan"]
     if source == "command line":
         command.extend(["--password", passwords[source]])
     log = root / "startup.log"

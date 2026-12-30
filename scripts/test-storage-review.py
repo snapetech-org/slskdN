@@ -11,11 +11,12 @@ import sys
 import tempfile
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import Request
+
+from offline_tls import loopback_tls
 
 ROOT = Path(__file__).resolve().parents[1]
-HTTP = build_opener(ProxyHandler({}))
-BASE = "http://127.0.0.1:5030/api/v0/"
+BASE = "https://127.0.0.1:5031/api/v0/"
 REVIEW = BASE + "options/storage-review"
 
 
@@ -43,15 +44,16 @@ def exercise(app, library, incoming, stage, alias):
     }))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
     env.update(SLSKD_APP_DIR=str(app), SLSKD_PASSWORD=password)
+    client, pfx = loopback_tls(app)
     proc = subprocess.Popen(
         ["dotnet", "src/slskd/bin/Release/net11.0/slskd.dll", "--no-connect", "--no-version-check",
-         "--no-share-scan", "--no-https", "--http-address", "127.0.0.1"], env=env, cwd=ROOT,
+         "--no-share-scan", "--https-cert-pfx", pfx, "--http-address", "127.0.0.1"], env=env, cwd=ROOT,
         stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     try:
         deadline = time.monotonic() + 60
         while proc.poll() is None and time.monotonic() < deadline:
             try:
-                with HTTP.open(BASE + "session/enabled", timeout=4) as response:
+                with client.open(BASE + "session/enabled", timeout=4) as response:
                     if response.read() == b"true":
                         break
             except URLError:
@@ -61,16 +63,16 @@ def exercise(app, library, incoming, stage, alias):
             raise RuntimeError("Check the Release build and web content directory")
         for headers in ({}, {"X-API-Key": key}):
             try:
-                with HTTP.open(Request(REVIEW, headers=headers), timeout=4):
+                with client.open(Request(REVIEW, headers=headers), timeout=4):
                     raise RuntimeError("Non-admin access accepted")
             except HTTPError as error:
                 with error:
                     if error.code not in (401, 403):
                         raise
         login = json.dumps(dict(username="slskd", password=password)).encode()
-        with HTTP.open(Request(BASE + "session", login, {"Content-Type": "application/json"}), timeout=5) as response:
+        with client.open(Request(BASE + "session", login, {"Content-Type": "application/json"}), timeout=5) as response:
             token = json.load(response)["token"]
-        with HTTP.open(Request(REVIEW, headers={"Authorization": "Bearer " + token}), timeout=5) as response:
+        with client.open(Request(REVIEW, headers={"Authorization": "Bearer " + token}), timeout=5) as response:
             body = response.read().decode()
             if any(value in body for value in (str(app.parent), "PrivateAlias", password, key)):
                 raise RuntimeError("Private values in review")
