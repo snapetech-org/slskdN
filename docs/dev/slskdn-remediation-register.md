@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **9 verified, 37 in progress, 38 open**. Do not count
+pass. Current count: **9 verified, 38 in progress, 37 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -48,15 +48,17 @@ source edits as runtime or release evidence.
 - Both AUR PKGBUILD checksum validators now pass locally and in the hosted
   package-integrity step. That check found the original shared `slskd.yml` hash
   stale in both recipes; the correction is on `main` at `e0da81f`.
-- Latest hosted run #94 on `4889fe2297bc04c7bf31f9421411d9c1b759c091`:
-  dependency audit, VPN relay scan and 651 of 652 unit tests passed. The one
-  failing regression test exposed F35: whole-configuration validation rejected
-  a DHT-only update because an unrelated `custom` YAML key was present. The
-  endpoint now validates the changed DHT fields only, preserving unrelated
-  configuration; a regression test also rejects an invalid public DHT port
-  without writing the file. The next hosted run must verify both cases and the
-  separate F36 incomplete-webhook-draft test. The amd64, arm64 and VPN relay
-  container scans all passed and retained their reports.
+- Hosted run #94 on `4889fe2297bc04c7bf31f9421411d9c1b759c091` passed 651 of
+  652 unit tests and all image scans; its one failure exposed F35's whole-config
+  validation blocking a DHT-only update on an unrelated YAML key. Run #95 on
+  `2225c8718f50557f0f0d8d8e68afe906bcabc599` passed the focused backend suite,
+  package checks, dependency audits and all three container scans. Its Web UI
+  suite passed 51/52 tests; the F36 regression failed because the general Save
+  YAML button still rejects a changed incomplete webhook draft. A dedicated
+  Save DHT action now preserves that draft and awaits run #96. The DHT route's
+  valid-save and invalid-port no-write tests passed in run #95. A local focused
+  UI rerun did not start: pnpm tried to reinstall dependencies and failed with
+  `ENOSPC`; generated `node_modules` were removed to reclaim workspace space.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -77,17 +79,22 @@ source edits as runtime or release evidence.
 
 - The backend unit suite cannot run locally because the `dotnet` CLI is not
   installed. Hosted run #94 compiled and ran the suite; F27 source-selection and
-  F29 bootstrap-password tests passed. F27 still needs broader acceptance
-  coverage for empty values, container recreation and stored integrations.
-  F35's isolated DHT validation fix, invalid-port regression and F36's draft
-  preservation test are awaiting the next hosted run. An earlier local restore
-  attempt was stopped by approval review after it tried a cloud metadata
-  endpoint.
+  F29 bootstrap-password tests passed. An empty-value fallback regression was
+  added locally for F27; container recreation and stored-integration behavior
+  still need coverage. F35's isolated DHT validation and invalid-port tests
+  passed in run #95; fresh-install runtime evidence remains. F36's first
+  incomplete-draft test exposed a UI gap, now addressed with a dedicated DHT
+  save action that needs hosted verification. A repeated live System Info
+  reconnect assertion was added for F44 after reviewing the issue's final
+  report; it still needs hosted execution and duration-matched verification.
+  An earlier local restore attempt was stopped by approval review after it
+  tried a cloud metadata endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
   proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
-  tarball. A normal in-repository or hosted-runner build is still required.
+  tarball. The latest focused test attempt also hit `ENOSPC` while pnpm tried
+  to restore dependencies; a normal hosted-runner build/test is required.
 - The full remediation baseline did not complete in this pass. Checks before
   `check-slsknet-runtime-sync.sh` passed; that check stopped when its Git fetch
   hit the environment's self-signed certificate chain. Checks after it were
@@ -414,7 +421,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #94 compiled the source-selection tests successfully; coverage for empty values, container recreation and stored integrations is still missing · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #94 passed the existing source-selection tests; an empty-value bootstrap regression is added locally and awaits hosted execution. Container recreation and stored-integration behavior still need coverage · F27
 
 ### F28
 
@@ -580,7 +587,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Hosted run #94 showed whole-config validation incorrectly blocked the narrow route on an unrelated YAML key. The route now validates DHT settings only and has an invalid-port no-write regression test; hosted rerun and fresh-install runtime verification remain · F35
+- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Run #94 exposed whole-config validation blocking the narrow route on an unrelated YAML key. Run #95 passed the targeted route persistence and invalid-port no-write tests after DHT-only validation was added; fresh-install runtime verification remains · F35
 
 ### F36
 
@@ -592,7 +599,7 @@ The form computes a global missing-fields list. The save button checks that list
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L350`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L350) · [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718)
 
-- [ ] In progress — DHT-only changes bypass unrelated form validation; a focused test saves while an incomplete webhook draft remains visible and unchanged. The test is local and has not yet run in hosted CI · F36
+- [ ] In progress — the first focused test failed in run #95: Save YAML remained disabled when the user edited an incomplete webhook draft and a DHT switch. A dedicated Save DHT action now persists only the DHT fields and leaves the draft intact; hosted verification is pending in run #96 · F36
 
 ### F37
 
@@ -709,15 +716,15 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 ### F44
 
-**Issue 201 remains unconfirmed** · P1 · Verify behavior
+**Issue 201's final reported failure remains unconfirmed** · P1 · Verify behavior
 
-The reporter’s final update still described later disconnects and empty System Info. The reviewed browser test intentionally disconnects and reconnects, then reloads. It cannot answer the longer-duration case.
+The reporter's final update still described later disconnects and empty System Info. The browser journey now exercises two disconnect/reconnect cycles and checks that System Info updates live before reload. It does not yet match the reported duration, proxy and transfer conditions, or have reporter confirmation.
 
 **Work and acceptance** — Simulate server loss, repeated reconnect, idle tabs, reverse proxy and delayed state while transfers run. Check live status before and after reload and collect a time series. Record build, environment and duration before closing the verification gap.
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] Open · F44
+- [ ] In progress — repeated disconnect/reconnect with live System Info assertions is added to the core Soulseek journey; hosted execution and duration-matched verification remain · F44
 
 ### F45
 

@@ -96,7 +96,7 @@ describe('AdminPolicies', () => {
     expect(screen.getByText('Webhook settings need a target URL.')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Enable DHT rendezvous'));
-    const save = screen.getByRole('button', { name: 'Save YAML' });
+    const save = screen.getByRole('button', { name: 'Save DHT' });
     expect(save).toBeEnabled();
     await user.click(save);
 
@@ -106,6 +106,7 @@ describe('AdminPolicies', () => {
     }));
     expect(webhookName).toHaveValue('ops');
     expect(screen.getByText('Webhook settings need a target URL.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
     expect(optionsApi.getYaml).not.toHaveBeenCalled();
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
   });

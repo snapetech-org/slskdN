@@ -100,6 +100,50 @@ public sealed class WebPasswordConfigurationSourceTests
         }
     }
 
+    [Fact]
+    public void Describe_EmptyEnvironmentAndYamlValuesFallBackToTemporaryBootstrap()
+    {
+        var environmentName = Prefix + "PASSWORD";
+        var previousEnvironmentValue = Environment.GetEnvironmentVariable(environmentName);
+        var directory = Directory.CreateTempSubdirectory("slskdn-password-source-empty-");
+
+        try
+        {
+            Environment.SetEnvironmentVariable(environmentName, string.Empty);
+            var (configuration, fileProvider) = BuildConfiguration(
+                directory,
+                "web:\n  authentication:\n    password: \"\"\n");
+            try
+            {
+                var options = new Options();
+                configuration.GetSection(slskd.Program.AppName).Bind(options, bind => bind.BindNonPublicProperties = true);
+                var source = WebPasswordConfigurationSource.Describe(configuration, slskd.Program.AppName);
+                var bootstrap = new InitialWebPassword(directory.FullName, options.Web.Authentication);
+                var effectivePassword = bootstrap.Resolve(options.Web.Authentication.Password);
+
+                Assert.True(string.IsNullOrWhiteSpace(configuration[$"{slskd.Program.AppName}:web:authentication:password"]));
+                Assert.Equal("temporary bootstrap", source.EffectiveSource);
+                Assert.Empty(source.ConfiguredSources);
+                Assert.False(source.HasMultipleSources);
+                Assert.NotNull(effectivePassword);
+                Assert.Matches("^[0-9A-F]{48}$", effectivePassword);
+                Assert.Equal(
+                    effectivePassword,
+                    File.ReadAllText(Path.Combine(directory.FullName, "security", "initial-web-password.txt")).Trim());
+            }
+            finally
+            {
+                (configuration as IDisposable)?.Dispose();
+                fileProvider.Dispose();
+            }
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(environmentName, previousEnvironmentValue);
+            directory.Delete(recursive: true);
+        }
+    }
+
     private static (IConfigurationRoot Configuration, PhysicalFileProvider FileProvider) BuildConfiguration(
         DirectoryInfo directory,
         string yaml,

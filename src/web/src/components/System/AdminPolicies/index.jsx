@@ -351,7 +351,8 @@ const AdminPolicies = ({ options = {} }) => {
 
   const original = { ...buildForm(options), ...savedDhtPolicy };
   const changedFormKeys = Object.keys(form).filter((key) => form[key] !== original[key]);
-  const dhtOnlyChanged = changedFormKeys.length > 0 &&
+  const dhtChanged = changedFormKeys.some((key) => ['dhtEnabled', 'dhtLanOnly'].includes(key));
+  const dhtOnlyChanged = dhtChanged &&
     changedFormKeys.every((key) => ['dhtEnabled', 'dhtLanOnly'].includes(key));
 
   const apiKeyDraftStarted = !form.apiKeyConfiguredName && (
@@ -419,6 +420,29 @@ const AdminPolicies = ({ options = {} }) => {
   const reset = () => {
     setForm(buildForm(options));
     setMessage(null);
+  };
+
+  const saveDhtPolicy = async () => {
+    setSaving(true);
+    setMessage(null);
+
+    try {
+      await optionsApi.updateDhtPolicy({
+        enabled: form.dhtEnabled,
+        lanOnly: form.dhtLanOnly,
+      });
+      setSavedDhtPolicy({
+        dhtEnabled: form.dhtEnabled,
+        dhtLanOnly: form.dhtLanOnly,
+      });
+    } catch (error) {
+      setMessage({
+        negative: true,
+        text: getApiErrorMessage(error, { t: interfaceText }),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const saveYaml = async () => {
@@ -1366,6 +1390,17 @@ const AdminPolicies = ({ options = {} }) => {
                      {...interfaceTextProps("Use LAN-only DHT rendezvous")}/>
                   }
                  {...interfaceTextProps("Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.")}/>
+                {dhtChanged && missing.length > 0 && (
+                  <Button
+                    disabled={saving}
+                    icon="save"
+                    onClick={saveDhtPolicy}
+                    primary
+                    type="button"
+                  >
+                    <LocalizedText source={"Save"} /> DHT
+                  </Button>
+                )}
                 <Popup
                   className="admin-policy-popup"
                   content={interfaceText("Opt in to experimental Scene and Pod bridge aggregation.")}

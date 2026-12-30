@@ -414,7 +414,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     }
   });
 
-  test('reconnects to the local server and renders System Info after reload', async ({
+  test('keeps System Info current through repeated local server reconnects', async ({
     page, request,
   }) => {
     const token = await authenticate(request, client);
@@ -425,17 +425,27 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     await page.goto(`${client.nodeCfg.baseUrl}/system/info`, { waitUntil: 'domcontentloaded' });
     const overview = page.getByTestId('system-overview');
     await expect(overview).toBeVisible();
-    const disconnected = await request.delete(endpoint, {
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      data: JSON.stringify('Local reconnect test'),
-    });
-    expect(disconnected.status()).toBe(204);
-    await expect.poll(async () => {
-      const response = await request.get(endpoint, { headers });
-      return response.ok() && (await response.json()).isLoggedIn === false;
-    }).toBe(true);
-    expect((await request.put(endpoint, { headers })).ok()).toBe(true);
-    await waitForSoulseekLogin(request, client, token);
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const disconnected = await request.delete(endpoint, {
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        data: JSON.stringify(`Local reconnect test ${attempt + 1}`),
+      });
+      expect(disconnected.status()).toBe(204);
+      await expect.poll(async () => {
+        const response = await request.get(endpoint, { headers });
+        return response.ok() && (await response.json()).isLoggedIn === false;
+      }).toBe(true);
+      await expect.poll(() => overview.innerText()).toMatch(
+        /Disconnected|Connecting|Connected, not logged in/,
+      );
+
+      expect((await request.put(endpoint, { headers })).ok()).toBe(true);
+      await waitForSoulseekLogin(request, client, token);
+      await expect(overview).toContainText(client.nodeCfg.username);
+      await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+    }
+
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(overview).toBeVisible();
     await expect(overview).toContainText(client.nodeCfg.username);
