@@ -40,6 +40,20 @@ public class WebServiceCollectionExtensionsTests
         Assert.False(WebServiceCollectionExtensions.IsSafeLocalRedirectUrl(url));
     }
 
+    [Theory]
+    [InlineData("/music/system/info?tab=network", true)]
+    [InlineData("/music/", true)]
+    [InlineData("/music-other/", false)]
+    [InlineData("/music/../", false)]
+    [InlineData("/music/%2e%2e/outside", false)]
+    [InlineData("/music/%2fexternal", false)]
+    [InlineData("/music/#fragment", false)]
+    [InlineData("/music/api/v0/session", false)]
+    public void OidcReturnStaysInWebApplication(string path, bool allowed)
+    {
+        Assert.Equal(allowed, WebServiceCollectionExtensions.IsSafeOidcReturnUrl(path, "/music"));
+    }
+
     [Fact]
     public void SelectAuthenticationScheme_uses_api_key_scheme_for_api_key_header()
     {

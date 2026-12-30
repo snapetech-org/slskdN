@@ -114,3 +114,21 @@ the normal slskdN configuration procedure.
 For support, include the slskdN version, provider ID, redacted issuer host,
 callback path, error code, and timestamp. Do not attach codes, tokens, secrets,
 or raw claim payloads.
+
+## Recovering a browser session
+
+If sign-in is cancelled or the provider returns an unverified or unlisted
+identity, the browser returns to the login page. Retry in the same tab or
+sign in with the local administrator password. Existing independent password
+sessions and API keys remain valid. After logging out, start a new sign-in
+to get a new local session. The provider may still remember its own login.
+
+A successful callback can return to a local Web UI route under the configured
+application base. A URL outside that base, a fragment, a parent-directory
+segment or an API route falls back to the application root.
+
+To exercise the exchange locally, build the daemon in Release mode, then run
+`python3 scripts/test-oidc-recovery.py` with OpenSSL, Requests and cryptography
+installed. The test uses a temporary HTTPS certificate, a loopback issuer and
+synthetic accounts. It covers the standard code flow with PKCE. Apple's
+form-post flow and third-party provider deployments require separate checks.

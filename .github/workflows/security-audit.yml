@@ -73,7 +73,7 @@ jobs:
       - name: Install packaging check dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq ripgrep python3-yaml
+          sudo apt-get install -y jq ripgrep python3-yaml python3-cryptography python3-requests
 
       - name: Set up Helm
         uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
@@ -94,10 +94,11 @@ jobs:
       - name: Exercise security, discovery and reconnect policies
         run: |
           dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
-            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~DhtRendezvousControllerTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests' \
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~DhtRendezvousControllerTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~WebServiceCollectionExtensionsTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests' \
             --logger 'trx;LogFileName=security-regression.trx' \
             --results-directory artifacts/security-regression
           bash scripts/test-web-login.sh
+          /usr/bin/python3 scripts/test-oidc-recovery.py
           python3 scripts/test-soak-dht-rendezvous.py
       - name: Report backend test totals and skipped tests
         if: always()

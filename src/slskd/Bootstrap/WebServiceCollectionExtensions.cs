@@ -415,8 +415,9 @@ public static class WebServiceCollectionExtensions
                                 .GenerateJwt(normalizedEmail, role, additionalClaims: extraClaims)).Token;
                         var pathBaseForFallback = GetSafeLocalPathBase(context.HttpContext);
                         var fallbackRedirect = $"{pathBaseForFallback}/";
-                        var returnTo = context.Properties?.RedirectUri ?? string.Empty;
-                        if (!IsSafeLocalRedirectUrl(returnTo))
+                        // The remote handler moves RedirectUri out of Properties before this event.
+                        var returnTo = context.ReturnUri ?? string.Empty;
+                        if (!IsSafeOidcReturnUrl(returnTo, pathBaseForFallback))
                         {
                             returnTo = fallbackRedirect;
                         }
@@ -425,7 +426,7 @@ public static class WebServiceCollectionExtensions
                         context.Response.Headers["Cache-Control"] = "no-store";
                         context.Response.Headers["Referrer-Policy"] = "no-referrer";
 
-                        // codeql[cs/web/unvalidated-url-redirection] returnTo is accepted only after IsSafeLocalRedirectUrl validation.
+                        // codeql[cs/web/unvalidated-url-redirection] The destination must be a local path under the application base.
                         context.Response.Redirect($"{returnTo}#oidc_token={Uri.EscapeDataString(token)}");
                         return Task.CompletedTask;
                     };
@@ -711,6 +712,28 @@ public static class WebServiceCollectionExtensions
                (url.Length == 1 || (url[1] != '/' && url[1] != '\\')) &&
                !url.Contains('\\') &&
                !url.Any(char.IsControl);
+    }
+
+    internal static bool IsSafeOidcReturnUrl(string url, string pathBase)
+    {
+        if (!IsSafeLocalRedirectUrl(url) || url.Contains('#'))
+        {
+            return false;
+        }
+
+        var path = url.Split('?', 2)[0];
+        if (path != pathBase && !path.StartsWith(pathBase + "/", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        // A browser normalizes dot segments before requesting the page.
+        var local = Uri.UnescapeDataString(path[pathBase.Length..]);
+        return !local.StartsWith("//", StringComparison.Ordinal) &&
+               !local.Contains('\\') &&
+               !local.Any(char.IsControl) &&
+               !local.Split('/').Any(segment => segment is "." or "..") &&
+               !local.StartsWith("/api/", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string GetSafeLocalPathBase(HttpContext context)
