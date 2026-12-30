@@ -6,7 +6,6 @@ namespace slskd.Tests;
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using slskd;
 using slskd.Common.Security;
@@ -100,31 +99,14 @@ public class EnforceInvalidConfigIntegrationTests
 
     /// <summary>
     /// Full host startup: run slskd as a subprocess with Enforce on and invalid config; assert exit 1
-    /// and that stderr/stdout contains the rule name. Uses --config and YAML with web/diagnostics at root
-    /// (YamlConfigurationProvider prefixes with Namespace). If another slskd holds the single-instance
-    /// mutex, the test is skipped at runtime so CI can run when no instance is active.
+    /// and require the precise non-loopback rule. The unique app directory isolates the instance mutex.
     /// </summary>
     [Fact]
     public async Task Enforce_invalid_config_host_startup_exits_nonzero_and_output_contains_rule_name()
     {
         var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         var slskdProj = Path.Combine(repoRoot, "src", "slskd", "slskd.csproj");
-        if (!File.Exists(slskdProj))
-        {
-            return; // Unusual layout (e.g. from IDE)
-        }
-
-        // If another slskd holds the single-instance mutex, skip to avoid subprocess failing for the wrong reason.
-        // Use "slskd" literal to avoid loading Program (which would initialize Program.Mutex in this process and hold it).
-        var mutexName = Compute.Sha256Hash("slskd");
-        using (var probe = new Mutex(initiallyOwned: false, mutexName))
-        {
-            if (!probe.WaitOne(0))
-            {
-                return; // Mutex held; skip (run when no slskd is running).
-            }
-            probe.ReleaseMutex();
-        }
+        Assert.True(File.Exists(slskdProj), "Cannot locate the daemon project");
 
         var tempDir = Path.Combine(Path.GetTempPath(), "slskd-enforce-test-" + Guid.NewGuid().ToString("N")[..8]);
         string? contentDir = null;
@@ -133,16 +115,9 @@ public class EnforceInvalidConfigIntegrationTests
             Directory.CreateDirectory(tempDir);
             // Use dotnet slskd.dll to avoid dotnet run's host loading the app (which can hold the single-instance mutex).
             var targetFramework = GetTargetFramework(slskdProj);
-            var slskdDll = Path.Combine(repoRoot, "src", "slskd", "bin", "Debug", targetFramework, "slskd.dll");
-            if (!File.Exists(slskdDll))
-            {
-                slskdDll = Path.Combine(repoRoot, "src", "slskd", "bin", "Release", targetFramework, "slskd.dll");
-            }
-
-            if (!File.Exists(slskdDll))
-            {
-                return; // slskd not built in Debug or Release; build slskd first or run without --no-build.
-            }
+            var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+            var slskdDll = Path.Combine(repoRoot, "src", "slskd", "bin", configuration, targetFramework, "slskd.dll");
+            Assert.True(File.Exists(slskdDll), $"Missing daemon build at {slskdDll}");
 
             var contentPath = "test-wwwroot-" + Guid.NewGuid().ToString("N")[..8];
             contentDir = Path.Combine(Path.GetDirectoryName(slskdDll)!, contentPath);
@@ -152,14 +127,16 @@ public class EnforceInvalidConfigIntegrationTests
             // YamlConfigurationProvider prefixes with Namespace "slskd"; use web/diagnostics at root (not slskd:)
             await File.WriteAllTextAsync(yml, $"""
                 web:
-                  contentPath: {contentPath}
-                  enforceSecurity: true
-                  allowRemoteNoAuth: false
+                  # TEST-NET-1 exercises a remote binding without targeting any real interface.
+                  address: 192.0.2.1
+                  content_path: {contentPath}
+                  enforce_security: true
+                  allow_remote_no_auth: false
                   authentication:
                     disabled: true
                   port: 5000
                 diagnostics:
-                  allowMemoryDump: false
+                  allow_memory_dump: false
                 """);
 
             var configArg = $"--config \"{yml}\"";
@@ -168,7 +145,7 @@ public class EnforceInvalidConfigIntegrationTests
                 StartInfo = new ProcessStartInfo
                 {
                     FileName = "dotnet",
-                    Arguments = $"\"{slskdDll}\" {configArg}",
+                    Arguments = $"\"{slskdDll}\" {configArg} --no-connect --no-share-scan --no-version-check",
                     WorkingDirectory = tempDir,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -192,23 +169,8 @@ public class EnforceInvalidConfigIntegrationTests
             var stderr = await errTask;
             var combined = stdout + "\n" + stderr;
 
-            // If another slskd (or a parallel test that loaded Program) holds the mutex, the subprocess exits 0
-            // with "An instance of slskd is already running". Treat as skip so CI does not fail.
-            if (exited && proc.ExitCode == 0 && combined.Contains("An instance of slskd is already running", StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            Assert.True(exited && proc.ExitCode == 1, $"Expected exit code 1; got {proc.ExitCode}. stdout+stderr: {combined}");
-
-            var hasHardeningSignal =
-                combined.Contains(HardeningValidator.RuleAuthDisabledNonLoopback, StringComparison.Ordinal) ||
-                combined.Contains("Hardening validation failed", StringComparison.Ordinal) ||
-                combined.Contains("[HardeningValidation]", StringComparison.Ordinal);
-
-            Assert.True(
-                hasHardeningSignal,
-                $"Expected hardening validation output. stdout+stderr: {combined}");
+            Assert.True(proc.ExitCode == 1, $"Expected exit code 1; got {proc.ExitCode}. stdout+stderr: {combined}");
+            Assert.Contains(HardeningValidator.RuleAuthDisabledNonLoopback, combined, StringComparison.Ordinal);
         }
         finally
         {
