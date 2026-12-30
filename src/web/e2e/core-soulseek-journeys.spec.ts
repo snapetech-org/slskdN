@@ -908,6 +908,11 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     const router = publicDhtRouter;
     if (!router) throw new Error('The controlled DHT router did not start.');
 
+    // The preceding alias-rescan journey renames lifecycleFolderPath. Rebuild
+    // these paths from its current value so the DHT transfer fixture follows it.
+    lanTransferPath = path.join(lifecycleFolderPath, lanTransferFilename);
+    disabledTransferPath = path.join(lifecycleFolderPath, disabledTransferFilename);
+
     await waitForHealth(request, host.nodeCfg.baseUrl);
     await waitForHealth(request, client.nodeCfg.baseUrl);
     let hostToken = await authenticate(request, host);
