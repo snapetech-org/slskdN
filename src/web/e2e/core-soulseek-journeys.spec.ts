@@ -501,11 +501,21 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       );
       const refreshedBrowseBody = await refreshedBrowse.text();
       expect(refreshedBrowse.ok(), refreshedBrowseBody).toBe(true);
-      expect(refreshedBrowseBody).toContain(renamedLifecycleFolderName);
-      expect(refreshedBrowseBody).toContain(lifecycleFilename);
+      const refreshedBrowsePayload = JSON.parse(refreshedBrowseBody) as {
+        directories: Array<{
+          name: string;
+          files: Array<{ filename: string }>;
+        }>;
+      };
+      const refreshedDirectoryNames = refreshedBrowsePayload.directories
+        .map(({ name }) => name.split(/[\\/]/).pop());
+      const refreshedFilenames = refreshedBrowsePayload.directories
+        .flatMap(({ files }) => files.map(({ filename }) => filename));
+      expect(refreshedDirectoryNames).toContain(renamedLifecycleFolderName);
+      expect(refreshedFilenames).toContain(lifecycleFilename);
       expect(refreshedBrowseBody).toContain('Lifecycle');
-      expect(refreshedBrowseBody).not.toContain(lifecycleFolderName);
-      expect(refreshedBrowseBody).not.toContain(excludedFilename);
+      expect(refreshedDirectoryNames).not.toContain(lifecycleFolderName);
+      expect(refreshedFilenames).not.toContain(excludedFilename);
 
       await page.goto(`${client.nodeCfg.baseUrl}/searches`, {
         waitUntil: 'domcontentloaded',

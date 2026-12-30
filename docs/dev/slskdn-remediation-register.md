@@ -101,6 +101,7 @@ source edits as runtime or release evidence.
   run #105.
 - `git diff --check` passed.
 
+- Hosted Security audit run [#114](https://github.com/snapetech-org/slskdN/actions/runs/52696635831) on `77272349de256269ad15f6fbbd302090d0e86305` passed install/package checks, **660 backend tests (0 failed, 0 skipped)**, **55 Web tests**, NuGet/npm dependency audits, and amd64, arm64 and VPN-relay container scans. The first E2E journey failed because the F48 test searched serialized browse JSON and matched the previous folder identifier inside the fixture filename; the response itself listed the renamed directory and omitted the excluded file. The other two browser journeys did not run. The assertion now parses directory and file entries; an exact-SHA rerun is pending.
 ### Not established in this pass
 
 - The backend unit suite cannot run locally because the `dotnet` CLI is not
@@ -690,7 +691,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — run #113 on `76c8125568fe0d6e6a949ca4e875a85d7becd6bb` passed 660 backend tests, 55 Web tests and all three browser journeys. The controlled loopback router received the public-mode bootstrap datagram and no datagram in LAN-only or disabled mode. Image-scan completion and the in-app switch/restart browser lifecycle with ordinary transfers remain · F41
+- [ ] In progress — run #113 on `76c8125568fe0d6e6a949ca4e875a85d7becd6bb` passed 660 backend tests, 55 Web tests and all three browser journeys. The controlled loopback router received the public-mode bootstrap datagram and no datagram in LAN-only or disabled mode. Run #114 completed amd64, arm64 and VPN relay scans. The in-app public/LAN-only/off switch and restart browser lifecycle with ordinary transfers remain · F41
 
 ### F42
 
@@ -803,7 +804,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [ ] In progress — run #112 on `e743c69724bc15cc3b4ef3cd0798437aae9176be` passed the two-peer alias browse/search/download journey and file-rescan assertion. This change renames a nested folder, rescans, downloads the refreshed result from the peer, compares received bytes with the source and checks the sender upload bytes. Exact-SHA hosted verification is pending · F48
+- [ ] In progress — Security audit run #114 on `77272349de256269ad15f6fbbd302090d0e86305` passed 660 backend tests, 55 Web tests and all package/security scans. Its first E2E journey failed at a broad substring assertion: the old folder token also appeared inside the fixture filename, while the browse response showed the renamed directory and omitted the excluded file. The check now parses directory basenames and listed filenames. Exact-SHA rerun pending · F48
 
 ### F49
 
