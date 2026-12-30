@@ -47,6 +47,15 @@ pct exec 200 -- bash
 
 ## 2. Run the setup script inside the CT
 
+**This setup script is for a fresh, dedicated LXC.** It installs
+`slskd.service` and uses `/etc/slskd` and `/var/lib/slskd`; running it inside a
+container that already hosts slskd can replace that service and app tree. For
+an isolated side-by-side trial inside an existing Linux host or CT, use the
+release installer’s `--preview --isolated-trial` flow documented in the
+repository README and verify the release attestation first. Releases published
+before the attestation workflow cannot pass that verification. A dedicated
+LXC has its own service and port namespace.
+
 Copy `setup-inside-ct.sh` into the container (or clone the repo, or run via `pct push`), then:
 
 ```bash
@@ -63,7 +72,9 @@ The script will:
 - Install a systemd unit and minimal config
 - **Not** start the service (you edit config first)
 
-You can pin a specific release tag with `SLSKDN_VERSION`:
+The following command is for the same fresh dedicated CT described above; it
+does not install alongside an existing `slskd` service. You can pin a specific
+release tag with `SLSKDN_VERSION`:
 
 ```bash
 SLSKDN_VERSION=2026121619-slskdn.362 ./setup-inside-ct.sh

@@ -12,6 +12,12 @@ if rg -n 'raw\.githubusercontent\.com/snapetech/slskdn/master|github\.com/snapet
   failed=1
 fi
 
+if rg -n 'api\.github\.com/repos/snapetech/slskdn/' "$repo_root/packaging" \
+  -g '!**/*.orig' >&2; then
+  printf 'Active package installers must resolve releases from snapetech-org/slskdN.\n' >&2
+  failed=1
+fi
+
 if rg -n 'branches:\s*\[master\]' "$repo_root/docs" \
   -g '!docs/archive/**' \
   -g '!docs/dev/bug-burndown-ledger.md' >&2; then

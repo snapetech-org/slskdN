@@ -41,10 +41,16 @@ existing libraries read-only with separate writable download directories.
 
 ### Install the latest stable release on Linux
 
-**Already running slskd?** The Linux installer stops `slskd`, writes
-`slskd.service` and reuses `/etc/slskd` and `/var/lib/slskd` by default.
-Back up the service, configuration and data before migrating. For a separate
-trial, use [Docker](docs/docker.md) with its own data directory and host ports.
+**Already running slskd?** The standard Linux installer targets
+`slskd.service`, `/etc/slskd` and `/var/lib/slskd`. It stops before changing an
+unrecognized installation unless you explicitly set
+`SLSKDN_MIGRATE_FROM_SLSKD=1`; back up the service, configuration and data
+before choosing that migration. For a separate trial, use the installer’s
+isolated profile below. Its preview prints the
+service, account, config/data paths and ports before any files or packages are
+changed. The isolated trial does not stop or replace `slskd.service`, reuse its
+configuration or data, or install the optional system-wide VPN helper. Use a
+separate Soulseek login if the existing instance is currently connected.
 The installers on `main` stop before migrating unrecognized installations unless
 you set `SLSKDN_MIGRATE_FROM_SLSKD=1`. Older release installers may skip that check.
 New release assets are attested by the guarded `Build on Tag` workflow. These
@@ -64,8 +70,24 @@ gh attestation verify ./install-linux-release.sh \
   --source-ref refs/heads/main \
   --signer-workflow snapetech-org/slskdN/.github/workflows/build-on-tag.yml
 sha256sum --check --ignore-missing SHA256SUMS.txt
+./install-linux-release.sh --preview --isolated-trial
 sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
 ```
+
+To install the isolated trial shown in the preview, pass the same flag to the
+installer:
+
+```bash
+sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --isolated-trial
+```
+
+The trial uses `slskdn-trial.service`, the `slskdn-trial` account,
+`/opt/slskdn-trial`, `/etc/slskdn-trial`, `/var/lib/slskdn-trial`, Web UI port
+5032 and Soulseek/shared DHT port 50310 by default. The service is installed
+but not started. Set its persistent Web UI password and Soulseek credentials,
+then start it with `sudo systemctl enable --now slskdn-trial.service`. The
+.NET runtime and prerequisites are system-wide package changes even in trial
+mode.
 
 Releases published before this workflow change do not have an attestation and
 will fail the verification command. Do not run those installer assets based

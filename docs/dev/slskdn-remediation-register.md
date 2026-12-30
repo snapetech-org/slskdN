@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **5 verified, 36 in progress, 43 open**. Do not count
+pass. Current count: **5 verified, 37 in progress, 42 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -42,7 +42,9 @@ source edits as runtime or release evidence.
   passes the public-DHT NetworkPolicy assertion.
 - Packaging metadata and release-copy validator passed.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
-  matrix passed.
+  matrix passed. Installer safety now includes a no-write preview and a
+  side-by-side trial profile; helper tests confirm trial upgrades target only
+  `slskdn-trial.service` and config generation uses the isolated paths/ports.
 - CSRF markers, configuration drift, release asset matrix, workflow YAML,
   workflow trigger policy, remediation commands and .NET runtime matrix passed.
 - API route inventory passed after fixtures verified line-number-only changes
@@ -64,6 +66,14 @@ source edits as runtime or release evidence.
 - No Kubernetes server-side dry-run, package installation, public package
   smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
   soak was performed.
+- No full clean-host or upstream-present Linux installation was run. The
+  installer fixture simulates an existing upstream unit and verifies that the
+  isolated profile does not select it; preview checks confirm the canceled
+  path writes no files. Mid-install interruption and recovery remain untested.
+  The published `.362` installer is unchanged; the new preview/trial behavior
+  requires a future release asset. Proxmox instructions now direct operators
+  to a fresh dedicated CT or the attested Linux installer for an isolated
+  side-by-side trial.
 - No new release was published. The current `.362` release does not have the
   provenance attestation added for future release assets.
 
@@ -214,7 +224,7 @@ The README fetches the latest published Linux installer. The .362 script stops s
 
 **Evidence** — [`README.md#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L42) · [Released installer](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/packaging/linux/install-from-release.sh#L319) · [`packaging/linux/install-from-release.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh) · [`packaging/debian/control`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/control) · [`packaging/rpm/slskdn.spec`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/rpm/slskdn.spec)
 
-- [ ] Open · F09
+- [ ] In progress — the Linux release installer now has a no-write `--preview` and `--isolated-trial` profile with a separate `slskdn-trial.service`, account, config/data paths, loopback Web UI on 5032 and Soulseek/shared DHT on 50310. Trial mode skips the system-wide VPN helper; README and Proxmox docs warn beside install commands about shared paths. `bash scripts/check-linux-installer-safety.sh` passes, including invalid-name/port rejection, isolated config generation, a simulated upstream unit and an isolated replacement fixture that stops only the trial unit. Full clean-host install, interrupted-install recovery and a release containing this installer remain · F09
 
 ### F11
 

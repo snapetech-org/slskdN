@@ -7,7 +7,64 @@ USER="${SLSKDN_USER:-slskd}"
 DATA_DIR="${SLSKDN_DATA_DIR:-/var/lib/slskd}"
 CONFIG_DIR="${SLSKDN_CONFIG_DIR:-/etc/slskd}"
 CONFIG_FILE="${CONFIG_DIR}/slskd.yml"
-SERVICE_FILE="/etc/systemd/system/slskd.service"
+SERVICE_NAME="${SLSKDN_SERVICE_NAME:-slskd}"
+SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+WEB_PORT="${SLSKDN_WEB_PORT:-5030}"
+SOULSEEK_PORT="${SLSKDN_SOULSEEK_PORT:-50300}"
+ISOLATED_TRIAL=0
+INSTALL_PREVIEW=0
+
+configure_isolated_trial() {
+  DEST="/opt/slskdn-trial"
+  USER="slskdn-trial"
+  DATA_DIR="/var/lib/slskdn-trial"
+  CONFIG_DIR="/etc/slskdn-trial"
+  CONFIG_FILE="${CONFIG_DIR}/slskd.yml"
+  SERVICE_NAME="slskdn-trial"
+  SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+  WEB_PORT="5032"
+  SOULSEEK_PORT="50310"
+  ISOLATED_TRIAL=1
+}
+
+validate_install_options() {
+  local port
+  if [[ ! "$SERVICE_NAME" =~ ^[a-zA-Z0-9_.@-]+$ ]]; then
+    echo "Invalid systemd service name: $SERVICE_NAME" >&2
+    return 1
+  fi
+  for port in "$WEB_PORT" "$SOULSEEK_PORT"; do
+    if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || ((port < 1 || port > 65535)); then
+      echo "Invalid install port: $port (expected 1..65535)" >&2
+      return 1
+    fi
+  done
+}
+
+print_install_plan() {
+  local install_mode="standard install"
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then install_mode="isolated trial"; fi
+  echo "slskdN ${install_mode} preview (read-only; no changes will be made)"
+  echo "Release: ${SLSKDN_VERSION:-latest stable, resolved when installation runs}"
+  echo "Service: ${SERVICE_NAME} (${SERVICE_FILE})"
+  echo "Service account: ${USER}"
+  echo "Install directory: ${DEST}"
+  echo "Configuration: ${CONFIG_FILE}"
+  echo "State and downloads: ${DATA_DIR}"
+  echo "Web UI port: ${WEB_PORT}"
+  echo "Soulseek and shared DHT port: ${SOULSEEK_PORT}/tcp and ${SOULSEEK_PORT}/udp"
+  echo "System changes on install: .NET runtime and prerequisites; distro package metadata may be refreshed."
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
+    echo "The existing slskd.service, /etc/slskd and /var/lib/slskd are not targeted."
+    echo "The system-wide optional slskdN VPN agent and its units are skipped for this trial."
+    echo "Use a separate Soulseek login if the existing instance is currently connected."
+  else
+    echo "The shared slskd.service, /etc/slskd and /var/lib/slskd may be migrated after explicit opt-in."
+    echo "The optional VPN agent installs system-wide helper files and units when included in the release."
+  fi
+  echo ""
+  echo "Preview complete. Re-run without --preview to install."
+}
 
 # These helpers are kept identical in the two standalone installers.
 preflight_install() {
@@ -39,7 +96,7 @@ preflight_install() {
     return 0
   fi
   if [[ -e "$SERVICE_FILE" || -e "$CONFIG_FILE" || -e "$DEST/slskd.dll" || -e "$DATA_DIR" ]] ||
-      systemctl cat slskd.service >/dev/null 2>&1; then
+      systemctl cat "${SERVICE_NAME}.service" >/dev/null 2>&1; then
     if [[ "${SLSKDN_MIGRATE_FROM_SLSKD:-0}" != 1 ]]; then
       echo "Existing slskd installation or data. Back up first, then set SLSKDN_MIGRATE_FROM_SLSKD=1 to migrate deliberately." >&2
       return 1
@@ -69,7 +126,7 @@ replace_release() (
     exit 1
   fi
   chmod -R u+rwX,go+rX,go-w "$payload"
-  if systemctl is-active --quiet slskd.service; then systemctl stop slskd.service; fi
+  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then systemctl stop "${SERVICE_NAME}.service"; fi
   if [[ -d "$DEST" ]]; then
     backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
     mv -T -- "$DEST" "$backup/app"
@@ -90,7 +147,7 @@ resolve_release_tag() {
   fi
 
   local latest_json latest_tag
-  latest_json="$(wget -qO- https://api.github.com/repos/snapetech/slskdn/releases/latest)"
+  latest_json="$(wget -qO- https://api.github.com/repos/snapetech-org/slskdN/releases/latest)"
   latest_tag="$(echo "$latest_json" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
   if [ -z "$latest_tag" ]; then
     echo "Unable to resolve latest release tag from GitHub API" >&2
@@ -256,7 +313,7 @@ write_default_config() {
     return
   fi
 
-  cat > "$CONFIG_FILE" <<'CFG'
+  cat > "$CONFIG_FILE" <<CFG
 # slskd configuration — edit: soulseek.username, soulseek.password, shares.directories
 # See https://github.com/snapetech-org/slskdN for full options
 
@@ -264,13 +321,15 @@ soulseek:
   username:
   password:
   description: slskd user
+  listen_port: ${SOULSEEK_PORT}
 
 directories:
-  downloads: /var/lib/slskd/downloads
-  incomplete: /var/lib/slskd/incomplete
+  downloads: ${DATA_DIR}/downloads
+  incomplete: ${DATA_DIR}/incomplete
 
 web:
-  port: 5030
+  port: ${WEB_PORT}
+  address: 127.0.0.1
   https:
     disabled: true
 
@@ -278,7 +337,7 @@ web:
 # your public IP and port. Use LAN-only DHT in System > Security & Trust >
 # Policies or set lan_only: true below to skip public discovery. Set
 # enabled: false under dht to stop rendezvous. Restart after saving.
-# The shared peer ports default to 50300/tcp and 50300/udp.
+# The shared peer ports are ${SOULSEEK_PORT}/tcp and ${SOULSEEK_PORT}/udp.
 # If a VPN rewrites public ports, set
 # advertised_overlay_port manually or use vpn_port_sync after enabling the VPN
 # integration.
@@ -287,7 +346,7 @@ web:
 #   lan_only: false
 #   advertised_overlay_port: 0
 #   vpn_port_sync: disabled
-#   dht_port: 50300
+#   dht_port: ${SOULSEEK_PORT}
 
 # integrations:
 #   vpn:
@@ -367,6 +426,33 @@ install_vpn_agent_payload() {
 }
 
 main() {
+  local arg isolated_requested=0
+  for arg in "$@"; do
+    case "$arg" in
+      --isolated-trial) isolated_requested=1 ;;
+      --preview) INSTALL_PREVIEW=1 ;;
+      --help|-h)
+        cat <<'USAGE'
+Usage: install-linux-release.sh [--preview] [--isolated-trial]
+
+  --preview          Print the exact selected service, account, paths and ports.
+  --isolated-trial   Use slskdn-trial service/account/config/data and separate ports.
+
+The isolated trial does not replace or stop slskd.service, reuse its config or
+data, or install the optional system-wide VPN agent. Preview does not require
+root, access the network, or modify files.
+USAGE
+        return 0 ;;
+      *) echo "Unknown argument: $arg" >&2; return 2 ;;
+    esac
+  done
+  if [[ "$isolated_requested" == 1 ]]; then configure_isolated_trial; fi
+  if ! validate_install_options; then return 2; fi
+  if [[ "$INSTALL_PREVIEW" == 1 ]]; then
+    print_install_plan
+    return 0
+  fi
+
   if [ "$(id -u)" -ne 0 ]; then
     echo "Run as root." >&2
     exit 1
@@ -408,9 +494,13 @@ main() {
 
   echo "[3/7] Replacing installed tree at ${DEST}..."
   replace_release "$zip"
-  install_vpn_agent_payload
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
+    echo "[4/7] Skipping system-wide VPN agent installation for isolated trial..."
+  else
+    install_vpn_agent_payload
+  fi
 
-  echo "[4/7] Creating user and directories..."
+  echo "[4/7] Creating service account and directories..."
   id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
   mkdir -p "$CONFIG_DIR"
   install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
@@ -426,11 +516,16 @@ main() {
   echo "[7/7] Done."
   echo
   echo "Installed release ${SLSKDN_VERSION} to ${DEST}."
-  echo "Systemd now runs: /usr/bin/dotnet ${DEST}/slskd.dll --config ${CONFIG_FILE}"
-  echo "The optional Linux VPN agent is installed but not active; it is native Linux software and does not use Wine."
-  echo "To set it up, first configure the VPN integration in ${CONFIG_FILE}, then follow ${DEST}/vpn-agent/GETTING_STARTED.md and run: sudo ${DEST}/vpn-agent/install.sh"
-  echo "The VPN routing service starts before slskd so Soulseek traffic is protected when the app starts."
-  echo "Web UI: http://localhost:5030 (HTTPS is disabled unless you configure it)."
+  echo "Installed systemd unit: ${SERVICE_NAME}.service (not started)."
+  echo "After setting a persistent Web UI password and Soulseek credentials, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
+    echo "The system-wide VPN agent was skipped. Configure VPN routing separately before enabling it for this trial."
+  else
+    echo "The optional Linux VPN agent is installed but not active; it is native Linux software and does not use Wine."
+    echo "To set it up, first configure the VPN integration in ${CONFIG_FILE}, then follow ${DEST}/vpn-agent/GETTING_STARTED.md and run: sudo ${DEST}/vpn-agent/install.sh"
+    echo "The VPN routing service starts before slskd so Soulseek traffic is protected when the app starts."
+  fi
+  echo "Web UI: http://127.0.0.1:${WEB_PORT} (HTTPS is disabled unless you configure it)."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

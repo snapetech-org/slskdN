@@ -17,7 +17,8 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
-SERVICE_FILE="/etc/systemd/system/slskd.service"
+SERVICE_NAME="slskd"
+SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 # These helpers are kept identical in the two standalone installers.
 preflight_install() {
   local path
@@ -48,7 +49,7 @@ preflight_install() {
     return 0
   fi
   if [[ -e "$SERVICE_FILE" || -e "$CONFIG_FILE" || -e "$DEST/slskd.dll" || -e "$DATA_DIR" ]] ||
-      systemctl cat slskd.service >/dev/null 2>&1; then
+      systemctl cat "${SERVICE_NAME}.service" >/dev/null 2>&1; then
     if [[ "${SLSKDN_MIGRATE_FROM_SLSKD:-0}" != 1 ]]; then
       echo "Existing slskd installation or data. Back up first, then set SLSKDN_MIGRATE_FROM_SLSKD=1 to migrate deliberately." >&2
       return 1
@@ -78,7 +79,7 @@ replace_release() (
     exit 1
   fi
   chmod -R u+rwX,go+rX,go-w "$payload"
-  if systemctl is-active --quiet slskd.service; then systemctl stop slskd.service; fi
+  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then systemctl stop "${SERVICE_NAME}.service"; fi
   if [[ -d "$DEST" ]]; then
     backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
     mv -T -- "$DEST" "$backup/app"
@@ -115,7 +116,7 @@ resolve_release_tag() {
   fi
 
   local latest_json
-  latest_json="$(wget -qO- https://api.github.com/repos/snapetech/slskdn/releases/latest)"
+  latest_json="$(wget -qO- https://api.github.com/repos/snapetech-org/slskdN/releases/latest)"
   local latest_tag
   latest_tag="$(echo "$latest_json" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
   if [ -z "$latest_tag" ]; then
