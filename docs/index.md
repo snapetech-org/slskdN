@@ -227,6 +227,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Bug Council Severity And Confidence Schema](dev/bug-council-severity-schema.md)
 - [Bug Council Sibling-Search Rule](dev/bug-council-sibling-search.md)
 - [Bugfix Verification Checklist](dev/bugfix-verification-checklist.md)
+- [Build warning inventory](dev/build-warnings.md)
 
 ### Engineering C
 
@@ -310,6 +311,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Pod API Design – Base Shape for App Host & Ecosystem Apps](pod-api-design.md)
 - [Pod Identity & Lifecycle Management](pod-identity-lifecycle.md)
 - [Pods ↔ Soulseek Chat Bridge](design/pods-soulseek-chat-bridge.md)
+- [Policy extraction checks](dev/policy-extraction-checks.md)
 - [Privacy layer status](anonymity/privacy-layer-user-guide.md)
 
 ### Engineering R

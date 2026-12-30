@@ -160,6 +160,8 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/RouteRecovery.test.jsx src/components/AppRoutes.test.jsx src/registerServiceWorker.test.js src/serviceWorkerCaching.test.js src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js src/lib/networkProfile.test.js src/lib/networkHealthScore.test.js src/lib/soulseekStatus.test.js src/components/Transfers/TransfersHeader.test.jsx src/components/Player/PlayerBar.test.jsx
       - name: Verify local transfers, messaging and System Info after reconnect
+        env:
+          SLSKDN_BROWSER_LIBS_READY: "1"
         run: bash scripts/test-core-soulseek-journeys.sh --prepare
       - name: Retain synthetic user journey screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

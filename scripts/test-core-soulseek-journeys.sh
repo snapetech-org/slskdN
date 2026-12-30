@@ -16,7 +16,12 @@ pnpm --filter @slskdn/web exec vitest run scripts/soulseekPrivateMessageIdMapper
 
 if [[ "${1:-}" == --prepare ]]; then
   docker pull "$image"
-  pnpm --filter @slskdn/web exec playwright install --with-deps chromium
+  # The private audit guest already has Chromium libraries from its bootstrap.
+  dependencies=(--with-deps)
+  if [[ "${SLSKDN_BROWSER_LIBS_READY:-}" == 1 ]]; then
+    dependencies=()
+  fi
+  pnpm --filter @slskdn/web exec playwright install "${dependencies[@]}" chromium
 fi
 if ! docker image inspect "$image" >/dev/null 2>&1; then
   echo "The pinned loopback test image is unavailable: $image" >&2
