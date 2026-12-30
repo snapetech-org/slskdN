@@ -37,12 +37,14 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-{1}-build-and-upload"]}}', github.run_id, strategy.job-index)) }}
     concurrency:
       group: slskdn-ppa-${{ matrix.ubuntu_series }}
       cancel-in-progress: false
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         ubuntu_series: [jammy, noble]
     steps:

@@ -222,6 +222,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -382,9 +383,11 @@ jobs:
       (
         github.event_name != 'workflow_dispatch' || (inputs.retry_chocolatey != true && inputs.retry_aur != true && inputs.retry_copr != true && inputs.retry_ppa != true && inputs.retry_docker != true && inputs.retry_docker_omnibus != true && inputs.retry_nix != true && inputs.retry_announce != true && inputs.retry_homebrew != true)
       )
+    timeout-minutes: 120
     runs-on: ${{ matrix.public_runner }}
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - runtime: linux-x64
@@ -577,6 +580,7 @@ jobs:
       (
         needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.publish.result == 'success')
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -676,6 +680,7 @@ jobs:
       (
         needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success' || inputs.retry_announce == true)
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -843,6 +848,7 @@ jobs:
       (
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_aur || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     outputs:
       short_sha: ${{ steps.info.outputs.short_sha }}
@@ -1036,6 +1042,7 @@ jobs:
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_copr || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     continue-on-error: true
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -1235,6 +1242,7 @@ jobs:
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_ppa || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     continue-on-error: true
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     concurrency:
       group: slskdn-ppa-jammy
@@ -1498,6 +1506,7 @@ jobs:
       (
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_docker || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     env:
       DOCKERHUB_IMAGE: snapetech/slskdn
@@ -1623,6 +1632,7 @@ jobs:
       (
         always() && needs.parse.outputs.channel == 'main' && ((needs.release-main.result == 'success' && needs.docker-main.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.retry_docker_omnibus && ((inputs.retry_docker && needs.docker-main.result == 'success') || (!inputs.retry_docker && needs.docker-main.result == 'skipped'))))
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -1690,6 +1700,7 @@ jobs:
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_chocolatey || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
     continue-on-error: true
+    timeout-minutes: 120
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -1827,6 +1838,7 @@ jobs:
       (
         always() && needs.parse.outputs.channel == 'main' && ((github.event_name == 'workflow_dispatch' && (inputs.retry_nix || needs.release-main.result == 'success')) || (github.event_name != 'workflow_dispatch' && needs.release-main.result == 'success'))
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -1963,6 +1975,7 @@ jobs:
       (
         needs.parse.outputs.channel == 'main' && (github.event_name != 'workflow_dispatch' || needs.release-main.result == 'success' || inputs.retry_homebrew == true)
       )
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: write

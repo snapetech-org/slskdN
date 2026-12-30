@@ -37,9 +37,11 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-{1}-build-linux"]}}', github.run_id, strategy.job-index)) }}
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         arch: [x64, arm64]
     
@@ -166,6 +168,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-update-aur"]}}', github.run_id)) }}
     # Run the exact selected release tag through the private JIT route.
     

@@ -10,7 +10,7 @@ run-name: >-
       (inputs.version) != '' &&
       format('action:{0}:pool:{1}:tag:{2}', inputs.action || 'publish', inputs.runner_pool || 'private', inputs.version) ||
       github.event_name == 'workflow_dispatch' &&
-      format('action:{0}:pool:{1}', inputs.action || 'publish', inputs.runner_pool || 'private') || format('action:publish:pool:private') }}
+      format('action:{0}:pool:{1}', inputs.action || 'publish', inputs.runner_pool || 'private') || 'action:publish:pool:private' }}
 on:
   workflow_dispatch:
     inputs:
@@ -50,6 +50,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"packer-windows","labels":["self-hosted","Windows","X64","on-demand","packer-windows","slskdn","gha-{0}-submit"]}}', github.run_id)) }}
     steps:
       - name: Checkout

@@ -24,6 +24,7 @@ jobs:
   publish:
     name: Publish Chocolatey Stable
     if: github.ref == 'refs/heads/main'
+    timeout-minutes: 120
     runs-on: windows-latest
     steps:
       - name: Checkout

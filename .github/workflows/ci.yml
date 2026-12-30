@@ -45,8 +45,8 @@ on:
         required: false
 
 concurrency:
-  group: ng-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.action == 'edited' && 'metadata' || 'code' }}
-  cancel-in-progress: false
+  group: check-ci-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}-${{ github.event.action == 'edited' && 'metadata' || 'code' }}-${{ inputs.action || 'ci' }}-${{ inputs.runner_pool || 'auto' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch') }}
 
 env:
   DOTNET_VERSION: '11.0.101'
@@ -69,6 +69,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.repo.id == github.repository_id &&
       github.event.pull_request.base.ref == 'main'
+    timeout-minutes: 20
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-packer","ng-main-run-{0}","gha-{0}-owner-pr-dispatcher"]}}', github.run_id)) }}
     permissions:
       actions: write
@@ -289,6 +290,7 @@ jobs:
           )
         )
       )
+    timeout-minutes: 60
     runs-on: ${{ inputs.runner_pool == 'public' && 'ubuntu-latest' || fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-nix-smoke"]}}', github.run_id)) }}
     steps:
       - name: Checkout
@@ -314,6 +316,7 @@ jobs:
       inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' &&
       inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository &&
       github.actor == 'github-actions[bot]'
+    timeout-minutes: 60
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-owner-pr-reporter"]}}', github.run_id)) }}
     permissions:
       checks: write

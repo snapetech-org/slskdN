@@ -37,6 +37,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-build-deb"]}}', github.run_id)) }}
     steps:
       - name: Checkout
@@ -154,6 +155,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-build-rpm"]}}', github.run_id)) }}
     container: fedora:latest
     steps:
