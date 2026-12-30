@@ -298,6 +298,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Release Checklist](dev/release-checklist.md)
 - [Release Copy Budgets](dev/release-copy.md)
 - [Remediation Review Checklist](REMEDIATION_REVIEW_CHECKLIST.md)
+- [Repeat reports and verification](dev/repeat-report-evidence.md)
 - [Route and UI Parity Matrix](route-ui-parity-matrix.md)
 
 ### Engineering S
