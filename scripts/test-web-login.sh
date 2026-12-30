@@ -108,7 +108,21 @@ YAML
   grep -q 'LanOnly: true # keep me' "$work/slskd.yml"
   grep -q "operator_setting:" "$work/slskd.yml"
   if grep -Eq 'speed_limit|^dht:' "$work/slskd.yml"; then exit 1; fi
-  echo "Policy conflict handling and effective startup options passed."
+  # Exercise the file watcher independently from both controller write paths.
+  wait_policy() {
+    for _ in {1..60}; do
+      if admin -f "${url%/session}/application" | jq -e "$1" >/dev/null; then return; fi
+      sleep .25
+    done
+    echo "Application did not report the expected pending DHT policy for $1" >&2
+    return 1
+  }
+  wait_policy '.pendingRestart == false and .pendingDhtPolicy == null'
+  sed -i 's/LanOnly: true/LanOnly: false/' "$work/slskd.yml"
+  wait_policy '.pendingRestart and .pendingDhtPolicy == {"enabled":false,"lanOnly":false}'
+  cp "$work/saved" "$work/slskd.yml"
+  wait_policy '.pendingRestart == false and .pendingDhtPolicy == null'
+  echo "Policy conflict handling, startup options and external changes passed."
   exit 0
 fi
 # Use a loopback-only network namespace. The default starts public discovery.

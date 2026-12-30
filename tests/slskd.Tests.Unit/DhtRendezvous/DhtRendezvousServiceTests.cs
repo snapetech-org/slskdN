@@ -22,6 +22,20 @@ using Xunit;
 
 public class DhtRendezvousServiceTests
 {
+    [Fact]
+    public void ExposureConfigurationId_ReflectsPublicEndpointsButNotRetryTiming()
+    {
+        var options = new DhtRendezvousOptions();
+        var original = DhtRendezvousService.ExposureConfigurationId(options);
+        options.BootstrapTimeoutSeconds++;
+        Assert.Equal(original, DhtRendezvousService.ExposureConfigurationId(options));
+        options.AdvertisedOverlayPort = 51234;
+        var changed = DhtRendezvousService.ExposureConfigurationId(options);
+        Assert.NotEqual(original, changed);
+        options.BootstrapRouters = ["router.invalid:1234"];
+        Assert.NotEqual(changed, DhtRendezvousService.ExposureConfigurationId(options));
+    }
+
     [Theory]
     [InlineData("127.0.0.1", 6)]
     [InlineData("::1", 18)]

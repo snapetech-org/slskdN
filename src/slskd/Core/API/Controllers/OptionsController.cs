@@ -349,7 +349,6 @@ namespace slskd.Core.API
 
                 StateMutator.SetValue(state => state with
                 {
-                    PendingRestart = state.PendingRestart || restartRequired,
                     PendingDhtPolicy = restartRequired
                         ? new PendingDhtPolicyState
                         {

@@ -121,6 +121,7 @@ public sealed class DhtRendezvousStats
 {
     public bool IsEnabled { get; init; }
     public bool LanOnly { get; init; }
+    public string ExposureConfigurationId { get; init; } = string.Empty;
     public bool IsBeaconCapable { get; init; }
     public bool IsDhtRunning { get; init; }
     public int DhtNodeCount { get; init; }

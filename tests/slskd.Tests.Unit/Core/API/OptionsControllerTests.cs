@@ -198,6 +198,17 @@ public class OptionsControllerTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RevertingPendingDhtPolicy_PreservesOtherRestartReasons(bool otherRestart)
+    {
+        var state = new State { PendingRestart = otherRestart };
+        var pending = state with { PendingDhtPolicy = new PendingDhtPolicyState { LanOnly = true } };
+        Assert.True(pending.PendingRestart);
+        Assert.Equal(otherRestart, (pending with { PendingDhtPolicy = null }).PendingRestart);
+    }
+
     [Fact]
     public void UpdateDhtPolicy_RequiresBothBooleanFields()
     {

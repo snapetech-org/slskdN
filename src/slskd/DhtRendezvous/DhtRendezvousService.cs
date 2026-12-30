@@ -46,6 +46,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
     private readonly MeshNeighborRegistry _registry;
     private readonly IMeshPeerManager _peerManager;
     private readonly DhtRendezvousOptions _options;
+    private readonly string _exposureConfigurationId;
     private readonly OverlayOptions _overlayOptions;
     private readonly ILoggerFactory _loggerFactory;
     private readonly IControlDispatcher? _overlayDispatcher;
@@ -123,6 +124,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         _registry = registry;
         _peerManager = peerManager;
         _options = options;
+        _exposureConfigurationId = ExposureConfigurationId(options);
         _overlayOptions = overlayOptions?.Value ?? new OverlayOptions();
         _loggerFactory = loggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance;
         _overlayDispatcher = overlayDispatcher;
@@ -1191,12 +1193,28 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         return _registry.GetPeerInfo();
     }
 
+    // Scope the UI acknowledgment to configured exposure, without putting
+    // the router list in the browser or invalidating it on health changes.
+    internal static string ExposureConfigurationId(DhtRendezvousOptions options)
+        => Compute.Sha256Hash(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            options.Enabled,
+            options.LanOnly,
+            options.DhtPort,
+            options.EffectiveOverlayPort,
+            options.BootstrapRouters,
+            options.EnableUpnp,
+            options.EnableStun,
+            options.VpnPortSync,
+        }));
+
     public DhtRendezvousStats GetStats()
     {
         return new DhtRendezvousStats
         {
             IsEnabled = _options.Enabled,
             LanOnly = _options.LanOnly,
+            ExposureConfigurationId = _exposureConfigurationId,
             IsBeaconCapable = IsBeaconCapable,
             IsDhtRunning = IsDhtRunning,
             DhtNodeCount = DhtNodeCount,

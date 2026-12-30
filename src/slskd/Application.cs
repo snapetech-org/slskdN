@@ -2620,6 +2620,18 @@ namespace slskd
                 var pendingReconnect = false;
                 var soulseekRequiresReconnect = false;
 
+                // Full YAML saves and edits outside the Web UI use the file watcher.
+                // The running discovery engine retains the startup switches.
+                var savedDht = newOptions.DhtRendezvous;
+                var activeDht = OptionsAtStartup.DhtRendezvous;
+                var pendingDht = savedDht.Enabled != activeDht.Enabled || savedDht.LanOnly != activeDht.LanOnly
+                    ? new PendingDhtPolicyState { Enabled = savedDht.Enabled, LanOnly = savedDht.LanOnly }
+                    : null;
+                if (State.CurrentValue.PendingDhtPolicy != pendingDht)
+                {
+                    State.SetValue(state => state with { PendingDhtPolicy = pendingDht });
+                }
+
                 var diff = PreviousOptions.DiffWith(newOptions);
 
                 // don't react to duplicate/no-change events https://github.com/slskd/slskd/issues/126

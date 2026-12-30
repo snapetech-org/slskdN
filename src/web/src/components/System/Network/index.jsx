@@ -146,7 +146,9 @@ const Network = ({ state = {}, theme }) => {
     ? 'unknown'
     : `${window.location.host}${window.location.pathname}`;
   const dhtExposureConsentKey = `${DHT_EXPOSURE_CONSENT_KEY}:${encodeURIComponent(locationScope)}`;
-  const dhtExposureConfigurationKey = `${dhtIsEnabled}:${Boolean(dhtIsLanOnly)}`;
+  const policyKey = stats?.dht?.exposureConfigurationId;
+  const dhtExposureConfigurationKey = [dhtIsEnabled, Boolean(dhtIsLanOnly), policyKey]
+    .filter((value) => value != null).join(':');
 
   useEffect(() => {
     if (!stats?.dht) return;

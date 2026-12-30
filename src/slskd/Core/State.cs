@@ -34,10 +34,19 @@ namespace slskd
     /// </summary>
     public record State
     {
+        // Reverting just the DHT switches must not clear other restart reasons.
+        private readonly bool otherRestartRequired;
+
         public VersionState Version { get; init; } = new VersionState();
         public RuntimeState Runtime { get; init; } = new RuntimeState();
         public bool PendingReconnect { get; init; }
-        public bool PendingRestart { get; init; }
+
+        public bool PendingRestart
+        {
+            get => otherRestartRequired || PendingDhtPolicy != null;
+            init => otherRestartRequired = value;
+        }
+
         public PendingDhtPolicyState? PendingDhtPolicy { get; init; }
         public ServerState Server { get; init; } = new ServerState();
         public ServerConnectionWatchdogState ConnectionWatchdog { get; init; } = new ServerConnectionWatchdogState();

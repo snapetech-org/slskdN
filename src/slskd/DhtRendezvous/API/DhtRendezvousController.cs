@@ -64,6 +64,7 @@ public class DhtRendezvousController : ControllerBase
         {
             IsEnabled = stats.IsEnabled,
             LanOnly = stats.LanOnly,
+            ExposureConfigurationId = stats.ExposureConfigurationId,
             IsBeaconCapable = stats.IsBeaconCapable,
             IsDhtRunning = stats.IsDhtRunning,
             DhtNodeCount = stats.DhtNodeCount,
@@ -450,6 +451,7 @@ public sealed class DhtStatusResponse
 {
     public bool IsEnabled { get; init; }
     public bool LanOnly { get; init; }
+    public string ExposureConfigurationId { get; init; } = string.Empty;
     public bool IsBeaconCapable { get; init; }
     public bool IsDhtRunning { get; init; }
     public int DhtNodeCount { get; init; }

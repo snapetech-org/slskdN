@@ -299,15 +299,32 @@ describe('Network', () => {
     });
   });
 
-  it('does not show the DHT exposure notice if already acknowledged', async () => {
-    window.localStorage.setItem('slskdn:ui:dht-public-exposure:consent-v1:localhost%2F', 'true:false');
+  it.each([
+    ['', 'current', false],
+    ['', 'previous', true],
+    ['other', 'current', true],
+  ])('scopes DHT acknowledgment to %s and configuration %s', async (node, saved, visible) => {
+    const scope = encodeURIComponent(window.location.host + window.location.pathname + node);
+    window.localStorage.setItem(
+      `slskdn:ui:dht-public-exposure:consent-v1:${scope}`,
+      `true:false:${saved}`,
+    );
+    slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
+      dht: {
+        dhtNodeCount: 0,
+        exposureConfigurationId: 'current',
+        isDhtRunning: true,
+        isEnabled: true,
+        isLanOnly: false,
+      },
+      mesh: { connectedPeerCount: 0, warnings: [] },
+    });
 
     render(<Network theme="light" />);
 
+    await screen.findByText('Mesh Sync Security');
     await waitFor(() => {
-      expect(
-        screen.queryByText('Public DHT exposure notice'),
-      ).not.toBeInTheDocument();
+      expect(Boolean(screen.queryByText('Public DHT exposure notice'))).toBe(visible);
     });
   });
 
