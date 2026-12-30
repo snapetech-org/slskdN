@@ -69,7 +69,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.repo.id == github.repository_id &&
       github.event.pull_request.base.ref == 'main'
-    timeout-minutes: 20
+    timeout-minutes: 5
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-packer","ng-main-run-{0}","gha-{0}-owner-pr-dispatcher"]}}', github.run_id)) }}
     permissions:
       actions: write
@@ -316,7 +316,7 @@ jobs:
       inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' &&
       inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository &&
       github.actor == 'github-actions[bot]'
-    timeout-minutes: 60
+    timeout-minutes: 5
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-owner-pr-reporter"]}}', github.run_id)) }}
     permissions:
       checks: write
