@@ -26,8 +26,26 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **12 verified, 38 in progress, 34 open**. Do not count
+pass. Current count: **13 verified, 39 in progress, 32 open**. Do not count
 source edits as runtime or release evidence.
+
+### 2026-12-30 follow-up
+
+- [Run #127](https://github.com/snapetech-org/slskdN/actions/runs/52776707271)
+  reached the second DHT transfer and failed trying to sign the client in twice.
+  [Run #128](https://github.com/snapetech-org/slskdN/actions/runs/52778389802)
+  passed both transfers and all three container scans. The new tab test
+  received HTTP 204 on logout but missed the login form. A component test
+  reproduced a late hub close replacing the form with a connection error.
+  All 59 focused session, API and App tests passed after the correction.
+- The full local Web suite passed 1,380 tests before the hub callback fix.
+  The local remediation baseline passed, including the vendored runtime sync.
+  Branch sync was skipped in detached HEAD. The production Web build and
+  E2E type check passed.
+- A controlled DHT outage dropped 72 requests while the old daemon advanced
+  its announcement timestamp. Discard that interval. The corrected engine
+  counts replies and excludes empty traversals and error packets. A new
+  120-hour isolated test started on `975fe6a35`. Completion is pending.
 
 ### Local evidence
 
@@ -130,10 +148,6 @@ source edits as runtime or release evidence.
   proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
   tarball. The latest focused test attempt also hit `ENOSPC` while pnpm tried
   to restore dependencies; a normal hosted-runner build/test is required.
-- The full remediation baseline did not complete in this pass. Checks before
-  `check-slsknet-runtime-sync.sh` passed; that check stopped when its Git fetch
-  hit the environment's self-signed certificate chain. Checks after it were
-  not run by that command.
 - No Kubernetes server-side dry-run, package installation, public package
   smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
   soak was performed.
@@ -174,7 +188,7 @@ The latest push has Security audit and CodeQL success. The release checklist sep
 
 **Evidence** — [Security audit](https://github.com/snapetech-org/slskdN/actions/runs/52609186678) · [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52609186068) · [`.github/workflows/ci.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/ci.yml) · [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`scripts/create-release-tag.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/create-release-tag.sh)
 
-- [ ] Open — the event/coverage matrix is documented, but exact-commit full CI, versioned notes and per-channel package evidence have not run · F56
+- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. Actual promotion and artifact checks remain · F56
 
 ### F59
 
@@ -198,7 +212,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/) · [`.github/workflows/security-audit.yml#L15`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L15)
 
-- [ ] Open · F60
+- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. Automated enforcement remains · F60
 
 ### F61
 
@@ -323,7 +337,7 @@ Getting Started names ppa:snapetech/slskdn while the smoke configuration names p
 
 **Evidence** — [`docs/getting-started.md#L50`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L50) · [`packaging/smoke/project.env#L18`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env#L18)
 
-- [ ] In progress — docs and smoke metadata use one PPA source; fresh-image install and live signing identity verification remain · F13
+- [ ] In progress — [Launchpad](https://launchpad.net/~keefshape/+archive/ubuntu/slskdn) owner keefshape and Jammy InRelease signature verified against 6B9FD538B227D626B25B962DFDE8A7CB0BA791D6. Public .362 installed but lacked libhostfxr.so. Reproduced the source archive exclusion. Rebuilding the .362 Linux payload through corrected native source packaging, unpacking, building and installing on Jammy amd64 passed slskd --version. A corrected published package and Noble verification remain · F13
 
 ### F14
 
@@ -383,7 +397,7 @@ The issue template links private reporting. No standard SECURITY.md appears in t
 
 **Evidence** — [`.github/ISSUE_TEMPLATE/config.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/config.yml) · [`docs/SECURITY-GUIDELINES.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/SECURITY-GUIDELINES.md) · [`docs/SECURITY_KEY_ROTATION.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/SECURITY_KEY_ROTATION.md)
 
-- [ ] In progress — `SECURITY.md` and a scan policy are present, and the contributor copyright terms were corrected; GitHub private reporting availability and response handling remain unverified · F34
+- [x] Verified — [security policy](../../SECURITY.md) covers supported versions, private intake, coordinated publication and historical remediation limits. The GitHub repository private-vulnerability-reporting endpoint returned enabled on 2026-12-30 · F34
 
 ### F71
 
@@ -686,7 +700,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — run [#125](https://github.com/snapetech-org/slskdN/actions/runs/52715677745) passed 660 backend tests (0 failed or skipped), 55 Web tests, package validation, dependency audits and all three container scans. Its browser journey saved public → LAN-only, restarted, observed zero further controlled-router packets and completed an ordinary transfer. The next opt-out restart could not read `/api/v0/dht/status`: the controller-wide DHT feature gate returns 404 when the configured mode is off. The candidate now leaves status ungated while retaining the DHT gate on all operational endpoints. Full off-mode transfer and public restoration still await the next hosted run · F41
+- [ ] In progress — [run #128](https://github.com/snapetech-org/slskdN/actions/runs/52778389802) passed public → LAN-only → off → public, restarts, router packet checks and ordinary transfers in both restricted modes. Proving every outbound path remains separate · F41
 
 ### F42
 
@@ -876,7 +890,7 @@ The GitHub package-smoke job has a literal false condition. Its README points to
 
 **Evidence** — [`.github/workflows/package-smoke-disabled.yml#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/package-smoke-disabled.yml#L24) · [`packaging/smoke/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/README.md)
 
-- [ ] In progress — a manual public package-smoke workflow replaces the disabled workflow; no published package run has completed · F06
+- [ ] In progress — public .362 Linux amd64 [archive version passed](https://github.com/snapetech-org/slskdN/actions/runs/52779039238). [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52779043590) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52779048645) exposed a missing executable argument to tini in the driver. Corrected checks and candidate coverage remain · F06
 
 ### F07
 
