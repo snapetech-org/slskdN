@@ -1,3 +1,4 @@
+import { soulseekStatus } from '../../lib/soulseekStatus';
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../lib/interfaceLocale";
 import {
   isStateCancellable,
@@ -78,6 +79,7 @@ const getRemovableFiles = ({ files, removeOption }) => {
 };
 
 const TransfersHeader = ({
+  acceleratedAvailable = true,
   acceleratedEnabled = false,
   autoReplaceEnabled = false,
   autoReplaceThreshold = 5,
@@ -211,7 +213,7 @@ const TransfersHeader = ({
           >
         <ShrinkableDropdownButton
           color="green"
-          disabled={retrying || retryableFiles.length === 0 || !server.isConnected}
+          disabled={retrying || retryableFiles.length === 0 || !soulseekStatus(server).ready}
           hidden={direction === 'upload'}
           icon="redo"
           loading={retrying}
@@ -283,22 +285,26 @@ const TransfersHeader = ({
           {localizedText('Remove')}{' '}{localizedText('All')}{' '}{localizedText(removeOption)}
         </ShrinkableDropdownButton>
         <Nbsp />
-        <Popup
-          content={interfaceText("Allow slow or stalled downloads to use verified alternate sources. Soulseek peers use sequential failover; true multipart chunking is reserved for trusted slskdN mesh peers.")}
-          position="bottom right"
-          trigger={
-            <Checkbox
-              checked={acceleratedEnabled}
-              className="accelerated-downloads-toggle"
-              disabled={!server.isConnected}
-              hidden={direction === 'upload'}
-              label={localizedText('Accelerated')}
-              onChange={(_, data) => onAcceleratedChange?.(data.checked)}
-              toggle
-            />
-          }
-         {...interfaceTextProps("Allow slow or stalled downloads to use verified alternate sources. Soulseek peers use sequential failover; true multipart chunking is reserved for trusted slskdN mesh peers.")}/>
-        <Nbsp />
+        {acceleratedAvailable && direction !== 'upload' && (
+          <>
+            <Popup
+              content={interfaceText("Allow slow or stalled downloads to use verified alternate sources. Soulseek peers use sequential failover; true multipart chunking is reserved for trusted slskdN mesh peers.")}
+              position="bottom right"
+              trigger={
+                <Checkbox
+                  checked={acceleratedEnabled}
+                  className="accelerated-downloads-toggle"
+                  disabled={!soulseekStatus(server).ready}
+                  hidden={direction === 'upload'}
+                  label={localizedText('Accelerated')}
+                  onChange={(_, data) => onAcceleratedChange?.(data.checked)}
+                  toggle
+                />
+              }
+             {...interfaceTextProps("Allow slow or stalled downloads to use verified alternate sources. Soulseek peers use sequential failover; true multipart chunking is reserved for trusted slskdN mesh peers.")}/>
+            <Nbsp />
+          </>
+        )}
         <Popup
           content={interfaceText("Automatically find and replace stuck downloads with alternative sources. Replacements must be within {autoReplaceThreshold}% file size. This is separate from automatic retry of failed downloads; disable transfers.download.auto_retry.enabled to stop those retries.", { "autoReplaceThreshold": (autoReplaceThreshold) })}
           position="bottom right"
@@ -306,7 +312,7 @@ const TransfersHeader = ({
             <Checkbox
               checked={autoReplaceEnabled}
               className="auto-replace-toggle"
-              disabled={!server.isConnected}
+              disabled={!soulseekStatus(server).ready}
               hidden={direction === 'upload'}
               label={localizedText('Auto-Replace')}
               onChange={(_, data) => onAutoReplaceChange?.(data.checked)}

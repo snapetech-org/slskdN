@@ -114,6 +114,7 @@ const TransferManager = ({ direction, server = { isConnected: true } }) => {
   const [selectedKeys, setSelectedKeys] = useState(() => new Set());
 
   const [autoReplaceEnabled, setAutoReplaceEnabled] = useState(false);
+  const [acceleratedAvailable, setAcceleratedAvailable] = useState(false);
   const [acceleratedEnabled, setAcceleratedEnabled] = useState(false);
 
   const [retryingSingle, setRetryingSingle] = useState(false);
@@ -420,21 +421,19 @@ const TransferManager = ({ direction, server = { isConnected: true } }) => {
   }, [activeTab, hideCompleted, initialSnapshotLoaded, loadCompletedHistory]);
 
   useEffect(() => {
-    const fetchDownloadModeStatus = async () => {
-      try {
-        const [autoReplaceStatus, acceleratedStatus] = await Promise.all([
-          autoReplaceLibrary.getAutoReplaceStatus(),
-          transfersLibrary.getAcceleratedMode(),
-        ]);
-        setAutoReplaceEnabled(autoReplaceStatus?.enabled ?? false);
-        setAcceleratedEnabled(acceleratedStatus?.enabled ?? false);
-      } catch (error) {
-        console.error('Failed to fetch download mode status:', error);
-      }
-    };
-
-    fetchDownloadModeStatus();
-  }, []);
+    if (direction === 'upload') return undefined;
+    let current = true;
+    autoReplaceLibrary.getAutoReplaceStatus().then((status) => {
+      if (current) setAutoReplaceEnabled(status?.enabled ?? false);
+    }).catch((error) => console.error('Failed to fetch auto-replace status:', error));
+    transfersLibrary.getAcceleratedMode().then((status) => {
+      if (!current) return;
+      // Older daemons omit available, but still return an enabled boolean.
+      setAcceleratedAvailable(typeof status?.enabled === 'boolean' && status.available !== false);
+      setAcceleratedEnabled(status?.enabled ?? false);
+    }).catch((error) => console.error('Failed to fetch accelerated mode:', error));
+    return () => { current = false; };
+  }, [direction]);
 
   const changeBulkCount = (action, delta) => {
     setBulkCounts((previous) => ({
@@ -691,9 +690,15 @@ const TransferManager = ({ direction, server = { isConnected: true } }) => {
   const handleAcceleratedChange = async (enabled) => {
     try {
       const status = await transfersLibrary.setAcceleratedMode({ enabled });
-      setAcceleratedEnabled(status?.enabled ?? enabled);
+      if (status?.available === false) {
+        setAcceleratedAvailable(false);
+        setAcceleratedEnabled(false);
+        return;
+      }
+      const active = status?.enabled ?? enabled;
+      setAcceleratedEnabled(active);
       toast.info(
-        enabled
+        active
           ? interfaceText('Accelerated mode enabled. Slow or stalled downloads can use verified alternate sources.')
           : interfaceText('Accelerated mode disabled'),
       );
@@ -869,6 +874,7 @@ const TransferManager = ({ direction, server = { isConnected: true } }) => {
       </Menu>
 
       <TransfersHeader
+        acceleratedAvailable={acceleratedAvailable}
         acceleratedEnabled={acceleratedEnabled}
         autoReplaceEnabled={autoReplaceEnabled}
         cancelling={cancelling}

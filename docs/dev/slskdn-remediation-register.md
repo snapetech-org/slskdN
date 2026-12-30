@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**27 verified, 54 in progress, 3 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+**27 verified, 57 in progress, 0 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
 ### 2026-12-30 verification on 6e25a709d
 
@@ -738,7 +738,7 @@ Multiple experimental feature gates default true. Individual services have addit
 
 **Evidence** — [`src/slskd/Core/Options.cs#L1918`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L1918) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] Open · F43
+- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). Some services lack activity and last-contact telemetry and show Unknown · F43
 
 ### F33
 
@@ -791,7 +791,7 @@ SystemOverview selects Connected when isConnected is true, before testing isLogg
 
 **Evidence** — [`src/web/src/components/System/Info/SystemOverview.jsx#L6`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Info/SystemOverview.jsx#L6) · [`src/web/src/lib/setupHealthCheck.js#L105`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/setupHealthCheck.js#L105)
 
-- [ ] In progress — overview and setup checks distinguish connecting and authenticated login; stale, retry and delayed-event paths still need end-to-end coverage · F45
+- [ ] In progress — [Session readiness](../../src/web/src/lib/soulseekStatus.js) governs the status menu, overview, search and transfer retries. [Hub tests](../../src/web/src/components/App.test.jsx) keep old state stale after reconnect. [Search tests](../../src/web/src/components/Search/Searches.test.jsx) hold a URL query until login. The [two-tab journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) checks Search against the overview after each disconnect and login. Delayed authentication and retry timing still need live coverage · F45
 
 ### F46
 
@@ -1166,7 +1166,7 @@ At audit time, 340 historical records included 329 Verified, 10 Accepted and one
 
 **Evidence** — [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs) · [`src/web/src/components/Player/PlayerBar.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/Player/PlayerBar.jsx) · [`src/web/src/components/System/AdminPolicies/index.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx)
 
-- [ ] Open · F69
+- [ ] In progress — [Download job tracking](../../src/slskd/Transfers/MultiSource/DownloadJobTracker.cs) is now independent of the transfer worker. [Tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/DownloadJobTrackerTests.cs) cover duplicates, retry, eviction and immutable snapshots. [Network profile serialization](../../src/web/src/lib/networkProfile.js) is isolated from the editor. Player lifecycle and before/after measurements remain · F69
 
 ### F74
 
@@ -1190,7 +1190,7 @@ The inventory describes a separate Rust handoff, one broken capability and six d
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/status.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md)
 
-- [ ] Open · F83
+- [ ] In progress — [Accelerated mode](../../src/slskd/Transfers/Downloads/AcceleratedDownloadService.cs) now reports whether the worker was registered at startup. [Downloads](../../src/web/src/components/Transfers/TransferManager.jsx) hides unavailable acceleration and keeps Auto-Replace independent. [Inventory checks](../../scripts/check-feature-inventory.py) require evidence for the stable baseline. Other feature controls and per-item ownership and exit decisions remain · F83
 
 ### F84
 

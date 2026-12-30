@@ -15,6 +15,22 @@ describe('TransfersHeader', () => {
     vi.unstubAllGlobals();
   });
 
+  it('hides unavailable acceleration without hiding automatic source replacement', () => {
+    const { container } = render(
+      <AppContext.Provider value={{ options: {} }}>
+        <TransfersHeader
+          acceleratedAvailable={false}
+          direction="download"
+          server={{ isConnected: true, isLoggedIn: true }}
+          totalCount={1}
+          transfers={[]}
+        />
+      </AppContext.Provider>,
+    );
+    expect(container.querySelector('.accelerated-downloads-toggle')).toBeNull();
+    expect(container.querySelector('.auto-replace-toggle')).toBeInTheDocument();
+  });
+
   it('surfaces download filters on an empty Downloads view', () => {
     render(
       <AppContext.Provider

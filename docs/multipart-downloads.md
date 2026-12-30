@@ -3,6 +3,7 @@
 ## TL;DR
 
 - **Default downloads use the standard single-source Soulseek path.** The slskdN multi-source code is not used for a healthy normal transfer.
+- On main, the **Accelerated** toggle is available only when `feature.MultiSourceDownloads` was enabled at startup. If the worker was omitted, the mode API reports `available: false` and `enabled: false`. Auto-Replace has its own switch.
 - The Downloads page has an **Accelerated** runtime toggle:
   - **Off**: underperformance rescue is suppressed; normal downloads stay single-source.
   - **On**: queued-too-long, slow, or stalled downloads may enter `RescueService` under the guardrails below.

@@ -4,8 +4,6 @@
 
 namespace slskd.Transfers.Downloads;
 
-using Microsoft.Extensions.Options;
-
 /// <summary>
 ///     Runtime state for accelerated downloads.
 /// </summary>
@@ -37,6 +35,9 @@ public sealed class AcceleratedDownloadState
     /// </summary>
     public bool Enabled { get; init; }
 
+    /// <summary>Gets a value indicating whether the detector was registered at startup.</summary>
+    public bool Available { get; init; }
+
     /// <summary>
     ///     Gets or sets when the state was last changed.
     /// </summary>
@@ -57,15 +58,17 @@ public sealed class AcceleratedDownloadService : IAcceleratedDownloadService
         "Normal downloads remain single-source. Underperforming downloads may use verified alternate sources; raw Soulseek peers use sequential failover, while true multipart chunking is reserved for trusted mesh-overlay peers.";
 
     private readonly object syncRoot = new();
+    private readonly bool available;
     private bool enabled;
     private DateTime updatedAt;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="AcceleratedDownloadService"/> class.
     /// </summary>
-    public AcceleratedDownloadService(IOptionsMonitor<slskd.Options> options)
+    public AcceleratedDownloadService(slskd.Options optionsAtStartup)
     {
-        enabled = options.CurrentValue.RescueMode.Enabled;
+        available = optionsAtStartup.Feature.MultiSourceDownloads;
+        enabled = available && optionsAtStartup.RescueMode.Enabled;
         updatedAt = DateTime.UtcNow;
     }
 
@@ -95,6 +98,11 @@ public sealed class AcceleratedDownloadService : IAcceleratedDownloadService
     {
         lock (syncRoot)
         {
+            if (!available)
+            {
+                return CreateState();
+            }
+
             this.enabled = enabled;
             updatedAt = DateTime.UtcNow;
             return CreateState();
@@ -104,6 +112,7 @@ public sealed class AcceleratedDownloadService : IAcceleratedDownloadService
     private AcceleratedDownloadState CreateState()
         => new()
         {
+            Available = available,
             Enabled = enabled,
             UpdatedAt = updatedAt,
             Policy = ConservativePolicy,
