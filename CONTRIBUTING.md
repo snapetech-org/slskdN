@@ -59,13 +59,14 @@ If the pull request needs an update, use `git fetch` and rebase or merge `origin
 
 ### Validation for fork pull requests
 
-A maintainer with repository write access can request the read-only public
-validation by applying both `action:ci` and `pool:public` labels to a pull
-request from a fork targeting `main`. The workflow runs on an isolated,
-disposable worker, checks out without persisting credentials, and receives no
-repository write token. Reapply the labels after pushing a new head commit so
-the updated SHA is validated. `pool:hybrid` is reserved for a maintainer who
-has confirmed the job needs the private validation route.
+A maintainer with repository write access can request fork validation by
+applying both `action:ci` and `pool:hybrid` labels to a pull request from a fork
+targeting `main`. The workflow runs on an isolated, disposable JIT worker,
+checks out without persisting credentials, and receives no repository write
+token. The reusable workflow checks out the exact PR head SHA and records it in
+the run summary. Reapply the labels after pushing a new head commit so the new
+revision is validated. The `pool:hybrid` label selects this isolated worker;
+it does not select a GitHub-hosted public runner.
 
 ## Environment Setup
 

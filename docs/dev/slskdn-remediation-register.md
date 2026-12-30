@@ -72,6 +72,7 @@ source edits as runtime or release evidence.
   UI controls, the reconnect browser journey, dependency audits and all three
   container scans.
 - Hosted Security audit run [#101](https://github.com/snapetech-org/slskdN/actions/runs/52663766630) on `e3ff7cc874deb9ba5b87026a5d8a0a0509e465ac` completed all five jobs successfully: regression, dependency audit, amd64 and arm64 release-container scans, and VPN-relay scan. The run predates TRX reporting, so the new retained-count artifact still needs its first hosted result.
+- Hosted Security audit run [#102](https://github.com/snapetech-org/slskdN/actions/runs/52675868035) on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed all five jobs. The selected backend suite reported **656 passed, 0 failed, 0 skipped**; the TRX report was retained as artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824). The Web UI and reconnect browser journey also passed; all three browser scenarios passed.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -105,10 +106,10 @@ source edits as runtime or release evidence.
   logout revocation and invalidation on restart. Multi-tab/OIDC recovery and
   API-key boundary coverage remain. An earlier local restore attempt was
   stopped by approval review after it tried a cloud metadata endpoint.
-- The new backend TRX summary and artifact retention have not yet run in hosted
-  CI. Run #100 reported 656 selected backend tests as passed through the test
-  command; run #101 confirms the later exact-SHA security workflow remained
-  green, but did not contain the new reporter step.
+- The full CI dispatch, dedicated private E2E lane, native Windows smoke,
+  release notes and per-channel package smoke have not been run for the current
+  candidate. The test reporter has now been exercised by run #102; its first
+  result retained 656 passed tests and zero skipped tests.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -197,13 +198,13 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Fork validation depends on a named maintainer** · P2 · Confirmed gap
 
-The specific fork validation workflow requires a labeled event by snapetech plus action and pool labels. Basic pull request security checks are separate.
+The fork validation workflow requires a maintainer-applied action label and a pool label. The reusable workflow is restricted to an isolated public-fork JIT pool; the caller previously advertised `pool:public`, which did not select a public runner. The checkout also used the PR merge ref instead of naming the exact head SHA.
 
 **Work and acceptance** — Document how contributors get validation, use an authorized maintainer role for manual approvals and verify the tested SHA after updates. Preserve isolation and read-only permissions.
 
 **Evidence** — [`.github/workflows/public-fork-pr.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/public-fork-pr.yml) · [`.github/workflows/security-audit.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml)
 
-- [ ] Open · F61
+- [ ] In progress — the caller requires `action:ci` plus the existing `pool:hybrid` label and accurately describes the isolated JIT runner. It pins the updated reusable workflow, which checks out `github.event.pull_request.head.sha`, verifies `HEAD` and records the SHA in the summary. Static policy and workflow syntax checks pass; a labeled fork run must confirm the summary · F61
 
 ### F62
 
@@ -227,7 +228,7 @@ Latest logs report 541 selected backend tests, 47 UI tests, 3 message mapper tes
 
 **Evidence** — [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`.github/workflows/security-audit.yml#L89`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L89) · [`packaging/scripts/run-release-gate.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-gate.sh) · [`packaging/scripts/run-release-integration-smoke.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-integration-smoke.sh)
 
-- [ ] In progress — migration, lifecycle and alias regressions are in the trusted selection. Run #100 passed 656 selected backend tests and the browser journey; run #101 passed all five Security audit jobs on the later exact SHA. The [coverage matrix](ci-coverage-matrix.md), TRX count/skip reporter and artifact retention are now in the tree; their first hosted run and full CI remain · F63
+- [ ] In progress — migration, lifecycle and alias regressions are in the trusted selection. Run #102 on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed 656 backend tests with zero skips and retained TRX artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824); Web UI and all three reconnect journey cases passed. The [coverage matrix](ci-coverage-matrix.md) and count/skip gate are now verified on that SHA. Full CI and broader regression selection remain · F63
 
 ### F64
 
@@ -239,7 +240,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present and blocking reports were empty. Runs #97, #100 and #101 passed amd64, arm64 and VPN relay scans and retained their reports. · F64
+- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present and blocking reports were empty. Runs #97, #100, #101 and #102 passed amd64, arm64 and VPN relay scans and retained their reports. · F64
 
 ### F65
 
