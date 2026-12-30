@@ -520,7 +520,7 @@ Share guards parse aliases and exclusions. The loopback test uses a fixture. Nei
 
 **Evidence** — [`src/slskd/Shares/SharePathGuard.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Shares/SharePathGuard.cs) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs) · [`scripts/test-core-soulseek-journeys.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-core-soulseek-journeys.sh)
 
-- [ ] In progress — the E2E journey exercises browse, search, download and sender upload with the complete synthetic collection tree read-only, checks source bytes and write bits, restores permissions and compares the full tree snapshot. All three browser journeys passed in run #108. Share scan, upload and cleanup assertions are covered; supported-filesystem and remediation-path qualification remain · F31
+- [ ] In progress — the E2E journey exercises browse, search, download and sender upload with the complete synthetic collection tree read-only, checks source bytes and write bits, restores permissions and compares the full tree snapshot. All three browser journeys passed in run #108. Share scan, upload and cleanup assertions are covered; a separate Linux tmpfs test on c92c5083b used read-only bind mounts with private writable downloads and staging. Paths, contents and mode hashes matched before and after cold scans and concurrent rescans at 0, 2,000 and 50,000 files, with optional features disabled and enabled. Other filesystems and remediation paths remain · F31
 
 ### F32
 
@@ -859,7 +859,7 @@ Historical cases include scan loops, cache crashes, excessive connections and lo
 
 **Evidence** — [Issue 193](https://github.com/snapetech-org/slskdN/issues/193) · [Issue 199](https://github.com/snapetech-org/slskdN/issues/199) · [Issue 70](https://github.com/snapetech-org/slskdN/issues/70) · [Issue 35](https://github.com/snapetech-org/slskdN/issues/35) · [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs)
 
-- [ ] In progress — Linux x64 on 5dc8ca13e, .NET 11.0.1, isolated loopback, tmpfs and 0, 2,000 and 50,000 synthetic text files. With eleven optional features off and on, the first 50,000-file runs were ready in 3.348 and 3.637 seconds. Active media transfers, browser latency and regression thresholds remain · F51
+- [ ] In progress — Linux x64 on 5dc8ca13e, .NET 11.0.1, isolated loopback, tmpfs and 0, 2,000 and 50,000 synthetic text files. With eleven optional features off and on, the first 50,000-file runs were ready in 3.348 and 3.637 seconds. Four simultaneous rescan requests previously all reported success. With [the controller fix](../../src/slskd/Shares/API/Controllers/SharesController.cs) on c92c5083b, [five tests](../../tests/slskd.Tests.Unit/Shares/API/Controllers/SharesControllerTests.cs) passed. The [offline runtime check](../../scripts/test-health-runtime.py) with `--require-overlap` observed HTTP 409 during the initial 50,000-file scan, then verified the final count and clean shutdown. Active media transfers, browser latency and repeatable regression thresholds remain · F51
 
 ### F52
 
