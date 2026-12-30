@@ -9,6 +9,7 @@ import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as YAML from 'yaml';
+import { LatencyTcpProxy } from './harness/LatencyTcpProxy';
 import { MultiPeerHarness } from './harness/MultiPeerHarness';
 import { SoulseekPrivateMessageIdProxy } from './harness/SoulseekPrivateMessageIdProxy';
 import { login, waitForHealth } from './helpers';
@@ -273,7 +274,6 @@ async function downloadSharedFileThroughUi(
   sourcePath: string,
 ): Promise<void> {
   const source = await fs.readFile(sourcePath);
-  await login(page, client.nodeCfg);
   await page.goto(client.nodeCfg.baseUrl + '/searches', {
     waitUntil: 'domcontentloaded',
   });
@@ -935,11 +935,13 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     try {
       await login(page, host.nodeCfg);
       hostToken = await setDhtPolicyAndRestart(page, request, host, true, true);
+      const clientPage = await context.newPage();
+      await login(clientPage, client.nodeCfg);
       const lanPacketCount = router.packetCount;
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       expect(router.packetCount).toBe(lanPacketCount);
       await downloadSharedFileThroughUi(
-        page, request, host, client, hostToken, clientToken, lanTransferFilename, lanTransferPath,
+        clientPage, request, host, client, hostToken, clientToken, lanTransferFilename, lanTransferPath,
       );
 
       hostToken = await setDhtPolicyAndRestart(page, request, host, false, true);
@@ -947,7 +949,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       expect(router.packetCount).toBe(disabledPacketCount);
       await downloadSharedFileThroughUi(
-        page, request, host, client, hostToken, clientToken,
+        clientPage, request, host, client, hostToken, clientToken,
         disabledTransferFilename, disabledTransferPath,
       );
 
@@ -1032,15 +1034,59 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     }
   });
 
-  test('keeps System Info current through repeated local server reconnects', async ({
+  test('revokes a remembered login across tabs and preserves a tab-only callback', async ({
     page, request,
   }) => {
+    const { baseUrl } = client.nodeCfg;
+    await login(page, client.nodeCfg);
+    const shared = await page.context().newPage();
+    const independent = await page.context().newPage();
+    const token = await authenticate(request, client);
+    const info = baseUrl + '/system/info';
+    // Exercise the post-provider handoff with a daemon-issued JWT. Keep
+    // credentials out of Playwright navigation logs and server requests.
+    await independent.addInitScript((jwt) => {
+      if (location.pathname === '/system/info' && !sessionStorage.getItem('slskd-token')) {
+        history.replaceState(null, '', '#oidc_token=' + encodeURIComponent(jwt));
+      }
+    }, token);
+    await Promise.all([shared.goto(info), independent.goto(info)]);
+    for (const tab of [shared, independent]) {
+      await expect(tab.getByTestId('system-overview')).toBeVisible();
+    }
+    expect(await independent.evaluate(() => location.hash === '' &&
+      !!sessionStorage.getItem('slskd-token'))).toBe(true);
+    const remembered = await page.evaluate(() => localStorage.getItem('slskd-token'));
+    expect(Boolean(remembered)).toBe(true);
+    await page.getByTestId('logout').click();
+    const revoked = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/v0/session' &&
+      response.request().method() === 'DELETE',
+    );
+    await page.locator('.ui.modal button.negative').click();
+    expect((await revoked).status()).toBe(204);
+    for (const tab of [page, shared]) {
+      await expect(tab.getByTestId('login-username')).toBeVisible();
+    }
+    const check = (jwt: string | null) => request.get(baseUrl + '/api/v0/session', {
+      headers: { Authorization: 'Bearer ' + jwt },
+    });
+    expect((await check(remembered)).status()).toBe(401);
+    expect((await check(token)).status()).toBe(200);
+    await expect(independent.getByTestId('system-overview')).toBeVisible();
+  });
+
+  async function verifyReconnect(page: Page, request: APIRequestContext, baseUrl: string) {
+    const started = Date.now();
+    const record = (state: string) => console.log(JSON.stringify({
+      state, elapsedMs: Date.now() - started, proxied: baseUrl !== client.apiUrl,
+    }));
     const token = await authenticate(request, client);
     const headers = { Authorization: `Bearer ${token}` };
     const endpoint = `${client.apiUrl}/api/v0/server`;
     await waitForSoulseekLogin(request, client, token);
-    await login(page, client.nodeCfg);
-    await page.goto(`${client.nodeCfg.baseUrl}/system/info`, { waitUntil: 'domcontentloaded' });
+    await login(page, { ...client.nodeCfg, baseUrl });
+    await page.goto(`${baseUrl}/system/info`, { waitUntil: 'domcontentloaded' });
     const overview = page.getByTestId('system-overview');
     await expect(overview).toBeVisible();
 
@@ -1058,15 +1104,54 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         /Disconnected|Connecting|Connected, not logged in/,
       );
 
+      record('disconnected');
       expect((await request.put(endpoint, { headers })).ok()).toBe(true);
       await waitForSoulseekLogin(request, client, token);
       await expect(overview).toContainText(client.nodeCfg.username);
       await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+      record('logged-in');
     }
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(overview).toBeVisible();
     await expect(overview).toContainText(client.nodeCfg.username);
     await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+    record('reloaded');
+  }
+
+  test('keeps System Info current through repeated local server reconnects', async ({
+    page, request,
+  }) => {
+    await verifyReconnect(page, request, client.apiUrl);
+  });
+
+  test('recovers live System Info behind a delayed HTTP and WebSocket reverse proxy', async ({
+    page, request,
+  }) => {
+    const { preview } = await import('vite');
+    const delay = new LatencyTcpProxy(Number(new URL(client.apiUrl).port), 15, 5);
+    const target = 'http://127.0.0.1:' + await delay.start();
+    try {
+      const proxy = await preview({
+        configFile: false,
+        build: { outDir: 'build' },
+        preview: {
+          host: '127.0.0.1',
+          port: 0,
+          proxy: { '/': { target, ws: true } },
+        },
+      });
+      try {
+        const address = proxy.httpServer.address();
+        if (!address || typeof address === 'string') throw new Error('Missing proxy port');
+        await verifyReconnect(page, request, 'http://127.0.0.1:' + address.port);
+        expect(delay.traffic.hostToListener).toBeGreaterThan(0);
+      } finally {
+        await page.close();
+        await proxy.close();
+      }
+    } finally {
+      await delay.close();
+    }
   });
 });
