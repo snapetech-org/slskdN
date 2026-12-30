@@ -156,6 +156,10 @@ jobs:
       - name: Build the release container
         run: docker buildx build --platform "${{ matrix.platform }}" --load --tag "slskdn:security-audit-${{ matrix.suffix }}" --file Dockerfile .
 
+      - name: Check password precedence across container recreation
+        if: matrix.suffix == 'amd64'
+        run: bash scripts/test-password-recreation.sh slskdn:security-audit-amd64
+
       - name: Install the latest Trivy release
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # pinned setup action
         with:

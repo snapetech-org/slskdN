@@ -1131,8 +1131,11 @@ The Web UI and API require authentication by default. The username defaults to
 legacy value `slskd`, the daemon writes a fresh password on each start to
 `data/security/initial-web-password.txt` under the application directory.
 The Unix file mode is 0600. See [first login](getting-started.md#first-run)
-before upgrading. YAML overrides `SLSKD_PASSWORD`; `--password` overrides
-YAML. Startup identifies the winning source without logging its value and
+before upgrading. A nonempty YAML password overrides `SLSKD_PASSWORD`, and
+`--password` overrides both. A blank YAML password leaves a nonempty
+environment password in effect. The legacy YAML value `slskd` overrides the
+environment and triggers a temporary password. Remove that key before
+recreating a container to use the environment password. Startup identifies the winning source without logging its value and
 warns when multiple providers supply a password. Restart after changing
 credentials. After restart with a persistent password, the daemon removes its
 stale temporary password file only if the contents match its generated format;
