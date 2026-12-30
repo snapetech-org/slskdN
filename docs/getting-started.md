@@ -140,6 +140,12 @@ See [Building from Source](build.md) for detailed instructions.
    directory. Keep the configuration and password file private, including on
    Windows where the file inherits the parent directory permissions.
 
+For Flatpak, the wrapper stores a generated persistent password in the private
+YAML configuration on first launch. Open `~/.var/app/tech.snape.slskdN/config/slskdn/slskd.yml`
+as your desktop user and read `web.authentication.password` privately. See the
+[Flatpak first-launch guide](../packaging/flatpak/README.md#before-the-first-launch)
+for the exact setup and recovery steps.
+
 **Upgrading from an older build** — If you still use the default, set a unique
 password using the `SLSKD_PASSWORD` environment variable or the
 `web.authentication.password` key in `slskd.yml` before upgrading.

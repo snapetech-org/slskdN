@@ -26,16 +26,20 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **5 verified, 37 in progress, 42 open**. Do not count
+pass. Current count: **5 verified, 38 in progress, 41 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
 
-- Web focused suite: **61 tests passed** across Network, AdminPolicies, Info,
-  diagnostic bundle, setup-health and locale coverage; all 33 locale catalogs
-  now include the connected-but-not-logged-in status. ESLint passed for the
-  changed UI components and libraries.
-- Full Web unit suite: **211 files and 1,371 tests passed** with one worker.
+- Web focused suite: the prior **61 tests passed** across Network,
+  AdminPolicies, Info, diagnostic bundle, setup-health and locale coverage.
+  The login-help and locale delta passed **8 tests across 2 files** in its
+  initial focused run; the latest repeat attempt was killed by the host before
+  reporting test results while the workspace had 71 MiB free. Do not infer a
+  pass from that repeat. All 33 locale catalogs include the new key. ESLint
+  passed for the changed UI components.
+- Earlier full Web unit suite: **211 files and 1,371 tests passed** with one
+  worker before the latest login-help addition.
   The first parallel attempt lost a worker to `SIGKILL`; the serial run passed.
 - Chart render checks: both Helm charts pass lint and default, HTTPS, Secret,
   read-only, custom-port and DHT-disabled assertions. The generic chart also
@@ -258,7 +262,7 @@ Getting Started names ppa:snapetech/slskdn while the smoke configuration names p
 
 **Work and acceptance** — Verify the published owner and signing identity. Use one source of truth for the website, documentation, smoke and release jobs. Install from that source in a fresh test image.
 
-**Evidence** — [`docs/getting-started.md#L50`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md#L50) · [`packaging/smoke/project.env#L18`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env#L18)
+**Evidence** — [`docs/getting-started.md#L50`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L50) · [`packaging/smoke/project.env#L18`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env#L18)
 
 - [ ] In progress — docs and smoke metadata use one PPA source; fresh-image install and live signing identity verification remain · F13
 
@@ -270,7 +274,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Work and acceptance** — Read archive entries from all six downloads, document exact case-sensitive launch commands per platform, and run each with --version in package smoke.
 
-**Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
+**Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
 - [ ] In progress — smoke requires `--version` and documents launcher names; archive-entry checks for all six downloads remain · F14
 
@@ -371,9 +375,9 @@ The login form provides inputs and API errors without a pointer to the per-start
 
 **Work and acceptance** — Show static first-login help without revealing any live secret or local server path. Cover Docker, native service and Flatpak. Test a first-time user can sign in with only the installer output.
 
-**Evidence** — [`src/web/src/components/LoginForm.jsx#L133`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/LoginForm.jsx#L133) · [`packaging/debian/postinst`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/postinst) · [`packaging/linux/install-from-release.sh#L410`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L410) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md)
+**Evidence** — [`src/web/src/components/LoginForm.jsx#L133`](https://github.com/snapetech-org/slskdN/blob/main/src/web/src/components/LoginForm.jsx) · [`packaging/debian/postinst`](https://github.com/snapetech-org/slskdN/blob/main/packaging/debian/postinst) · [`packaging/linux/install-from-release.sh#L410`](https://github.com/snapetech-org/slskdN/blob/main/packaging/linux/install-from-release.sh) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md)
 
-- [ ] Open · F26
+- [ ] In progress — the login screen now links to the public first-run guide without exposing a secret or filesystem path. Docker/native recovery steps are in `docs/getting-started.md`; Flatpak password-file guidance is linked there. Linux, Debian and Proxmox completion output now explains password setup before service start and points to recovery help. The 8-test LoginForm/locale run and ESLint passed; an actual fresh-install sign-in using only installer output remains pending · F26
 
 ### F27
 
@@ -419,7 +423,7 @@ Unix bootstrap creation requests 0600. Windows inherits directory permissions. T
 
 **Work and acceptance** — Run a non-owner access matrix against app state, config, temporary credential, backups and logs. Do not alter the ownership of an existing music collection.
 
-**Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L24) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/getting-started.md) · [`packaging/docker/slskdn-container-start`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/docker/slskdn-container-start) · [`Dockerfile#L112`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L112)
+**Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L24) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md) · [`packaging/docker/slskdn-container-start`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/docker/slskdn-container-start) · [`Dockerfile#L112`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L112)
 
 - [ ] Open · F30
 
@@ -950,7 +954,7 @@ It leads with 34 languages but later describes twelve catalogs and an older supp
 
 **Evidence** — [`docs/localization-roadmap.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/localization-roadmap.md) · [`src/web/src/lib/interfaceLocaleCoverage.test.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/interfaceLocaleCoverage.test.js)
 
-- [ ] In progress — the roadmap now reports 34 languages, 33 non-English catalogs and 5,739 source keys; the locale coverage test passes. Native-speaker review and long-string/plural/RTL screenshot coverage remain · F77
+- [ ] In progress — the roadmap now reports 34 languages, 33 non-English catalogs and 5,740 source keys; the locale coverage test passes, including the new first-login help string. Native-speaker review and long-string/plural/RTL screenshot coverage remain · F77
 
 ### F78
 

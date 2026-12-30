@@ -162,6 +162,16 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
             >
               <Icon name="sign in" />
               <LocalizedText source={"Login"} /></TooltipButton>
+            <a
+              className="login-recovery-help"
+              data-testid="login-recovery-help"
+              href="https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: 'block', marginTop: 12, textAlign: 'center', fontSize: 12 }}
+            >
+              <LocalizedText source="First login and password recovery" /> <span aria-hidden="true">↗</span>
+            </a>
             {oidcEnabled && (
               <TooltipButton
                 className="oidc-login-button"

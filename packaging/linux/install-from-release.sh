@@ -518,6 +518,7 @@ USAGE
   echo "Installed release ${SLSKDN_VERSION} to ${DEST}."
   echo "Installed systemd unit: ${SERVICE_NAME}.service (not started)."
   echo "After setting a persistent Web UI password and Soulseek credentials, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
+  echo "First login and temporary-password recovery: https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
   if [[ "$ISOLATED_TRIAL" == 1 ]]; then
     echo "The system-wide VPN agent was skipped. Configure VPN routing separately before enabling it for this trial."
   else

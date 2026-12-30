@@ -36,6 +36,18 @@ describe('LoginForm', () => {
     expect(screen.getByText('HTTPS Option')).toBeInTheDocument();
   });
 
+  it('links first-time users to password setup and recovery guidance', () => {
+    render(<LoginForm loading={false} onLoginAttempt={vi.fn()} />);
+
+    const link = screen.getByRole('link', { name: 'First login and password recovery' });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('explains why sign-in is unavailable before credentials are entered', async () => {
     const onLoginAttempt = vi.fn();
     render(<LoginForm loading={false} onLoginAttempt={onLoginAttempt} />);
