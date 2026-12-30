@@ -1,3 +1,4 @@
+import { swarmActivity } from '../../../lib/swarmActivity';
 import { urlBase } from '../../../config';
 import { useRegionalLocale } from '../../../lib/regionalFormat';
 import LocalizedText from '../../Shared/LocalizedText';
@@ -31,7 +32,7 @@ const NetworkServices = ({ gates, options, state, stats }) => {
     ['feature.Mesh', feature.mesh ?? gates.mesh?.enabled,
       Number.isFinite(meshCount) ? meshCount > 0 : undefined, stats?.mesh?.lastSyncTime],
     ['feature.MultiSourceDownloads', feature.multiSourceDownloads ?? gates.multiSourceDownloads?.enabled,
-      Array.isArray(stats?.swarmJobs) ? stats.swarmJobs.length > 0 : undefined],
+      swarmActivity(stats?.swarmJobs).running],
     ['feature.Pods', feature.pods ?? gates.pods?.enabled],
     ['feature.SocialFederation', feature.socialFederation ?? gates.socialFederation?.enabled],
     ['feature.VirtualSoulfind', feature.virtualSoulfind ?? gates.virtualSoulfind?.enabled],

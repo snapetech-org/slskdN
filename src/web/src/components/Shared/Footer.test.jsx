@@ -39,7 +39,7 @@ describe('Footer', () => {
       dht: { discoveredPeerCount: 23, dhtNodeCount: 12 },
       hashDb: { currentSeqId: 14638, totalEntries: 7_300 },
       mesh: { connectedPeerCount: 6, isSyncing: true },
-      swarmJobs: [{ id: 'job-1' }],
+      swarmJobs: [{ id: 'job-1', activeSources: 2 }, { id: 'queued', activeSources: 0 }],
       transport: {
         dht: 12,
         natType: 'FullCone',

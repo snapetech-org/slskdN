@@ -1,3 +1,4 @@
+import { swarmActivity } from '../../../lib/swarmActivity';
 import NetworkServices from './NetworkServices';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
@@ -309,6 +310,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
   };
 
   const { backfill, capabilities, hashDb, mesh, swarmJobs } = stats;
+  const activeSwarms = swarmActivity(stale ? undefined : swarmJobs).count;
   const obfuscation = capabilities?.obfuscation;
   const darkTheme = theme === 'dark';
   const dhtIsRunning = stats?.dht?.isDhtRunning ?? false;
@@ -521,7 +523,8 @@ const Network = ({ options = {}, state = {}, theme }) => {
           inverted={darkTheme}
           label={<LocalizedText source="Active Swarms" />}
           subLabel={<LocalizedText source="Multi-source downloads" />}
-          value={multiSourceEnabled ? formatNumber(swarmJobs?.length ?? 0) : <LocalizedText source="Disabled" />}
+          value={!multiSourceEnabled ? <LocalizedText source="Disabled" /> :
+            activeSwarms === undefined ? <LocalizedText source="Unknown" /> : formatNumber(activeSwarms)}
         />
       </Card.Group>
 

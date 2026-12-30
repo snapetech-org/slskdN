@@ -107,6 +107,21 @@ describe('Network', () => {
     expect(slskdnAPI.getSlskdnStats).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [undefined, 'Unknown'],
+    [[], 'Off'],
+    [[{ activeSources: 0 }], 'Off'],
+    [[{ activeSources: 0 }, {}], 'Unknown'],
+    [[{ activeSources: -1 }], 'Unknown'],
+    [[{}, { activeSources: 2 }], 'On'],
+  ])('uses measured sources for multi-source activity (%j)', async (swarmJobs, expected) => {
+    slskdnAPI.getSlskdnStats.mockResolvedValue({ swarmJobs });
+    render(<Network options={{}} state={{}} />);
+    await userEvent.click(await screen.findByText('Network Configuration'));
+    const row = (await screen.findByText('feature.MultiSourceDownloads')).closest('tr');
+    expect(row.cells[2]).toHaveTextContent(expected);
+  });
+
   it('disables mesh actions and labels gated network features when unavailable', async () => {
     useFeatureGates.mockReturnValue({
       featureGates: {

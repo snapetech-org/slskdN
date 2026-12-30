@@ -1,3 +1,5 @@
+import { swarmActivity } from './swarmActivity';
+
 const clamp = (value) => Math.max(0, Math.min(100, value));
 
 const countSecurityWarnings = (mesh = {}) =>
@@ -26,7 +28,7 @@ export const buildNetworkHealthScore = ({
   const dhtEnabled = dht.isEnabled === true;
   const lanOnly = dht.isLanOnly === true || dht.lanOnly === true;
   const securityWarningCount = countSecurityWarnings(mesh);
-  const activeSwarms = stats.swarmJobs?.length || 0;
+  const activeSwarms = swarmActivity(stats.swarmJobs).count;
   const hashEntries = hashDb.totalEntries || 0;
   const findings = [];
   let score = 100;

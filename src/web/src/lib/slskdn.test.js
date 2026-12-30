@@ -148,14 +148,17 @@ describe('slskdn', () => {
     ]);
   });
 
-  it('returns a bounded empty snapshot for malformed network data', async () => {
-    api.get.mockResolvedValue({ data: [] });
+  it.each([null, [], {}, { message: 'offline' }])('keeps missing network snapshots unavailable (%j)', async (data) => {
+    api.get.mockResolvedValue({ data });
+    await expect(slskdn.getSlskdnStats()).resolves.toBeNull();
+  });
 
-    await expect(slskdn.getSlskdnStats()).resolves.toMatchObject({
-      discoveredPeers: [],
-      meshPeers: [],
-      swarmJobs: [],
-    });
-    expect(api.get).toHaveBeenCalledWith('/network/stats');
+  it('does not invent an idle service when a job report is missing or malformed', async () => {
+    for (const swarmJobs of [undefined, null, [null], 'invalid']) {
+      api.get.mockResolvedValue({ data: { dht: { isEnabled: true }, swarmJobs } });
+      expect((await slskdn.getSlskdnStats()).swarmJobs).toBeUndefined();
+    }
+    api.get.mockResolvedValue({ data: { swarmJobs: [{}] } });
+    expect((await slskdn.getSlskdnStats()).swarmJobs[0].activeSources).toBeUndefined();
   });
 });

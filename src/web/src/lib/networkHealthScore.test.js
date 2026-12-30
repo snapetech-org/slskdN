@@ -34,10 +34,11 @@ describe('networkHealthScore', () => {
           connectedPeerCount: 1,
           warnings: [],
         },
-        swarmJobs: [{}],
+        swarmJobs: [{ activeSources: 0 }, { activeSources: 2 }],
       },
     });
 
+    expect(health.inputs.activeSwarms).toBe(1);
     expect(health.label).toBe('Healthy');
     expect(health.score).toBe(100);
     expect(health.findings).toEqual([]);

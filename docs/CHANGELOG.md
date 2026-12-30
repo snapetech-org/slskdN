@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Network status.** Queued downloads without connected sources no longer inflate the active swarm count. Missing measurements show as unknown in Network Configuration.
+
 - **Installation.** Setup guides identify the publisher, warn about shared service and data paths and link the discovery controls before first launch.
 
 - **Configuration.** Chart validation uses the daemon’s environment bindings and checks that each advertised setting reaches the expected startup option.
