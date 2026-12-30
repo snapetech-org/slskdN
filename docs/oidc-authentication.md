@@ -61,8 +61,10 @@ ReadWrite. OIDC group claims never grant the Administrator role.
 Provider backchannel requests reject redirects, use a 15-second timeout, cap
 responses at 1 MiB, and reject private/reserved addresses unless
 `allow_private_issuer` is enabled. The browser receives only slskdN's own
-existing session token, held in the same tab-scoped storage as password login.
-Logout revokes that JWT through the existing session endpoint.
+session token, held in the same tab-scoped storage as password login. Logout
+revokes that session's JWT through the existing session endpoint. It does not
+sign out of the identity provider or revoke tokens in other browser tabs; those
+tokens remain valid until logout or expiry.
 
 This follows the [shared cross-project OIDC contract](https://github.com/snapetech-org/seerrng/blob/main/docs/maintainers/oidc-cross-project-template.md).
 

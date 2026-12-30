@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **6 verified, 39 in progress, 39 open**. Do not count
+pass. Current count: **8 verified, 38 in progress, 38 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -48,12 +48,14 @@ source edits as runtime or release evidence.
 - Both AUR PKGBUILD checksum validators now pass locally and in the hosted
   package-integrity step. That check found the original shared `slskd.yml` hash
   stale in both recipes; the correction is on `main` at `e0da81f`.
-- Latest hosted run #92: dependency audit, VPN relay image scan, AUR checksum
-  validation and packaging metadata checks passed. The login/network regression
-  job failed while compiling the new F27 unit tests because their
-  `PhysicalFileProvider` namespace was missing; the import is corrected in the
-  current worktree and needs a fresh hosted run. The amd64 and arm64 release
-  container scans were still running when this evidence was recorded.
+- Latest hosted run #93 on `11431460b69948634cea5b73c214d5bda1a9656e`:
+  dependency audit, VPN relay scan, amd64 and arm64 release-container scans,
+  AUR checksums and packaging metadata all passed. The login/network regression
+  job failed compiling F27 tests because `IConfigurationRoot` does not expose
+  `Dispose`; the test now uses a guarded `IDisposable` cast locally. No backend
+  tests ran in that job; another hosted compile/test run is required. Full and
+  blocking Trivy reports and version metadata were retained for both release
+  images and the relay artifact.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -73,11 +75,11 @@ source edits as runtime or release evidence.
 ### Not established in this pass
 
 - The backend unit suite still cannot run in this workspace because the
-  `dotnet` CLI is not installed. Hosted run #92 stopped at test compilation on
-  the F27 namespace error before any backend tests executed. The import is
-  corrected locally; both F27 and F29 test behavior still need a clean hosted
-  run. An earlier local restore attempt was stopped by approval review after it
-  tried a cloud metadata endpoint.
+  `dotnet` CLI is not installed. Hosted run #93 stopped at F27 test compilation
+  on the `IConfigurationRoot.Dispose` calls before any backend tests executed.
+  Those calls are corrected locally; F27 and F29 behavior still need a clean
+  hosted run. An earlier local restore attempt was stopped by approval review
+  after it tried a cloud metadata endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -207,7 +209,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [ ] In progress — blocking thresholds and exception fields are documented; a current full-severity report with scanner/database versions is pending · F64
+- [x] Verified — hosted run [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Trivy 0.77.0 used vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images report 564 medium and 11 low findings; no high or critical findings were present, and blocking reports are empty. · F64
 
 ### F65
 
@@ -308,7 +310,7 @@ The diagnostic bundle redacts sensitive keys, yet its test explicitly preserves 
 
 **Evidence** — [`src/web/src/lib/diagnosticBundle.js#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/diagnosticBundle.js#L47) · [`src/web/src/lib/diagnosticBundle.test.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/diagnosticBundle.test.js) · [`.github/ISSUE_TEMPLATE/01-bug-report.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/01-bug-report.yml)
 
-- [ ] In progress — the public bundle uses an allowlist and synthetic identity/path/host markers are absent in focused tests; downloaded-file browser verification remains · F23
+- [x] Verified — `buildDiagnosticBundle` emits an allowlisted support snapshot; synthetic user, path, host, route and secret markers are absent in the builder test. The Info modal previews the same output read-only and tests clipboard copy. There is no downloaded file in this flow to verify; full server logs and operational state are not included in the public support snapshot · F23
 
 ### F24
 
@@ -409,7 +411,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. The first hosted build found a missing `PhysicalFileProvider` namespace in the new mixed-provider tests; the import is corrected locally, and a clean hosted compile/test rerun is pending · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #93 found two compile errors in the new tests: a missing `PhysicalFileProvider` namespace and `IConfigurationRoot` not exposing `Dispose`. Both are corrected locally; a clean hosted compile/test rerun is pending · F27
 
 ### F28
 
@@ -421,7 +423,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] Open · F28
+- [ ] In progress — docs now state the actual one-hour JWT default and define that password changes affect new sign-ins, logout revokes only the current JWT, signing-key rotation plus restart invalidates all JWT sessions, and API keys remain independent. Existing-session behavior after password rotation and multi-tab/OIDC boundaries still need runtime tests · F28
 
 ### F29
 

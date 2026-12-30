@@ -1159,9 +1159,14 @@ of that proxy connection; apply any client-range restriction at the ingress
 when appropriate. A 401 in passthrough mode is reported to the request caller
 without clearing passthrough state or reloading the whole Web UI.
 
-By default, a random JWT secret key is generated at each start. It is convenient and secure, but restarting the application will invalidate any issued JWTs, causing users to sign in again. To avoid this, supply a custom secret at least 16 characters in length. Note that the secret can be used to generate valid JWTs for the application, so keep this value secret.
+By default, a random JWT secret key is generated at each start. Restarting the application then invalidates issued JWTs and requires users to sign in again. To preserve sessions across restarts, supply a custom secret at least 16 characters in length. That secret can generate valid JWTs for the application, so keep it private.
 
-The JWT TTL option determines how long issued JWTs are valid, defaulting to 7 days.
+The JWT TTL option determines how long issued JWTs are valid. It defaults to
+`3600000` milliseconds (one hour). Changing the Web UI password affects new
+sign-ins; an already issued JWT remains valid until it expires or that session
+logs out. Logout revokes the current JWT only. Changing the signing key and
+restarting invalidates all existing JWT sessions. API keys are independent of
+the Web UI password and must be rotated separately.
 
 API keys can be configured to allow for secure communication without requiring the caller to obtain a JWT by signing in with a username and password. Each key must be given a name and a key with a length between 16 and 255 characters (inclusive). Callers may then supply one of the configured keys in the `X-API-Key` header when making web requests. Remember that API keys are secrets, so keep them safe.
 
@@ -1200,7 +1205,7 @@ web:
     password: ""  # generate a temporary password on startup
     jwt:
       key: ~
-      ttl: 604800000
+      ttl: 604800000 # explicit 7-day override; the default is 1 hour
     api_keys:
       my_api_key:
         key: <some example string between 16 and 255 characters>

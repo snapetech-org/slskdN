@@ -52,7 +52,7 @@ public sealed class WebPasswordConfigurationSourceTests
             }
             finally
             {
-                configuration.Dispose();
+                (configuration as IDisposable)?.Dispose();
                 fileProvider.Dispose();
             }
         }
@@ -90,7 +90,7 @@ public sealed class WebPasswordConfigurationSourceTests
             }
             finally
             {
-                configuration.Dispose();
+                (configuration as IDisposable)?.Dispose();
                 fileProvider.Dispose();
             }
         }
