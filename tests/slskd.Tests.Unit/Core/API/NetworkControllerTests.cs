@@ -19,10 +19,13 @@ using Xunit;
 
 public class NetworkControllerTests
 {
-    [Fact]
-    public async Task GetStats_Returns_One_Combined_Snapshot_With_Peers()
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(4, 2)]
+    [InlineData(4, 1)]
+    public async Task GetStats_Returns_One_Combined_Snapshot_With_Peers(int chunks, int completed)
     {
-        var fixture = CreateFixture();
+        var fixture = CreateFixture(chunks, completed);
 
         var result = await fixture.Controller.GetStats(includePeers: true);
 
@@ -58,7 +61,7 @@ public class NetworkControllerTests
         fixture.Capabilities.Verify(service => service.GetAllSlskdnPeers(), Times.Never);
     }
 
-    private static Fixture CreateFixture()
+    private static Fixture CreateFixture(int chunks = 4, int completed = 2)
     {
         var capabilities = new Mock<ICapabilityService>();
         capabilities.SetupGet(service => service.VersionString).Returns("slskdn/1.0+mesh");
@@ -108,10 +111,10 @@ public class NetworkControllerTests
         {
             ActiveWorkers = 2,
             BytesDownloaded = 512,
-            CompletedChunks = 2,
+            CompletedChunks = completed,
             FileSize = 1_024,
             Filename = "album/track.flac",
-            TotalChunks = 4,
+            TotalChunks = chunks,
         };
         var multiSource = new Mock<IMultiSourceDownloadService>();
         multiSource.SetupGet(service => service.ActiveDownloads).Returns(activeDownloads);

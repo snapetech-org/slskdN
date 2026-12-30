@@ -50,8 +50,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private const double DefaultLocalQualityThreshold = 0.85;
     private const string LowThroughputChunkError = "Chunk download timed out due to low throughput";
 
-    private const int CompletionHistoryLimit = 128;
-    private readonly List<MultiSourceDownloadStatus> _recentCompletions = new();
+    private readonly DownloadJobTracker _jobs = new();
     private readonly ILogger<MultiSourceDownloadService> _logger;
     private readonly ISoulseekClient _client;
     private readonly IContentVerificationService _contentVerification;
@@ -117,7 +116,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     }
 
     /// <inheritdoc/>
-    public ConcurrentDictionary<Guid, MultiSourceDownloadStatus> ActiveDownloads { get; } = new();
+    public ConcurrentDictionary<Guid, MultiSourceDownloadStatus> ActiveDownloads => _jobs.Active;
 
     private async Task<ContentSafetyDisposition> InspectOutputContentAsync(
         string outputPath,
@@ -598,16 +597,17 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         string? outputRoot = null;
         string? tempDir = null;
 
+        if (!_jobs.TryStart(status))
+        {
+            activity?.Dispose();
+            result.Error = "Download job is already running";
+            return result;
+        }
+
         try
         {
             Telemetry.SwarmMetrics.SwarmDownloadsActive.Inc();
             Telemetry.SwarmMetrics.SwarmDownloadsTotal.WithLabels("started").Inc();
-            ActiveDownloads[request.Id] = status;
-            lock (_recentCompletions)
-            {
-                _recentCompletions.RemoveAll(item => item.Id == request.Id);
-            }
-
             cancellationToken.ThrowIfCancellationRequested();
 
             if (request.Sources.Count == 0)
@@ -1057,30 +1057,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 Telemetry.SwarmMetrics.SwarmDownloadsActive.Dec();
                 activity?.Dispose();
 
-                // Keep only the counters needed by job polling. Active status also contains peer data.
-                if (result.Success)
-                {
-                    lock (_recentCompletions)
-                    {
-                        if (_recentCompletions.Count == CompletionHistoryLimit)
-                        {
-                            _recentCompletions.RemoveAt(0);
-                        }
-
-                        _recentCompletions.Add(new MultiSourceDownloadStatus
-                        {
-                            Id = request.Id,
-                            FileSize = request.FileSize,
-                            BytesDownloaded = result.BytesDownloaded,
-                            TotalChunks = status.TotalChunks,
-                            CompletedChunks = status.CompletedChunks,
-                            State = MultiSourceDownloadState.Completed,
-                            CompletionMethod = result.CompletionMethod,
-                        });
-                    }
-                }
-
-                ActiveDownloads.TryRemove(request.Id, out _);
+                _jobs.Finish(status, result);
             }
         }
     }
@@ -1686,18 +1663,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     }
 
     /// <inheritdoc/>
-    public MultiSourceDownloadStatus? GetStatus(Guid downloadId)
-    {
-        if (ActiveDownloads.TryGetValue(downloadId, out var status))
-        {
-            return status;
-        }
-
-        lock (_recentCompletions)
-        {
-            return _recentCompletions.FindLast(item => item.Id == downloadId);
-        }
-    }
+    public MultiSourceDownloadStatus? GetStatus(Guid downloadId) => _jobs.Get(downloadId);
 
     private List<(int Index, long StartOffset, long EndOffset)> CalculateChunks(long fileSize, int sourceCount)
     {

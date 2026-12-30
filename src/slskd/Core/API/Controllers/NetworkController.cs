@@ -92,9 +92,7 @@ public class NetworkController : ControllerBase
                 DownloadedBytes = download.Value.BytesDownloaded,
                 Filename = download.Value.Filename,
                 JobId = download.Key,
-                ProgressPercent = download.Value.TotalChunks > 0
-                    ? download.Value.CompletedChunks * 100.0 / download.Value.TotalChunks
-                    : 0,
+                ProgressPercent = download.Value.PercentComplete,
                 TotalBytes = download.Value.FileSize,
             }).ToArray(),
             Transport = await MeshStats.GetStatsAsync(),

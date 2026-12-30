@@ -394,7 +394,9 @@ namespace slskd.Transfers.MultiSource
         /// <summary>
         ///     Gets the percent complete.
         /// </summary>
-        public double PercentComplete => FileSize > 0 ? (BytesDownloaded * 100.0) / FileSize : 0;
+        public double PercentComplete => FileSize > 0
+            ? Math.Clamp(BytesDownloaded * 100.0 / FileSize, 0, 100)
+            : TotalChunks > 0 ? Math.Clamp(CompletedChunks * 100.0 / TotalChunks, 0, 100) : 0;
 
         /// <summary>
         ///     Gets or sets the best observed speed in bytes per second.
