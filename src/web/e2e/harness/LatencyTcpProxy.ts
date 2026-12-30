@@ -36,7 +36,8 @@ export class LatencyTcpProxy {
       !Number.isFinite(jitterMs) || jitterMs < 0 || jitterMs > oneWayDelayMs) {
       throw new RangeError('TCP delay must be non-negative and jitter cannot exceed its base delay.');
     }
-    this.server = net.createServer((listener) => this.handleConnection(listener));
+    // Let the delayed pipeline flush buffered bytes before forwarding a FIN.
+    this.server = net.createServer({ allowHalfOpen: true }, (listener) => this.handleConnection(listener));
   }
 
   get port(): number {
@@ -88,7 +89,7 @@ export class LatencyTcpProxy {
   }
 
   private handleConnection(listener: net.Socket): void {
-    const host = net.createConnection({ host: '127.0.0.1', port: this.targetPort });
+    const host = net.createConnection({ allowHalfOpen: true, host: '127.0.0.1', port: this.targetPort });
     this.sockets.add(listener);
     this.sockets.add(host);
     listener.setNoDelay(true);

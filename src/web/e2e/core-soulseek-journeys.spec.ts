@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import * as dgram from 'node:dgram';
 import * as fs from 'node:fs/promises';
+import * as http from 'node:http';
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -476,6 +477,32 @@ test.skip(
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
 test.use({ serviceWorkers: 'block' });
+
+test('flushes delayed HTTP data when the upstream closes after the response', async () => {
+  const server = http.createServer((_request, response) => {
+    response.setHeader('Connection', 'close');
+    response.end('finished');
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Missing HTTP port');
+    const delay = new LatencyTcpProxy(address.port, 15);
+    try {
+      const response = await fetch('http://127.0.0.1:' + await delay.start(), {
+        signal: AbortSignal.timeout(5000),
+      });
+      expect(await response.text()).toBe('finished');
+    } finally {
+      await delay.close();
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
 
 test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   const harness = new MultiPeerHarness();
