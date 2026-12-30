@@ -1807,7 +1807,8 @@ with broad remote YAML editing disabled. Restart when the app reports a pending
 restart. See [DHT controls](runtime-feature-gating.md#dht-controls) for the
 equivalent `slskd.yml` settings and the read-only configuration case.
 
-Entries in `dht.bootstrap_routers` may use `host:port` for a custom endpoint.
+A nonempty `dht.bootstrap_routers` list replaces the default public routers.
+Entries may use `host:port` for a custom endpoint.
 Host-only entries continue to use the standard UDP port `6881`.
 
 ### VirtualSoulfind v2 BitTorrent

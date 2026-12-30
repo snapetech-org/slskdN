@@ -43,6 +43,7 @@ public static class ApplicationHostServiceCollectionExtensions
         // use when the current Options are to be used (generally anything not marked RequiresRestart)
         // the monitor should be used for services with Singleton lifetime, snapshots for everything else
         services.AddOptions<slskd.Options>()
+            .Configure(options => StartupConfiguration.PrepareDhtBinding(options, configuration.GetSection(appName)))
             .Bind(configuration.GetSection(appName), o => { o.BindNonPublicProperties = true; })
             .Validate(options =>
             {

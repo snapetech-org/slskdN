@@ -61,11 +61,13 @@ public class YamlConfigurationSourceTests
               enabled: true
               lan_only: true
               dht_port: 50406
+              bootstrap_routers: ["127.0.0.1:49001"]
             """);
 
         Assert.True(options.DhtRendezvous.Enabled);
         Assert.True(options.DhtRendezvous.LanOnly);
         Assert.Equal(50406, options.DhtRendezvous.DhtPort);
+        Assert.Equal("127.0.0.1:49001", Assert.Single(options.DhtRendezvous.BootstrapRouters));
     }
 
     [Fact]
@@ -77,6 +79,7 @@ public class YamlConfigurationSourceTests
             """);
 
         Assert.False(options.DhtRendezvous.Enabled);
+        Assert.Equal(new slskd.DhtRendezvous.DhtRendezvousOptions().BootstrapRouters, options.DhtRendezvous.BootstrapRouters);
     }
 
     [Fact]
@@ -281,6 +284,7 @@ public class YamlConfigurationSourceTests
                 .Build();
 
             var options = new Options();
+            slskd.Bootstrap.StartupConfiguration.PrepareDhtBinding(options, configuration.GetSection("slskd"));
             configuration.GetSection("slskd").Bind(options, o => { o.BindNonPublicProperties = true; });
             return options;
         }
