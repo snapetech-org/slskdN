@@ -26,11 +26,20 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **13 verified, 39 in progress, 32 open**. Do not count
+pass. Current count: **15 verified, 40 in progress, 29 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 follow-up
 
+- [Run #129](https://github.com/snapetech-org/slskdN/actions/runs/52780377968)
+  passed 680 backend tests with zero skips, 55 Web tests, dependency checks,
+  all three scans and five browser journeys. The delayed proxy lost the
+  final HTTP response on close. A local reproducer passed after correcting
+  the proxy. Hosted confirmation remains.
+- [Full CI](https://github.com/snapetech-org/slskdN/actions/runs/52780417808)
+  passed Nix and 5,952 unit tests. One integration test incorrectly assumed
+  remote binding by default. With an explicit TEST-NET address and exact
+  rule assertion all 74 integration tests passed locally with no skips.
 - [Run #127](https://github.com/snapetech-org/slskdN/actions/runs/52776707271)
   reached the second DHT transfer and failed trying to sign the client in twice.
   [Run #128](https://github.com/snapetech-org/slskdN/actions/runs/52778389802)
@@ -135,22 +144,11 @@ source edits as runtime or release evidence.
 - Security audit run [#118](https://github.com/snapetech-org/slskdN/actions/runs/52704559134) on `e5922e36846d4fe7aa46b93174072ced96e69d46` passed install/package checks, **660 backend tests (0 failed, 0 skipped)**, **55 Web tests**, dependency audits and amd64, arm64 and VPN-relay scans. The browser suite passed its first journey but the new DHT journey timed out clicking a visually hidden Semantic UI checkbox because the visible label intercepted pointer events; the following two journeys did not run. Run [#119](https://github.com/snapetech-org/slskdN/actions/runs/52706609978) passed the same non-browser gates and the visible-label change reached daemon restart, but the existing health helper surfaced the expected transient connection refusal as a test failure; the remaining browser journeys did not run. Both failures are recorded against F41, which remains in progress.
 ### Not established in this pass
 
-- F28 still needs multi-tab and OIDC recovery evidence. F44 still needs
-  duration-matched, reverse-proxy and reporter-environment verification.
-- Container recreation and stored-integration behavior remain to be tested.
-- The full CI dispatch, dedicated private E2E lane, native Windows smoke,
-  release notes and per-channel package smoke have not been run for the current
-  candidate. The test reporter has now been exercised by run #102; its first
-  result retained 656 passed tests and zero skipped tests.
-- The local production Web build did not complete: this checkout's pnpm links
-  resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
-  guard rejects imports outside the repository. Offline relinking could not
-  proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
-  tarball. The latest focused test attempt also hit `ENOSPC` while pnpm tried
-  to restore dependencies; a normal hosted-runner build/test is required.
-- No Kubernetes server-side dry-run, package installation, public package
-  smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
-  soak was performed.
+- Real OIDC provider recovery, reporter-environment reconnect behavior,
+  container recreation, stored integration and multi-host exposure checks
+  remain. The isolated DHT run cannot finish before 2027-01-04 15:24:47 UTC.
+- Native Windows smoke, a complete candidate qualification and per-channel
+  upgrade and rollback results remain outstanding.
 - No full clean-host or upstream-present Linux installation was run. The
   installer fixture simulates an existing upstream unit and verifies that the
   isolated profile does not select it; preview checks confirm the canceled
@@ -313,7 +311,7 @@ README asks users to verify the installer but the command block goes directly fr
 
 **Evidence** — [`README.md#L49`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L49) · [`packaging/linux/install-from-release.sh#L147`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L147) · [`.github/workflows/build-on-tag.yml#L545`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L545)
 
-- [ ] In progress — installer instructions verify provenance and checksums, and the next release workflow emits attestations; `.362` is not retroactively attested and mismatch execution is not yet evidenced · F11
+- [ ] In progress — installer instructions verify provenance and checksums, and the next release workflow emits attestations; `.362` is not retroactively attested and installer tests now reject both modified and missing downloads · F11
 
 ### F12
 
@@ -349,7 +347,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
-- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; hosted release-pipeline evidence remains · F14
+- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; all six public .362 root launchers were inspected. Native execution beyond Linux glibc x64 remains · F14
 
 ### F23
 
@@ -474,7 +472,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Multi-tab and OIDC recovery remain · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Run #129 passed shared logout across tabs and independent callback-token survival. Full OIDC provider recovery remains · F28
 
 ### F29
 
@@ -539,7 +537,7 @@ The chart inserts HTTP and HTTPS directly into Service.spec.ports[].protocol. Ku
 
 **Evidence** — [`packaging/truenas-scale/charts/slskdn/values.yaml#L19`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml#L19) · [`packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12) · [Kubernetes Service](https://kubernetes.io/docs/reference/kubernetes-api/core/service-v1/)
 
-- [ ] In progress — both charts render TCP Service protocols and pass local lint/render checks; Kubernetes server-side validation is pending · F03
+- [x] Verified — both charts render TCP for Web traffic. Kubernetes 1.34.1 accepted all ten strict server dry runs covering defaults, HTTPS with writable shares, read-only shares, disabled DHT and custom ports. The first attempt exposed container-only fields on the TrueNAS pod. The templates now omit them at pod level even with previous values. See [repeat instructions](slskdn-remediation-plan.md#w04) · F03
 
 ### F04
 
@@ -551,7 +549,7 @@ Both chart values files list the same 32 SLSKD names. 23 have no matching litera
 
 **Evidence** — [`packaging/helm/slskdn/values.yaml#L39`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L39) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101)
 
-- [ ] In progress — chart environment names now have source binding checks and defaults align with the daemon; effective option behavior in a running deployment remains unverified · F04
+- [ ] In progress — zero speed limits prevented daemon startup. Both charts now omit empty and legacy zero limits. The [runtime check](../../scripts/test-helm-runtime.py) passed 48 starts across two charts and 12 settings with two values each. Transfer throughput and real mounted storage remain untested · F04
 
 ### F05
 
@@ -611,7 +609,7 @@ Feature coherence checks selected terms and files. Config drift checks represent
 
 **Evidence** — [`scripts/audit-feature-coherence.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/audit-feature-coherence.sh) · [`scripts/check-config-option-drift.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/check-config-option-drift.sh) · [`packaging/scripts/validate-packaging-metadata.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/validate-packaging-metadata.sh)
 
-- [ ] Open · F68
+- [ ] In progress — the chart binding inventory checks daemon attributes. Runtime checks exercise the container launcher and effective options. Full generated schema and stale-claim fixtures remain · F68
 
 
 ## W05
@@ -712,7 +710,7 @@ Issue 458 describes a 4.6-day stall. Main bounds announcement waits and has a st
 
 **Evidence** — [Issue 458](https://github.com/snapetech-org/slskdN/issues/458) · [Issue 209](https://github.com/snapetech-org/slskdN/issues/209) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101)
 
-- [ ] In progress — recovery attempts, reason/time, last-ready time and last successful DHT contact are exposed by the status API. Contact time advances only after a completed DHT peer query or announce. The Linux collector fsyncs announce/contact timestamps, recovery count, RSS and socket FDs; all five collector guard tests and the stalled-router engine-replacement test passed in [#125](https://github.com/snapetech-org/slskdN/actions/runs/52715677745) within 660 backend tests with zero failures or skips. The five-day run and controlled-outage restoration on a durable host remain outstanding · F42
+- [ ] In progress — recovery attempts, reason/time, last-ready time and last successful DHT contact are exposed by the status API. Contact time advances only after a completed DHT peer query or announce. The Linux collector fsyncs announce/contact timestamps, recovery count, RSS and socket FDs; all five collector guard tests and the stalled-router engine-replacement test passed in [#125](https://github.com/snapetech-org/slskdN/actions/runs/52715677745) within 660 backend tests with zero failures or skips. The corrected Linux run dropped 72 requests during a 90-second outage. Peer queries and successful announcements resumed by 15:31:47 UTC on Dec 30. The 120-hour interval remains pending · F42
 
 ### F43
 
@@ -890,7 +888,7 @@ The GitHub package-smoke job has a literal false condition. Its README points to
 
 **Evidence** — [`.github/workflows/package-smoke-disabled.yml#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/package-smoke-disabled.yml#L24) · [`packaging/smoke/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/README.md)
 
-- [ ] In progress — public .362 Linux amd64 [archive version passed](https://github.com/snapetech-org/slskdN/actions/runs/52779039238). [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52779043590) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52779048645) exposed a missing executable argument to tini in the driver. Corrected checks and candidate coverage remain · F06
+- [ ] In progress — public .362 [Linux glibc amd64](https://github.com/snapetech-org/slskdN/actions/runs/52779039238) version passed. After correcting the tini invocation, [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52780422406) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52780427248) passed version and readiness checks on amd64. Candidate coverage remains · F06
 
 ### F07
 
@@ -914,7 +912,7 @@ StartOS instructions and Co-op Cloud reference .325, Cloudron builds on .359, Tr
 
 **Evidence** — [`packaging/startos/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/startos/README.md) · [`packaging/coop-cloud/slskdn/compose.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/coop-cloud/slskdn/compose.yml) · [`packaging/cloudron/Dockerfile`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/cloudron/Dockerfile) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`packaging/unraid/slskdn.xml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/unraid/slskdn.xml)
 
-- [ ] In progress — repository pins now point to the latest observed stable release `.362`; a dated digest and channel qualification report is pending · F08
+- [ ] In progress — repository pins now point to the latest observed stable release `.362`; the [dated manifest](verification-362.json) covers archives and containers. Other channels and pinned rollback remain · F08
 
 ### F10
 
@@ -974,7 +972,7 @@ Current release assets include six ZIPs but no standalone DEB or RPM. The smoke 
 
 **Evidence** — [Latest release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`packaging/smoke/package-smoke#L225`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L225)
 
-- [ ] Open · F21
+- [x] Verified — the [selector test](../../scripts/test-package-targets.sh) matched all six downloaded ZIPs including ARM64, musl and both macOS targets. It rejects four unsupported targets. The native Linux x64 check passed. A foreign CPU and standalone DEB and RPM requests failed before download with guidance to use native runners or repository channels · F21
 
 ### F22
 
@@ -998,7 +996,7 @@ The repository has multiple workflows, check scripts and status documents. A rea
 
 **Evidence** — [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`.github/workflows/build-on-tag.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml)
 
-- [ ] Open · F70
+- [ ] In progress — [public manifest](verification-362.json) and [repeat instructions](../../packaging/smoke/README.md) cover .362. Candidate automation, skip accounting and rollback proof remain · F70
 
 ### F76
 
