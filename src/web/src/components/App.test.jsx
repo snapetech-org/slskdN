@@ -278,9 +278,13 @@ describe('App', () => {
     expect(screen.queryByText('Are you sure you want to log out?')).not.toBeInTheDocument();
     expect(logout).not.toHaveBeenCalled();
 
+    logout.mockImplementationOnce(() => isLoggedIn.mockReturnValue(false));
     fireEvent.click(logoutAction);
     fireEvent.click(await screen.findByRole('button', { name: 'Log Out' }));
     expect(logout).toHaveBeenCalledTimes(1);
+    const oldHub = createApplicationHubConnection.mock.results.at(-1).value;
+    act(() => oldHub.onclose.mock.calls[0][0]());
+    expect(screen.getByText('Login Form')).toBeInTheDocument();
   });
 
   it('does not keep the initial loader visible while the app hub startup stalls', async () => {

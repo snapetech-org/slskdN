@@ -304,22 +304,26 @@ class App extends Component {
     const appHub = createApplicationHubConnection();
     this.applicationHub = appHub;
 
+    // A stopped hub can deliver its close event after logout or a new login.
+    const update = (state) => {
+      if (this.applicationHub === appHub) this.setState(state);
+    };
     appHub.on('state', (state) => {
-      this.setState({ applicationState: state });
+      update({ applicationState: state });
     });
 
     appHub.on('options', (options) => {
-      this.setState({ applicationOptions: options });
+      update({ applicationOptions: options });
     });
 
     appHub.onreconnecting(() =>
-      this.setState({ error: true, retriesExhausted: false }),
+      update({ error: true, retriesExhausted: false }),
     );
     appHub.onclose(() =>
-      this.setState({ error: true, retriesExhausted: true }),
+      update({ error: true, retriesExhausted: true }),
     );
     appHub.onreconnected(() =>
-      this.setState({ error: false, retriesExhausted: false }),
+      update({ error: false, retriesExhausted: false }),
     );
 
     const hubStart = appHub.start();
@@ -495,9 +499,16 @@ class App extends Component {
 
   logout = () => {
     void session.logout();
-    this.applicationHub?.stop().catch(() => {});
+    const oldHub = this.applicationHub;
     this.applicationHub = undefined;
-    this.setState({ login: { ...initialState.login } });
+    oldHub?.stop().catch(() => {});
+    this.setState({
+      applicationOptions: {},
+      applicationState: {},
+      error: false,
+      login: { ...initialState.login },
+      retriesExhausted: false,
+    });
   };
 
   // eslint-disable-next-line complexity
