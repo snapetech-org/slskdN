@@ -168,7 +168,31 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
             block_lines.append(child)
         block = "\n".join(block_lines)
         value = match.group("value").strip()
+        # Pinned publisher jobs are separate from the native build matrix.
+        job_index = next((i for i in range(index - 1, -1, -1) if re.fullmatch(r"  [\w-]+:", lines[i])), None)
+        job_name = lines[job_index].strip()[:-1] if job_index is not None else ""
+        publishers = {
+            "release-copr.yml": {"build-and-upload"},
+            "release-ppa.yml": {"build-and-upload"},
+            "release-packages.yml": {"build-deb", "build-rpm"},
+        }
+        if workflow.name in publishers:
+            events = re.search(r"(?ms)^on:\n(.*?)(?=^[^ \n]|\Z)", "\n".join(lines))
+            guards = "\n".join(lines[job_index:index])
+            if (value != "ubuntu-24.04" or job_name not in publishers[workflow.name]
+                    or not events or re.findall(r"(?m)^  ([\w-]+):", events.group(1)) != ["workflow_dispatch"]
+                    or not all(guard in guards for guard in (
+                        "github.ref == 'refs/heads/main'", "inputs.action == 'publish'",
+                        "inputs.runner_pool == 'public'", "inputs.release_tag != ''"))):
+                errors.append(f"{workflow.name}:{index + 1} requires a guarded public Ubuntu publisher")
+            continue
         if workflow.name == "build-on-tag.yml":
+            pinned = {"reject-invalid-apple-recovery": "ubuntu-24.04", "ppa-main": "ubuntu-24.04",
+                      "chocolatey-main": "windows-2025"}
+            if job_name in pinned:
+                if value != pinned[job_name]:
+                    errors.append(f"{workflow.name}:{index + 1} requires {pinned[job_name]}")
+                continue
             if value == apple_selector:
                 job = next(line for line in reversed(lines[:index]) if re.fullmatch(r"  [\w-]+:", line))
                 if job == "  recover-apple-arm64:":
