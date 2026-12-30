@@ -1,6 +1,6 @@
 apiVersion: v2
 name: slskdn
-description: Self-hosted Soulseek Web UI and client, packaged by slskdN
+description: SnapeTech's unofficial slskd fork with a self-hosted Soulseek Web UI and client
 type: application
 version: 0.2.2
 appVersion: "2026121619-slskdn.362"

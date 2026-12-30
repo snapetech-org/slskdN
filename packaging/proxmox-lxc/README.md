@@ -1,6 +1,12 @@
 # slskdn on Proxmox LXC
 
-Template and scripts to run slskdn in a Proxmox **LXC** (Linux Container).
+Template and scripts to run SnapeTech's unofficial fork of slskd in a Proxmox
+**LXC** (Linux Container). The standalone `slskdn` package shares slskd's
+configuration and service paths; back up before migrating an existing install.
+
+Public BitTorrent DHT discovery is enabled by default and can reveal your
+public IP address and port. Change it under System → Security & Trust →
+Policies with **Save DHT**, then restart when the app reports a pending restart.
 
 ## Quick start
 

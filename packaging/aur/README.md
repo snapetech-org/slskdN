@@ -1,10 +1,23 @@
 # slskdn AUR Packages
 
-This directory contains PKGBUILD files for the Arch User Repository (AUR).
+This directory contains SnapeTech's unofficial slskd fork packages for the
+Arch User Repository (AUR). The AUR package names are `slskdn` and
+`slskdn-bin`.
 
-## Drop-in Replacement
+## Package identity and installation mode
 
-**slskdn is a drop-in replacement for slskd.** Both packages use identical paths:
+The AUR packages intentionally use the existing slskd service and data paths
+for an in-place migration. They conflict with the upstream `slskd` packages,
+so pacman will refuse to install both at once. Back up the configuration and
+data before migrating. For an isolated side-by-side trial, use the Linux
+release installer's `--isolated-trial` profile instead of the AUR package.
+
+Public BitTorrent DHT discovery is enabled by default and can reveal your
+public IP address and port to DHT participants. Administrators can switch to
+LAN-only DHT or turn off rendezvous under System → Security & Trust → Policies,
+select **Save DHT**, then restart the daemon when prompted.
+
+The in-place migration uses these paths:
 
 | Resource | Path |
 |----------|------|
@@ -16,10 +29,8 @@ This directory contains PKGBUILD files for the Arch User Repository (AUR).
 | Service | `slskd.service` |
 | User | `slskd` |
 
-This means:
-- **Your existing slskd config and data are preserved**
-- **The systemd service name stays the same** (`systemctl status slskd`)
-- **All your settings, downloads, and shares remain intact**
+- Existing configuration and data remain at the listed paths. Review the
+  `pacnew` file and the release migration notes before restarting.
 
 ## Packages
 
@@ -41,12 +52,14 @@ Source package - builds from source, requires build dependencies.
 yay -S slskdn
 ```
 
-## Upgrading from slskd
+## In-place migration from slskd
 
-Simply replace slskd with slskdn:
+Stop the existing service and back up `/etc/slskd` and `/var/lib/slskd`. Then
+remove the upstream package and install one of the slskdn AUR packages:
 
 ```bash
-# If using pacman/yay
+sudo systemctl stop slskd
+sudo tar -C / -czf "$HOME/slskd-before-slskdn-$(date +%F).tar.gz" etc/slskd var/lib/slskd
 yay -R slskd        # Remove old package
 yay -S slskdn-bin   # Install slskdn
 
@@ -54,7 +67,8 @@ yay -S slskdn-bin   # Install slskdn
 sudo systemctl restart slskd
 ```
 
-Your config at `/etc/slskd/slskd.yml` and data at `/var/lib/slskd/` are preserved.
+The new package uses `/etc/slskd/slskd.yml` and `/var/lib/slskd/`. Check the
+backup and merged configuration before starting `slskd.service`.
 
 If an upgrade prints:
 

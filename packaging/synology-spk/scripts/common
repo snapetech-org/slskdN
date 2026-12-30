@@ -99,7 +99,7 @@ register_dsm_app() {
     cat > "/usr/syno/synoman/webman/3rdparty/${PACKAGE_NAME}" << EOF
 {
     "title": "slskdN",
-    "desc": "Soulseek Network Client - Next Generation",
+    "desc": "SnapeTech unofficial fork of slskd - Soulseek client",
     "icon": "images/${PACKAGE_NAME}-{0}.png",
     "type": "url",
     "url": "/webman/3rdparty/${PACKAGE_NAME}/",

@@ -1,7 +1,7 @@
 # Self-hosting catalog deployment
 
-This directory is the source of truth for the Docker-based self-hosting
-catalog submissions for slskdN. The catalog adapters intentionally use the
+This directory is the source of truth for Docker-based self-hosting catalog
+submissions for SnapeTech's unofficial fork of slskd, slskdN. The catalog adapters intentionally use the
 public Docker Hub image because it is pullable by new installations without a
 registry login.
 
@@ -13,8 +13,10 @@ docker.io/snapetech/slskdn:2026121619-slskdn.362
 
 The image supports `linux/amd64` and `linux/arm64`. The web UI is available on
 TCP port `5030`. TCP port `50300` carries the Soulseek listener and mesh TCP
-traffic; UDP port `50300` is optional and is only needed when DHT, mesh
-rendezvous, or QUIC UDP features are enabled.
+traffic. UDP port `50300` carries public DHT rendezvous, mesh control, and QUIC
+traffic. Public DHT is enabled by default and can reveal your public IP address
+and port; the administrator can select LAN-only DHT or disable rendezvous in
+System Policies and save with **Save DHT**.
 
 The published container stable tag predates the current Web UI password
 migration. Set a unique `SLSKD_PASSWORD` before starting this image. The

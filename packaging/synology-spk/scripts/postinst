@@ -147,7 +147,7 @@ mkdir -p "$(dirname "$DESKTOP_FILE")"
 cat > "$DESKTOP_FILE" << EOF
 {
     "title": "slskdN",
-    "desc": "Soulseek Network Client - Next Generation",
+    "desc": "SnapeTech unofficial fork of slskd - Soulseek client",
     "icon": "images/slskdn-{0}.png",
     "type": "url",
     "url": "/webman/3rdparty/slskdn/",

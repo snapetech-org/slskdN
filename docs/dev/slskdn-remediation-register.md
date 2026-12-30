@@ -45,9 +45,10 @@ source edits as runtime or release evidence.
   read-only, custom-port and DHT-disabled assertions. The generic chart also
   passes the public-DHT NetworkPolicy assertion.
 - Packaging metadata and release-copy validator passed.
-- Both AUR PKGBUILD checksum validators now pass locally and in the hosted
-  package-integrity step. That check found the original shared `slskd.yml` hash
-  stale in both recipes; the correction is on `main` at `e0da81f`.
+- AUR checksum validators previously passed locally and in hosted package checks.
+  Run #106 exposed a later stale `slskd.yml` hash in both recipes; the hashes
+  are corrected and the standard package validator now runs this check. A new
+  hosted exact-SHA pass is pending.
 - Hosted run #94 on `4889fe2297bc04c7bf31f9421411d9c1b759c091` passed 651 of
   652 unit tests and all image scans; its one failure exposed F35's whole-config
   validation blocking a DHT-only update on an unrelated YAML key. Run #95 on
@@ -75,6 +76,7 @@ source edits as runtime or release evidence.
 - Hosted Security audit run [#102](https://github.com/snapetech-org/slskdN/actions/runs/52675868035) on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed all five jobs. The selected backend suite reported **656 passed, 0 failed, 0 skipped**; the TRX report was retained as artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824). The Web UI and reconnect browser journey also passed; all three browser scenarios passed.
 - Security audit run [#103](https://github.com/snapetech-org/slskdN/actions/runs/52677062110) on `553a4ef028a2f715cbf62aced8d6aee82142113a` was canceled when the later FreeBSD release commit advanced `main`; only its dependency audit completed. Run [#104](https://github.com/snapetech-org/slskdN/actions/runs/52677333108) was also canceled after its regression stage rejected the new FreeBSD workflow as an unapproved hosted-runner route. Its dependency audit, VPN relay scan and amd64 scan passed; it did not provide passing backend/Web regression evidence.
 - Security audit run [#105](https://github.com/snapetech-org/slskdN/actions/runs/52679181526) on `ab71f4f019df9f3d8c7c895aceb73ce4187529f8` completed all five jobs successfully. It reported **656 backend tests passed, 0 failed, 0 skipped**, retained TRX artifact [18209979302](https://github.com/snapetech-org/slskdN/actions/runs/52679181526/artifacts/18209979302), passed 52 focused Web tests and all three loopback browser journeys, passed NuGet/npm audits and amd64/arm64/relay container scans, and retained full and blocking scan reports. FreeBSD archive run [#2](https://github.com/snapetech-org/slskdN/actions/runs/52679181613) also succeeded, including managed startup smoke. These results are exact for `ab71f4f`; later local DHT lifecycle changes still need a hosted rerun.
+- Security audit run [#106](https://github.com/snapetech-org/slskdN/actions/runs/52683421412) on `d4739d8ca00a439849afd31787fc0660adab625c` completed with a regression-job failure at package validation, before backend or Web tests, because both AUR recipes had a stale `slskd.yml` checksum. Its dependency audit, amd64 and arm64 release-container scans, and VPN-relay scan all passed. Both recipe checksums now match the shipped config, and the standard packaging validator runs both AUR checksum checks; the corrected source still requires a new exact-SHA run.
 - F31's loopback journey now snapshots the synthetic music fixture, removes all write bits from the full tree, browses and downloads from the read-only source, checks source bytes and permissions, then restores permissions and compares the complete path/mode/size/SHA-256 snapshot before fixture cleanup. All three browser journeys passed in run #105. Upload, scan, cleanup/remediation coverage and supported-filesystem qualification remain open parts of F31's acceptance criteria.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
@@ -284,7 +286,7 @@ The README fetches the latest published Linux installer. The .362 script stops s
 
 **Evidence** — [`README.md#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L42) · [Released installer](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/packaging/linux/install-from-release.sh#L319) · [`packaging/linux/install-from-release.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh) · [`packaging/debian/control`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/control) · [`packaging/rpm/slskdn.spec`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/rpm/slskdn.spec)
 
-- [ ] In progress — the Linux release installer now has a no-write `--preview` and `--isolated-trial` profile with a separate `slskdn-trial.service`, account, config/data paths, loopback Web UI on 5032 and Soulseek/shared DHT on 50310. Trial mode skips the system-wide VPN helper; README and Proxmox docs warn beside install commands about shared paths. `bash scripts/check-linux-installer-safety.sh` passes, including invalid-name/port rejection, isolated config generation, a simulated upstream unit and an isolated replacement fixture that stops only the trial unit. Full clean-host install, interrupted-install recovery and a release containing this installer remain · F09
+- [ ] In progress — the Linux release installer now has a no-write `--preview` and `--isolated-trial` profile with a separate `slskdn-trial.service`, account, config/data paths, loopback Web UI on 5032 and Soulseek/shared DHT on 50310. Trial mode skips the system-wide VPN helper; README, Proxmox and AUR docs now state the replacement/conflict behavior beside install instructions. `bash scripts/check-linux-installer-safety.sh` passes, including invalid-name/port rejection, isolated config generation, a simulated upstream unit and an isolated replacement fixture that stops only the trial unit. Full clean-host install, interrupted-install recovery and a release containing this installer remain · F09
 
 ### F11
 
@@ -368,7 +370,7 @@ Homebrew, Synology and TrueNAS copy advertises anonymous transports or enhanced 
 
 **Evidence** — [`packaging/homebrew/README.md#L57`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/homebrew/README.md#L57) · [`packaging/synology-spk/scripts/postinst#L183`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L183) · [`packaging/truenas-scale/charts/slskdn/README.md#L63`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/README.md#L63) · [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md)
 
-- [ ] In progress — obsolete Tor, I2P, privacy-layer and obfuscated-transport setup pages were withdrawn. The remaining 2025 Phase 12 draft is explicitly marked as unimplemented historical proposal and points readers to current security boundaries; package copy was narrowed, while installer prompts and external store listings still need review · F25
+- [ ] In progress — obsolete Tor, I2P, privacy-layer and obfuscated-transport setup pages were withdrawn. The remaining 2025 Phase 12 and April hardening documents are labeled historical; package descriptions now identify the SnapeTech fork, and Synology translations no longer claim a private decentralized network. Installer prompts and external store listings still need review · F25
 
 ### F34
 
@@ -611,7 +613,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Runs #95 and #97 passed targeted route persistence and invalid-port no-write tests after DHT-only validation was added. The UI now labels the narrow action **Save DHT** when broad remote YAML editing is disabled and reports `restartRequired` because the running service uses startup options. Its focused 20-test suite and ESLint pass locally; the changed backend restart-state test needs a hosted rerun. Fresh-install runtime verification remains · F35
+- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Runs #95 and #97 passed targeted route persistence and invalid-port no-write tests after DHT-only validation was added. The UI now labels the narrow action **Save DHT** when broad remote YAML editing is disabled and reports `restartRequired` because the running service uses startup options. Its focused 20-test suite and ESLint pass locally. Run #106 stopped at package validation before the changed backend restart-state test; hosted regression evidence for that test and fresh-install runtime verification remain · F35
 
 ### F36
 
@@ -731,7 +733,7 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 **Evidence** — [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md)
 
-- [ ] In progress — the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure; README, Docker and feature-gate docs cover pre-launch and in-app opt-out, and the changelog announces the Save DHT restart notice. Installer prompts and external store listing review remain · F73
+- [ ] In progress — the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure. README, Docker, package guides and first-party metadata disclose the default and opt-out; the packaging validator checks the identity/disclosure markers, and the changelog announces the Save DHT restart notice. Installer prompts and externally published listing verification remain · F73
 
 
 ## W06

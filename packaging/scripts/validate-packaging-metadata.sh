@@ -754,4 +754,34 @@ if [[ ! "$CHOC_CHECKSUM" =~ ^[a-fA-F0-9]{64}$ ]]; then
   fail "Chocolatey checksum in packaging/chocolatey/tools/chocolateyinstall.ps1 must be hex"
 fi
 
+bash packaging/scripts/validate-aur-pkgbuild-hashes.sh packaging/aur/PKGBUILD packaging/aur/PKGBUILD-bin
+
+# Keep first-party package metadata clear about fork identity and public DHT.
+# This validates repository sources; published third-party listings still need
+# a separate registry check.
+expect_literal Formula/slskdn.rb 'desc "Unofficial slskd fork'
+expect_literal packaging/aur/README.md "SnapeTech's unofficial slskd fork"
+expect_literal packaging/aur/README.md 'Public BitTorrent DHT discovery is enabled by default'
+expect_literal packaging/chocolatey/slskdn.nuspec 'an unofficial fork of slskd'
+expect_literal packaging/cloudron/CloudronManifest.json "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/cloudron/CloudronManifest.json 'Public BitTorrent DHT discovery is enabled by default'
+expect_literal packaging/debian/control 'an unofficial slskd fork for Soulseek'
+expect_literal packaging/flatpak/slskdn.metainfo.xml.in 'an unofficial batteries-included fork of slskd'
+expect_literal packaging/helm/slskdn/Chart.yaml 'Unofficial slskd fork'
+expect_literal packaging/homebrew/Formula/slskdn.rb 'desc "Unofficial slskd fork'
+expect_literal packaging/homebrew/README.md "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/homebrew/README.md 'Public DHT is enabled by default'
+expect_literal packaging/proxmox-lxc/README.md "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/rpm/slskdn.spec 'an unofficial batteries-included fork of slskd'
+expect_literal packaging/snap/snapcraft.yaml 'an unofficial batteries-included fork of slskd'
+expect_literal packaging/snap/snapcraft.yaml 'Public BitTorrent DHT discovery is enabled by default'
+expect_literal packaging/startos/README.md "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/synology-spk/INFO "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/synology-spk/INFO 'Public DHT is enabled by default'
+expect_literal packaging/truenas-scale/charts/slskdn/Chart.yaml "SnapeTech's unofficial slskd fork"
+expect_literal packaging/unraid/slskdn.xml 'unofficial batteries-included fork of slskd'
+expect_literal packaging/winget/snapetech.slskdn.locale.en-US.yaml 'ShortDescription: Unofficial slskd fork'
+expect_literal packaging/yunohost/slskdn_ynh/manifest.toml "SnapeTech's unofficial fork of slskd"
+expect_literal packaging/yunohost/slskdn_ynh/manifest.toml 'Public DHT discovery is enabled by default'
+
 echo "Packaging metadata validation passed."

@@ -1,6 +1,7 @@
 # slskdN - Homebrew Formula
 
-Install slskdN (Decentralized Mesh Community Service - Next Generation) on macOS using Homebrew.
+Install SnapeTech's unofficial fork of slskd on macOS using the `slskdn`
+Homebrew formula. The project is maintained separately from upstream slskd.
 
 ## Installation
 

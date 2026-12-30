@@ -14,3 +14,6 @@ published stable release is
   can save the DHT switches from Policies even when broad remote YAML editing
   is disabled; the UI now reports when a daemon restart is needed to apply the
   saved policy.
+- **Package identity.** Package descriptions identify slskdN as SnapeTech's
+  unofficial slskd fork. The AUR guide documents its upstream package conflict,
+  migration paths, and configuration/data backup requirements.

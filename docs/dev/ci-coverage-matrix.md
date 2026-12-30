@@ -28,8 +28,14 @@ release candidate, also record the generated version and the digest/source SHA
 for every package tested. If a job is skipped, canceled, or absent, list it as
 such. Rerun the affected lane after any source change.
 
-Current W01 reference: Security audit run
-[#101](https://github.com/snapetech-org/slskdN/actions/runs/52663766630) ran
-against `e3ff7cc874deb9ba5b87026a5d8a0a0509e465ac`; all five jobs completed
-successfully. Full CI for the current candidate remains a separate required
-result.
+Latest complete successful Security audit reference: run
+[#105](https://github.com/snapetech-org/slskdN/actions/runs/52679181526) on
+`ab71f4f019df9f3d8c7c895aceb73ce4187529f8`; all five jobs passed, including
+656 backend tests with zero skips, 52 focused Web tests, and three browser
+journeys. Run [#106](https://github.com/snapetech-org/slskdN/actions/runs/52683421412)
+on `d4739d8ca00a439849afd31787fc0660adab625c` completed with its regression
+job failing at the package-integrity step before backend/Web regression. The
+dependency audit, amd64 and arm64 release-container scans, and VPN-relay scan
+all passed. That exposed stale AUR config checksums; both recipe hashes and the
+standard packaging gate are corrected in the next candidate.
+Full CI for the current candidate remains a separate required result.

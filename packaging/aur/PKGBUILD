@@ -38,7 +38,7 @@ sha512sums_aarch64=('cfa248bb1377606e868602fb5b4d66fa16b7546156593937d1982f7f214
 noextract=("dotnet-sdk-${_dotnet_sdk_version}-linux-x64.tar.gz" "dotnet-sdk-${_dotnet_sdk_version}-linux-arm64.tar.gz")
 
 # Pin the release archive as well as every local packaging file.
-sha256sums=('b83516a969f1bcdd23ddc15a58047681890c21a3c1d869fe7a57e88faec3940b' '4762d43552e68bd8eee67f39b06bbddd1a927ac0c62a32bf8ce8037c2a48abc7' '28e9c4c8ef69691ef5ea34ebfaad0e0972d164910e251d00172a4de7f5944497' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '54078d5ecdfab507616a7b0367da733f1cbb5c2649ed5f43f35382fd14e47b6d')
+sha256sums=('b83516a969f1bcdd23ddc15a58047681890c21a3c1d869fe7a57e88faec3940b' '4762d43552e68bd8eee67f39b06bbddd1a927ac0c62a32bf8ce8037c2a48abc7' 'd3a40acd609890a94e4a913d93345799f33701fd9a6a31d8c6bec73540f8710c' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '54078d5ecdfab507616a7b0367da733f1cbb5c2649ed5f43f35382fd14e47b6d')
 
 build() {
     cd "${srcdir}/${_archive_root}"
