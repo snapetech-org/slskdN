@@ -292,6 +292,8 @@ if "EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}" not in fork_validat
 if "printf 'Validated PR head SHA:" not in fork_validation:
     raise SystemExit("fork validation must record the tested head SHA in its job summary")
 fork_caller = texts["public-fork-pr.yml"]
+if "github.actor == 'snapetech'" not in fork_caller:
+    raise SystemExit("the isolated caller must verify the labeler before dispatch")
 if "pool:public" in fork_caller:
     raise SystemExit("fork validation must not advertise a GitHub-hosted pool when it only uses the isolated JIT runner")
 if "contains(github.event.pull_request.labels.*.name, 'pool:hybrid')" not in fork_caller:
