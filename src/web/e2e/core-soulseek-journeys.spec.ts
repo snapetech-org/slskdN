@@ -273,6 +273,7 @@ async function downloadSharedFileThroughUi(
   sourcePath: string,
 ): Promise<void> {
   const source = await fs.readFile(sourcePath);
+  await login(page, client.nodeCfg);
   await page.goto(client.nodeCfg.baseUrl + '/searches', {
     waitUntil: 'domcontentloaded',
   });
