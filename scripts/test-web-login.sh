@@ -17,6 +17,7 @@ port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); p
 url="http://127.0.0.1:$port/api/v0/session"
 secret="$work/data/security/initial-web-password.txt"
 cat > "$work/slskd.yml" <<'YAML'
+remote_configuration: true
 feature:
   Dht: false
   Mesh: false
@@ -50,6 +51,10 @@ login() {
   if [[ "$status" != "$2" ]]; then echo "Expected login HTTP $2, received $status" >&2; exit 1; fi
   if [[ "$2" == 200 ]]; then jq -e '.token | length > 0' "$work/result" >/dev/null; fi
 }
+session_status() {
+  curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $1" "$url"
+}
 start slskd
 [[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/live")" == live ]]
 [[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/ready")" == ready ]]
@@ -59,9 +64,42 @@ temporary="$(cat "$secret")"
 if grep -Fq -f "$secret" "$work/server.log"; then echo "Credential appeared in logs" >&2; exit 1; fi
 login slskd 401
 login "$temporary" 200
-stop
+temporary_token="$(jq -r '.token' "$work/result")"
+[[ "$(session_status "$temporary_token")" == 200 ]]
+
 custom="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
-start "$custom"
+cat > "$work/updated.yml" <<YAML
+remote_configuration: true
+feature:
+  Dht: false
+  Mesh: false
+  Pods: false
+  VirtualSoulfind: false
+  SocialFederation: false
+dht:
+  enabled: false
+  lan_only: true
+web:
+  authentication:
+    password: $custom
+YAML
+jq -Rs . "$work/updated.yml" > "$work/update.json"
+status="$(curl --noproxy '*' --max-time 10 -sS -o "$work/update-result" -w '%{http_code}' \
+  -X PUT -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $temporary_token" --data-binary "@$work/update.json" \
+  "http://127.0.0.1:$port/api/v0/options/yaml")"
+if [[ "$status" != 200 ]]; then echo "Expected password update HTTP 200, received $status" >&2; exit 1; fi
+sleep 0.5
+[[ "$(session_status "$temporary_token")" == 200 ]]
 login "$temporary" 401
 login "$custom" 200
-echo "Temporary and configured web login checks passed."
+restart_token="$(jq -r '.token' "$work/result")"
+logout_status="$(curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
+  -X DELETE -H "Authorization: Bearer $temporary_token" "$url")"
+[[ "$logout_status" == 204 ]]
+[[ "$(session_status "$temporary_token")" == 401 ]]
+stop
+start "$custom"
+[[ "$(session_status "$restart_token")" == 401 ]]
+login "$custom" 200
+echo "Temporary, configured, password-change, logout and restart session checks passed."

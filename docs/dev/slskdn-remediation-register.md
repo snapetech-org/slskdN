@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **9 verified, 38 in progress, 37 open**. Do not count
+pass. Current count: **10 verified, 37 in progress, 37 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -55,10 +55,19 @@ source edits as runtime or release evidence.
   package checks, dependency audits and all three container scans. Its Web UI
   suite passed 51/52 tests; the F36 regression failed because the general Save
   YAML button still rejects a changed incomplete webhook draft. A dedicated
-  Save DHT action now preserves that draft and awaits run #96. The DHT route's
-  valid-save and invalid-port no-write tests passed in run #95. A local focused
+  Save DHT action now preserves that draft and passed its regression in run #97;
+  run #96 was canceled by the newer push. The DHT route's valid-save and
+  invalid-port no-write tests passed in runs #95 and #97. A local focused
   UI rerun did not start: pnpm tried to reinstall dependencies and failed with
   `ENOSPC`; generated `node_modules` were removed to reclaim workspace space.
+- Hosted run #97 on `1b5c32724b47866c0aa0504208558c1d8c9c78dc` passed its
+  backend security/discovery/reconnect test stage, Web UI controls and
+  localization stage, dependency audit, packaging checks, amd64 and arm64
+  container scans, VPN relay scan and full local-transfer/reconnect browser
+  journey. This run includes the F27 password-source tests, F35 DHT route
+  tests, F36 invalid-draft UI regression and F44 live reconnect journey. The
+  F28 live session lifecycle additions are newer local work and have not run in
+  CI yet.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -72,23 +81,25 @@ source edits as runtime or release evidence.
   tracked current Markdown files**, including release-note fragments used for
   generated release text. Historical `docs/archive/` snapshots and
   `memory-bank/` are intentionally excluded from current-user guidance checks.
-- E2E TypeScript check passed; browser journeys were not run.
+- The E2E TypeScript check passed before the F44 journey change. The updated
+  repeated-reconnect journey is included in run #97; a local type-check could
+  not run after generated dependencies were removed for disk recovery.
 - `git diff --check` passed.
 
 ### Not established in this pass
 
 - The backend unit suite cannot run locally because the `dotnet` CLI is not
-  installed. Hosted runs #94 and #95 compiled and ran the selected tests; F29's
-  bootstrap cleanup tests passed. F27's `WebPasswordConfigurationSourceTests`
-  were not selected by the workflow filter, so no F27 runtime result exists. An
-  empty-value fallback regression and a local filter update are now in place;
-  hosted execution is pending. Container recreation and stored-integration
-  behavior also need coverage. F35's isolated DHT validation and invalid-port tests
-  passed in run #95; fresh-install runtime evidence remains. F36's first
-  incomplete-draft test exposed a UI gap, now addressed with a dedicated DHT
-  save action that needs hosted verification. A repeated live System Info
-  reconnect assertion was added for F44 after reviewing the issue's final
-  report; it still needs hosted execution and duration-matched verification.
+  installed. Hosted run #97 selected and passed `WebPasswordConfigurationSourceTests`;
+  container recreation and stored-integration behavior still need coverage.
+  F35's isolated DHT validation and invalid-port tests passed in runs #95 and
+  #97; fresh-install runtime evidence remains. F36's dedicated DHT save action
+  and incomplete-draft UI regression passed the hosted Web UI stage in #97. The
+  repeated live System Info reconnect journey passed in #97; duration-matched,
+  reverse-proxy and reporter-environment verification remain for F44.
+  The F28 daemon smoke script now also covers session survival after a password
+  change, explicit logout revocation and invalidation after restart; that script
+  change is local and pending its next hosted run. An earlier local restore
+  attempt was stopped by approval review after it tried a cloud metadata endpoint.
   An earlier local restore attempt was stopped by approval review after it
   tried a cloud metadata endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
@@ -221,7 +232,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present, and blocking reports were empty. · F64
+- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present and blocking reports were empty; run #97 passed its amd64, arm64 and VPN relay scan jobs while retaining their reports. · F64
 
 ### F65
 
@@ -423,7 +434,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Runs #94 and #95 compiled this test class but the workflow filter did not execute it. An empty-value bootstrap regression and a filter update are now local; hosted execution is pending. Container recreation and stored-integration behavior still need coverage · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #97 selected and passed `WebPasswordConfigurationSourceTests`, including empty environment/YAML fallback. Container recreation and stored-integration behavior still need coverage · F27
 
 ### F28
 
@@ -435,7 +446,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Existing-session behavior after rotation and multi-tab/OIDC boundaries still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now asserts existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and token invalidation after restart. That expanded script has not run in CI yet; multi-tab/OIDC boundaries still need runtime tests · F28
 
 ### F29
 
@@ -589,7 +600,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Run #94 exposed whole-config validation blocking the narrow route on an unrelated YAML key. Run #95 passed the targeted route persistence and invalid-port no-write tests after DHT-only validation was added; fresh-install runtime verification remains · F35
+- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Run #94 exposed whole-config validation blocking the narrow route on an unrelated YAML key. Runs #95 and #97 passed the targeted route persistence and invalid-port no-write tests after DHT-only validation was added; fresh-install runtime verification remains · F35
 
 ### F36
 
@@ -601,7 +612,7 @@ The form computes a global missing-fields list. The save button checks that list
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L350`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L350) · [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718)
 
-- [ ] In progress — the first focused test failed in run #95: Save YAML remained disabled when the user edited an incomplete webhook draft and a DHT switch. A dedicated Save DHT action now persists only the DHT fields and leaves the draft intact; hosted verification is pending in run #96 · F36
+- [x] Verified — after run #95 exposed the disabled general Save YAML button, the dedicated Save DHT action was added. Hosted run #97 passed the Web UI regression that saves DHT while an incomplete webhook draft remains intact and confirms the general YAML endpoint is not called · F36
 
 ### F37
 
@@ -726,7 +737,7 @@ The reporter's final update still described later disconnects and empty System I
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — repeated disconnect/reconnect with live System Info assertions is added to the core Soulseek journey; hosted execution and duration-matched verification remain · F44
+- [ ] In progress — repeated disconnect/reconnect with live System Info assertions passed the core Soulseek browser journey in hosted run #97. Duration-matched, reverse-proxy and reporter-environment verification remain · F44
 
 ### F45
 
