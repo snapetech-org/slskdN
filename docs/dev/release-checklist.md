@@ -39,6 +39,15 @@ release workflow. The report recognizes its subject and file list. Inspect
 the actual diff before accepting that classification. For other skipped work,
 record the reason and the checks that covered it before promotion.
 
+The repository pre-push hook checks every commit being added to an existing
+main branch. It permits the stable metadata subject only with modifications
+to known paths. Confirm the diff is mechanical even when the paths match.
+The hook applies only where the repository hooks are installed. For a
+standalone check, use full commit IDs with
+`python3 scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"`.
+Remove unintended skip markers from unpublished work before pushing.
+Preserve published history and record the missing validation in the report.
+
 ## Release validation bar
 
 Run the `CI` workflow from `main` with `action=ci` and select

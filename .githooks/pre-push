@@ -56,6 +56,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     sync_remote_sha="$remote_sha"
   fi
 
+  if [[ "$remote_ref" == refs/heads/main && "$local_sha" != "$zero40" && "$remote_sha" != "$zero40" ]]; then
+    python3 -B scripts/check-main-skips.py "$remote_sha" "$local_sha"
+  fi
+
   if [[ "$scan_secrets" -eq 0 ]]; then
     continue
   fi

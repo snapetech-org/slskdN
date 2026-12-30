@@ -222,7 +222,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/) · [`.github/workflows/security-audit.yml#L15`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L15)
 
-- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. Automated enforcement remains · F60
+- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. Clients without repository hooks still need independent review · F60
 
 ### F61
 

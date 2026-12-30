@@ -80,6 +80,15 @@ jobs:
         with:
           version: v3.17.3
 
+      - name: Test report forms and release safeguards offline
+        run: |
+          python3 -B scripts/test_issue_forms.py
+          python3 -B scripts/test_verify_github_target.py
+          python3 -B scripts/test_release_evidence.py
+          python3 -B scripts/test_release_gate_run.py
+          bash scripts/test-release-branch-sync.sh
+          bash scripts/test-main-skips.sh
+
       - name: Verify install permissions and package integrity
         run: |
           bash scripts/check-linux-installer-safety.sh
