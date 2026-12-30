@@ -24,7 +24,6 @@ using slskd.DhtRendezvous.Security;
 [Route("api/v{version:apiVersion}")]
 [Authorize(Policy = AuthPolicy.Any)]
 [ValidateCsrfForCookiesOnly] // CSRF protection for cookie-based auth (exempts JWT/API key)
-[FeatureGate(FeatureId.Dht)]
 public class DhtRendezvousController : ControllerBase
 {
     private readonly IDhtRendezvousService _dhtService;
@@ -98,6 +97,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Get discovered peer endpoints.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpGet("dht/peers")]
     public ActionResult<IEnumerable<DiscoveredPeerResponse>> GetDiscoveredPeers()
     {
@@ -114,6 +114,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Force a DHT announcement (beacon mode only).
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPost("dht/announce")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
     public async Task<ActionResult> Announce(CancellationToken cancellationToken)
@@ -130,6 +131,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Force a DHT discovery cycle.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPost("dht/discover")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
     public async Task<ActionResult<DiscoveryResultResponse>> Discover(CancellationToken cancellationToken)
@@ -146,6 +148,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Get active overlay connections.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpGet("overlay/connections")]
     public ActionResult<IEnumerable<MeshPeerInfoResponse>> GetOverlayConnections()
     {
@@ -169,6 +172,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Connect to a specific overlay endpoint.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPost("overlay/connect")]
     [Authorize(Roles = "Administrator")]
     public async Task<ActionResult<OverlayConnectResultResponse>> ConnectOverlayPeer([FromBody] ConnectOverlayPeerRequest request, CancellationToken cancellationToken)
@@ -207,6 +211,7 @@ public class DhtRendezvousController : ControllerBase
         });
     }
 
+    [FeatureGate(FeatureId.Dht)]
     [HttpGet("overlay/stats")]
     public ActionResult<OverlayStatsResponse> GetOverlayStats()
     {
@@ -289,6 +294,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Get blocked IPs and usernames.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpGet("overlay/blocklist")]
     public ActionResult<BlocklistResponse> GetBlocklist()
     {
@@ -323,6 +329,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Add an IP to the blocklist.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPost("overlay/blocklist/ip")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
     public ActionResult BlockIp([FromBody] BlockIpRequest request)
@@ -347,6 +354,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Add a username to the blocklist.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPost("overlay/blocklist/username")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
     public ActionResult BlockUsername([FromBody] BlockUsernameRequest request)
@@ -371,6 +379,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Remove an entry from the blocklist.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpDelete("overlay/blocklist/{type}/{target}")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
     public ActionResult Unblock(string type, string target)
@@ -413,6 +422,7 @@ public class DhtRendezvousController : ControllerBase
     /// <summary>
     /// Explicitly replace the trusted certificate pin for an overlay peer.
     /// </summary>
+    [FeatureGate(FeatureId.Dht)]
     [HttpPut("overlay/pins/{username}")]
     [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.AdministratorOnly)]
     public ActionResult RotateCertificatePin(string username, [FromBody] RotateCertificatePinRequest request)

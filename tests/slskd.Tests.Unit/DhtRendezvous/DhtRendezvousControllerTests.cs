@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using slskd.Core.Features;
 using slskd.DhtRendezvous;
 using slskd.DhtRendezvous.API;
 using slskd.DhtRendezvous.Security;
@@ -136,6 +137,45 @@ public class DhtRendezvousControllerTests
         Assert.True(response.IsEnabled);
         Assert.False(response.IsDhtRunning);
         Assert.Equal(9, response.DhtNodeCount);
+    }
+
+    [Fact]
+    public void GetDhtStatus_RemainsAvailableWhenDhtFeatureIsDisabled()
+    {
+        var classGates = typeof(DhtRendezvousController)
+            .GetCustomAttributes(typeof(FeatureGateAttribute), inherit: true)
+            .Cast<FeatureGateAttribute>();
+        Assert.Empty(classGates);
+
+        var statusGates = typeof(DhtRendezvousController)
+            .GetMethod(nameof(DhtRendezvousController.GetDhtStatus))!
+            .GetCustomAttributes(typeof(FeatureGateAttribute), inherit: true)
+            .Cast<FeatureGateAttribute>();
+        Assert.Empty(statusGates);
+
+        var httpActions = typeof(DhtRendezvousController)
+            .GetMethods()
+            .Where(method => method.GetCustomAttributes(typeof(HttpMethodAttribute), inherit: true).Length > 0)
+            .Where(method => method.Name != nameof(DhtRendezvousController.GetDhtStatus));
+        Assert.NotEmpty(httpActions);
+        Assert.All(httpActions, method => Assert.NotEmpty(
+            method.GetCustomAttributes(typeof(FeatureGateAttribute), inherit: true)));
+
+        using var blocklist = new OverlayBlocklist(NullLogger<OverlayBlocklist>.Instance);
+        var dhtService = new Mock<IDhtRendezvousService>();
+        dhtService.Setup(x => x.GetStats()).Returns(new DhtRendezvousStats
+        {
+            IsEnabled = false,
+            LanOnly = true,
+        });
+        var controller = CreateController(blocklist, dhtService: dhtService.Object);
+
+        var result = controller.GetDhtStatus();
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var response = Assert.IsType<DhtStatusResponse>(ok.Value);
+        Assert.False(response.IsEnabled);
+        Assert.True(response.LanOnly);
     }
 
     [Fact]
