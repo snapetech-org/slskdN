@@ -50,6 +50,11 @@ if [ "$(id -u)" -ne 0 ]; then
   mkdir -p "$app_dir" 2>/dev/null || true
   apply_strict_app_dir_permissions
   require_app_dir_access
+  # Docker gives unmapped numeric UIDs HOME=/. .NET needs a writable
+  # home to create its per-user shared memory and named mutex files.
+  if [[ "${HOME:-/}" == / || ! -w "$HOME" ]]; then
+    export HOME="$app_dir"
+  fi
   warn_permissive_app_dir
   warn_ephemeral_app_dir
   exec "$@"

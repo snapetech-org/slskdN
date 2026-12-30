@@ -161,6 +161,7 @@ jobs:
         run: bash scripts/test-password-recreation.sh slskdn:security-audit-amd64
 
       - name: Install the latest Trivy release
+        id: install_trivy
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # pinned setup action
         with:
           version: latest
@@ -179,7 +180,7 @@ jobs:
           "slskdn:security-audit-${{ matrix.suffix }}"
 
       - name: Record scanner and vulnerability database metadata
-        if: always()
+        if: always() && steps.install_trivy.outcome == 'success'
         run: trivy --version > "trivy-version-${{ matrix.suffix }}.txt"
 
       - name: Retain full and blocking scan reports

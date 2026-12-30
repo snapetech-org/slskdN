@@ -78,6 +78,11 @@ For `docker run`, pass `--user 1000:1000`. Remove `PUID` and `PGID` in
 this mode. Prepare writable host directories, including the app data mount,
 before first start.
 
+Docker can set `HOME=/` when the numeric user has no account in the image.
+If the home is missing, set to the root directory or unwritable, the
+non-root launcher uses the app directory for the runtime's per-user files.
+Keep that directory private. An explicit writable home is preserved.
+
 Find the owner of an existing host directory with:
 
 ```bash

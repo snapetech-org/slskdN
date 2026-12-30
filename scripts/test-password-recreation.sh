@@ -63,7 +63,9 @@ start() {
       "${flags[@]}" "$@" >"$work/log" 2>&1 &
     pid=$!
   else
-    container="$(docker run --detach --pull=never --network none --user "$(id -u):$(id -g)" \
+    # Reproduce Docker's fallback for numeric UIDs even on hosts whose
+    # UID happens to match a named account in the image.
+    container="$(docker run -e HOME=/ --detach --pull=never --network none --user "$(id -u):$(id -g)" \
       --mount "type=bind,src=$work/app,dst=/app" -e "SLSKD_PASSWORD=$supplied" \
       "$image" ./slskd "${flags[@]}" "$@")"
   fi
@@ -76,7 +78,16 @@ start() {
     sleep .4
   done
   if [[ -n "$container" ]]; then docker logs "$container" >"$work/log" 2>&1; fi
-  [[ "$ready" == true ]] || { echo "Container failed to become ready"; exit 1; }
+  if [[ "$ready" != true ]]; then
+    echo "Startup failed while testing $source"
+    if [[ -n "$container" ]]; then
+      docker inspect --format 'Container status={{.State.Status}} exit={{.State.ExitCode}}' "$container"
+    fi
+    if grep -Fq 'System.UnauthorizedAccessException' "$work/log"; then
+      echo 'The runtime reported a filesystem access error'
+    fi
+    exit 1
+  fi
   grep -Fq "$source" < <(grep -F 'Web UI password source:' "$work/log") || { echo "Wrong source, expected $source"; exit 1; }
   [[ "$(grep -Fc 'Web UI password is set by multiple providers' "$work/log" || true)" == "$warnings" ]] ||
     { echo "Wrong override warning count for $source"; exit 1; }
