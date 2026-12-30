@@ -12,7 +12,7 @@ Run the daemon on a computer or home server. Search from a browser, browse a pee
 
 ## Contents
 
-[Why slskdN](#why-slskdn) · [Features](#features) · [Installation](#installation) · [First run](#first-run) · [Documentation](#documentation) · [Privacy and security](#privacy-and-security) · [Project status](#project-status) · [Help and contributions](#help-and-contributions)
+[Why slskdN](#why-slskdn) · [Features](#features) · [Installation](#installation) · [First run](#first-run) · [Documentation](#documentation) · [Troubleshooting](#troubleshooting) · [Privacy and security](#privacy-and-security) · [Project status](#project-status) · [Help and contributions](#help-and-contributions)
 
 ## Why slskdN?
 
@@ -55,23 +55,37 @@ SongID | Collections | Network health
 | --- | --- |
 | Docker | [Docker Run](docs/docker.md) · [Compose](docs/installation/compose.md) · [Permissions](docs/docker-download-permissions.md) |
 | Linux | [Release archives](docs/installation/archives.md) · [Verified service installer and isolated trial](docs/installation/linux.md) |
-| Windows and macOS | [Choose a release archive](docs/installation/archives.md) |
+| Windows | [Windows x64 archive](docs/installation/archives.md) |
+| macOS | [Apple silicon or Intel archive](docs/installation/archives.md) · [Homebrew formula](https://github.com/snapetech-org/homebrew-slskdn/blob/main/Formula/slskdn.rb) |
 | Unraid, Synology, TrueNAS and other hosts | [Deployment and package matrix](docs/installation/README.md) |
 | Existing installations | [Upgrade slskdN](docs/migration/upgrade.md) · [Migrate from slskd](docs/migration/README.md) |
 | Source | [Build locally](docs/build.md) |
 
+**Using [the .362 release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362)?** Choose a [standalone archive](docs/installation/archives.md) and set a unique password before starting. That release predates the temporary Web UI password and the isolated Linux installer. Use the [trial guide](docs/migration/trial.md) to keep an existing daemon running independently.
+
 ## First run
 
 1. Open the [Web UI](docs/getting-started.md#first-run) on the host, normally at `http://127.0.0.1:5030`. Keep it private. [Password recovery](docs/getting-started/login.md) depends on the version and installation method.
-2. Enter your **Soulseek** credentials separately from the Web UI login.
-3. Choose a writable download directory. Sharing is optional. Mount existing libraries read-only and share only the folders you want peers to browse.
-4. Search for a file and check its progress in **Downloads**. You can add automation later.
+2. Enter your **Soulseek** credentials separately. If you configure the daemon through the environment, `SLSKD_PASSWORD` is for the Web UI and `SLSKD_SLSK_PASSWORD` is for Soulseek.
+3. Choose a [writable download directory](docs/user-guide/destinations.md). Sharing is optional. Mount existing libraries read-only and share only the folders you want peers to browse.
+4. [Search for a file](docs/user-guide/search.md), compare the matching peers and queue one result. Check **Downloads** and open the finished file from the chosen directory before adding automation.
 
 ## Documentation
 
 [Manual home](docs/README.md) · [A–Z index](docs/index.md) · [FAQ](docs/user-guide/faq.md) · [Glossary](docs/reference/glossary.md) · [Configuration](docs/config.md) · [Offline manual](docs/project/manual.md)
 
+## Troubleshooting
+
+| What happened? | First check |
+| --- | --- |
+| The page will not open | Check the [Web UI listener and port](docs/troubleshooting/web.md). The standard UI uses 5030, while the isolated Linux trial uses 5032. |
+| A password stopped working | Confirm the active configuration and [recover access](docs/getting-started/login.md#recover-access) without deleting the database. |
+| Search works but the queue stalls | Check [peer connectivity](docs/troubleshooting/transfers.md), then verify [container write permissions](docs/docker-download-permissions.md). |
+| An edit disappears after restart | Check [which setting takes precedence](docs/troubleshooting/settings.md) in the service, container and YAML file. |
+
 ## Privacy and security
+
+To change discovery after setup, open **System → Security & Trust → Policies**, choose **LAN-only DHT** or turn off rendezvous, then select **Save DHT**. Restart and check **System → Overview → Network**. Ordinary Soulseek searches and transfers still work with public discovery off.
 
 Keep application data, credentials and API keys outside shared folders. Review [network defaults](docs/networking/privacy.md) and [access controls](docs/security-configuration.md) before allowing remote access. Report vulnerabilities [privately](SECURITY.md).
 
