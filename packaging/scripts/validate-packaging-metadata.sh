@@ -369,7 +369,7 @@ expect_line .github/workflows/release-packages.yml 'slskdn-main-linux-glibc-x64\
 expect_literal .github/workflows/build-on-tag.yml 'cp packaging/linux/install-from-release.sh release/install-linux-release.sh'
 expect_literal .github/workflows/build-on-tag.yml 'sha256sum *.zip slskd.service slskd.yml slskd.sysusers slskd.tmpfiles install-linux-release.sh > SHA256SUMS.txt'
 expect_literal README.md 'gh attestation verify ./install-linux-release.sh'
-expect_literal README.md 'sha256sum --check --ignore-missing SHA256SUMS.txt'
+expect_literal README.md 'sha256sum --check --strict -'
 expect_literal README.md 'sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh'
 expect_literal CHANGELOG.md '## Unreleased'
 expect_literal CHANGELOG.md 'SLSKD_PASSWORD'

@@ -9,6 +9,23 @@ diff -u <(helpers "$root/packaging/linux/install-from-release.sh") \
 
 test_root="$(mktemp -d)"
 trap 'rm -rf -- "$test_root"' EXIT
+(
+  cd "$test_root"
+  printf 'fixture' > release.zip
+  printf 'other' > other.zip
+  sha256sum release.zip other.zip > SHA256SUMS.txt
+  verify_asset_checksum SHA256SUMS.txt release.zip
+  printf 'changed' >> release.zip
+  if verify_asset_checksum SHA256SUMS.txt release.zip >/dev/null 2>&1; then
+    echo "Installer accepted a mismatched archive" >&2
+    exit 1
+  fi
+  mv release.zip missing.zip
+  if verify_asset_checksum SHA256SUMS.txt release.zip >/dev/null 2>&1; then
+    echo "Installer accepted an unrelated checksum" >&2
+    exit 1
+  fi
+)
 DEST="$test_root/app"
 DATA_DIR="$test_root/data"
 CONFIG_DIR="$test_root/etc"

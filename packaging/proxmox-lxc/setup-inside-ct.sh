@@ -157,12 +157,15 @@ verify_asset_checksum() {
     exit 1
   fi
 
-  if ! grep -Eq "^[0-9a-fA-F]{64}[[:space:]]+\\*?${asset_name//./\\.}$" "$checksum_file"; then
-    echo "SHA256SUMS.txt does not contain ${asset_name}; refusing to install unverified artifact." >&2
-    exit 1
-  fi
-
-  sha256sum --check --ignore-missing "$checksum_file"
+  # Require exactly one checksum for the selected file. Another valid file
+  # in the same directory cannot stand in for a missing download.
+  awk -v asset="$asset_name" '
+    NF == 2 && ($2 == asset || $2 == "*" asset) {
+      count++
+      print $1 "  " asset
+    }
+    END { if (count != 1) exit 1 }
+  ' "$checksum_file" | sha256sum --check --strict -
 }
 
 echo "[1/7] Installing prerequisites for the self-contained slskdN release…"

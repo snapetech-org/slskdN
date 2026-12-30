@@ -56,7 +56,8 @@ you set `SLSKDN_MIGRATE_FROM_SLSKD=1`. Older release installers may skip that ch
 New release assets are attested by the guarded `Build on Tag` workflow. These
 commands select the latest release, download the installer and checksum list,
 verify the installer against the workflow attestation and then check its
-release checksum before running it:
+release checksum before running it. If the release has no attestation, stop
+here. The older `.362` installer predates these checks and the isolated trial.
 
 ```bash
 set -euo pipefail
@@ -69,13 +70,13 @@ gh attestation verify ./install-linux-release.sh \
   --repo snapetech-org/slskdN \
   --source-ref refs/heads/main \
   --signer-workflow snapetech-org/slskdN/.github/workflows/build-on-tag.yml
-sha256sum --check --ignore-missing SHA256SUMS.txt
-./install-linux-release.sh --preview --isolated-trial
-sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
+awk '$2 == "install-linux-release.sh" { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS.txt |
+  sha256sum --check --strict -
+bash ./install-linux-release.sh --preview --isolated-trial
 ```
 
-To install the isolated trial shown in the preview, pass the same flag to the
-installer:
+Check the paths printed above. For a separate trial, install that same profile
+in the shell where verification succeeded.
 
 ```bash
 sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --isolated-trial
@@ -88,6 +89,14 @@ but not started. Set its persistent Web UI password and Soulseek credentials,
 then start it with `sudo systemctl enable --now slskdn-trial.service`. The
 .NET runtime and prerequisites are system-wide package changes even in trial
 mode.
+
+For a standard installation, skip the trial installation command. Back up your
+existing configuration and data, then review the standard paths before proceeding.
+
+```bash
+bash ./install-linux-release.sh --preview
+sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
+```
 
 Releases published before this workflow change do not have an attestation and
 will fail the verification command. Do not run those installer assets based
