@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **17 verified, 41 in progress, 26 open**. Do not count
+pass. The December 29 count was **17 verified, 41 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 verification on 6e25a709d
@@ -1150,7 +1150,7 @@ At audit time, 340 historical records included 329 Verified, 10 Accepted and one
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs) · [`docs/status.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md)
 
-- [ ] Open · F67
+- [x] Verified — [Inventory](../../FEATURE_INVENTORY.md) separates 51 user features from six engineering controls, six designs and one handoff. Its dated platform review links [CI 1117](https://github.com/snapetech-org/slskdN/actions/runs/52835767327/job/163556610833) and [audit 149](https://github.com/snapetech-org/slskdN/actions/runs/52835765331/job/163556585952) for both stable user paths. The [offline check](../../scripts/check-feature-inventory.py) validates file references, totals and job link format. Reviewers still verify the linked results and experimental coverage limits · F67
 
 ### F69
 

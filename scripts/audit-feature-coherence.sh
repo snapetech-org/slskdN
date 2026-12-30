@@ -4,6 +4,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
+python3 scripts/check-feature-inventory.py
+
 failures=0
 warnings=0
 

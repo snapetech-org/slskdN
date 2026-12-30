@@ -107,6 +107,7 @@ jobs:
             --logger 'trx;LogFileName=security-regression.trx' \
             --results-directory artifacts/security-regression
           python3 scripts/test-closure-evidence.py
+          python3 scripts/check-feature-inventory.py
           python3 scripts/test-release-components.py
           python3 scripts/test-verify-attribution.py
           python3 scripts/verify-attribution.py src/slskd/bin/Release/net11.0
