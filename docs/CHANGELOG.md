@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Connection recovery.** The Web UI requests fresh state on wake, reconnect and a missing initial event. Late responses cannot override newer state or revive a disconnected session.
+
 - **Transfer checks.** Offline peers exercise both chart limits, queue fairness, cancellation, retry and restart against a read-only collection.
 
 - **Package smoke.** Results separate seven stages and report cleanup failures. The container check now signs in locally on an isolated network. Helm creates a disposable namespace and Web Secret.

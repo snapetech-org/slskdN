@@ -4,6 +4,7 @@ import { THEME_PALETTES, applyPalette } from '../lib/themes';
 import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
 import * as chat from '../lib/chat';
+import api from '../lib/api';
 import { createApplicationHubConnection } from '../lib/hubFactory';
 import * as rooms from '../lib/rooms';
 import { tokenKey } from '../config';
@@ -128,6 +129,7 @@ class App extends Component {
     this.state = initialState;
     this.applicationHub = undefined;
     this.mounted = false;
+    this.snapshotRevision = 0;
     this.navigationActivityInFlight = false;
     this.navigationActivityInterval = undefined;
     this.navigationResizeObserver = undefined;
@@ -213,6 +215,41 @@ class App extends Component {
       this.stopNavigationActivityPolling();
     } else {
       this.startNavigationActivityPolling();
+      void this.refreshSnapshot();
+    }
+  };
+
+  // The tab can miss state events during suspension or a daemon restart.
+  // A newer push, another refresh, a transport loss or logout wins the race.
+  refreshSnapshot = async () => {
+    const hub = this.applicationHub;
+    if (!hub || (hub.state && hub.state !== 'Connected')) return;
+    const revision = ++this.snapshotRevision;
+    const current = () => this.mounted && hub === this.applicationHub &&
+      revision === this.snapshotRevision;
+    this.setState(({ applicationState }) => ({
+      applicationState: { ...applicationState, server: { snapshotStale: true } },
+    }));
+    try {
+      const { data } = await api.get('/application', { timeout: 10000 });
+      if (!current()) return;
+      if (!data?.server) throw new Error('Missing server state');
+      this.setState({ applicationState: data, error: false, retriesExhausted: false });
+    } catch (error) {
+      if (!current()) return;
+      if (error.response?.status === 401 && !isPassthroughEnabled()) {
+        try {
+          await session.check();
+        } catch {
+          // A failed session probe must not discard credentials.
+        }
+        if (!current()) return;
+        if (!this.isAuthenticated()) {
+          this.detachApplicationHub();
+          return;
+        }
+      }
+      this.setState({ error: true, retriesExhausted: true });
     }
   };
 
@@ -311,16 +348,22 @@ class App extends Component {
     };
     // A reopened transport can precede its first application snapshot. Never
     // revive the previous authenticated state during that interval.
-    const invalidate = (retriesExhausted) => update((previous) => ({
-      applicationState: {
-        ...previous.applicationState,
-        server: { snapshotStale: true, isConnected: false, isLoggedIn: false },
-      },
-      error: true,
-      retriesExhausted,
-    }));
+    const invalidate = (retriesExhausted) => {
+      if (this.applicationHub !== appHub) return;
+      this.snapshotRevision++;
+      update((previous) => ({
+        applicationState: {
+          ...previous.applicationState,
+          server: { snapshotStale: true, isConnected: false, isLoggedIn: false },
+        },
+        error: true,
+        retriesExhausted,
+      }));
+    };
     appHub.on('state', (state) => {
-      update({ applicationState: state });
+      if (this.applicationHub !== appHub) return;
+      this.snapshotRevision++;
+      update({ applicationState: state, error: false, retriesExhausted: false });
     });
 
     appHub.on('options', (options) => {
@@ -329,10 +372,13 @@ class App extends Component {
 
     appHub.onreconnecting(() => invalidate(false));
     appHub.onclose(() => invalidate(true));
-    appHub.onreconnected(() =>
-      update({ error: false, retriesExhausted: false }),
-    );
+    appHub.onreconnected(() => {
+      if (this.applicationHub !== appHub) return;
+      update({ error: false, retriesExhausted: false });
+      void this.refreshSnapshot();
+    });
 
+    const startRevision = this.snapshotRevision;
     const hubStart = appHub.start();
     let hubTimeoutId;
     const hubTimeout = new Promise((_, reject) => {
@@ -343,6 +389,11 @@ class App extends Component {
     });
 
     Promise.race([hubStart, hubTimeout])
+      .then(() => {
+        if (this.applicationHub === appHub && this.snapshotRevision === startRevision) {
+          void this.refreshSnapshot();
+        }
+      })
       .catch((error) => {
         if (this.applicationHub !== appHub) {
           return;
@@ -506,6 +557,10 @@ class App extends Component {
 
   logout = () => {
     void session.logout();
+    this.detachApplicationHub();
+  };
+
+  detachApplicationHub = () => {
     const oldHub = this.applicationHub;
     this.applicationHub = undefined;
     oldHub?.stop().catch(() => {});
