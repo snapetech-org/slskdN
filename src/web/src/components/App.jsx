@@ -6,8 +6,9 @@ import './App.css';
 import * as chat from '../lib/chat';
 import { createApplicationHubConnection } from '../lib/hubFactory';
 import * as rooms from '../lib/rooms';
+import { tokenKey } from '../config';
 import * as session from '../lib/session';
-import { getLocalStorageItem, setLocalStorageItem } from '../lib/storage';
+import { getLocalStorageItem, getSessionStorageItem, setLocalStorageItem } from '../lib/storage';
 import { isPassthroughEnabled } from '../lib/token';
 import { useExperiencePreference } from '../lib/experiencePreferences';
 
@@ -134,6 +135,7 @@ class App extends Component {
 
   componentDidMount() {
     this.mounted = true;
+    window.addEventListener('storage', this.handleSharedLogin);
     this.init();
     this.startNavigationActivityPolling();
     this.startChromeMeasurement();
@@ -149,6 +151,7 @@ class App extends Component {
 
   componentWillUnmount() {
     this.mounted = false;
+    window.removeEventListener('storage', this.handleSharedLogin);
     if (this.applicationHub) {
       this.applicationHub.stop().catch(() => {});
       this.applicationHub = undefined;
@@ -484,8 +487,16 @@ class App extends Component {
     );
   };
 
+  handleSharedLogin = (event) => {
+    if (event.key !== tokenKey || event.storageArea !== window.localStorage) return;
+    // OIDC and non-remembered sessions are private to their tab.
+    if (!getSessionStorageItem(tokenKey)) window.location.reload();
+  };
+
   logout = () => {
-    session.logout();
+    void session.logout();
+    this.applicationHub?.stop().catch(() => {});
+    this.applicationHub = undefined;
     this.setState({ login: { ...initialState.login } });
   };
 

@@ -10,7 +10,7 @@ const getResponseErrorHandler = () =>
   api.interceptors.response.handlers.find(({ rejected }) => rejected)?.rejected;
 
 const unauthorizedError = (url) => ({
-  response: { status: 401, config: { url }, headers: {} },
+  response: { status: 401, config: { url, headers: { Authorization: `Bearer ${getToken()}` } }, headers: {} },
 });
 
 const stubWindowReload = () => {
@@ -90,6 +90,16 @@ describe('api csrf token selection', () => {
       expect(reload).not.toHaveBeenCalled();
     },
   );
+
+  it('ignores a late 401 from a different login', async () => {
+    const reload = stubWindowReload();
+    setToken(sessionStorage, 'old');
+    const error = unauthorizedError('/telemetry/metrics/kpi');
+    setToken(sessionStorage, 'replacement');
+    await expect(getResponseErrorHandler()(error)).rejects.toBe(error);
+    expect(getToken()).toBe('replacement');
+    expect(reload).not.toHaveBeenCalled();
+  });
 
   it('clears an authenticated session and reloads after a 401', async () => {
     const reload = stubWindowReload();

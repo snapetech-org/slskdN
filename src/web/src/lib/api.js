@@ -115,9 +115,12 @@ api.interceptors.response.use(
         console.error(`[api.js] HTTP ${status} with empty body from ${url}`);
       }
 
+      // A delayed response from a previous login must not end a newer one.
+      const authorization = error.response.config?.headers?.Authorization;
       // Handle 401 (authentication)
       if (
         status === 401 &&
+        authorization === `Bearer ${getToken()}` &&
         // A no-auth 401 is a rejected request, not an expired user session.
         !isPassthroughEnabled() &&
         !['/session', '/server', '/application'].includes(url)

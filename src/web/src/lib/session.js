@@ -62,9 +62,24 @@ export const login = async ({ username, password, rememberMe = false }) => {
   return token;
 };
 
-export const logout = () => {
-  console.debug('removing token from local and session storage');
+export const logout = async () => {
+  const headers = authHeaders({ csrf: true });
+  const authenticated = isLoggedIn();
   clearToken();
+  if (!authenticated) return false;
+
+  // Capture the outgoing credential before clearing storage. A later login
+  // must never be used to authorize this DELETE by an Axios interceptor.
+  try {
+    const response = await fetch(`${apiBaseUrl}/session`, {
+      headers,
+      keepalive: true,
+      method: 'DELETE',
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 };
 
 export const check = async () => {
@@ -72,13 +87,14 @@ export const check = async () => {
     return false;
   }
 
+  const checkedToken = getToken();
   try {
     await api.get('/session');
     return true;
   } catch (error) {
-    if (error.response.status === 401) {
+    if (error.response?.status === 401) {
       console.debug('session expired; clearing stored token');
-      logout();
+      if (checkedToken === getToken()) clearToken();
       return false;
     } else {
       throw error;

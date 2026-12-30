@@ -1164,7 +1164,11 @@ By default, a random JWT secret key is generated at each start. Restarting the a
 The JWT TTL option determines how long issued JWTs are valid. It defaults to
 `3600000` milliseconds (one hour). Changing the Web UI password affects new
 sign-ins; an already issued JWT remains valid until it expires or that session
-logs out. Logout revokes the current JWT only. Changing the signing key and
+logs out. Web logout clears browser credentials and requests revocation of the
+current JWT. Other tabs using that remembered login reload. An independent
+tab-only login keeps its own JWT. If the daemon is unreachable, the token can
+remain valid until expiry. OIDC logout here ends the application session only.
+Changing the signing key and
 restarting invalidates all existing JWT sessions. API keys are independent of
 the Web UI password and must be rotated separately.
 
