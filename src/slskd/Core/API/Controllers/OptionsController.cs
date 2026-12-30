@@ -316,10 +316,17 @@ namespace slskd.Core.API
                     PersistConfigurationYaml(updatedYaml);
                 }
 
-                if (restartRequired)
+                StateMutator.SetValue(state => state with
                 {
-                    StateMutator.SetValue(state => state with { PendingRestart = true });
-                }
+                    PendingRestart = state.PendingRestart || restartRequired,
+                    PendingDhtPolicy = restartRequired
+                        ? new PendingDhtPolicyState
+                        {
+                            Enabled = request.Enabled.Value,
+                            LanOnly = request.LanOnly.Value,
+                        }
+                        : null,
+                });
 
                 return Ok(new { restartRequired });
             }

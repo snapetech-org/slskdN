@@ -134,6 +134,27 @@ describe('Network', () => {
     expect(await screen.findByText('Restart required')).toBeInTheDocument();
   });
 
+  it('shows active and configured DHT values when a saved policy needs a restart', async () => {
+    render((
+      <Network
+        state={{
+          pendingDhtPolicy: { enabled: false, lanOnly: true },
+          pendingRestart: true,
+        }}
+        theme="light"
+      />
+    ));
+
+    const values = await screen.findByTestId('dht-restart-values');
+
+    expect(values).toHaveTextContent(/Active/);
+    expect(values).toHaveTextContent('DHT: Enabled');
+    expect(values).toHaveTextContent('LAN-only DHT: Disabled');
+    expect(values).toHaveTextContent(/Configured/);
+    expect(values).toHaveTextContent('DHT: Disabled');
+    expect(values).toHaveTextContent('LAN-only DHT: Enabled');
+  });
+
   it('copies a network health report', async () => {
     render(<Network theme="light" />);
 

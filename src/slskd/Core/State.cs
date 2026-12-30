@@ -38,6 +38,7 @@ namespace slskd
         public RuntimeState Runtime { get; init; } = new RuntimeState();
         public bool PendingReconnect { get; init; }
         public bool PendingRestart { get; init; }
+        public PendingDhtPolicyState? PendingDhtPolicy { get; init; }
         public ServerState Server { get; init; } = new ServerState();
         public ServerConnectionWatchdogState ConnectionWatchdog { get; init; } = new ServerConnectionWatchdogState();
         public VpnState Vpn { get; init; } = new VpnState();
@@ -48,6 +49,12 @@ namespace slskd
         public ShareState Shares { get; init; } = new ShareState();
         public string[] Rooms { get; init; } = Array.Empty<string>();
         public User[] Users { get; init; } = Array.Empty<User>();
+    }
+
+    public sealed record PendingDhtPolicyState
+    {
+        public bool Enabled { get; init; }
+        public bool LanOnly { get; init; }
     }
 
     public record HealthState

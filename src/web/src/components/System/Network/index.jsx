@@ -141,6 +141,7 @@ const Network = ({ state = {}, theme }) => {
   const dhtIsEnabled = Boolean(stats?.dht?.isEnabled);
   const dhtIsLanOnly = stats?.dht?.isLanOnly ?? stats?.dht?.lanOnly ?? false;
   const restartPending = Boolean(state?.pendingRestart);
+  const pendingDhtPolicy = state?.pendingDhtPolicy;
   const locationScope = typeof window === 'undefined'
     ? 'unknown'
     : `${window.location.host}${window.location.pathname}`;
@@ -386,6 +387,32 @@ const Network = ({ state = {}, theme }) => {
           warning
         >
           <Message.Header><LocalizedText source={"Restart required"} /></Message.Header>
+          {pendingDhtPolicy && stats?.dht && (
+            <div className="network-dht-restart-values" data-testid="dht-restart-values">
+              <p><strong><LocalizedText source={"Active"} /></strong></p>
+              <ul>
+                <li>
+                  <LocalizedText source={"DHT"} />:{' '}
+                  <LocalizedText source={dhtIsEnabled ? "Enabled" : "Disabled"} />
+                </li>
+                <li>
+                  <LocalizedText source={"LAN-only DHT"} />:{' '}
+                  <LocalizedText source={dhtIsLanOnly ? "Enabled" : "Disabled"} />
+                </li>
+              </ul>
+              <p><strong><LocalizedText source={"Configured"} /></strong></p>
+              <ul>
+                <li>
+                  <LocalizedText source={"DHT"} />:{' '}
+                  <LocalizedText source={pendingDhtPolicy.enabled ? "Enabled" : "Disabled"} />
+                </li>
+                <li>
+                  <LocalizedText source={"LAN-only DHT"} />:{' '}
+                  <LocalizedText source={pendingDhtPolicy.lanOnly ? "Enabled" : "Disabled"} />
+                </li>
+              </ul>
+            </div>
+          )}
         </Message>
       )}
       {shouldExplainLanOnlyDht && (

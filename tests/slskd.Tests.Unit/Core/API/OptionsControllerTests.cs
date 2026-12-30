@@ -188,6 +188,10 @@ public class OptionsControllerTests
         {
             typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, configurationFile);
             var stateMutator = new Mock<IStateMutator<State>>();
+            var updatedState = new State();
+            stateMutator
+                .Setup(mutator => mutator.SetValue(It.IsAny<Func<State, State>>()))
+                .Callback<Func<State, State>>(update => updatedState = update(updatedState));
             var controller = CreateController(remoteConfiguration: false, stateMutator: stateMutator);
 
             var result = controller.UpdateDhtPolicy(new OptionsController.DhtPolicyUpdateRequest
@@ -199,6 +203,8 @@ public class OptionsControllerTests
             var ok = Assert.IsType<OkObjectResult>(result);
             Assert.Equal(true, ok.Value?.GetType().GetProperty("restartRequired")?.GetValue(ok.Value));
             stateMutator.Verify(mutator => mutator.SetValue(It.IsAny<Func<State, State>>()), Times.Once);
+            Assert.True(updatedState.PendingRestart);
+            Assert.Equal(new PendingDhtPolicyState { Enabled = false, LanOnly = true }, updatedState.PendingDhtPolicy);
             var stream = new YamlStream();
             using (var reader = new StringReader(File.ReadAllText(configurationFile)))
             {
