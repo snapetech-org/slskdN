@@ -151,18 +151,27 @@ namespace slskd.Shares.API
         ///     Initiates a scan of the configured shares.
         /// </summary>
         /// <returns></returns>
-        /// <response code="204">The request completed successfully.</response>
+        /// <response code="200">The scan was accepted.</response>
         /// <response code="409">A share scan is already in progress.</response>
         [HttpPut] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.
         [Route("")]
         [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
-        [ProducesResponseType(204)]
+        [ProducesResponseType(200)]
         [ProducesResponseType(409)]
         public IActionResult RescanSharesAsync()
         {
             try
             {
-                _ = ObserveShareScanAsync(Shares.ScanAsync());
+                var scan = Shares.ScanAsync();
+
+                // ScanAsync uses a zero-timeout semaphore. Its async rejection
+                // arrives as a faulted task before the background scan starts.
+                if (scan.Exception?.InnerExceptions is [ShareScanInProgressException])
+                {
+                    return Conflict("A share scan is already in progress.");
+                }
+
+                _ = ObserveShareScanAsync(scan);
             }
             catch (ShareScanInProgressException)
             {
@@ -177,10 +186,6 @@ namespace slskd.Shares.API
             try
             {
                 await scanTask.ConfigureAwait(false);
-            }
-            catch (ShareScanInProgressException)
-            {
-                // The request path reports this synchronously when the scan is already in progress.
             }
             catch (Exception ex)
             {

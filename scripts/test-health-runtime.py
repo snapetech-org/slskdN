@@ -4,6 +4,7 @@
 After a Release build, run in a fresh network namespace with
 unshare -Urn sh -c 'ip link set lo up && python3 scripts/test-health-runtime.py'.
 """
+import argparse
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import socket
 import subprocess
 import tempfile
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,6 +72,19 @@ def measure(app, size):
                 raise RuntimeError("Share scan failed")
             if shares["ready"] and not shares["scanning"] and not shares["scanPending"] and shares["files"] == size:
                 break
+            if shares["scanning"] and "overlapStatus" not in observations:
+                headers = {"Authorization": "Bearer " + token}
+                request = Request(BASE + "/api/v0/shares", headers=headers, method="PUT")
+                try:
+                    with HTTP.open(request, timeout=3) as response:
+                        status = response.status
+                except HTTPError as error:
+                    with error:
+                        status = error.code
+                # The initial scan may have ended between the status read and PUT.
+                if status not in (200, 409):
+                    raise RuntimeError(f"Unexpected rescan status {status}")
+                observations["overlapStatus"] = status
             background = True
             if get("/health/live") != b"live" or get("/health/ready") != b"ready":
                 raise RuntimeError("Local service unhealthy during scan")
@@ -97,11 +111,18 @@ def measure(app, size):
             raise RuntimeError("Probe responded after daemon exit")
     observations["refusedAfterExitMs"] = round((time.monotonic() - exited) * 1000, 2)
     print(json.dumps(observations), flush=True)
+    return observations
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-overlap", action="store_true",
+                        help="Require an HTTP 409 while the large startup scan is running")
+    args = parser.parse_args()
     if socket.if_nameindex() != [(1, "lo")]:
         raise RuntimeError("Run in a private loopback-only network namespace")
     for size in (0, 50000):
         with tempfile.TemporaryDirectory() as directory:
-            measure(Path(directory), size)
+            result = measure(Path(directory), size)
+            if size and args.require_overlap and result.get("overlapStatus") != 409:
+                raise RuntimeError("Did not observe a rejected overlapping scan")

@@ -12,6 +12,45 @@ using Xunit;
 
 public class SharesControllerTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Rescan_WhenBusy_ReturnsConflict(bool throwsSynchronously)
+    {
+        var service = new Mock<IShareService>();
+        var scan = service.Setup(s => s.ScanAsync());
+        var error = new ShareScanInProgressException();
+        if (throwsSynchronously)
+        {
+            scan.Throws(error);
+        }
+        else
+        {
+            scan.Returns(Task.FromException(error));
+        }
+
+        var controller = new SharesController(service.Object, NullLogger<SharesController>.Instance);
+        Assert.IsType<ConflictObjectResult>(controller.RescanSharesAsync());
+        service.Verify(s => s.ScanAsync(), Times.Once);
+    }
+
+    [Fact]
+    public void Rescan_WhenAccepted_ReturnsImmediately()
+    {
+        var service = new Mock<IShareService>();
+        var scan = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        service.Setup(s => s.ScanAsync()).Returns(scan.Task);
+        var controller = new SharesController(service.Object, NullLogger<SharesController>.Instance);
+        try
+        {
+            Assert.IsType<OkResult>(controller.RescanSharesAsync());
+        }
+        finally
+        {
+            scan.SetResult();
+        }
+    }
+
     [Fact]
     public void Get_TrimsIdBeforeLookup()
     {
