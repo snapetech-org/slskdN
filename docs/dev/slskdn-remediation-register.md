@@ -78,10 +78,12 @@ source edits as runtime or release evidence.
 ### Not established in this pass
 
 - The backend unit suite cannot run locally because the `dotnet` CLI is not
-  installed. Hosted run #94 compiled and ran the suite; F27 source-selection and
-  F29 bootstrap-password tests passed. An empty-value fallback regression was
-  added locally for F27; container recreation and stored-integration behavior
-  still need coverage. F35's isolated DHT validation and invalid-port tests
+  installed. Hosted runs #94 and #95 compiled and ran the selected tests; F29's
+  bootstrap cleanup tests passed. F27's `WebPasswordConfigurationSourceTests`
+  were not selected by the workflow filter, so no F27 runtime result exists. An
+  empty-value fallback regression and a local filter update are now in place;
+  hosted execution is pending. Container recreation and stored-integration
+  behavior also need coverage. F35's isolated DHT validation and invalid-port tests
   passed in run #95; fresh-install runtime evidence remains. F36's first
   incomplete-draft test exposed a UI gap, now addressed with a dedicated DHT
   save action that needs hosted verification. A repeated live System Info
@@ -421,7 +423,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #94 passed the existing source-selection tests; an empty-value bootstrap regression is added locally and awaits hosted execution. Container recreation and stored-integration behavior still need coverage · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Runs #94 and #95 compiled this test class but the workflow filter did not execute it. An empty-value bootstrap regression and a filter update are now local; hosted execution is pending. Container recreation and stored-integration behavior still need coverage · F27
 
 ### F28
 
@@ -716,7 +718,7 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 ### F44
 
-**Issue 201's final reported failure remains unconfirmed** · P1 · Verify behavior
+**Issue 201 still reports failures in the reporter's environment** · P1 · Verify behavior
 
 The reporter's final update still described later disconnects and empty System Info. The browser journey now exercises two disconnect/reconnect cycles and checks that System Info updates live before reload. It does not yet match the reported duration, proxy and transfer conditions, or have reporter confirmation.
 

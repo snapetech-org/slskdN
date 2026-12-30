@@ -94,7 +94,7 @@ jobs:
       - name: Exercise security, discovery and reconnect policies
         run: |
           dotnet test tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj -c Release \
-            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests'
+            --filter 'FullyQualifiedName~Common.Security|FullyQualifiedName~SharePathGuardTests|FullyQualifiedName~ShareServiceLifecycleTests|FullyQualifiedName~FeatureOptionsTests|FullyQualifiedName~DhtRendezvousServiceTests|FullyQualifiedName~SharedMeshUdpListenerTests|FullyQualifiedName~SoulseekOptionsValidationTests|FullyQualifiedName~YamlConfigurationSourceTests|FullyQualifiedName~WebPasswordConfigurationSourceTests|FullyQualifiedName~SolidWebId|FullyQualifiedName~SessionControllerTests|FullyQualifiedName~OptionsControllerTests|FullyQualifiedName~ConnectionWatchdogTests|FullyQualifiedName~ApplicationLifecycleTests|FullyQualifiedName~ProgramPathNormalizationTests|FullyQualifiedName~TransferStartOffsetMigrationTests'
           bash scripts/test-web-login.sh
       - name: Verify Web UI controls and localization
         run: |
