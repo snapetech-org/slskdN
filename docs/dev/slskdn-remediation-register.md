@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **8 verified, 38 in progress, 38 open**. Do not count
+pass. Current count: **9 verified, 37 in progress, 38 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -48,14 +48,15 @@ source edits as runtime or release evidence.
 - Both AUR PKGBUILD checksum validators now pass locally and in the hosted
   package-integrity step. That check found the original shared `slskd.yml` hash
   stale in both recipes; the correction is on `main` at `e0da81f`.
-- Latest hosted run #93 on `11431460b69948634cea5b73c214d5bda1a9656e`:
-  dependency audit, VPN relay scan, amd64 and arm64 release-container scans,
-  AUR checksums and packaging metadata all passed. The login/network regression
-  job failed compiling F27 tests because `IConfigurationRoot` does not expose
-  `Dispose`; the test now uses a guarded `IDisposable` cast locally. No backend
-  tests ran in that job; another hosted compile/test run is required. Full and
-  blocking Trivy reports and version metadata were retained for both release
-  images and the relay artifact.
+- Latest hosted run #94 on `4889fe2297bc04c7bf31f9421411d9c1b759c091`:
+  dependency audit, VPN relay scan and 651 of 652 unit tests passed. The one
+  failing regression test exposed F35: whole-configuration validation rejected
+  a DHT-only update because an unrelated `custom` YAML key was present. The
+  endpoint now validates the changed DHT fields only, preserving unrelated
+  configuration; a regression test also rejects an invalid public DHT port
+  without writing the file. The next hosted run must verify both cases and the
+  separate F36 incomplete-webhook-draft test. The amd64, arm64 and VPN relay
+  container scans all passed and retained their reports.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -74,12 +75,14 @@ source edits as runtime or release evidence.
 
 ### Not established in this pass
 
-- The backend unit suite still cannot run in this workspace because the
-  `dotnet` CLI is not installed. Hosted run #93 stopped at F27 test compilation
-  on the `IConfigurationRoot.Dispose` calls before any backend tests executed.
-  Those calls are corrected locally; F27 and F29 behavior still need a clean
-  hosted run. An earlier local restore attempt was stopped by approval review
-  after it tried a cloud metadata endpoint.
+- The backend unit suite cannot run locally because the `dotnet` CLI is not
+  installed. Hosted run #94 compiled and ran the suite; F27 source-selection and
+  F29 bootstrap-password tests passed. F27 still needs broader acceptance
+  coverage for empty values, container recreation and stored integrations.
+  F35's isolated DHT validation fix, invalid-port regression and F36's draft
+  preservation test are awaiting the next hosted run. An earlier local restore
+  attempt was stopped by approval review after it tried a cloud metadata
+  endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -209,7 +212,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [x] Verified — hosted run [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Trivy 0.77.0 used vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images report 564 medium and 11 low findings; no high or critical findings were present, and blocking reports are empty. · F64
+- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present, and blocking reports were empty. · F64
 
 ### F65
 
@@ -411,7 +414,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #93 found two compile errors in the new tests: a missing `PhysicalFileProvider` namespace and `IConfigurationRoot` not exposing `Dispose`. Both are corrected locally; a clean hosted compile/test rerun is pending · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #94 compiled the source-selection tests successfully; coverage for empty values, container recreation and stored integrations is still missing · F27
 
 ### F28
 
@@ -423,7 +426,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now state the actual one-hour JWT default and define that password changes affect new sign-ins, logout revokes only the current JWT, signing-key rotation plus restart invalidates all JWT sessions, and API keys remain independent. Existing-session behavior after password rotation and multi-tab/OIDC boundaries still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Existing-session behavior after rotation and multi-tab/OIDC boundaries still need runtime tests · F28
 
 ### F29
 
@@ -435,7 +438,7 @@ InitialWebPassword returns early when a real password is configured. It does not
 
 **Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L16`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L16) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh)
 
-- [ ] In progress — startup retires the old temporary Web UI password only when its contents match the generated 48-character uppercase-hex format and the path is a regular file. Unknown contents and symlinks are preserved. Tests cover temporary-to-persistent transition and both preserved-file cases; the hosted unit-test build was blocked by the separate F27 namespace error before tests ran, so behavior still needs a clean hosted run · F29
+- [x] Verified — startup retires the old temporary Web UI password only when its contents match the generated 48-character uppercase-hex format and the path is a regular file. Unknown contents and symlinks are preserved. Hosted run #94 passed the transition, preserved-file and symlink tests · F29
 
 ### F30
 
@@ -577,7 +580,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing; a backend persistence/permission test is added, but .NET tests and fresh-install runtime verification remain · F35
+- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Hosted run #94 showed whole-config validation incorrectly blocked the narrow route on an unrelated YAML key. The route now validates DHT settings only and has an invalid-port no-write regression test; hosted rerun and fresh-install runtime verification remain · F35
 
 ### F36
 
@@ -589,7 +592,7 @@ The form computes a global missing-fields list. The save button checks that list
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L350`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L350) · [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718)
 
-- [ ] In progress — DHT-only changes bypass unrelated form validation and the focused UI suite passes; preserving a simultaneous invalid draft needs an explicit assertion · F36
+- [ ] In progress — DHT-only changes bypass unrelated form validation; a focused test saves while an incomplete webhook draft remains visible and unchanged. The test is local and has not yet run in hosted CI · F36
 
 ### F37
 

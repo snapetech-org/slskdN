@@ -85,6 +85,31 @@ describe('AdminPolicies', () => {
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
   });
 
+  it('saves a DHT-only change while preserving an incomplete webhook draft', async () => {
+    const user = userEvent.setup();
+    optionsApi.updateDhtPolicy.mockResolvedValue({});
+    renderPolicies();
+
+    const webhookName = screen.getByLabelText('Webhook policy name');
+    await user.type(webhookName, 'ops');
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
+    expect(screen.getByText('Webhook settings need a target URL.')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('Enable DHT rendezvous'));
+    const save = screen.getByRole('button', { name: 'Save YAML' });
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      enabled: false,
+      lanOnly: false,
+    }));
+    expect(webhookName).toHaveValue('ops');
+    expect(screen.getByText('Webhook settings need a target URL.')).toBeInTheDocument();
+    expect(optionsApi.getYaml).not.toHaveBeenCalled();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+  });
+
   it('surfaces the broad operator policy groups without exposing configured secrets', () => {
     renderPolicies({
       integrations: {

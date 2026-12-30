@@ -268,7 +268,7 @@
 #      allowed_cidrs: ~        # required with allow_remote_no_auth; e.g. 192.168.1.0/24
 #    jwt:
 #      key: ~
-#      ttl: 604800000
+#      ttl: 604800000 # explicit 7-day override; the default is 1 hour
 #    oidc:
 #      provider: keycloak
 #      issuer_url: https://id.example.com/realms/slskdn

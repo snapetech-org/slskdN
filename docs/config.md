@@ -1159,7 +1159,7 @@ of that proxy connection; apply any client-range restriction at the ingress
 when appropriate. A 401 in passthrough mode is reported to the request caller
 without clearing passthrough state or reloading the whole Web UI.
 
-By default, a random JWT secret key is generated at each start. Restarting the application then invalidates issued JWTs and requires users to sign in again. To preserve sessions across restarts, supply a custom secret at least 16 characters in length. That secret can generate valid JWTs for the application, so keep it private.
+By default, a random JWT secret key is generated at each start. Restarting the application then invalidates issued JWTs and requires users to sign in again. To preserve sessions across restarts, supply a custom secret between 32 and 255 characters long. That secret can generate valid JWTs for the application, so keep it private.
 
 The JWT TTL option determines how long issued JWTs are valid. It defaults to
 `3600000` milliseconds (one hour). Changing the Web UI password affects new

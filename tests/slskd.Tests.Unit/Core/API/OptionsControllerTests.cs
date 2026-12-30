@@ -225,6 +225,39 @@ public class OptionsControllerTests
     }
 
     [Fact]
+    public void UpdateDhtPolicy_RejectsInvalidPublicDhtPortWithoutWritingConfiguration()
+    {
+        var originalConfigurationFile = Program.ConfigurationFile;
+        var appDirectory = Path.Combine(Path.GetTempPath(), $"slskdn-dht-invalid-policy-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(appDirectory);
+        var configurationFile = Path.Combine(appDirectory, "slskd.yml");
+        const string originalYaml = "custom:\n  keep: preserved\ndht:\n  enabled: false\n  dht_port: 0\n";
+        File.WriteAllText(configurationFile, originalYaml);
+
+        try
+        {
+            typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, configurationFile);
+            var controller = CreateController(remoteConfiguration: false);
+
+            var result = controller.UpdateDhtPolicy(new OptionsController.DhtPolicyUpdateRequest
+            {
+                Enabled = true,
+                LanOnly = true,
+            });
+
+            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Contains("UDP port", badRequest.Value?.ToString() ?? string.Empty, StringComparison.Ordinal);
+            Assert.Equal(originalYaml, File.ReadAllText(configurationFile));
+            Assert.False(File.Exists($"{configurationFile}.bak"));
+        }
+        finally
+        {
+            typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, originalConfigurationFile);
+            Directory.Delete(appDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void UpdateDhtPolicy_RequiresJwtAdministratorAuthorization()
     {
         var method = typeof(OptionsController).GetMethod(nameof(OptionsController.UpdateDhtPolicy))!;

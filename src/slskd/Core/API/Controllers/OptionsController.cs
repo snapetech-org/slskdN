@@ -23,6 +23,7 @@ using Microsoft.Extensions.Options;
 namespace slskd.Core.API
 {
     using System;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Reflection;
@@ -292,17 +293,17 @@ namespace slskd.Core.API
                     dht.Children[new YamlScalarNode("lan_only")] = new YamlScalarNode(request.LanOnly.Value ? "true" : "false");
                     root.Children[dhtKey] = dht;
 
+                    if (!TryValidateDhtPolicy(dht, request.Enabled.Value, request.LanOnly.Value, out var error))
+                    {
+                        Log.Warning("DHT policy update failed DHT validation: {Error}", error);
+                        return BadRequest(error);
+                    }
+
                     string updatedYaml;
                     using (var writer = new StringWriter())
                     {
                         stream.Save(writer);
                         updatedYaml = writer.ToString();
-                    }
-
-                    if (!TryValidateYaml(updatedYaml, out var error, out var detail))
-                    {
-                        Log.Warning("DHT policy update failed configuration validation: {Error}", error);
-                        return BadRequest(string.IsNullOrWhiteSpace(detail) ? error : $"{error}: {detail}");
                     }
 
                     PersistConfigurationYaml(updatedYaml);
@@ -325,6 +326,68 @@ namespace slskd.Core.API
                 Log.Error(ex, "Failed to update DHT policy configuration");
                 return StatusCode(500, "Failed to update DHT policy configuration");
             }
+        }
+
+        private static bool TryValidateDhtPolicy(YamlMappingNode dht, bool enabled, bool lanOnly, out string error)
+        {
+            error = string.Empty;
+            if (!enabled)
+            {
+                return true;
+            }
+
+            var defaults = new slskd.DhtRendezvous.DhtRendezvousOptions();
+            if (!TryReadOptionalInteger(dht, "dht_port", defaults.DhtPort, out var dhtPort) ||
+                dhtPort <= 0 || dhtPort > 65535)
+            {
+                error = "DHT rendezvous requires an explicit UDP port between 1 and 65535. Configure dht.dht_port to a stable forwarded or allow-listed port.";
+                return false;
+            }
+
+            if (!TryReadOptionalInteger(dht, "advertised_overlay_port", defaults.AdvertisedOverlayPort, out var advertisedOverlayPort) ||
+                advertisedOverlayPort < 0 || advertisedOverlayPort > 65535)
+            {
+                error = "DHT rendezvous advertised overlay port must be 0 or between 1 and 65535. Configure dht.advertised_overlay_port to the VPN-assigned public TCP port, or leave it unset to use dht.overlay_port.";
+                return false;
+            }
+
+            if (!lanOnly)
+            {
+                var bootstrapRouters = defaults.BootstrapRouters;
+                if (dht.Children.TryGetValue(new YamlScalarNode("bootstrap_routers"), out var routersNode))
+                {
+                    if (routersNode is not YamlSequenceNode routers)
+                    {
+                        error = "DHT rendezvous requires at least one bootstrap router. Configure dht.bootstrap_routers with reachable BitTorrent DHT routers.";
+                        return false;
+                    }
+
+                    bootstrapRouters = routers.Children
+                        .OfType<YamlScalarNode>()
+                        .Select(router => router.Value ?? string.Empty)
+                        .ToArray();
+                }
+
+                if (bootstrapRouters.Length == 0 || bootstrapRouters.All(string.IsNullOrWhiteSpace))
+                {
+                    error = "DHT rendezvous requires at least one bootstrap router. Configure dht.bootstrap_routers with reachable BitTorrent DHT routers.";
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool TryReadOptionalInteger(YamlMappingNode mapping, string key, int fallback, out int value)
+        {
+            value = fallback;
+            if (!mapping.Children.TryGetValue(new YamlScalarNode(key), out var node))
+            {
+                return true;
+            }
+
+            return node is YamlScalarNode scalar &&
+                   int.TryParse(scalar.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
         }
 
         private static void PersistConfigurationYaml(string yaml)
