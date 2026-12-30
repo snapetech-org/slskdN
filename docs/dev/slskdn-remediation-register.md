@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 25306)
+Total output lines: 1165
+
 # slskdN remediation register
 
 [Execution plan](slskdn-remediation-plan.md) · [Audited commit](https://github.com/snapetech-org/slskdN/commit/22054faf9dc6fcf3bfd429fca105556b9f78e33f) · 2026-12-29
@@ -46,8 +49,14 @@ source edits as runtime or release evidence.
   passes the public-DHT NetworkPolicy assertion.
 - Packaging metadata and release-copy validator passed.
 - Both AUR PKGBUILD checksum validators pass after the post-push regression job
-  found the shared `slskd.yml` hash stale in both recipes. The hosted rerun for
-  that correction remains pending.
+  found the shared `slskd.yml` hash stale in both recipes. The correction is on
+  `main` at `e0da81f`; its hosted regression rerun is in progress (see Actions
+  run [#89](https://github.com/snapetech-org/slskdN/actions/runs/52651194715)).
+- Latest hosted run #89: dependency audit and VPN relay image scan passed;
+  amd64 and arm64 release container builds/scans and the login, network and
+  packaging regression job are still in progress. Do not treat the corrected
+  AUR recipes or full-severity container scan as hosted-verified until those
+  jobs finish successfully.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -441,225 +450,7 @@ Unix bootstrap creation requests 0600. Windows inherits directory permissions. T
 
 ### F31
 
-**Collection immutability needs end-to-end proof** · P1 · Verify behavior
-
-Share guards parse aliases and exclusions. The loopback test uses a fixture. Neither fact by itself establishes that every install leaves an existing collection unchanged.
-
-**Work and acceptance** — Run browse, upload, scan, download replacement, cleanup and optional remediation with a read-only synthetic library. Compare paths, hashes and permissions before and after on each supported filesystem.
-
-**Evidence** — [`src/slskd/Shares/SharePathGuard.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Shares/SharePathGuard.cs) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs) · [`scripts/test-core-soulseek-journeys.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-core-soulseek-journeys.sh)
-
-- [ ] Open · F31
-
-### F32
-
-**Separate read access from optional write features** · P2 · Improvement
-
-Remote file management defaults off, but the product also contains file deletion, auto-tagging and library remediation. The inventory labels these workflows experimental.
-
-**Work and acceptance** — Expose read-only status and destination overlap in setup. Offer a dry run and recovery path for deliberate changes. Test a read-only library plus writable incoming and staging folders.
-
-**Evidence** — [`src/slskd/Core/Options.cs#L227`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L227) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/docker-download-permissions.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/docker-download-permissions.md)
-
-- [ ] Open · F32
-
-
-## W04
-
-**Charts and configuration bindings** · [Execution steps](slskdn-remediation-plan.md#w04)
-
-### F03
-
-**TrueNAS generates invalid Service protocols** · P1 · Confirmed gap
-
-The chart inserts HTTP and HTTPS directly into Service.spec.ports[].protocol. Kubernetes requires TCP, UDP or SCTP there. The default HTTP service alone triggers the mismatch.
-
-**Work and acceptance** — Use TCP and keep application protocols separate. Render default and HTTPS-enabled variants and pass Kubernetes server-side dry-run before advertising this chart.
-
-**Evidence** — [`packaging/truenas-scale/charts/slskdn/values.yaml#L19`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml#L19) · [`packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/service.yaml#L12) · [Kubernetes Service](https://kubernetes.io/docs/reference/kubernetes-api/core/service-v1/)
-
-- [ ] In progress — both charts render TCP Service protocols and pass local lint/render checks; Kubernetes server-side validation is pending · F03
-
-### F04
-
-**23 advertised settings need runtime binding checks** · P1 · Verify behavior
-
-Both chart values files list the same 32 SLSKD names. 23 have no matching literal or option attribute in the inspected daemon, Dockerfile or launcher. Mesh, privacy and API switches are among them. Dynamic mappings need a runtime check.
-
-**Work and acceptance** — Bind or remove every unmatched key. Change one value at a time and assert the effective server option and observable behavior. Do not offer a privacy switch without that proof.
-
-**Evidence** — [`packaging/helm/slskdn/values.yaml#L39`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L39) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101)
-
-- [ ] In progress — chart environment names now have source binding checks and defaults align with the daemon; effective option behavior in a running deployment remains unverified · F04
-
-### F05
-
-**Credential handling varies by installer** · P1 · Confirmed gap
-
-The Helm guide puts a Soulseek password in a command argument. Both deployment templates write literal environment values. Neither default values file offers a dedicated Web UI secret reference.
-
-**Work and acceptance** — Offer existingSecret and secretKeyRef for both accounts. Verify rendered examples have no literal secret and a clean install has documented Web UI recovery.
-
-**Evidence** — [`packaging/helm/slskdn/README.md#L20`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/README.md#L20) · [`packaging/helm/slskdn/templates/deployment.yaml#L37`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/deployment.yaml#L37) · [`packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35)
-
-- [ ] In progress — Helm and TrueNAS render Web UI and Soulseek passwords as Secret references; package-wide credential lifecycle checks remain · F05
-
-### F15
-
-**Synology generated config does not match the main examples** · P1 · Verify behavior
-
-The template and installer use soulseek.listen.port and directories.shared. The canonical settings are soulseek.listen_port and shares.directories. Its firewall script expects TCP 2234.
-
-**Work and acceptance** — Generate from the current schema, confirm actual bound addresses and share list, check TCP and UDP separately, and test login after DSM restart. Label unsupported DSM versions.
-
-**Evidence** — [`packaging/synology-spk/scripts/postinst#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L42) · [`packaging/synology-spk/conf/slskd.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/conf/slskd.yml) · [`packaging/synology-spk/scripts/common#L133`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/common#L133) · [`config/slskd.example.yml#L520`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/config/slskd.example.yml#L520)
-
-- [ ] In progress — Synology YAML and TCP/UDP firewall rules use the daemon schema and port 50300; metadata validation passes, while DSM install/upgrade tests remain · F15
-
-### F16
-
-**Peer ports are not exposed by either chart Service** · P2 · Confirmed gap
-
-Both Services publish web ports only. Chart defaults choose 2234 for Soulseek while the main Docker path uses 50300. A custom port can be valid, but incoming peers need a matching route.
-
-**Work and acceptance** — Provide explicit optional TCP and UDP peer services and examples for NAT. Verify configured listener, service, forwarded port and advertised endpoint agree.
-
-**Evidence** — [`packaging/helm/slskdn/templates/service.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/service.yaml) · [`packaging/truenas-scale/charts/slskdn/templates/service.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/service.yaml) · [`packaging/helm/slskdn/values.yaml#L52`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L52)
-
-- [ ] In progress — both chart Services expose Soulseek TCP and DHT UDP at 50300 by default, and render checks pass; NAT/advertised endpoint verification remains · F16
-
-### F17
-
-**Read-only override is ambiguous** · P2 · Confirmed gap
-
-Both deployment templates apply default true to a Boolean readOnly field. Helm treats false as empty, so an explicit false is silently converted to true. The safer default should remain.
-
-**Work and acceptance** — Make the read-only rule explicit and immutable, or honor an intentional override with a warning and separate target. Test omitted, true and false renders.
-
-**Evidence** — [`packaging/helm/slskdn/templates/deployment.yaml#L60`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/deployment.yaml#L60) · [`packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L54`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L54) · [Helm defaults](https://helm.sh/docs/chart_template_guide/function_list/)
-
-- [x] Verified — both charts render omitted/default `true`, explicit `true`, and explicit `false`; the docs warn that `false` grants write access. `python3 scripts/check-helm-config-bindings.py` passed · F17
-
-### F68
-
-**String checks miss behavioral drift** · P2 · Confirmed gap
-
-Feature coherence checks selected terms and files. Config drift checks representative examples. Both passed despite contradictory chart keys and deployment instructions.
-
-**Work and acceptance** — Generate a schema from the actual binder. Validate examples and manifests against it. Add failed-fixture tests for unsupported settings and stale claims, then check effective state from a running daemon.
-
-**Evidence** — [`scripts/audit-feature-coherence.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/audit-feature-coherence.sh) · [`scripts/check-config-option-drift.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/check-config-option-drift.sh) · [`packaging/scripts/validate-packaging-metadata.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/validate-packaging-metadata.sh)
-
-- [ ] Open · F68
-
-
-## W05
-
-**DHT and configuration persistence** · [Execution steps](slskdn-remediation-plan.md#w05)
-
-### F35
-
-**Default administrators cannot save the in-app switch** · P1 · Confirmed gap
-
-Public DHT is intentionally on. Remote configuration defaults off, and the Policies save button is disabled in that state. The shortcut and YAML examples help but do not meet the default in-app opt-out goal.
-
-**Work and acceptance** — Keep public discovery on. Provide a narrowly authorized local admin control independent of full YAML editing, with restart guidance. For managed installs, explain which source controls the value. Verify a fresh install can opt out without exposing general config editing.
-
-**Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
-
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing; a backend persistence/permission test is added, but .NET tests and fresh-install runtime verification remain · F35
-
-### F36
-
-**Unrelated validation can block DHT-only changes** · P1 · Confirmed gap
-
-The form computes a global missing-fields list. The save button checks that list before the two-key DHT-only path runs. Other sections can therefore prevent a valid privacy change.
-
-**Work and acceptance** — Validate just the section being saved. Exercise a DHT-only change while a different section has an unfinished draft. Keep the draft intact and confirm the saved YAML diff.
-
-**Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L350`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L350) · [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718)
-
-- [ ] In progress — DHT-only changes bypass unrelated form validation and the focused UI suite passes; preserving a simultaneous invalid draft needs an explicit assertion · F36
-
-### F37
-
-**Multi-setting saves still write unrelated values** · P1 · Verify behavior
-
-The special case applies only to enabled and LAN-only. A combined edit follows a broad setIn path. That can turn inherited defaults into explicit settings even when the user touched two fields.
-
-**Work and acceptance** — Track changed paths for all sections. Test mixed changes with custom keys, comments, omitted defaults and externally supplied values. Reopen and compare effective options after restart.
-
-**Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L558`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L558) · [Issue 277](https://github.com/snapetech-org/slskdN/issues/277) · [Issue 314](https://github.com/snapetech-org/slskdN/issues/314) · [Issue 318](https://github.com/snapetech-org/slskdN/issues/318) · [Issue 427](https://github.com/snapetech-org/slskdN/issues/427)
-
-- [ ] In progress — general policy saves write changed paths only and focused UI tests pass; comments/defaults and restart round-trips still need runtime verification · F37
-
-### F38
-
-**Concurrent edits and alternate key spellings need round trips** · P2 · Verify behavior
-
-The UI reads several DHT aliases, then writes canonical dht keys. It fetches current YAML before saving while using the displayed form as the comparison baseline.
-
-**Work and acceptance** — Test dht, dhtRendezvous and supported casing styles, two tabs, stale forms and external edits. Surface conflicts and preserve the untouched settings.
-
-**Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L191`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L191) · [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs)
-
-- [ ] In progress — the UI fetches current YAML and writes canonical DHT keys; stale-tab conflict and casing/alias round-trip tests remain · F38
-
-### F39
-
-**Exposure notice depends on a running engine** · P2 · Confirmed gap
-
-Network hides its public notice until stats show a running DHT. IsDhtRunning means Ready. The dismissal is stored under one browser-local key. Configuration intent, initial contact and healthy operation are different states.
-
-**Work and acceptance** — Show configured public mode while bootstrapping and when unhealthy. Display saved versus active mode and pending restart. Scope acknowledgment to the node and material settings changes.
-
-**Evidence** — [`src/web/src/components/System/Network/index.jsx#L316`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L316) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180)
-
-- [ ] In progress — the public-mode notice is driven by configured policy rather than DHT readiness and dismissal is scoped; restart/active-state browser coverage remains · F39
-
-### F40
-
-**LAN-only wording overstates isolation** · P2 · Confirmed gap
-
-The UI says LAN-only DHT is isolated and refers to trusted local peers. Documentation permits other transports and connections to known peers. Public DHT off does not imply total network isolation.
-
-**Work and acceptance** — Rename the message to describe public discovery precisely. List enabled transports, known-peer behavior, STUN and local advertising independently. Verify each displayed state matches the daemon.
-
-**Evidence** — [`src/web/src/components/System/Network/index.jsx#L371`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L371) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
-
-- [ ] In progress — public DHT and LAN-only wording was narrowed to discovery scope; each other transport and known-peer display still needs behavior verification · F40
-
-### F41
-
-**No browser proof of the complete switch lifecycle on main** · P1 · Verify behavior
-
-The focused policy tests check the YAML change. The three hosted browser scenarios do not toggle public, LAN-only and off on a fresh instance, restart and check the result.
-
-**Work and acceptance** — Add that workflow with controlled test routers and outbound counters. Assert no public bootstrap, lookup or announce in LAN-only and off modes, and successful ordinary transfers in both.
-
-**Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
-
-- [ ] Open — no browser test with outbound counters yet · F41
-
-### F42
-
-**DHT stall fix needs evidence at the reported timescale** · P1 · Verify behavior
-
-Issue 458 describes a 4.6-day stall. Main bounds announcement waits and has a stalled-bootstrap recovery test. The sole issue reply gives no build or duration. The three browser scenarios use a local fixture.
-
-**Work and acceptance** — Run deterministic lost-response and restart tests, then a five-day controlled soak with periodic progress assertions. Record last successful announce, recovery count, sockets and memory. Link results to 209 and 458.
-
-**Evidence** — [Issue 458](https://github.com/snapetech-org/slskdN/issues/458) · [Issue 209](https://github.com/snapetech-org/slskdN/issues/209) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101)
-
-- [ ] In progress — existing recovery code and test coverage remain; the backend suite has not run in this workspace and the five-day soak is still outstanding · F42
-
-### F43
-
-**Show network behavior at a glance** · P2 · Improvement
-
-Multiple experimental feature gates default true. Individual services have additional requirements. Users cannot infer effective traffic from feature flags alone.
-
-**Work and acceptance** — Add one screen showing configured, active, last contact and disable path for each network service. Offer a reversible Soulseek-only preset based on the documented reduction profile. Preserve the normal public-DHT default.
+**Collection immutability needs end-to-end proof** · P1 · Verify behav…5306 tokens truncated…ed on the documented reduction profile. Preserve the normal public-DHT default.
 
 **Evidence** — [`src/slskd/Core/Options.cs#L1918`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L1918) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
