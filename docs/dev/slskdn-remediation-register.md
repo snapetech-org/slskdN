@@ -472,7 +472,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. Hosted run #97 selected and passed `WebPasswordConfigurationSourceTests`, including empty environment/YAML fallback. Container recreation and stored-integration behavior still need coverage · F27
+- [ ] In progress — [six isolated starts](../../scripts/test-password-recreation.sh) passed locally with an existing YAML password, CLI precedence, legacy slskd, blank YAML with a nonempty environment, both blank, and a replacement environment password. The suite checks source warnings, rejects obsolete credentials, checks logs for fixture secrets and confirms a stored API key still works. The hosted audit runs the same cases across AMD64 container recreations · F27
 
 ### F28
 
@@ -508,7 +508,7 @@ Unix bootstrap creation requests 0600. Windows inherits directory permissions. T
 
 **Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L24) · [`docs/getting-started.md`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md) · [`packaging/docker/slskdn-container-start`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/docker/slskdn-container-start) · [`Dockerfile#L112`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L112)
 
-- [ ] In progress — the Linux launcher on a tmpfs bind mount with a 0755 parent and umask 0022 allowed another UID to read the config, backup, database and log. The 0600 bootstrap password stayed private. Strict 0770 blocked unrelated users but allowed group access. A private 0700 parent with strict mode off blocked both non-owners. Windows, NAS and Docker storage drivers remain unverified · F30
+- [ ] In progress — the Linux launcher with a 0755 bind mount and 0022 mask previously left the configuration and backup at 0644. After [private first creation](../../src/slskd/Bootstrap/StartupFileSystem.cs) and [atomic API saves](../../src/slskd/Core/API/Controllers/OptionsController.cs), a fresh config, backup and temporary password were 0600. A second UID with and without group membership could read none of them. Existing files keep their modes. A 0755 parent still exposed the sampled database and logs. See [directory guidance](../installation/container-security.md). Windows, NAS and Docker storage drivers remain unverified · F30
 
 ### F31
 
@@ -585,7 +585,7 @@ The template and installer use soulseek.listen.port and directories.shared. The 
 
 **Evidence** — [`packaging/synology-spk/scripts/postinst#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L42) · [`packaging/synology-spk/conf/slskd.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/conf/slskd.yml) · [`packaging/synology-spk/scripts/common#L133`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/common#L133) · [`config/slskd.example.yml#L520`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/config/slskd.example.yml#L520)
 
-- [ ] In progress — Synology YAML and TCP/UDP firewall rules use the daemon schema and port 50300; metadata validation passes, while DSM install/upgrade tests remain · F15
+- [ ] In progress — [Linux fixture](../../scripts/test-synology-runtime.py) reproduced wildcard HTTP and HTTPS listeners and the incorrect first-login path. Both SPK configurations now bind 5030/5031 to loopback, omit the automatic admin firewall opening and use config/data/security. Fresh login, exact shares and directories, separate TCP and UDP 50300 listeners and persistent login after daemon restart passed. The [guide](../../packaging/synology-spk/README.md) covers upgrades and unsupported versions. Native DSM installation, upgrade and reboot remain unverified · F15
 
 ### F16
 
@@ -686,7 +686,7 @@ Network hides its public notice until stats show a running DHT. IsDhtRunning mea
 
 **Evidence** — [`src/web/src/components/System/Network/index.jsx#L316`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L316) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L180)
 
-- [ ] In progress — the public-mode notice is driven by configured policy rather than DHT readiness, and dismissal is scoped to host/path/configuration. The Network pane now surfaces the daemon's pending-restart state from application state; its test passed in run #108. When the dedicated DHT policy save needs a restart, application state now carries the exact saved values and the Network pane compares them with active DHT status. Backend and UI regression coverage passed in run #111; browser restart/lifecycle and external-configuration reload checks remain. The recurring DHT warning was corrected to describe slskdN rendezvous-key discovery and explicitly state that Soulseek file hashes are not published. · F39
+- [x] Verified — [Network tests](../../src/web/src/components/System/Network/index.test.jsx) cover startup, unhealthy status, active versus saved switches and acknowledgments scoped to the current host, path and exposure settings. [The daemon test](../../scripts/test-web-login.sh) reproduced a missing pending policy after an external edit. Edit, revert and restart now pass. [Controller tests](../../tests/slskd.Tests.Unit/Core/API/OptionsControllerTests.cs) verify that reverting a policy retains other restart reasons. [Run #135](https://github.com/snapetech-org/slskdN/actions/runs/52794872388/job/163417281335) passed the browser restart cycle · F39
 
 ### F40
 
@@ -710,7 +710,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — [run #128](https://github.com/snapetech-org/slskdN/actions/runs/52778389802) passed public → LAN-only → off → public, restarts, router packet checks and ordinary transfers in both restricted modes. Proving every outbound path remains separate · F41
+- [x] Verified — [run #135](https://github.com/snapetech-org/slskdN/actions/runs/52794872388/job/163417281335) passed the browser policy cycle and real transfers in LAN-only and off modes. A separate [Linux network namespace test](../../scripts/test-dht-egress.py) reused the app directory across four 45-second observations with all routes terminating on loopback. Public controls counted 1,072 and 1,308 bencoded UDP packets including 96 get_peers and 48 announce_peer queries each. LAN-only and off each recorded zero packets and zero router queries. This measures DHT discovery only · F41
 
 ### F42
 
@@ -775,7 +775,7 @@ The reporter's final update still described later disconnects and empty System I
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — [#132 on 1c1c1370a](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed two reconnect cycles each on direct (6.555 s) and delayed reverse-proxy (50.108 s) paths using hosted Linux, Chromium and local Soulfind. After both server sockets dropped, the resumed tab showed the outage at 4.148 s and both peers recovered automatically by 15.012 s. Downloads matched before and after reload. [#133](https://github.com/snapetech-org/slskdN/actions/runs/52790808026/job/163403241534) interrupted a 16 MiB download at 65,535 bytes. Both peers reconnected in 8.057 seconds, but no completed download was observed within the next 90 seconds. [#134](https://github.com/snapetech-org/slskdN/actions/runs/52792959729/job/163410693405) observed progress from 144,177 to 1,559,733 bytes across the outage. The transfer stayed active and timed out without triggering a retry. The 4 MiB case retains the 90-second bound and checks the same transfer ID and exact bytes without requeueing. Long-session reporter conditions remain unverified · F44
+- [ ] In progress — [#132 on 1c1c1370a](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed two reconnect cycles each on direct (6.555 s) and delayed reverse-proxy (50.108 s) paths using hosted Linux, Chromium and local Soulfind. After both server sockets dropped, the resumed tab showed the outage at 4.148 s and both peers recovered automatically by 15.012 s. Downloads matched before and after reload. [#133](https://github.com/snapetech-org/slskdN/actions/runs/52790808026/job/163403241534) interrupted a 16 MiB download at 65,535 bytes. Both peers reconnected in 8.057 seconds, but no completed download was observed within the next 90 seconds. [#134](https://github.com/snapetech-org/slskdN/actions/runs/52792959729/job/163410693405) observed progress from 144,177 to 1,559,733 bytes across the outage. The transfer stayed active and timed out without triggering a retry. [#135 on 21cbf99c6](https://github.com/snapetech-org/slskdN/actions/runs/52794872388/job/163417281335) passed a 71.133-second proxied journey. The resumed tab showed the outage within 176 ms. Both peers reconnected in 11.053 seconds. The same transfer advanced from 65,535 to 1,520,412 bytes and finished at 4,194,304 bytes with an exact match without requeueing. A second transfer passed after reload. Long-session reporter conditions remain unverified · F44
 
 ### F45
 
@@ -811,7 +811,7 @@ Issue 436 concerned an upstream database missing StartOffset after migration. A 
 
 **Evidence** — [Issue 436](https://github.com/snapetech-org/slskdN/issues/436) · [`tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs) · [`docs/migrations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/migrations.md)
 
-- [ ] In progress — migration tests are added to the trusted test selection; restore/test execution and packaged snapshot promotion remain · F47
+- [ ] In progress — [migration tests](../../tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs) passed locally and in [run #135](https://github.com/snapetech-org/slskdN/actions/runs/52794872388/job/163417281335) for missing and existing StartOffset columns, repeated migration and retained history. Packaged upgrades, interrupted restore and active transfer snapshots remain unverified · F47
 
 ### F48
 
@@ -948,7 +948,7 @@ Docker permits a 60-minute startup grace period. The package smoke defaults to /
 
 **Evidence** — [`Dockerfile#L103`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/Dockerfile#L103) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`src/slskd/Bootstrap/WebApplicationPipelineExtensions.cs#L401`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Bootstrap/WebApplicationPipelineExtensions.cs#L401)
 
-- [ ] In progress — anonymous `/health/live` and `/health/ready` routes are used by probes and smoke config; cold-start and large-library measurements remain · F18
+- [x] Verified — [host lifecycle tests](../../tests/slskd.Tests.Unit/Core/ApplicationLifecycleTests.cs) cover startup, running and stopping. On Linux x64 with .NET 11.0.1, [offline cold starts](../../scripts/test-health-runtime.py) on tmpfs with 0 and 50,000 synthetic files reached readiness in 5.840 and 8.310 seconds. The large run accepted login at 8.764 seconds while the authenticated share state showed background work. The scan finished at 12.364 seconds. Both probes refused connections within 1 ms after process exit. These are observed timings, not performance thresholds · F18
 
 ### F19
 
