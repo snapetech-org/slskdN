@@ -64,6 +64,46 @@ The `source` paths are on the Docker host. The `target` paths are the paths
 that must appear in the slskdN YAML configuration. Short syntax such as
 `/srv/slskdn/downloads/music:/downloads/music:rw` is equivalent to the long syntax above.
 
+### Review storage before changing it
+
+In **System → Info → Setup Health**, sign in as an administrator and select
+**Storage Review**. This on-demand check lists configuration keys. Index
+`[0]` means the first configured entry. It omits paths and share aliases.
+It checks the running download and incomplete folders, current named
+destinations and positive share roots, even when exclusions hide a subtree.
+
+On Linux, **Read only** indicates a read-only filesystem response. **Write
+denied** can also result from permissions. **Read and write** on a share
+deserves review. **Unknown** means a check was inconclusive, including
+permission checks on other operating systems. Verify unknown results manually.
+Directory access does not guarantee access to each file, free space, or
+protection from changes through another mount. The check compares nested
+roots and Linux bind mounts. It cannot identify every network filesystem
+alias or mount below a root. No test file is created.
+
+To preview a proposed layout from a source checkout, use Python 3.9+ on
+Linux with the daemon's user, groups and mount namespace. Supply existing,
+absolute directories. Repeat `--share` and `--destination` for additional
+roots. Omit `--destination` if there are no named destinations.
+
+```sh
+python3 scripts/check-storage-layout.py --share /music \
+  --downloads /downloads --incomplete /stage --destination /archive
+```
+
+Exit 1 means review the output for overlap, writable shares, unwritable
+outputs or unknown paths. Exit 0 covers the supplied directory checks only.
+
+Before enabling deletion, tagging or remediation, keep an independent
+backup of the files, configuration and mount definitions. Test any write
+feature on a disposable copy first. Pause transfers before switching paths.
+Keep the original directories intact, restart the application after changes
+and repeat Storage Review. Verify one download before resuming transfers.
+If the result is unexpected, stop writes, restore the prior mounts and
+configuration, and reconcile new downloads separately. Restore changed
+files from the backup before rescanning. Reverting settings alone cannot undo
+file changes.
+
 ## Choose one container identity
 
 ### Recommended for bind mounts

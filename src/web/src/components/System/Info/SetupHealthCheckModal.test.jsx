@@ -1,14 +1,39 @@
+import { reviewStorage } from '../../../lib/options';
 import SetupHealthCheckModal from './SetupHealthCheckModal';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
+vi.mock('../../../lib/options', () => ({ reviewStorage: vi.fn() }));
+
 describe('SetupHealthCheckModal', () => {
   beforeEach(() => {
+    reviewStorage.mockReset();
     Object.assign(navigator, {
       clipboard: {
         writeText: vi.fn().mockResolvedValue(undefined),
       },
     });
+  });
+
+  it('runs a separate storage check on request and clears stale results on failure', async () => {
+    reviewStorage.mockResolvedValueOnce([
+      { setting: 'shares.directories[0]', access: 'readOnly', conflicts: ['directories.downloads'] },
+      { setting: 'directories.downloads', access: 'readWrite', conflicts: ['shares.directories[0]'] },
+      { setting: 'directories.incomplete', access: 'writeDenied', conflicts: [], incomplete: true },
+    ]).mockRejectedValueOnce(new Error('/private/storage'));
+    render(<SetupHealthCheckModal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open setup health check' }));
+    expect(reviewStorage).not.toHaveBeenCalled();
+    const check = screen.getByRole('button', { name: 'Storage Review' });
+    fireEvent.click(check);
+    expect(await screen.findByText('Read only')).toBeInTheDocument();
+    expect(screen.getByText('Read and write')).toBeInTheDocument();
+    expect(screen.getByText('Write denied')).toBeInTheDocument();
+    expect(screen.getAllByText('directories.downloads')).toHaveLength(2);
+    fireEvent.click(check);
+    expect(await screen.findByText(/Unavailable/)).toBeInTheDocument();
+    expect(screen.queryByText('Read only')).not.toBeInTheDocument();
+    expect(screen.queryByText('/private/storage')).not.toBeInTheDocument();
   });
 
   it('opens a setup health checklist from local state', () => {

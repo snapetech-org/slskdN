@@ -26,6 +26,75 @@ public sealed class ProgramConfigurationCollectionDefinition
 [Collection("Program Configuration Globals")]
 public class OptionsControllerTests
 {
+    [Fact]
+    public void StorageReview_RequiresAdminSessionAndAcceptsNoPathInput()
+    {
+        var method = typeof(OptionsController).GetMethod(nameof(OptionsController.ReviewStorage))!;
+        var auth = method.GetCustomAttribute<AuthorizeAttribute>()!;
+        Assert.Equal(AuthPolicy.JwtOnly, auth.Policy);
+        Assert.Equal(AuthRole.AdministratorOnly, auth.Roles);
+        Assert.Empty(method.GetParameters());
+        Assert.True(method.GetCustomAttribute<ResponseCacheAttribute>()!.NoStore);
+    }
+
+    [Fact]
+    public void StorageReview_UsesStartupDirectoriesAndOmitsPrivateData()
+    {
+        using var temp = new TemporaryFolder();
+        var root = temp.FullName;
+        var share = Directory.CreateDirectory(Path.Combine(root, "music")).FullName;
+        var other = Directory.CreateDirectory(Path.Combine(root, "music-new")).FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(share, "inbox")).FullName;
+        var startup = new OptionsAtStartup { Directories = new() { Downloads = other, Incomplete = root } };
+        var current = new slskd.Options
+        {
+            Shares = new() { Directories = ["!" + folder, "[PrivateAlias]" + share] },
+            Directories = new() { Downloads = share, Incomplete = share },
+            Destinations = new() { Folders = [new() { Path = folder }, new() { Path = share }] },
+        };
+        var result = StorageReview.Inspect(startup, current);
+        Assert.Equal(5, result.Length);
+        Assert.Equal("shares.directories[1]", result[0].Setting);
+        Assert.Equal(new[] { "directories.incomplete", "destinations.folders[0]", "destinations.folders[1]" }, result[0].Conflicts);
+        Assert.Empty(result[1].Conflicts);
+        Assert.Equal(new[] { "shares.directories[1]" }, result[2].Conflicts);
+        Assert.DoesNotContain(root, System.Text.Json.JsonSerializer.Serialize(result));
+        Assert.DoesNotContain("PrivateAlias", System.Text.Json.JsonSerializer.Serialize(result));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(folder));
+    }
+
+    [Fact]
+    public void StorageReview_HandlesSymlinksAndMissingFoldersWithoutCreatingThem()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var temp = new TemporaryFolder();
+        var share = Directory.CreateDirectory(Path.Combine(temp.FullName, "library")).FullName;
+        var alias = Directory.CreateSymbolicLink(Path.Combine(temp.FullName, "link"), share).FullName;
+        var absent = Path.Combine(temp.FullName, "absent");
+        var options = new slskd.Options
+        {
+            Shares = new() { Directories = [share] },
+            Directories = new() { Downloads = alias, Incomplete = absent },
+        };
+
+        var result = StorageReview.Inspect(options, options);
+        Assert.Equal(new[] { "directories.downloads" }, result[0].Conflicts);
+        Assert.Equal("readWrite", result[1].Access);
+        Assert.Equal("unknown", result[2].Access);
+        Assert.True(result[0].Incomplete);
+        Assert.False(Directory.Exists(absent));
+    }
+
+    private sealed class TemporaryFolder : IDisposable
+    {
+        public string FullName { get; } = Directory.CreateTempSubdirectory().FullName;
+        public void Dispose() => Directory.Delete(FullName, recursive: true);
+    }
+
     private static readonly HashSet<string> CredentialPropertyNames = new(StringComparer.Ordinal)
     {
         "AccessToken",

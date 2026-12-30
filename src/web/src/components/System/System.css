@@ -1109,3 +1109,13 @@
     width: 100%;
   }
 }
+
+.setup-storage-review {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.setup-storage-review > small {
+  display: inline-block;
+  margin-block: 0.5rem;
+}

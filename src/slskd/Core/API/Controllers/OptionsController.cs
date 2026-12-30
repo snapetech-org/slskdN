@@ -80,6 +80,14 @@ namespace slskd.Core.API
         private ILogger Log { get; } = Serilog.Log.ForContext<OptionsController>();
 
         /// <summary>
+        ///     Reviews configured storage without creating or changing files.
+        /// </summary>
+        [HttpGet("storage-review")]
+        [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult ReviewStorage() => Ok(StorageReview.Inspect(OptionsAtStartup, OptionsSnapshot.Value));
+
+        /// <summary>
         ///     Gets the current application options.
         /// </summary>
         /// <returns></returns>

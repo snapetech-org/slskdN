@@ -35,3 +35,7 @@ export const updateYaml = async ({ yaml, version }) => {
 export const updateDhtPolicy = async ({ enabled, lanOnly, expectedEnabled, expectedLanOnly }) => {
   return (await api.put('/options/dht-policy', { enabled, lanOnly, expectedEnabled, expectedLanOnly })).data;
 };
+
+export const reviewStorage = async () => {
+  return (await api.get('/options/storage-review')).data;
+};

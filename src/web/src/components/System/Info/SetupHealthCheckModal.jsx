@@ -1,3 +1,4 @@
+import StorageReview from './StorageReview';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { urlBase } from "../../../config";
@@ -157,6 +158,7 @@ const SetupHealthCheckModal = ({ options = {}, state = {} }) => {
             <p>
               <LocalizedText source={"This wizard uses the options and state already loaded in this browser. It does not contact peers, validate credentials, scan folders, retry jobs, or mutate configuration."} /></p>
           </Message>
+          {open && <StorageReview />}
           <Statistic.Group
             className="setup-health-stats"
             size="small"
