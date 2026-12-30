@@ -24,6 +24,7 @@ public class PodMessageRouter : IPodMessageRouter
 {
     private static readonly SemaphoreSlim ListenAlongRoutingGate = new(8, 8);
     private static readonly TimeSpan ListenAlongRoutingBudget = TimeSpan.FromSeconds(2);
+    private readonly TimeProvider _timeProvider;
     private readonly ILogger<PodMessageRouter> _logger;
     private readonly IPodService _podService;
     private readonly IOverlayClient _overlayClient;
@@ -51,8 +52,10 @@ public class PodMessageRouter : IPodMessageRouter
         IControlSigner controlSigner,
         IPeerResolutionService peerResolution,
         IPrivacyLayer? privacyLayer = null,
-        IMeshServiceClient? meshServiceClient = null)
+        IMeshServiceClient? meshServiceClient = null,
+        TimeProvider? timeProvider = null)
     {
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _logger = logger;
         _podService = podService;
         _overlayClient = overlayClient;
@@ -70,14 +73,14 @@ public class PodMessageRouter : IPodMessageRouter
     /// <inheritdoc/>
     public async Task<PodMessageRoutingResult> RouteListenAlongMessageAsync(PodMessage message, CancellationToken cancellationToken = default)
     {
-        var startedAt = DateTimeOffset.UtcNow;
+        var startedAt = _timeProvider.GetTimestamp();
         var podId = message?.PodId?.Trim() ?? string.Empty;
         var channelId = message?.ChannelId?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(podId) || string.IsNullOrWhiteSpace(channelId) || string.IsNullOrWhiteSpace(message?.SenderPeerId))
         {
             return new PodMessageRoutingResult(
                 false, message?.MessageId ?? string.Empty, podId, 0, 0, 0,
-                DateTimeOffset.UtcNow - startedAt,
+                _timeProvider.GetElapsedTime(startedAt),
                 "PodId, ChannelId and SenderPeerId are required");
         }
 
@@ -87,7 +90,7 @@ public class PodMessageRouter : IPodMessageRouter
         {
             return new PodMessageRoutingResult(
                 false, message.MessageId ?? string.Empty, podId, 0, 0, 0,
-                DateTimeOffset.UtcNow - startedAt,
+                _timeProvider.GetElapsedTime(startedAt),
                 "A valid listen-along message is required");
         }
 
@@ -95,7 +98,7 @@ public class PodMessageRouter : IPodMessageRouter
         {
             return new PodMessageRoutingResult(
                 false, message.MessageId, podId, 0, 0, 0,
-                DateTimeOffset.UtcNow - startedAt,
+                _timeProvider.GetElapsedTime(startedAt),
                 "Authenticated mesh service transport is unavailable");
         }
 
@@ -105,7 +108,7 @@ public class PodMessageRouter : IPodMessageRouter
             {
                 return new PodMessageRoutingResult(
                     false, message.MessageId, podId, 0, 0, 0,
-                    DateTimeOffset.UtcNow - startedAt,
+                    _timeProvider.GetElapsedTime(startedAt),
                     $"Channel {channelId} does not exist in pod {podId}");
             }
 
@@ -121,12 +124,12 @@ public class PodMessageRouter : IPodMessageRouter
             {
                 return new PodMessageRoutingResult(
                     true, message.MessageId, podId, 0, 0, 0,
-                    DateTimeOffset.UtcNow - startedAt);
+                    _timeProvider.GetElapsedTime(startedAt));
             }
 
             var outcomes = new bool[targets.Length];
-            using var routeBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            routeBudget.CancelAfter(ListenAlongRoutingBudget);
+            using var deadline = new CancellationTokenSource(ListenAlongRoutingBudget, _timeProvider);
+            using var routeBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
             try
             {
                 await Parallel.ForEachAsync(
@@ -145,7 +148,7 @@ public class PodMessageRouter : IPodMessageRouter
             var successful = outcomes.Count(outcome => outcome);
             var failedPeers = targets.Where((_, index) => !outcomes[index]).ToArray();
             var budgetExpired = routeBudget.IsCancellationRequested && !cancellationToken.IsCancellationRequested;
-            var duration = DateTimeOffset.UtcNow - startedAt;
+            var duration = _timeProvider.GetElapsedTime(startedAt);
             Interlocked.Add(ref _totalMessagesRouted, 1);
             Interlocked.Add(ref _totalRoutingAttempts, targets.Length);
             Interlocked.Add(ref _successfulRoutingCount, successful);
@@ -179,7 +182,7 @@ public class PodMessageRouter : IPodMessageRouter
                 LoggingSanitizer.SanitizeExternalIdentifier(exceptionText));
             return new PodMessageRoutingResult(
                 false, message.MessageId, podId, 0, 0, 0,
-                DateTimeOffset.UtcNow - startedAt,
+                _timeProvider.GetElapsedTime(startedAt),
                 "Failed to route listen-along message");
         }
     }

@@ -350,7 +350,7 @@ namespace slskd.Relay
                 HubConnection.On<string, long, Guid>(nameof(IRelayHub.RequestFileUpload), HandleFileUploadRequest);
                 HubConnection.On<string, Guid>(nameof(IRelayHub.RequestFileInfo), HandleFileInfoRequest);
                 HubConnection.On<string>(nameof(IRelayHub.Challenge), HandleAuthenticationChallenge);
-                HubConnection.On<string, Guid>(nameof(IRelayHub.NotifyFileDownloadCompleted), HandleNotifyFileDownloadCompleted);
+                HubConnection.On<string, Guid>(nameof(IRelayHub.NotifyFileDownloadCompleted), QueueFileDownloadCompleted);
 
                 LastOptionsHash = optionsHash;
 
@@ -644,6 +644,16 @@ namespace slskd.Relay
             return Task.CompletedTask;
         }
 
+        // Acknowledge the hub notification without blocking further messages on file I/O.
+        private Task QueueFileDownloadCompleted(string filename, Guid token)
+        {
+            _ = TaskObservation.Observe(
+                HandleNotifyFileDownloadCompleted(filename, token),
+                ex => Log.Error(ex, "[RelayClient] Unobserved relay download handler failure for {Filename} ({Token})", filename, GetRelayTokenLogId(token)));
+
+            return Task.CompletedTask;
+        }
+
         private Task HandleNotifyFileDownloadCompleted(string filename, Guid token)
         {
             if (!OptionsMonitor.CurrentValue.Relay.Controller.Downloads)
@@ -654,8 +664,7 @@ namespace slskd.Relay
             Log.Information("Relay controller sent a download notification for {Filename} ({Token})", filename, GetRelayTokenLogId(token));
             var cancellationToken = StartCancellationTokenSource?.Token ?? CancellationToken.None;
 
-            _ = TaskObservation.Observe(
-                Task.Run(async () =>
+            return Task.Run(async () =>
                     {
                         try
                         {
@@ -758,10 +767,7 @@ namespace slskd.Relay
                         {
                             Log.Error(ex, "Relay download notification handling failed for {Filename} ({Token})", filename, GetRelayTokenLogId(token));
                         }
-                    }, CancellationToken.None),
-                ex => Log.Error(ex, "[RelayClient] Unobserved relay download handler failure for {Filename} ({Token})", filename, GetRelayTokenLogId(token)));
-
-            return Task.CompletedTask;
+                    }, CancellationToken.None);
         }
 
         private static async Task CopyWithLimitAsync(Stream source, Stream destination, long maxBytes, CancellationToken cancellationToken)

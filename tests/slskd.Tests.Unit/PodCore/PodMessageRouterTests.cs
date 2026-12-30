@@ -160,13 +160,35 @@ public class PodMessageRouterTests
             .ReturnsAsync(new PodChannel { ChannelId = "music" });
         podService.Setup(service => service.GetMembersAsync("pod1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Enumerable.Range(0, 40).Select(index => new PodMember { PeerId = $"peer-{index}" }).ToList());
+        // Expire the shared deadline while peers are blocked, independent of runner scheduling.
+        var clock = new Mock<TimeProvider>();
+        long ticks = 0;
+        clock.SetupGet(provider => provider.TimestampFrequency).Returns(TimeSpan.TicksPerSecond);
+        clock.Setup(provider => provider.GetTimestamp()).Returns(() => Interlocked.Read(ref ticks));
+        Action expire = null!;
+        clock.Setup(provider => provider.CreateTimer(It.IsAny<TimerCallback>(), It.IsAny<object>(),
+                TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan))
+            .Returns((TimerCallback callback, object state, TimeSpan due, TimeSpan _) =>
+            {
+                expire = () =>
+                {
+                    Interlocked.Exchange(ref ticks, due.Ticks);
+                    callback(state);
+                };
+                return Mock.Of<ITimer>();
+            });
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         meshClient.Setup(client => client.CallAsync(It.IsAny<string>(), It.IsAny<ServiceCall>(), It.IsAny<CancellationToken>()))
-            .Returns((string _, ServiceCall _, CancellationToken token) => WaitForCancellationAsync(token));
+            .Returns((string _, ServiceCall _, CancellationToken token) =>
+            {
+                started.TrySetResult();
+                return WaitForCancellationAsync(token);
+            });
         var router = new PodMessageRouter(
             Mock.Of<ILogger<PodMessageRouter>>(), podService.Object, Mock.Of<IOverlayClient>(),
-            Mock.Of<IControlSigner>(), Mock.Of<IPeerResolutionService>(), meshServiceClient: meshClient.Object);
+            Mock.Of<IControlSigner>(), Mock.Of<IPeerResolutionService>(), meshServiceClient: meshClient.Object, timeProvider: clock.Object);
 
-        var result = await router.RouteListenAlongMessageAsync(new PodMessage
+        var routing = router.RouteListenAlongMessageAsync(new PodMessage
         {
             MessageId = "listen-budget",
             PodId = "pod1",
@@ -176,11 +198,15 @@ public class PodMessageRouterTests
             TimestampUnixMs = 1,
         });
 
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.False(routing.IsCompleted);
+        expire();
+        var result = await routing.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.False(result.Success);
         Assert.Equal(40, result.TargetPeerCount);
         Assert.Equal(40, result.FailedRoutingCount);
         Assert.Contains("2-second time budget", result.ErrorMessage);
-        Assert.True(result.RoutingDuration < TimeSpan.FromSeconds(4), $"Routing took {result.RoutingDuration}");
+        Assert.Equal(TimeSpan.FromSeconds(2), result.RoutingDuration);
     }
 
     private static async Task<ServiceReply> WaitForCancellationAsync(CancellationToken cancellationToken)

@@ -139,13 +139,8 @@ public class RelayClientTests
         {
             var method = typeof(RelayClient).GetMethod("HandleNotifyFileDownloadCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(method);
-            await (Task)method!.Invoke(client, new object[] { filename, System.Guid.NewGuid() })!;
-
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            while (!File.Exists(Path.Combine(downloadsRoot, ".quarantine", filename)))
-            {
-                await Task.Delay(20, timeout.Token);
-            }
+            var download = (Task)method!.Invoke(client, new object[] { filename, System.Guid.NewGuid() })!;
+            await download.WaitAsync(TimeSpan.FromSeconds(5));
 
             Assert.False(File.Exists(destinationPath));
             Assert.Equal(maliciousContent, await File.ReadAllBytesAsync(Path.Combine(downloadsRoot, ".quarantine", filename)));
@@ -193,16 +188,11 @@ public class RelayClientTests
         {
             var method = typeof(RelayClient).GetMethod("HandleNotifyFileDownloadCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(method);
-            await (Task)method!.Invoke(client, new object[] { filename, System.Guid.NewGuid() })!;
+            var download = (Task)method!.Invoke(client, new object[] { filename, System.Guid.NewGuid() })!;
+            await download.WaitAsync(TimeSpan.FromSeconds(5));
 
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            Assert.True(relayLifetime.IsCancellationRequested);
             var partialRoot = Path.Combine(downloadsRoot, ".partial");
-            while (!relayLifetime.IsCancellationRequested ||
-                   (Directory.Exists(partialRoot) && Directory.GetFiles(partialRoot, "*", SearchOption.AllDirectories).Length > 0))
-            {
-                await Task.Delay(10, timeout.Token);
-            }
-
             Assert.False(File.Exists(destinationPath));
             Assert.Empty(Directory.Exists(partialRoot)
                 ? Directory.GetFiles(partialRoot, "*", SearchOption.AllDirectories)
