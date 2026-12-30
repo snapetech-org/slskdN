@@ -435,15 +435,19 @@ const AdminPolicies = ({ options = {} }) => {
     });
   };
 
+  const writeDht = () => optionsApi.updateDhtPolicy({
+    enabled: form.dhtEnabled,
+    expectedEnabled: savedDhtPolicy.dhtEnabled,
+    expectedLanOnly: savedDhtPolicy.dhtLanOnly,
+    lanOnly: form.dhtLanOnly,
+  });
+
   const saveDhtPolicy = async () => {
     setSaving(true);
     setMessage(null);
 
     try {
-      const result = await optionsApi.updateDhtPolicy({
-        enabled: form.dhtEnabled,
-        lanOnly: form.dhtLanOnly,
-      });
+      const result = await writeDht();
       recordDhtSave(result);
     } catch (error) {
       setMessage({
@@ -461,15 +465,12 @@ const AdminPolicies = ({ options = {} }) => {
 
     try {
       if (dhtOnlyChanged) {
-        const result = await optionsApi.updateDhtPolicy({
-          enabled: form.dhtEnabled,
-          lanOnly: form.dhtLanOnly,
-        });
+        const result = await writeDht();
         recordDhtSave(result);
         return;
       }
 
-      const yaml = await optionsApi.getYaml();
+      const { yaml, version } = await optionsApi.getYaml({ withVersion: true });
       const document = YAML.parseDocument(yaml || '{}');
       if (document.errors.length) throw document.errors[0];
       const setChanged = (field, path, value) => {
@@ -561,16 +562,33 @@ const AdminPolicies = ({ options = {} }) => {
       setChanged('searchRetentionCleanupInterval', ['filters', 'search_retention', 'cleanup_interval_seconds'], toNumber(form.searchRetentionCleanupInterval, 86400));
       setChanged('blacklistEnabled', ['blacklist', 'enabled'], form.blacklistEnabled);
       setChanged('blacklistFile', ['blacklist', 'file'], form.blacklistFile.trim());
-      setChanged('dhtEnabled', ['dht', 'enabled'], form.dhtEnabled);
-      setChanged('dhtLanOnly', ['dht', 'lan_only'], form.dhtLanOnly);
-      setChanged('dhtOverlayPort', ['dht', 'overlay_port'], toNumber(form.dhtOverlayPort, 50305));
-      setChanged('dhtPort', ['dht', 'dht_port'], toNumber(form.dhtPort, 50300));
-      if (form.dhtBootstrapRouters !== original.dhtBootstrapRouters) {
-        const routers = parseLines(form.dhtBootstrapRouters);
-        if (routers.length) document.setIn(['dht', 'bootstrap_routers'], routers);
-        else document.deleteIn(['dht', 'bootstrap_routers']);
+      if (changedFormKeys.some((key) => key.startsWith('dht'))) {
+        const normalize = (name) => String(name).replace(/[_-]/gu, '').toLowerCase();
+        const yamlKey = (mapping, fallback, names = [normalize(fallback)]) => {
+          const matches = mapping?.items?.filter(({ key }) => names.includes(normalize(key.value))) || [];
+          if (matches.length > 1) throw new Error('Duplicate DHT settings');
+          return matches[0]?.key.value || fallback;
+        };
+        const root = yamlKey(document.contents, 'dht', ['dht', 'dhtrendezvous']);
+        const dhtPath = (key) => [root, yamlKey(document.get(root), key)];
+        if (dhtChanged && (
+          (document.getIn(dhtPath('enabled')) ?? true) !== savedDhtPolicy.dhtEnabled ||
+          (document.getIn(dhtPath('lan_only')) ?? false) !== savedDhtPolicy.dhtLanOnly
+        )) {
+          setMessage({ negative: true, text: interfaceText('Settings changed. Reload the page before saving again.') });
+          return;
+        }
+        setChanged('dhtEnabled', dhtPath('enabled'), form.dhtEnabled);
+        setChanged('dhtLanOnly', dhtPath('lan_only'), form.dhtLanOnly);
+        setChanged('dhtOverlayPort', dhtPath('overlay_port'), toNumber(form.dhtOverlayPort, 50305));
+        setChanged('dhtPort', dhtPath('dht_port'), toNumber(form.dhtPort, 50300));
+        if (form.dhtBootstrapRouters !== original.dhtBootstrapRouters) {
+          const routers = parseLines(form.dhtBootstrapRouters);
+          if (routers.length) document.setIn(dhtPath('bootstrap_routers'), routers);
+          else document.deleteIn(dhtPath('bootstrap_routers'));
+        }
+        setChanged('dhtAnnounceIntervalSeconds', dhtPath('announce_interval_seconds'), toNumber(form.dhtAnnounceIntervalSeconds, 900));
       }
-      setChanged('dhtAnnounceIntervalSeconds', ['dht', 'announce_interval_seconds'], toNumber(form.dhtAnnounceIntervalSeconds, 900));
       setChanged('featureScenePodBridge', ['feature', 'scene_pod_bridge'], form.featureScenePodBridge);
       setChanged('rescueModeEnabled', ['rescue_mode', 'enabled'], form.rescueModeEnabled);
       setChanged('rescueModeMaxQueueSeconds', ['rescue_mode', 'max_queue_time_seconds'], toNumber(form.rescueModeMaxQueueSeconds, 1800));
@@ -593,7 +611,10 @@ const AdminPolicies = ({ options = {} }) => {
       setChanged('shareCacheWorkers', ['shares', 'cache', 'workers'], toNumber(form.shareCacheWorkers, 4));
       setOptionalChanged('shareCacheRetention', ['shares', 'cache', 'retention']);
 
-      await optionsApi.updateYaml({ yaml: document.toString() });
+      await optionsApi.updateYaml({ version, yaml: document.toString() });
+      if (dhtChanged) {
+        setSavedDhtPolicy({ dhtEnabled: form.dhtEnabled, dhtLanOnly: form.dhtLanOnly });
+      }
       setForm((current) => ({
         ...current,
         apiKeyConfigured: current.apiKeyConfigured || Boolean(current.apiKeyValue.trim()),

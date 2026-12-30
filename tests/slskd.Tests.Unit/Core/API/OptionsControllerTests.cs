@@ -155,6 +155,50 @@ public class OptionsControllerTests
     }
 
     [Fact]
+    public void UpdateYamlFile_StaleEditorDoesNotReplaceNewerConfiguration()
+    {
+        var property = typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!;
+        var oldPath = Program.ConfigurationFile;
+        var folder = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(folder.FullName, "slskd.yml");
+        try
+        {
+            property.SetValue(null, file);
+            var controller = CreateController();
+            controller.ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
+            File.WriteAllText(file, "remote_configuration: true\n");
+            Assert.IsType<OkObjectResult>(controller.GetYamlFile());
+            var version = controller.Response.Headers.ETag.ToString();
+            Assert.NotEmpty(version);
+            controller.Request.Headers.IfMatch = version;
+            const string newer = "remote_configuration: true\n# External edit\n";
+            File.WriteAllText(file, newer);
+            var candidate = $$"""
+                remote_configuration: true
+                directories:
+                  incomplete: '{{folder.FullName}}'
+                  downloads: '{{folder.FullName}}'
+                web:
+                  content_path: .
+                """;
+            var rejected = Assert.IsType<ObjectResult>(controller.UpdateYamlFile(candidate));
+            Assert.Equal(412, rejected.StatusCode);
+            Assert.Equal(newer, File.ReadAllText(file));
+            Assert.False(File.Exists(file + ".bak"));
+            Assert.IsType<OkObjectResult>(controller.GetYamlFile());
+            controller.Request.Headers.IfMatch = controller.Response.Headers.ETag;
+            Assert.IsType<OkResult>(controller.UpdateYamlFile(candidate));
+            Assert.Equal(candidate, File.ReadAllText(file));
+            Assert.Equal(newer, File.ReadAllText(file + ".bak"));
+        }
+        finally
+        {
+            property.SetValue(null, oldPath);
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void UpdateDhtPolicy_RequiresBothBooleanFields()
     {
         var controller = CreateController(remoteConfiguration: false);
@@ -242,6 +286,65 @@ public class OptionsControllerTests
             typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, originalConfigurationFile);
             Directory.Delete(appDirectory, recursive: true);
         }
+    }
+
+    [Theory]
+    [InlineData("dht", "lan_only")]
+    [InlineData("DhtRendezvous", "LanOnly")]
+    [InlineData("dhtRendezvous", "lanOnly")]
+    [InlineData("DHT_RENDEZVOUS", "lan-only")]
+    public void UpdateDhtPolicy_PreservesSpellingAndDetectsStaleTabs(string section, string key)
+    {
+        var oldPath = Program.ConfigurationFile;
+        var folder = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(folder.FullName, "slskd.yml");
+        var before = $"# header\r\n{section}:\r\n  Enabled: true # keep\r\n  {key}: false\r\ncustom: 'unchanged'\r\n";
+        var property = typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!;
+        try
+        {
+            File.WriteAllText(file, before);
+            property.SetValue(null, file);
+            var controller = CreateController(remoteConfiguration: false);
+            var request = new OptionsController.DhtPolicyUpdateRequest
+            {
+                Enabled = true,
+                LanOnly = true,
+                ExpectedEnabled = true,
+                ExpectedLanOnly = false,
+            };
+            Assert.IsType<OkObjectResult>(controller.UpdateDhtPolicy(request));
+            var saved = before.Replace(": false", ": true");
+            Assert.Equal(saved, File.ReadAllText(file));
+
+            request.Enabled = false;
+            Assert.IsType<ConflictObjectResult>(controller.UpdateDhtPolicy(request));
+            Assert.Equal(saved, File.ReadAllText(file));
+            Assert.Equal(before, File.ReadAllText(file + ".bak"));
+
+            var external = before.Replace("Enabled: true", "Enabled: false");
+            File.WriteAllText(file, external);
+            Assert.IsType<ConflictObjectResult>(controller.UpdateDhtPolicy(request));
+            Assert.Equal(external, File.ReadAllText(file));
+            Assert.Equal(before, File.ReadAllText(file + ".bak"));
+        }
+        finally
+        {
+            property.SetValue(null, oldPath);
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("dht: {}\n", "dht: {enabled: false, lan_only: true}\n")]
+    [InlineData("dht:\n  enabled: true # original\n", "dht:\n  lan_only: true\n  enabled: false # original\n")]
+    [InlineData("dht: {lanOnly: false}\n", "dht: {enabled: false, lanOnly: true}\n")]
+    public void DhtPolicyYaml_FillsMissingKeysWithoutRewritingComments(string yaml, string expected)
+    {
+        var stream = new YamlStream();
+        stream.Load(new StringReader(yaml));
+        var root = (YamlMappingNode)stream.Documents.Single().RootNode;
+        var section = (YamlMappingNode)root.Children[new YamlScalarNode("dht")];
+        Assert.Equal(expected, DhtPolicyYaml.Update(yaml, root, section, false, true));
     }
 
     [Fact]
@@ -346,6 +449,34 @@ public class OptionsControllerTests
 
         var ok = Assert.IsType<OkObjectResult>(result);
         Assert.Equal("Invalid YAML configuration", ok.Value);
+    }
+
+    [Theory]
+    [InlineData("dht: {enabled: true, lan_only: false}", true)]
+    [InlineData("dhtRendezvous: {Enabled: true, lanOnly: false}", true)]
+    [InlineData("DHT_RENDEZVOUS: {Enabled: true, lan-only: false}", true)]
+    [InlineData("dht: {}\nDhtRendezvous: {}", false)]
+    [InlineData("dht: {lanOnly: true, lan_only: false}", false)]
+    [InlineData("DhtRendezvous: {unsupported: true}", false)]
+    public void ValidateYamlFile_AcceptsOnlyUnambiguousDhtAliases(string section, bool valid)
+    {
+        var yaml = $$"""
+            {{section}}
+            directories:
+              incomplete: '{{Path.GetTempPath()}}'
+              downloads: '{{Path.GetTempPath()}}'
+            web:
+              content_path: .
+            """;
+        var result = CreateController().ValidateYamlFile(yaml);
+        if (valid)
+        {
+            Assert.IsType<OkResult>(result);
+        }
+        else
+        {
+            Assert.Equal("Invalid YAML configuration", Assert.IsType<OkObjectResult>(result).Value);
+        }
     }
 
     [Fact]

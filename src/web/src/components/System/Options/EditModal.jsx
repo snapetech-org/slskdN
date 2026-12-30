@@ -23,7 +23,7 @@ const EditModal = ({ onClose, open, theme }) => {
     loading: true,
   });
   // eslint-disable-next-line react/hook-use-state
-  const [{ isDirty, location, yaml }, setYaml] = useState({
+  const [{ isDirty, location, version, yaml }, setYaml] = useState({
     isDirty: false,
     location: undefined,
     yaml: undefined,
@@ -39,10 +39,10 @@ const EditModal = ({ onClose, open, theme }) => {
     try {
       const [locationResult, yamlResult] = await Promise.all([
         getYamlLocation(),
-        getYaml(),
+        getYaml({ withVersion: true }),
       ]);
 
-      setYaml({ isDirty: false, location: locationResult, yaml: yamlResult });
+      setYaml({ isDirty: false, location: locationResult, ...yamlResult });
       setLoading({ error: false, loading: false });
     } catch (getError) {
       setLoading({
@@ -69,7 +69,7 @@ const EditModal = ({ onClose, open, theme }) => {
   };
 
   const update = async (newYaml) => {
-    setYaml({ isDirty: true, location, yaml: newYaml });
+    setYaml({ isDirty: true, location, version, yaml: newYaml });
     setYamlError(undefined);
     await validate(newYaml);
   };
@@ -81,7 +81,7 @@ const EditModal = ({ onClose, open, theme }) => {
 
     if (!nextYamlError) {
       try {
-        await updateYaml({ yaml: newYaml });
+        await updateYaml({ version, yaml: newYaml });
         onClose();
       } catch (nextUpdateError) {
         setUpdateError(getErrorText(nextUpdateError));

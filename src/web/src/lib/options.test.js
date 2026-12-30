@@ -20,6 +20,15 @@ describe('options', () => {
     jest.clearAllMocks();
   });
 
+  it('sends the version of the document being edited with the write', async () => {
+    api.get.mockResolvedValue({ data: 'old', headers: { etag: '"file-1"' } });
+    api.put.mockResolvedValue({ data: {} });
+    const document = await options.getYaml({ withVersion: true });
+    expect(document.yaml).toBe('old');
+    await options.updateYaml({ version: document.version, yaml: 'new' });
+    expect(api.put).toHaveBeenCalledWith('/options/yaml', '"new"', { headers: { 'If-Match': '"file-1"' } });
+  });
+
   it('posts YAML validation bodies as JSON strings', async () => {
     api.post.mockResolvedValue({ data: null });
 

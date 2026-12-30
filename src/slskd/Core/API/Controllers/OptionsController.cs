@@ -59,6 +59,8 @@ namespace slskd.Core.API
         {
             public bool? Enabled { get; set; }
             public bool? LanOnly { get; set; }
+            public bool? ExpectedEnabled { get; set; }
+            public bool? ExpectedLanOnly { get; set; }
         }
 
         public OptionsController(
@@ -196,8 +198,16 @@ namespace slskd.Core.API
             }
 
             var yaml = IOFile.ReadAllText(Program.ConfigurationFile);
+            if (HttpContext != null)
+            {
+                Response.Headers.ETag = YamlVersion(yaml);
+                Response.Headers.CacheControl = "no-store";
+            }
+
             return Ok(yaml);
         }
+
+        private static string YamlVersion(string yaml) => $"\"{Compute.Sha256Hash(yaml)}\"";
 
         [HttpPut] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.
         [Authorize(Policy = AuthPolicy.JwtOnly, Roles = AuthRole.AdministratorOnly)]
@@ -229,6 +239,13 @@ namespace slskd.Core.API
             {
                 lock (ConfigurationFileSync)
                 {
+                    var version = HttpContext?.Request.Headers.IfMatch.ToString();
+                    if (!string.IsNullOrEmpty(version) &&
+                        version != YamlVersion(IOFile.ReadAllText(Program.ConfigurationFile)))
+                    {
+                        return StatusCode(412, new { code = "configuration.changed" });
+                    }
+
                     PersistConfigurationYaml(yaml);
                 }
 
@@ -298,16 +315,22 @@ namespace slskd.Core.API
                         return BadRequest("Configuration must contain one YAML mapping");
                     }
 
-                    var dhtKey = new YamlScalarNode("dht");
-                    if (root.Children.TryGetValue(dhtKey, out var existingDht) && existingDht is not YamlMappingNode)
+                    var existingDht = DhtPolicyYaml.Find(root, "dht", "dhtrendezvous");
+                    if (existingDht != null && existingDht is not YamlMappingNode)
                     {
                         return BadRequest("The dht configuration must be a YAML mapping");
                     }
 
-                    var dht = existingDht as YamlMappingNode ?? new YamlMappingNode();
-                    dht.Children[new YamlScalarNode("enabled")] = new YamlScalarNode(request.Enabled.Value ? "true" : "false");
-                    dht.Children[new YamlScalarNode("lan_only")] = new YamlScalarNode(request.LanOnly.Value ? "true" : "false");
-                    root.Children[dhtKey] = dht;
+                    var section = existingDht as YamlMappingNode;
+                    var dht = section ?? new YamlMappingNode();
+                    var defaults = new slskd.DhtRendezvous.DhtRendezvousOptions();
+                    if ((request.ExpectedEnabled is bool expectedEnabled &&
+                         expectedEnabled != DhtPolicyYaml.Read(DhtPolicyYaml.Find(dht, "enabled"), defaults.Enabled)) ||
+                        (request.ExpectedLanOnly is bool expectedLanOnly &&
+                         expectedLanOnly != DhtPolicyYaml.Read(DhtPolicyYaml.Find(dht, "lanonly"), defaults.LanOnly)))
+                    {
+                        return Conflict(new { code = "dht.policy-changed" });
+                    }
 
                     if (!TryValidateDhtPolicy(dht, request.Enabled.Value, request.LanOnly.Value, out var error))
                     {
@@ -315,16 +338,10 @@ namespace slskd.Core.API
                         return BadRequest(error);
                     }
 
-                    string updatedYaml;
-                    using (var writer = new StringWriter())
+                    var updatedYaml = DhtPolicyYaml.Update(originalYaml, root, section, request.Enabled.Value, request.LanOnly.Value);
+                    if (IOFile.ReadAllText(Program.ConfigurationFile) != originalYaml)
                     {
-                        if (empty && originalYaml.Length > 0)
-                        {
-                            writer.WriteLine(originalYaml);
-                        }
-
-                        stream.Save(writer);
-                        updatedYaml = writer.ToString();
+                        return Conflict(new { code = "dht.policy-changed" });
                     }
 
                     PersistConfigurationYaml(updatedYaml);
@@ -343,6 +360,10 @@ namespace slskd.Core.API
                 });
 
                 return Ok(new { restartRequired });
+            }
+            catch (Exception ex) when (ex is InvalidDataException or YamlDotNet.Core.YamlException)
+            {
+                return BadRequest("Cannot safely update the DHT mapping. Check for duplicate keys, aliases or invalid values.");
             }
             catch (UnauthorizedAccessException ex)
             {
@@ -382,7 +403,7 @@ namespace slskd.Core.API
             if (!lanOnly)
             {
                 var bootstrapRouters = defaults.BootstrapRouters;
-                if (dht.Children.TryGetValue(new YamlScalarNode("bootstrap_routers"), out var routersNode))
+                if (DhtPolicyYaml.Find(dht, "bootstraprouters") is { } routersNode)
                 {
                     if (routersNode is not YamlSequenceNode routers)
                     {
@@ -409,7 +430,7 @@ namespace slskd.Core.API
         private static bool TryReadOptionalInteger(YamlMappingNode mapping, string key, int fallback, out int value)
         {
             value = fallback;
-            if (!mapping.Children.TryGetValue(new YamlScalarNode(key), out var node))
+            if (DhtPolicyYaml.Find(mapping, key.Replace("_", string.Empty)) is not { } node)
             {
                 return true;
             }
@@ -532,6 +553,7 @@ namespace slskd.Core.API
             var changed = false;
             changed |= NormalizeTopLevelAlias(root, "global", "transfers");
             changed |= NormalizeTopLevelAlias(root, "integration", "integrations");
+            changed |= DhtPolicyYaml.NormalizeForValidation(root);
             changed |= NormalizeLegacyShares(root);
             changed |= NormalizeNestedGlobalLimits(root);
             changed |= NormalizeTransfersGroups(root);

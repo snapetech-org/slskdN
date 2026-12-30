@@ -39,10 +39,43 @@ describe('AdminPolicies', () => {
     expect(screen.getByLabelText('Use LAN-only DHT rendezvous')).not.toBeChecked();
     await user.click(screen.getByLabelText(label));
     await user.click(screen.getByRole('button', { name: 'Save YAML' }));
-    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith(change));
+    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({ ...change, expectedEnabled: true, expectedLanOnly: false }));
     expect(optionsApi.getYaml).not.toHaveBeenCalled();
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
     expect(screen.getByText(/Restart-signalled options still require a daemon restart/)).toBeInTheDocument();
+  });
+
+  it('keeps the draft and reports a conflict when another tab saved first', async () => {
+    const user = userEvent.setup();
+    optionsApi.updateDhtPolicy.mockRejectedValueOnce({ response: { data: { code: 'dht.policy-changed' } } });
+    renderPolicies();
+    await user.click(screen.getByLabelText('Enable DHT rendezvous'));
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    expect(await screen.findByText(/Settings changed. Reload the page/u)).toBeInTheDocument();
+    expect(screen.getByLabelText('Enable DHT rendezvous')).not.toBeChecked();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+  });
+
+  it('preserves comments and existing DHT aliases in mixed saves', async () => {
+    const user = userEvent.setup();
+    optionsApi.getYaml.mockResolvedValueOnce({
+      version: '"revision"',
+      yaml: 'DhtRendezvous:\n  LanOnly: false # retain\n  custom: 17\n',
+    });
+    optionsApi.updateYaml.mockResolvedValueOnce({});
+    renderPolicies();
+    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.clear(screen.getByLabelText('Global upload slots'));
+    await user.type(screen.getByLabelText('Global upload slots'), '22');
+    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    await waitFor(() => expect(optionsApi.updateYaml).toHaveBeenCalledOnce());
+    const { version, yaml } = optionsApi.updateYaml.mock.calls[0][0];
+    expect(version).toBe('"revision"');
+    expect(yaml).toContain('# retain');
+    const saved = YAML.parse(yaml);
+    expect(saved.DhtRendezvous).toEqual({ LanOnly: true, custom: 17 });
+    expect(saved.dht).toBeUndefined();
+    expect(saved.transfers.upload.slots).toBe(22);
   });
 
   it('writes only the changed policy field and preserves other YAML values', async () => {
@@ -52,7 +85,7 @@ describe('AdminPolicies', () => {
       dht: { dht_port: 4999, announce_interval_seconds: 77 },
       transfers: { upload: { slots: 20, speed_limit: 333 } },
     };
-    optionsApi.getYaml.mockResolvedValue(YAML.stringify(existing));
+    optionsApi.getYaml.mockResolvedValue({ yaml: YAML.stringify(existing), version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies({ transfers: { upload: { slots: 20, speedLimit: 11 } } });
 
@@ -80,6 +113,8 @@ describe('AdminPolicies', () => {
     await user.click(saveDht);
 
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      expectedEnabled: true,
+      expectedLanOnly: false,
       enabled: false,
       lanOnly: false,
     }));
@@ -100,6 +135,8 @@ describe('AdminPolicies', () => {
     await user.click(save);
 
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      expectedEnabled: true,
+      expectedLanOnly: false,
       enabled: false,
       lanOnly: false,
     }));
@@ -124,6 +161,8 @@ describe('AdminPolicies', () => {
     await user.click(save);
 
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      expectedEnabled: true,
+      expectedLanOnly: false,
       enabled: false,
       lanOnly: false,
     }));
@@ -192,7 +231,7 @@ describe('AdminPolicies', () => {
 
   it('saves guided policy settings to YAML through the options API', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue('web:\n  authentication: {}\n');
+    optionsApi.getYaml.mockResolvedValue({ yaml: 'web:\n  authentication: {}\n', version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies();
 
@@ -263,7 +302,7 @@ describe('AdminPolicies', () => {
 
   it('requires a key value before saving a new API key policy', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue('web:\n  authentication: {}\n');
+    optionsApi.getYaml.mockResolvedValue({ yaml: 'web:\n  authentication: {}\n', version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies();
 
@@ -293,13 +332,13 @@ describe('AdminPolicies', () => {
 
   it('requires a replacement value before adding API policy under a new name', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue(`
+    optionsApi.getYaml.mockResolvedValue({ yaml: `
 web:
   authentication:
     api_keys:
       automation:
         key: existing-api-key-secret
-`);
+`, version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies({
       web: {
@@ -340,7 +379,7 @@ web:
 
   it('shows save errors and keeps the policy form available for retry', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue('web:\n  authentication: {}\n');
+    optionsApi.getYaml.mockResolvedValue({ yaml: 'web:\n  authentication: {}\n', version: '"revision"' });
     optionsApi.updateYaml
       .mockRejectedValueOnce({ response: { data: 'Configuration was rejected.' } })
       .mockResolvedValueOnce({});
@@ -359,7 +398,7 @@ web:
 
   it('blocks empty required integer fields instead of silently using defaults', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue('transfers:\n  upload:\n    slots: 12\n');
+    optionsApi.getYaml.mockResolvedValue({ yaml: 'transfers:\n  upload:\n    slots: 12\n', version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies({
       transfers: {
@@ -384,7 +423,7 @@ web:
 
   it('does not invent empty webhook or script policies when saving other settings', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue('web:\n  authentication: {}\n');
+    optionsApi.getYaml.mockResolvedValue({ yaml: 'web:\n  authentication: {}\n', version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies();
 
@@ -401,12 +440,12 @@ web:
 
   it('does not emit invalid legacy auto-replace defaults or an empty API key', async () => {
     const user = userEvent.setup();
-    optionsApi.getYaml.mockResolvedValue(`
+    optionsApi.getYaml.mockResolvedValue({ yaml: `
 auto_replace:
   size_threshold_percent: 0
 web:
   authentication: {}
-`);
+`, version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies({
       autoReplace: {
@@ -436,13 +475,13 @@ web:
   it('preserves an existing API key when no replacement is supplied', async () => {
     const user = userEvent.setup();
     const existingKey = 'existing-api-key-secret';
-    optionsApi.getYaml.mockResolvedValue(`
+    optionsApi.getYaml.mockResolvedValue({ yaml: `
 web:
   authentication:
     api_keys:
       automation:
         key: ${existingKey}
-`);
+`, version: '"revision"' });
     optionsApi.updateYaml.mockResolvedValue({});
     renderPolicies({
       web: {

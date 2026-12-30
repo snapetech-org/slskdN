@@ -484,7 +484,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [x] Verified — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Run #129 passed shared logout across tabs and independent callback-token survival. The [local provider exchange](../../scripts/test-oidc-recovery.py) reproduced a lost return path. After the callback fix, PKCE, signed ID tokens, cancelled and denied logins, independent local access, logout and fresh sign-in passed. This covers the standard code flow. Apple form-post and vendor-specific deployments were not exercised · F28
+- [x] Verified — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Run #129 passed shared logout across tabs and independent callback-token survival. The [local provider exchange](../../scripts/test-oidc-recovery.py) reproduced a lost return path. After the callback fix, [run #132](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed the provider and browser tests. PKCE, signed ID tokens, cancelled and denied logins, independent local access, logout and fresh sign-in passed. This covers the standard code flow. Apple form-post and vendor-specific deployments were not exercised · F28
 
 ### F29
 
@@ -662,7 +662,7 @@ The special case applies only to enabled and LAN-only. A combined edit follows a
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L422`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L422) · [`src/web/src/components/System/AdminPolicies/index.jsx#L558`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L558) · [Issue 277](https://github.com/snapetech-org/slskdN/issues/277) · [Issue 314](https://github.com/snapetech-org/slskdN/issues/314) · [Issue 318](https://github.com/snapetech-org/slskdN/issues/318) · [Issue 427](https://github.com/snapetech-org/slskdN/issues/427)
 
-- [ ] In progress — general policy saves write changed paths only and focused UI tests pass; comments/defaults and restart round-trips still need runtime verification · F37
+- [x] Verified — [guided editor tests](../../src/web/src/components/System/AdminPolicies/index.test.jsx) cover mixed edits and retained custom keys. The [daemon round trip](../../scripts/test-web-login.sh) passed locally with DHT port 50421, 22 upload slots, an unchanged named API key and inline comment, and an inherited upload limit of 731 after restart. The saved file matched byte for byte and omitted the inherited setting · F37
 
 ### F38
 
@@ -674,7 +674,7 @@ The UI reads several DHT aliases, then writes canonical dht keys. It fetches cur
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.jsx#L191`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L191) · [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs)
 
-- [ ] In progress — the UI fetches current YAML and writes canonical DHT keys; stale-tab conflict and casing/alias round-trip tests remain · F38
+- [ ] In progress — [controller tests](../../tests/slskd.Tests.Unit/Core/API/OptionsControllerTests.cs) cover four spelling styles, ambiguous aliases, external edits and unchanged backups. The daemon returned 409 for stale switches and 412 for stale YAML. The [browser journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) now submits a second dirty tab before restart. Verify the conflict message on the hosted run · F38
 
 ### F39
 
@@ -775,7 +775,7 @@ The reporter's final update still described later disconnects and empty System I
 
 **Evidence** — [Issue 201](https://github.com/snapetech-org/slskdN/issues/201) · [`src/web/e2e/core-soulseek-journeys.spec.ts#L400`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts#L400) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — [#131](https://github.com/snapetech-org/slskdN/actions/runs/52784101747/job/163380239732) passed two direct and two delayed reverse-proxy reconnects plus reloads. The observation windows were 1.521 and 3.901 seconds. The expanded journey drops server sockets and checks a suspended tab plus real transfers. Longer reporter conditions remain · F44
+- [ ] In progress — [#132 on 1c1c1370a](https://github.com/snapetech-org/slskdN/actions/runs/52788169099/job/163394183619) passed two reconnect cycles each on direct (6.555 s) and delayed reverse-proxy (50.108 s) paths using hosted Linux, Chromium and local Soulfind. After both server sockets dropped, the resumed tab showed the outage at 4.148 s and both peers recovered automatically by 15.012 s. Downloads matched before and after reload. The next test interrupts an active transfer. Long-session reporter conditions remain unverified · F44
 
 ### F45
 

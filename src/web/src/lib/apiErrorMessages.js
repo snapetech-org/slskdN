@@ -1,4 +1,6 @@
 const API_ERROR_TEXT = {
+  'configuration.changed': 'Settings changed. Reload the page before saving again.',
+  'dht.policy-changed': 'Settings changed. Reload the page before saving again.',
   'source-feed-import.source-text-required': 'SourceText is required',
   'source-feed-import.limit-must-be-positive': 'Limit must be greater than 0',
   'songid.source-required': 'SongID source is required.',

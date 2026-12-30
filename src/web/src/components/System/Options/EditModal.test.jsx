@@ -29,7 +29,7 @@ vi.mock('../../Shared/CodeEditor', () => ({
 describe('EditModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getYaml.mockResolvedValue('remote_configuration: true\n');
+    getYaml.mockResolvedValue({ version: '"saved"', yaml: 'remote_configuration: true\n' });
     getYamlLocation.mockResolvedValue('/etc/slskd/slskd.yml');
     validateYaml.mockResolvedValue('');
     updateYaml.mockResolvedValue({});
@@ -46,7 +46,7 @@ describe('EditModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(updateYaml).toHaveBeenCalledExactlyOnceWith({ yaml });
+    expect(updateYaml).toHaveBeenCalledExactlyOnceWith({ version: '"saved"', yaml });
     expect(screen.queryByText('The request failed. Try again.')).not.toBeInTheDocument();
   });
 

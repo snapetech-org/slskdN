@@ -43,6 +43,74 @@ session_status() {
   curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $1" "$url"
 }
+if [[ "${1:-}" == --policy-roundtrip ]]; then
+  export SLSKD_UPLOAD_SPEED_LIMIT=731
+  password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+  api="${url%/session}/options"
+  cat > "$work/slskd.yml" <<YAML
+remote_configuration: true
+feature:
+  dht: false
+DhtRendezvous:
+  Enabled: false
+  LanOnly: false # keep me
+directories:
+  incomplete: '$work'
+  downloads: '$work'
+web:
+  authentication:
+    api_keys:
+      operator_setting:
+        key: "$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+        role: readonly
+YAML
+  admin() {
+    curl --noproxy '*' --max-time 10 -sS -H "Authorization: Bearer $token" "$@"
+  }
+  start "$password"
+  login "$password" 200
+  token="$(jq -r '.token' "$work/result")"
+  admin -f -D "$work/headers" -o /dev/null "$api/yaml"
+  version="$(awk 'tolower($1) == "etag:" {print $2}' "$work/headers" | tr -d '\r')"
+  [[ -n "$version" ]]
+  admin -f -X PUT -H 'Content-Type: application/json' \
+    -d '{"enabled":false,"lanOnly":true,"expectedEnabled":false,"expectedLanOnly":false}' \
+    "$api/dht-policy" | jq -e '.restartRequired' >/dev/null
+  cp "$work/slskd.yml" "$work/saved"
+  [[ "$(admin -X PUT -H 'Content-Type: application/json' \
+    -d '{"enabled":true,"lanOnly":false,"expectedEnabled":false,"expectedLanOnly":false}' \
+    -o /dev/null -w '%{http_code}' "$api/dht-policy")" == 409 ]]
+  sed -i '/^DhtRendezvous:$/a\  DhtPort: 50421' "$work/saved"
+  cat >> "$work/saved" <<YAML
+transfers:
+  upload:
+    slots: 22
+YAML
+  jq -Rs . "$work/saved" > "$work/edit"
+  put_edit() {
+    admin -X PUT -H 'Content-Type: application/json' -H "If-Match: $version" \
+      --data-binary "@$work/edit" -o "$work/response" -w '%{http_code}' "$api/yaml"
+  }
+  status="$(put_edit)"
+  [[ "$status" == 412 ]] || { echo "Expected stale save rejection, received $status"; exit 1; }
+  admin -f -D "$work/headers" -o /dev/null "$api/yaml"
+  version="$(awk 'tolower($1) == "etag:" {print $2}' "$work/headers" | tr -d '\r')"
+  [[ -n "$version" && "$(put_edit)" == 200 ]]
+  stop
+  start "$password"
+  login "$password" 200
+  token="$(jq -r '.token' "$work/result")"
+  admin -f "$api/startup" | jq -e '
+    (.dhtRendezvous // .dht) as $dht |
+    $dht.enabled == false and $dht.lanOnly == true and $dht.dhtPort == 50421 and
+    .global.upload.slots == 22 and .global.upload.speedLimit == 731' >/dev/null
+  cmp "$work/saved" "$work/slskd.yml"
+  grep -q 'LanOnly: true # keep me' "$work/slskd.yml"
+  grep -q "operator_setting:" "$work/slskd.yml"
+  if grep -Eq 'speed_limit|^dht:' "$work/slskd.yml"; then exit 1; fi
+  echo "Policy conflict handling and effective startup options passed."
+  exit 0
+fi
 # Use a loopback-only network namespace. The default starts public discovery.
 if [[ "${1:-}" == --fresh-dht ]]; then
   [[ "$(ip -j link show | jq -r ".[].ifname")" == lo ]] || { echo "A private network namespace is required" >&2; exit 1; }
