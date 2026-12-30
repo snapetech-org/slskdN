@@ -3,6 +3,7 @@
 // </copyright>
 
 import { createHash } from 'node:crypto';
+import * as dgram from 'node:dgram';
 import * as fs from 'node:fs/promises';
 import * as net from 'node:net';
 import * as os from 'node:os';
@@ -123,6 +124,229 @@ async function findFreePort(): Promise<number> {
   });
 }
 
+type LoopbackDhtRouter = {
+  readonly endpoint: string;
+  readonly packetCount: number;
+  close(): Promise<void>;
+};
+
+async function startLoopbackDhtRouter(): Promise<LoopbackDhtRouter> {
+  const socket = dgram.createSocket('udp4');
+  let packetCount = 0;
+  socket.on('message', () => {
+    packetCount += 1;
+  });
+  await new Promise<void>((resolve, reject) => {
+    socket.once('error', reject);
+    socket.bind(0, '127.0.0.1', resolve);
+  });
+  const address = socket.address();
+  if (typeof address === 'string') {
+    socket.close();
+    throw new Error('Could not allocate a loopback DHT router endpoint.');
+  }
+
+  return {
+    endpoint: '127.0.0.1:' + address.port,
+    get packetCount() {
+      return packetCount;
+    },
+    close: () => new Promise<void>((resolve) => socket.close(resolve)),
+  };
+}
+
+async function waitForDhtStatus(
+  request: APIRequestContext,
+  node: TestNode,
+  token: string,
+  expected: { enabled: boolean; lanOnly: boolean },
+): Promise<void> {
+  await expect.poll(async () => {
+    try {
+      const response = await request.get(node.apiUrl + '/api/v0/dht/status', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!response.ok()) return null;
+      const status = await response.json() as { isEnabled?: boolean; lanOnly?: boolean };
+      return {
+        enabled: status.isEnabled === true,
+        lanOnly: status.lanOnly === true,
+      };
+    } catch {
+      return null;
+    }
+  }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toEqual(expected);
+}
+
+async function setDhtPolicyAndRestart(
+  page: Page,
+  request: APIRequestContext,
+  node: TestNode,
+  enabled: boolean,
+  lanOnly: boolean,
+): Promise<string> {
+  await page.goto(node.nodeCfg.baseUrl + '/system/policies#dht', {
+    waitUntil: 'domcontentloaded',
+  });
+  const enabledControl = page.getByLabel('Enable DHT rendezvous');
+  const lanOnlyControl = page.getByLabel('Use LAN-only DHT rendezvous');
+  await expect(enabledControl).toBeVisible();
+  if (await enabledControl.isChecked() !== enabled) await enabledControl.click();
+  if (await lanOnlyControl.isChecked() !== lanOnly) await lanOnlyControl.click();
+
+  let saveButton = page.getByRole('button', { name: 'Save DHT', exact: true });
+  if (await saveButton.count() === 0) {
+    saveButton = page.getByRole('button', { name: 'Save YAML', exact: true });
+  }
+  await expect(saveButton).toBeEnabled();
+  const policySaved = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/api/v0/options/dht-policy' &&
+    response.request().method() === 'PUT',
+  );
+  await saveButton.click();
+  const saveResponse = await policySaved;
+  const saveBody = await saveResponse.text();
+  expect(saveResponse.status(), saveBody).toBe(200);
+  expect((JSON.parse(saveBody) as { restartRequired?: boolean }).restartRequired).toBe(true);
+
+  const token = await authenticate(request, node);
+  const restarted = await request.put(node.apiUrl + '/api/v0/application', {
+    headers: { Authorization: 'Bearer ' + token },
+  });
+  expect(restarted.status(), await restarted.text()).toBe(204);
+
+  await waitForHealth(request, node.nodeCfg.baseUrl);
+  const restartedToken = await authenticate(request, node);
+  await waitForSoulseekLogin(request, node, restartedToken);
+  await waitForDhtStatus(request, node, restartedToken, { enabled, lanOnly });
+  return restartedToken;
+}
+
+async function downloadSharedFileThroughUi(
+  page: Page,
+  request: APIRequestContext,
+  host: TestNode,
+  client: TestNode,
+  hostToken: string,
+  clientToken: string,
+  filename: string,
+  sourcePath: string,
+): Promise<void> {
+  const source = await fs.readFile(sourcePath);
+  await page.goto(client.nodeCfg.baseUrl + '/searches', {
+    waitUntil: 'domcontentloaded',
+  });
+  const searchInput = page.getByTestId('search-input');
+  await expect(searchInput).toBeEnabled({ timeout: 30_000 });
+  await searchInput.fill(filename);
+  const searchCreated = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/api/v0/searches' &&
+    response.request().method() === 'POST',
+  );
+  await searchInput.press('Enter');
+  const searchResponse = await searchCreated;
+  expect(searchResponse.ok(), await searchResponse.text()).toBe(true);
+  await expect(page).toHaveURL(/\\/searches\\/[^/]+$/);
+  await page.getByRole('textbox').fill('');
+
+  const peerResult = page.locator('.result-card').filter({ hasText: host.nodeCfg.username });
+  await expect(peerResult).toBeVisible({ timeout: 60_000 });
+  const fileRow = peerResult.locator('.filelist-table tbody tr').filter({ hasText: filename });
+  await expect(fileRow).toBeVisible();
+  const selection = fileRow.getByRole('checkbox', { name: filename });
+  await selection.focus();
+  await page.keyboard.press('Space');
+  await expect(selection).toBeChecked();
+  await peerResult.getByRole('button', { name: 'Download', exact: true }).click();
+
+  let localFilename = '';
+  await expect.poll(async () => {
+    const response = await request.get(client.apiUrl + '/api/v0/transfers/downloads', {
+      headers: { Authorization: 'Bearer ' + clientToken },
+    });
+    if (!response.ok()) return false;
+    const transfers = await response.json() as Array<{
+      directories?: Array<{ files?: Array<{
+        bytesTransferred?: number;
+        filename?: string;
+        localFilename?: string;
+        state?: string;
+      }> }>;
+      username?: string;
+    }>;
+    return transfers.some((user) =>
+      user.username === host.nodeCfg.username &&
+      user.directories?.some((directory) =>
+        directory.files?.some((file) => {
+          if (
+            !file.filename?.includes(filename) ||
+            file.state !== 'Completed, Succeeded' ||
+            Number(file.bytesTransferred) < source.length ||
+            !file.localFilename
+          ) return false;
+          localFilename = file.localFilename;
+          return true;
+        }),
+      ),
+    );
+  }, { intervals: [250, 500, 1_000], timeout: 90_000 }).toBe(true);
+  expect((await fs.readFile(localFilename)).equals(source)).toBe(true);
+
+  await expect.poll(async () => {
+    const response = await request.get(
+      host.apiUrl + '/api/v0/transfers/uploads?includeRemoved=true',
+      { headers: { Authorization: 'Bearer ' + hostToken } },
+    );
+    if (!response.ok()) return false;
+    const uploads = await response.json() as Array<{
+      username: string;
+      directories: Array<{ files: Array<{
+        filename: string;
+        state: string;
+        bytesTransferred: number;
+      }> }>;
+    }>;
+    return uploads.some((user) =>
+      user.username === client.nodeCfg.username &&
+      user.directories.some((directory) => directory.files.some((file) =>
+        file.filename.includes(filename) &&
+        file.state === 'Completed, Succeeded' &&
+        Number(file.bytesTransferred) === source.length,
+      )),
+    );
+  }, { intervals: [250, 500, 1_000], timeout: 30_000 }).toBe(true);
+}
+
+async function stopNodeViaApi(node: TestNode): Promise<void> {
+  try {
+    const session = await fetch(node.apiUrl + '/api/v0/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        password: node.nodeCfg.password,
+        username: node.nodeCfg.username,
+      }),
+    });
+    if (!session.ok) return;
+    const body = await session.json() as { token: string };
+    await fetch(node.apiUrl + '/api/v0/application', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + body.token },
+    });
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      try {
+        const health = await fetch(node.nodeCfg.baseUrl + '/health');
+        if (!health.ok) return;
+      } catch {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  } catch {
+    // The harness also kills the original process if graceful shutdown is unavailable.
+  }
+}
+
 async function authenticate(
   request: APIRequestContext,
   node: TestNode,
@@ -227,6 +451,12 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   let fixtureBeforeReadOnly = '';
   let host: TestNode;
   let client: TestNode;
+  let hostStarted = false;
+  let publicDhtRouter: LoopbackDhtRouter | null = null;
+  let lanTransferFilename = '';
+  let lanTransferPath = '';
+  let disabledTransferFilename = '';
+  let disabledTransferPath = '';
   let soulseekProxy: SoulseekPrivateMessageIdProxy | null = null;
 
   test.beforeAll(async () => {
@@ -250,17 +480,28 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     lifecycleFilename = ['slskdn-e2e-cache-before-rescan', process.pid, Date.now()].join('-') + '.txt';
     lifecycleFilePath = path.join(lifecycleFolderPath, lifecycleFilename);
     await fs.writeFile(lifecycleFilePath, 'after folder rescan');
+    lanTransferFilename = ['slskdn-e2e-dht-lan', process.pid, Date.now()].join('-') + '.txt';
+    lanTransferPath = path.join(lifecycleFolderPath, lanTransferFilename);
+    await fs.writeFile(lanTransferPath, 'ordinary Soulseek transfer while DHT is LAN-only');
+    disabledTransferFilename = ['slskdn-e2e-dht-disabled', process.pid, Date.now()].join('-') + '.txt';
+    disabledTransferPath = path.join(lifecycleFolderPath, disabledTransferFilename);
+    await fs.writeFile(disabledTransferPath, 'ordinary Soulseek transfer while DHT is disabled');
 
     const hostPort = await findFreePort();
     let clientPort = await findFreePort();
     while (clientPort === hostPort) clientPort = await findFreePort();
 
+    const controlledRouter = await startLoopbackDhtRouter();
+    publicDhtRouter = controlledRouter;
     host = await harness.startNode(
       'A',
       'test-data/slskdn-test-fixtures/music',
       {
         noConnect: false,
         radioMesh: true,
+        dhtEnabled: true,
+        dhtLanOnly: false,
+        dhtBootstrapRouters: [controlledRouter.endpoint],
         scenePodBridge: false,
         shareEntries: [
           `[Journey]${musicFixtureDirectory}`,
@@ -273,9 +514,13 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         soulseekListenPort: hostPort,
       },
     );
+    hostStarted = true;
     client = await harness.startNode('B', [], {
       noConnect: false,
       radioMesh: true,
+      dhtEnabled: true,
+      dhtLanOnly: true,
+      dhtBootstrapRouters: [],
       scenePodBridge: false,
       soulseekServerAddress: soulseekEndpoint.address,
       soulseekServerPort: proxyPort,
@@ -286,26 +531,31 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
 
   test.afterAll(async () => {
     try {
+      if (hostStarted) await stopNodeViaApi(host);
       await harness.stopAll();
     } finally {
       try {
         await soulseekProxy?.close();
       } finally {
         try {
-          if (readOnlyFixturePermissions.length > 0) {
-            await restoreFixturePermissions(readOnlyFixturePermissions);
-            readOnlyFixturePermissions = [];
-            expect(await snapshotFixtureTree(musicFixtureDirectory)).toBe(fixtureBeforeReadOnly);
-          }
+          await publicDhtRouter?.close();
         } finally {
-          if (sharedFilePath) {
-            await fs.rm(sharedFilePath, { force: true });
-          }
-          if (excludedFixtureDirectory) {
-            await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
-          }
-          if (lifecycleFixtureDirectory) {
-            await fs.rm(lifecycleFixtureDirectory, { force: true, recursive: true });
+          try {
+            if (readOnlyFixturePermissions.length > 0) {
+              await restoreFixturePermissions(readOnlyFixturePermissions);
+              readOnlyFixturePermissions = [];
+              expect(await snapshotFixtureTree(musicFixtureDirectory)).toBe(fixtureBeforeReadOnly);
+            }
+          } finally {
+            if (sharedFilePath) {
+              await fs.rm(sharedFilePath, { force: true });
+            }
+            if (excludedFixtureDirectory) {
+              await fs.rm(excludedFixtureDirectory, { force: true, recursive: true });
+            }
+            if (lifecycleFixtureDirectory) {
+              await fs.rm(lifecycleFixtureDirectory, { force: true, recursive: true });
+            }
           }
         }
       }
@@ -605,6 +855,62 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
             file.state === 'Completed, Succeeded' &&
             Number(file.bytesTransferred) === lifecycleSource.length)));
       }, { timeout: 30_000 }).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('changes DHT policy across restarts while ordinary transfers continue', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(360_000);
+    const router = publicDhtRouter;
+    if (!router) throw new Error('The controlled DHT router did not start.');
+
+    await waitForHealth(request, host.nodeCfg.baseUrl);
+    await waitForHealth(request, client.nodeCfg.baseUrl);
+    let hostToken = await authenticate(request, host);
+    const clientToken = await authenticate(request, client);
+    await Promise.all([
+      waitForSoulseekLogin(request, host, hostToken),
+      waitForSoulseekLogin(request, client, clientToken),
+    ]);
+    await waitForDhtStatus(request, host, hostToken, { enabled: true, lanOnly: false });
+    await expect.poll(() => router.packetCount, {
+      intervals: [250, 500, 1_000],
+      timeout: 30_000,
+    }).toBeGreaterThan(0);
+
+    const context = await browser.newContext({
+      viewport: { height: 800, width: 320 },
+    });
+    const page = await context.newPage();
+    try {
+      await login(page, host.nodeCfg);
+      hostToken = await setDhtPolicyAndRestart(page, request, host, true, true);
+      const lanPacketCount = router.packetCount;
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      expect(router.packetCount).toBe(lanPacketCount);
+      await downloadSharedFileThroughUi(
+        page, request, host, client, hostToken, clientToken, lanTransferFilename, lanTransferPath,
+      );
+
+      hostToken = await setDhtPolicyAndRestart(page, request, host, false, true);
+      const disabledPacketCount = router.packetCount;
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      expect(router.packetCount).toBe(disabledPacketCount);
+      await downloadSharedFileThroughUi(
+        page, request, host, client, hostToken, clientToken,
+        disabledTransferFilename, disabledTransferPath,
+      );
+
+      hostToken = await setDhtPolicyAndRestart(page, request, host, true, false);
+      await expect.poll(() => router.packetCount, {
+        intervals: [250, 500, 1_000],
+        timeout: 30_000,
+      }).toBeGreaterThan(disabledPacketCount);
+      await waitForDhtStatus(request, host, hostToken, { enabled: true, lanOnly: false });
     } finally {
       await context.close();
     }

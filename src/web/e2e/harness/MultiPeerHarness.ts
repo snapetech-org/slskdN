@@ -19,6 +19,9 @@ export class MultiPeerHarness {
     flags?: {
       noConnect?: boolean;
       radioMesh?: boolean;
+      dhtEnabled?: boolean;
+      dhtLanOnly?: boolean;
+      dhtBootstrapRouters?: string[];
       scenePodBridge?: boolean;
       listenAlongMembers?: boolean;
       listenAlongPeers?: string[];

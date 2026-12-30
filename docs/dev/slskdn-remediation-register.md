@@ -692,7 +692,7 @@ The focused policy tests check the YAML change. The three hosted browser scenari
 
 **Evidence** — [`src/web/src/components/System/AdminPolicies/index.test.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.test.jsx) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs)
 
-- [ ] In progress — run #113 on `76c8125568fe0d6e6a949ca4e875a85d7becd6bb` passed 660 backend tests, 55 Web tests and all three browser journeys. The controlled loopback router received the public-mode bootstrap datagram and no datagram in LAN-only or disabled mode. Run #114 completed amd64, arm64 and VPN relay scans. The in-app public/LAN-only/off switch and restart browser lifecycle with ordinary transfers remain · F41
+- [ ] In progress — the browser journey now writes the canonical `dht:` configuration key, disables external STUN, and points public-mode DHT at a counted loopback UDP router. It drives public → LAN-only → disabled → public through the in-app policy controls and authenticated restart endpoint, checks the router counter stays unchanged in LAN-only and disabled modes, and verifies ordinary Soulseek downloads in both. Exact-SHA hosted verification is pending · F41
 
 ### F42
 

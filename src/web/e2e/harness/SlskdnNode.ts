@@ -13,6 +13,9 @@ export type NodeConfig = {
   flags?: {
     noConnect?: boolean;
     radioMesh?: boolean;
+    dhtEnabled?: boolean;
+    dhtLanOnly?: boolean;
+    dhtBootstrapRouters?: string[];
     scenePodBridge?: boolean;
     listenAlongMembers?: boolean;
     listenAlongPeers?: string[];
@@ -483,6 +486,19 @@ ${shareEntries.map((entry) => `    - ${JSON.stringify(entry)}`).join('\n')}`
   directories: []`;
     const noConnect = this.config.flags?.noConnect ?? process.env.SLSKDN_TEST_NO_CONNECT === 'true';
     const radioMesh = this.config.flags?.radioMesh === true;
+    const dhtEnabled = this.config.flags?.dhtEnabled ?? (radioMesh || !noConnect);
+    const dhtLanOnly = this.config.flags?.dhtLanOnly ?? true;
+    const dhtBootstrapRouters = this.config.flags?.dhtBootstrapRouters ?? [];
+    const dhtYaml = `dht:
+  enabled: ${dhtEnabled}
+  overlay_port: ${this.soulseekListenPort}
+  dht_port: ${this.soulseekListenPort}
+  lan_only: ${dhtLanOnly}
+  bootstrap_routers: ${JSON.stringify(dhtBootstrapRouters)}
+  min_neighbors: 0
+  enable_stun: false
+  enable_upnp: false
+`;
     const remoteFileManagement = this.config.flags?.remoteFileManagement === true;
     const listenAlongApiKeys = [
       ...(this.config.flags?.listenAlongMembers ? [
@@ -563,14 +579,7 @@ mesh:
   stunServers: []
   peerDescriptorRefresh:
     enableIpChangeDetection: false
-dhtRendezvous:
-  enabled: ${radioMesh || !noConnect}
-  overlayPort: ${this.soulseekListenPort}
-  dhtPort: ${this.soulseekListenPort}
-  lanOnly: true
-  bootstrapRouters: []
-  minNeighbors: 0
-flags:
+${dhtYaml}flags:
   no_connect: ${noConnect}
 `;
 
