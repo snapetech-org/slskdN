@@ -178,9 +178,10 @@ For inbound peer connections, allow TCP and UDP separately through the
 firewall or router. Omitting a UDP forward can limit inbound traffic while
 outbound discovery continues. To stop public discovery, turn on **LAN-only
 DHT** in **System → Security & Trust → Policies → Search and Network Policy**
-and select **Save YAML**. This narrow control works while full remote YAML
-editing is disabled. Restart if Network status does not reflect the new choice
-after configuration reload. To stop rendezvous entirely, turn off DHT.
+and select **Save DHT**. This dedicated administrator action works while broad
+remote YAML editing is disabled. Restart when the app reports a pending restart
+to apply the saved policy. To stop rendezvous entirely, turn off **Enable DHT
+rendezvous** and select **Save DHT**.
 
 With the VPN agent, the provider's public forwarded port may differ from the
 local listener port. The agent keeps the local socket bound and advertises

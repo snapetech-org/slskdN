@@ -49,8 +49,10 @@ TCP carries Soulseek and mesh connections. UDP carries public DHT, overlay
 control and QUIC. To change discovery after installation, open **System →
 Security & Trust → Policies → Search and Network Policy** as an administrator.
 Turn on **LAN-only DHT** or turn off **Enable DHT rendezvous**, then select
-**Save YAML** and restart the container. See [DHT controls](runtime-feature-gating.md#dht-controls)
-if editing is disabled or the configuration is mounted read-only.
+**Save DHT**. This administrator-only action works while broad remote YAML
+editing is disabled. Restart the container when the app reports a pending
+restart to apply the new discovery state. See [DHT controls](runtime-feature-gating.md#dht-controls)
+if the configuration is mounted read-only.
 
 The Docker image includes the core runtime tools used by the built-in media and
 SongID paths: `ffmpeg`/`ffprobe`, `yt-dlp`, Chromaprint `fpcalc`, and

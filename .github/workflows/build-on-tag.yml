@@ -2026,11 +2026,3 @@ jobs:
       - name: Skip if no credentials
         if: ${{ env.GH_TOKEN == '' }}
         run: echo "⚠️ TAP_GITHUB_TOKEN not configured"
-
-  freebsd-archive:
-    needs: [parse, release-main]
-    permissions:
-      contents: write
-    uses: ./.github/workflows/freebsd.yml
-    with:
-      freebsd_tag: ${{ needs.parse.outputs.release_tag }}

@@ -162,10 +162,11 @@ Ordinary Soulseek search and transfers work with public discovery turned off.
 
 1. Sign in as an administrator and open **System → Security & Trust → Policies**.
 2. Under **Search and Network Policy**, choose the settings below.
-3. Change the discovery switches and select **Save YAML**. This narrow control
-   works while broad remote YAML editing is disabled. Check **System → Overview
-   → Network** after configuration reload. Restart the daemon or container if
-   the active network state does not change.
+3. Change the discovery switches and select **Save DHT**. This dedicated
+   administrator control works while broad remote YAML editing is disabled.
+   The running DHT service uses startup options, so the app marks a restart as
+   pending when the saved policy differs from the active policy. Restart the
+   daemon or container, then check **System → Overview → Network**.
 
 | Desired behavior | Enable DHT rendezvous | LAN-only DHT |
 | --- | --- | --- |

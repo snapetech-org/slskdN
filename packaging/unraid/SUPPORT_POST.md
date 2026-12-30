@@ -31,7 +31,7 @@ Port 50300/tcp should be forwarded from the router to the Unraid server for the 
 
 Public BitTorrent DHT discovery is on by default. Other peers can learn your public IP address and port. Forward 50300/udp for inbound DHT, mesh and QUIC traffic. Removing this mapping still allows outbound discovery.
 
-To stop public discovery, open System → Security & Trust → Policies → Search and Network Policy. Turn on LAN-only DHT, select Save YAML and restart the container. To stop rendezvous entirely, turn off Enable DHT rendezvous. Saving requires an administrator and remote configuration. For read-only setups, see https://github.com/snapetech-org/slskdN/blob/main/docs/runtime-feature-gating.md#dht-controls
+To stop public discovery, open System → Security & Trust → Policies → Search and Network Policy as an administrator. Turn on LAN-only DHT or turn off Enable DHT rendezvous, then select Save DHT. This narrow action works while broad remote YAML editing is disabled. Restart the container when the app reports a pending restart. For read-only setups, see https://github.com/snapetech-org/slskdN/blob/main/docs/runtime-feature-gating.md#dht-controls
 
 Ports 55305 and 55401 are loopback-only QUIC backend ports and should not be published.
 

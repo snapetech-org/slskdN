@@ -1,9 +1,17 @@
-# Phase 12: Adversarial Resilience & Privacy Hardening
+# Phase 12: Adversarial Resilience & Privacy Hardening (Historical Proposal)
+
+> **Historical proposal — not product or security guidance.** This document is a
+> 2025 design draft. The Tor/I2P routing, traffic obfuscation, anonymity layers,
+> deniable storage, and related setup examples below are not implemented or
+> supported by slskdN. Do not use this draft to infer product capabilities or
+> protection guarantees. For current behavior, see the
+> [network privacy and security surface](network-privacy-security-surfaces.md)
+> and [security non-goals](security/security-non-goals.md).
 
 > **Branch**: `experimental/brainz`  
 > **Date**: December 10, 2025  
 > **Scope**: T-1200..T-1299  
-> **Status**: 📋 Planned
+> **Status**: Historical draft — not implemented; no supported-release commitment
 
 ---
 

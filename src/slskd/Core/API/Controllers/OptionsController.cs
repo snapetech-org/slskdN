@@ -262,6 +262,13 @@ namespace slskd.Core.API
                 return BadRequest("DHT policy requires enabled and lanOnly boolean values");
             }
 
+            // The DHT service is constructed from OptionsAtStartup and does not
+            // reconfigure its live engine when the YAML file reloads. Tell the
+            // operator about the required restart for either watcher mode.
+            var restartRequired =
+                OptionsAtStartup.DhtRendezvous.Enabled != request.Enabled.Value ||
+                OptionsAtStartup.DhtRendezvous.LanOnly != request.LanOnly.Value;
+
             if (string.IsNullOrWhiteSpace(Program.ConfigurationFile) || !IOFile.Exists(Program.ConfigurationFile))
             {
                 return NotFound("Configuration file is unavailable");
@@ -309,12 +316,12 @@ namespace slskd.Core.API
                     PersistConfigurationYaml(updatedYaml);
                 }
 
-                if (OptionsSnapshot.Value.Flags.NoConfigWatch)
+                if (restartRequired)
                 {
                     StateMutator.SetValue(state => state with { PendingRestart = true });
                 }
 
-                return Ok();
+                return Ok(new { restartRequired });
             }
             catch (UnauthorizedAccessException ex)
             {

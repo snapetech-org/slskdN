@@ -49,8 +49,9 @@ Open http://localhost:5030 in your browser.
 Public DHT is enabled by default for mesh peer discovery and can reveal the
 node's public IP address and port to DHT participants. It is not an anonymity
 feature. Use **System → Security & Trust → Policies** to select LAN-only DHT or
-disable DHT discovery. The narrow control works without enabling broad remote
-YAML editing.
+disable DHT discovery, then choose **Save DHT**. This administrator control
+works without enabling broad remote YAML editing. Restart when the app reports
+a pending restart to apply the change.
 
 ## Configuration
 

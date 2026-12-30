@@ -10,3 +10,7 @@ published stable release is
   `SLSKD_PASSWORD` or `web.authentication.password` in `slskd.yml`. Existing
   custom Web UI passwords keep working. The Soulseek account password is
   separate and unchanged. See the [full migration and recovery steps](docs/CHANGELOG.md#unreleased).
+- **DHT policy.** Public discovery remains enabled by default. Administrators
+  can save the DHT switches from Policies even when broad remote YAML editing
+  is disabled; the UI now reports when a daemon restart is needed to apply the
+  saved policy.

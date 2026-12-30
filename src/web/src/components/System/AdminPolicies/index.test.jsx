@@ -33,7 +33,7 @@ describe('AdminPolicies', () => {
     ['Enable DHT rendezvous', { enabled: false, lanOnly: false }],
   ])('writes only the requested DHT switch for %s', async (label, change) => {
     const user = userEvent.setup();
-    optionsApi.updateDhtPolicy.mockResolvedValue({});
+    optionsApi.updateDhtPolicy.mockResolvedValue({ restartRequired: true });
     renderPolicies();
     expect(screen.getByLabelText('Enable DHT rendezvous')).toBeChecked();
     expect(screen.getByLabelText('Use LAN-only DHT rendezvous')).not.toBeChecked();
@@ -42,6 +42,7 @@ describe('AdminPolicies', () => {
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith(change));
     expect(optionsApi.getYaml).not.toHaveBeenCalled();
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+    expect(screen.getByText(/Restart-signalled options still require a daemon restart/)).toBeInTheDocument();
   });
 
   it('writes only the changed policy field and preserves other YAML values', async () => {
@@ -68,13 +69,15 @@ describe('AdminPolicies', () => {
 
   it('lets an administrator turn off public discovery when broad YAML editing is disabled and another policy is incomplete', async () => {
     const user = userEvent.setup();
-    optionsApi.updateDhtPolicy.mockResolvedValue({});
+    optionsApi.updateDhtPolicy.mockResolvedValue({ restartRequired: true });
     render(<AdminPolicies options={{ remoteConfiguration: false, blacklist: { enabled: true } }} />);
 
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
     await user.click(screen.getByLabelText('Enable DHT rendezvous'));
-    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'Save YAML' }));
+    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
+    const saveDht = screen.getByRole('button', { name: 'Save DHT' });
+    expect(saveDht).toBeEnabled();
+    await user.click(saveDht);
 
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
       enabled: false,
@@ -83,11 +86,31 @@ describe('AdminPolicies', () => {
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
     expect(optionsApi.getYaml).not.toHaveBeenCalled();
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+    expect(screen.getByText(/Restart-signalled options still require a daemon restart/)).toBeInTheDocument();
+  });
+
+  it('labels the narrow save as Save DHT when broad YAML editing is disabled', async () => {
+    const user = userEvent.setup();
+    optionsApi.updateDhtPolicy.mockResolvedValue({ restartRequired: true });
+    render(<AdminPolicies options={{ remoteConfiguration: false }} />);
+
+    await user.click(screen.getByLabelText('Enable DHT rendezvous'));
+    const save = screen.getByRole('button', { name: 'Save DHT' });
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({
+      enabled: false,
+      lanOnly: false,
+    }));
+    expect(optionsApi.getYaml).not.toHaveBeenCalled();
+    expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+    expect(screen.getByText(/Restart-signalled options still require a daemon restart/)).toBeInTheDocument();
   });
 
   it('saves a DHT-only change while preserving an incomplete webhook draft', async () => {
     const user = userEvent.setup();
-    optionsApi.updateDhtPolicy.mockResolvedValue({});
+    optionsApi.updateDhtPolicy.mockResolvedValue({ restartRequired: true });
     renderPolicies();
 
     const webhookName = screen.getByLabelText('Webhook policy name');
@@ -109,6 +132,7 @@ describe('AdminPolicies', () => {
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
     expect(optionsApi.getYaml).not.toHaveBeenCalled();
     expect(optionsApi.updateYaml).not.toHaveBeenCalled();
+    expect(screen.getByText(/Restart-signalled options still require a daemon restart/)).toBeInTheDocument();
   });
 
   it('surfaces the broad operator policy groups without exposing configured secrets', () => {
@@ -493,7 +517,7 @@ web:
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
 
     await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
-    expect(screen.getByRole('button', { name: 'Save YAML' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Save DHT' })).toBeEnabled();
   });
 
   it('allows saving when HTTPS uses the generated certificate', () => {

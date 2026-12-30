@@ -187,7 +187,8 @@ public class OptionsControllerTests
         try
         {
             typeof(Program).GetProperty(nameof(Program.ConfigurationFile))!.SetValue(null, configurationFile);
-            var controller = CreateController(remoteConfiguration: false);
+            var stateMutator = new Mock<IStateMutator<State>>();
+            var controller = CreateController(remoteConfiguration: false, stateMutator: stateMutator);
 
             var result = controller.UpdateDhtPolicy(new OptionsController.DhtPolicyUpdateRequest
             {
@@ -195,7 +196,9 @@ public class OptionsControllerTests
                 LanOnly = true,
             });
 
-            Assert.IsType<OkResult>(result);
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(true, ok.Value?.GetType().GetProperty("restartRequired")?.GetValue(ok.Value));
+            stateMutator.Verify(mutator => mutator.SetValue(It.IsAny<Func<State, State>>()), Times.Once);
             var stream = new YamlStream();
             using (var reader = new StringReader(File.ReadAllText(configurationFile)))
             {
@@ -519,21 +522,25 @@ public class OptionsControllerTests
         Assert.Equal("Invalid options overlay", badRequest.Value);
     }
 
-    private static OptionsController CreateController(bool remoteConfiguration = true)
+    private static OptionsController CreateController(
+        bool remoteConfiguration = true,
+        Mock<IStateMutator<State>>? stateMutator = null)
     {
         return CreateController(new slskd.Options
         {
             RemoteConfiguration = remoteConfiguration,
-        });
+        }, stateMutator);
     }
 
-    private static OptionsController CreateController(slskd.Options options)
+    private static OptionsController CreateController(
+        slskd.Options options,
+        Mock<IStateMutator<State>>? stateMutator = null)
     {
 
         var optionsSnapshot = new Mock<IOptionsSnapshot<slskd.Options>>();
         optionsSnapshot.SetupGet(snapshot => snapshot.Value).Returns(options);
 
-        var stateMutator = new Mock<IStateMutator<State>>();
+        stateMutator ??= new Mock<IStateMutator<State>>();
 
         return new OptionsController(
             new OptionsAtStartup(),

@@ -494,6 +494,22 @@ Discovery response:
 #### Options
 - `GET /api/v0/options` - Get configuration options
 - `PUT /api/v0/options` - Update configuration (if remote config enabled)
+- `PUT /api/v0/options/dht-policy` - Update only DHT discovery policy. Requires an administrator JWT and works while broad remote YAML editing is disabled.
+
+Request body:
+
+```json
+{
+  "enabled": false,
+  "lanOnly": false
+}
+```
+
+The response is `{ "restartRequired": true }` when the saved switches differ
+from the policy active at startup. Restart the daemon to apply the new network
+state. `enabled: false` stops DHT rendezvous; `enabled: true` with
+`lanOnly: true` skips public bootstrap and discovery while preserving known-peer
+connections.
 
 ## Common Patterns
 

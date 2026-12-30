@@ -422,19 +422,29 @@ const AdminPolicies = ({ options = {} }) => {
     setMessage(null);
   };
 
+  const recordDhtSave = (result) => {
+    setSavedDhtPolicy({
+      dhtEnabled: form.dhtEnabled,
+      dhtLanOnly: form.dhtLanOnly,
+    });
+    setMessage({
+      positive: true,
+      text: interfaceText(result?.restartRequired
+        ? "Policy settings saved to YAML. Restart-signalled options still require a daemon restart."
+        : "Policy settings saved to YAML."),
+    });
+  };
+
   const saveDhtPolicy = async () => {
     setSaving(true);
     setMessage(null);
 
     try {
-      await optionsApi.updateDhtPolicy({
+      const result = await optionsApi.updateDhtPolicy({
         enabled: form.dhtEnabled,
         lanOnly: form.dhtLanOnly,
       });
-      setSavedDhtPolicy({
-        dhtEnabled: form.dhtEnabled,
-        dhtLanOnly: form.dhtLanOnly,
-      });
+      recordDhtSave(result);
     } catch (error) {
       setMessage({
         negative: true,
@@ -451,15 +461,11 @@ const AdminPolicies = ({ options = {} }) => {
 
     try {
       if (dhtOnlyChanged) {
-        await optionsApi.updateDhtPolicy({
+        const result = await optionsApi.updateDhtPolicy({
           enabled: form.dhtEnabled,
           lanOnly: form.dhtLanOnly,
         });
-        setSavedDhtPolicy({
-          dhtEnabled: form.dhtEnabled,
-          dhtLanOnly: form.dhtLanOnly,
-        });
-        setMessage(null);
+        recordDhtSave(result);
         return;
       }
 
@@ -1679,7 +1685,7 @@ const AdminPolicies = ({ options = {} }) => {
           content={interfaceText("Persist the policy settings above to YAML. This does not test webhooks, run scripts, contact peers, restart the daemon, or mutate downloads.")}
           trigger={
             <Button
-              disabled={(!remoteConfiguration && !dhtOnlyChanged) || (!dhtOnlyChanged && missing.length > 0)}
+              disabled={(!remoteConfiguration && !dhtOnlyChanged) || missing.length > 0}
               icon
               labelPosition="left"
               loading={saving}
@@ -1687,7 +1693,8 @@ const AdminPolicies = ({ options = {} }) => {
               primary
             >
               <Icon name="file alternate" />
-              <LocalizedText source={"Save YAML"} /></Button>
+              <LocalizedText source={dhtOnlyChanged && !remoteConfiguration && missing.length === 0 ? "Save" : "Save YAML"} />
+              {dhtOnlyChanged && !remoteConfiguration && missing.length === 0 ? " DHT" : ""}</Button>
           }
          {...interfaceTextProps("Persist the policy settings above to YAML. This does not test webhooks, run scripts, contact peers, restart the daemon, or mutate downloads.")}/>
         <Popup

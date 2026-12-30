@@ -1,5 +1,11 @@
 # Hardening — 2026-04-20
 
+> Historical red-team record. Status and implementation details below describe
+> the repository at the time of this review and can be superseded by later
+> changes. Use the current [security non-goals](security-non-goals.md),
+> [configuration guide](../config.md), and [runtime feature guide](../runtime-feature-gating.md)
+> for current operator behavior.
+
 Output of the red-team / bug-hunt pass against the repo and `local test host`. This document tracks each finding, the chosen remediation, and the status. Host / network items the maintainer chose to handle out-of-band (qBittorrent on local test host, LAN plaintext HTTP, filesystem config permissions) are not tracked here.
 
 Each finding references the source location it affects. Follow-ups that are out of scope for this pass call out what further design work is needed.

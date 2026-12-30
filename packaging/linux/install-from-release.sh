@@ -335,8 +335,9 @@ web:
 
 # Public BitTorrent DHT rendezvous is enabled by default. Peers can learn
 # your public IP and port. Use LAN-only DHT in System > Security & Trust >
-# Policies or set lan_only: true below to skip public discovery. Set
-# enabled: false under dht to stop rendezvous. Restart after saving.
+# Policies and select Save DHT, or set lan_only: true below to skip public
+# discovery. Set enabled: false under dht to stop rendezvous. When changing
+# YAML manually, restart the daemon; in the UI, restart when it reports pending.
 # The shared peer ports are ${SOULSEEK_PORT}/tcp and ${SOULSEEK_PORT}/udp.
 # If a VPN rewrites public ports, set
 # advertised_overlay_port manually or use vpn_port_sync after enabling the VPN

@@ -1802,8 +1802,10 @@ Architecture](DHT_MESH_ARCHITECTURE.md) for the complete boundary.
 Public BitTorrent DHT rendezvous is enabled by default. Under **System →
 Security & Trust → Policies → Search and Network Policy**, turn on **LAN-only
 DHT** to stop public discovery or turn off **Enable DHT rendezvous** to stop
-the service. Select **Save YAML** and restart. See [DHT controls](runtime-feature-gating.md#dht-controls)
-for the equivalent `slskd.yml` settings and the read-only configuration case.
+the service. Select **Save DHT**. This dedicated administrator action works
+with broad remote YAML editing disabled. Restart when the app reports a pending
+restart. See [DHT controls](runtime-feature-gating.md#dht-controls) for the
+equivalent `slskd.yml` settings and the read-only configuration case.
 
 ### VirtualSoulfind v2 BitTorrent
 

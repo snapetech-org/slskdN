@@ -27,7 +27,8 @@ folders and managing transfers through a web UI or API. SongID, Discovery Graph,
 mesh discovery and
 multi-source transfers are experimental. Public BitTorrent DHT discovery is
 on by default and can reveal your IP address and port. Select LAN-only DHT
-or disable rendezvous in System settings and restart to stop public discovery.
+or disable rendezvous in System settings, then Save DHT and restart when the
+app reports a pending restart to stop public discovery.
 EOF
 )
         RELEASE_NOTES=$(cat <<EOF

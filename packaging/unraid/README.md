@@ -35,7 +35,9 @@ Removing a UDP mapping alone still allows outbound public discovery.
 To turn off public discovery, open **System → Security & Trust → Policies →
 Search and Network Policy** as an administrator. Turn on **LAN-only DHT** to
 keep known-peer connections available or turn off **Enable DHT rendezvous**.
-Select **Save YAML** and restart the container.
+Select **Save DHT**. This narrow administrator control works while broad remote
+YAML editing is disabled. Restart the container when the app reports a pending
+restart so the active network service applies the saved policy.
 
 If editing is disabled, use the [YAML settings](../../docs/runtime-feature-gating.md#dht-controls)
 in `slskd.yml` under App Data and restart. The default host path is

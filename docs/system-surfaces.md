@@ -43,7 +43,9 @@ page:
 
 **System → Security & Trust → Policies** is the guided YAML editor.
 Administrators can save changes when [remote configuration](config.md#remote-configuration)
-is enabled.
+is enabled. The DHT switches have a separate administrator-only **Save DHT**
+action that remains available while broad remote YAML editing is disabled; a
+changed DHT policy requires a daemon restart to affect the running service.
 
 Public DHT discovery is on by default. **Search and Network Policy** contains
 both **Enable DHT rendezvous** and **LAN-only DHT**. See [DHT controls](runtime-feature-gating.md#dht-controls)

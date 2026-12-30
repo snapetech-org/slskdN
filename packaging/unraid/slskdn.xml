@@ -15,7 +15,7 @@
   <Overview>
 slskdN is a feature-rich Soulseek web client and an unofficial batteries-included fork of slskd.
 
-Public DHT discovery is on by default. Peers can see your IP address and port. Select LAN-only DHT in System policies and restart to stop public discovery.
+Public DHT discovery is on by default. Peers can see your IP address and port. Select LAN-only DHT or disable rendezvous in System policies, choose Save DHT, and restart when the app reports a pending restart.
 
 FEATURES:
 - Auto-replace stuck downloads with alternative sources

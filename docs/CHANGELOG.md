@@ -26,6 +26,7 @@ publish the rolling unreleased notes.
 - **Build tooling.** Update pnpm, the image-size parser and minimatch. Repair dependency patches for reproducible installs.
 - **LAN-only mode.** Allow an empty router list and preserve the requested UDP bind when interface enumeration is restricted.
 - **DHT controls.** Network links to the policy switches. Changing only a DHT switch preserves unrelated settings. Public discovery stays on by default.
+- **DHT restart feedback.** Saving a DHT policy now reports when the active service requires a daemon restart; the in-app Save DHT action remains available while broad remote YAML editing is disabled.
 
 - **Security and deployment corrections.** Public diagnostic export uses a safe field allowlist; DHT opt-out is available to administrators even when general remote YAML editing is disabled; Helm installs require a Kubernetes Secret for the Web UI password; package smoke checks exercise container readiness; and new release assets receive GitHub build provenance attestations. Existing releases are not retroactively attested.
 
