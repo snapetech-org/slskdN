@@ -67,10 +67,10 @@ source edits as runtime or release evidence.
   journey. This run includes the F27 password-source tests, F35 DHT route
   tests, F36 invalid-draft UI regression and F44 live reconnect journey. Run
   #98 passed all 656 selected backend tests but the expanded F28 smoke test
-  received HTTP 400 when submitting the live YAML password update. The test now
-  prints the validation response so the next run can identify and verify the
-  corrected configuration; image scan jobs were still running when this was
-  recorded.
+  received HTTP 400 on the live YAML update. Run #99 confirmed the fixture's
+  PascalCase feature keys were rejected by the underscored YAML deserializer.
+  The fixture now uses the canonical underscored keys and prints validation
+  detail on failure; the corrected live flow awaits the next hosted run.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -449,7 +449,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now covers existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and invalidation after restart. In run #98, all 656 selected backend tests passed, but the live YAML password update returned HTTP 400; diagnostic response output was added locally and the smoke flow needs a valid accepted configuration before it can verify session behavior. Multi-tab/OIDC boundaries still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now covers existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and invalidation after restart. All 656 selected backend tests passed in #98; #99 identified that the test YAML used PascalCase feature keys rejected by the underscored deserializer. The fixture now uses canonical underscored keys and awaits hosted verification. Multi-tab/OIDC boundaries still need runtime tests · F28
 
 ### F29
 

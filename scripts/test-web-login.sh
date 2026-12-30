@@ -19,11 +19,11 @@ secret="$work/data/security/initial-web-password.txt"
 cat > "$work/slskd.yml" <<'YAML'
 remote_configuration: true
 feature:
-  Dht: false
-  Mesh: false
-  Pods: false
-  VirtualSoulfind: false
-  SocialFederation: false
+  dht: false
+  mesh: false
+  pods: false
+  virtual_soulfind: false
+  social_federation: false
 dht:
   enabled: false
   lan_only: true
@@ -71,11 +71,11 @@ custom="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
 cat > "$work/updated.yml" <<YAML
 remote_configuration: true
 feature:
-  Dht: false
-  Mesh: false
-  Pods: false
-  VirtualSoulfind: false
-  SocialFederation: false
+  dht: false
+  mesh: false
+  pods: false
+  virtual_soulfind: false
+  social_federation: false
 dht:
   enabled: false
   lan_only: true
