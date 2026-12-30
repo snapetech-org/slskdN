@@ -2,7 +2,8 @@
 """Check chart environment bindings and render both Helm charts."""
 from __future__ import annotations
 
-import re
+import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ CHARTS = [
     ROOT / "packaging/truenas-scale/charts/slskdn",
 ]
 ENV_PREFIX = "SLSKD_"
-EXTERNAL_BINDINGS = {"SLSKD_UMASK"}
+EXTERNAL_BINDINGS = {"SLSKD_UMASK", "DOTNET_BUNDLE_EXTRACT_BASE_DIR"}
 
 
 def require(condition: bool, message: str) -> None:
@@ -32,6 +33,46 @@ def run(*args: str, expect_success: bool = True) -> str:
     return result.stdout + result.stderr
 
 
+def check_settings(settings, bindings, source):
+    seen = set()
+    for item in settings:
+        name = item["name"]
+        require(name not in seen, f"{source} repeats {name}")
+        seen.add(name)
+        if name in EXTERNAL_BINDINGS:
+            continue
+        require(name in bindings, f"{source} has unbound env value {name}")
+        value = item.get("value")
+        if value in (None, ""):
+            continue
+        for _, kind in bindings[name]:
+            if kind == "Int32":
+                require(str(value).isascii() and str(value).lstrip("-").isdigit()
+                        and str(value).count("-") <= 1 and -(2**31) <= int(value) < 2**31,
+                        f"{source} expects an integer for {name}")
+            if kind == "Boolean":
+                require(str(value).lower() in ("true", "false"), f"{source} expects a boolean for {name}")
+
+
+def check_claims(bindings, cases):
+    for suffix, _, api_path in cases:
+        name = ENV_PREFIX + suffix
+        if name in EXTERNAL_BINDINGS:
+            require(api_path is None, f"{name} belongs to the container launcher")
+            continue
+        require(name in bindings, f"unknown setting {name}")
+        if api_path:
+            key = "slskd:" + api_path.lower().replace(".", ":")
+            require(any(path == key for path, _ in bindings[name]), f"stale claim for {name} at {api_path}")
+
+
+def schema():
+    bindings = {}
+    for row in json.loads((ROOT / "config/environment-bindings.json").read_text()):
+        bindings.setdefault(row["name"], []).append((row["path"], row["type"]))
+    return bindings
+
+
 def render(chart: Path, *sets: str) -> list[dict]:
     output = run(
         "helm",
@@ -42,29 +83,26 @@ def render(chart: Path, *sets: str) -> list[dict]:
         "webUiPassword.secretName=slskdn-check-webui",
         *sum((["--set", item] for item in sets), []),
     )
-    return [item for item in yaml.safe_load_all(output) if isinstance(item, dict)]
+    docs = [item for item in yaml.safe_load_all(output) if isinstance(item, dict)]
+    for doc in docs:
+        if doc.get("kind") == "Deployment":
+            for container in doc["spec"]["template"]["spec"]["containers"]:
+                check_settings(container.get("env", []), schema(), chart)
+    return docs
 
 
 def main() -> None:
     require(bool(run("helm", "version", "--short").strip()), "helm is unavailable")
-    attributes: set[str] = set()
-    for source in (ROOT / "src/slskd").rglob("*.cs"):
-        attributes.update(
-            re.findall(r'EnvironmentVariable\("([A-Z0-9_]+)"\)', source.read_text(errors="ignore"))
-        )
+    bindings = schema()
+    cases = runpy.run_path(str(ROOT / "scripts/test-helm-runtime.py"))["CASES"]
+    check_claims(bindings, cases)
 
     for chart in CHARTS:
         values = yaml.safe_load((chart / "values.yaml").read_text())
         chart_meta = yaml.safe_load((chart / "Chart.yaml").read_text())
         env = values.get("env", {})
-        bad = sorted(
-            key
-            for key in env
-            if key.startswith(ENV_PREFIX)
-            and key not in EXTERNAL_BINDINGS
-            and key[len(ENV_PREFIX) :] not in attributes
-        )
-        require(not bad, f"{chart.relative_to(ROOT)} has unbound env values: {', '.join(bad)}")
+        check_settings([{"name": key, "value": value} for key, value in env.items()], bindings, chart)
+        require(set(env) - {"DOTNET_BUNDLE_EXTRACT_BASE_DIR"} == {ENV_PREFIX + case[0] for case in cases}, f"{chart} runtime coverage drift")
         require("SLSKD_PASSWORD" not in env, f"{chart.name} stores Web UI password in ordinary values")
         require("SLSKD_SLSK_PASSWORD" not in env, f"{chart.name} stores Soulseek password in ordinary values")
         require(values["webUiPassword"]["secretName"] == "", f"{chart.name} Secret name should be unset by default")

@@ -121,6 +121,8 @@ def check(chart, suffix, value, path):
 if __name__ == "__main__":
     if os.getuid() == 0 or [name for _, name in socket.if_nameindex()] != ["lo"]:
         raise SystemExit("Run as a non-root user inside a loopback-only network namespace")
+    # Backend-only builds omit the static content directory required at startup.
+    (ROOT / "src/slskd/bin/Release/net11.0/wwwroot").mkdir(exist_ok=True)
     for chart_path in CHARTS:
         for name, values, option_path in CASES:
             for setting in values:
