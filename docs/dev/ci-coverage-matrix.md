@@ -28,7 +28,7 @@ release candidate, also record the generated version and the digest/source SHA
 for every package tested. If a job is skipped, canceled, or absent, list it as
 such. Rerun the affected lane after any source change.
 
-Latest complete successful Security audit reference: run
+Earlier successful Security audit baseline reference: run
 [#105](https://github.com/snapetech-org/slskdN/actions/runs/52679181526) on
 `ab71f4f019df9f3d8c7c895aceb73ce4187529f8`; all five jobs passed, including
 656 backend tests with zero skips, 52 focused Web tests, and three browser
@@ -39,3 +39,5 @@ dependency audit, amd64 and arm64 release-container scans, and VPN-relay scan
 all passed. That exposed stale AUR config checksums; both recipe hashes and the
 standard packaging gate are corrected in the next candidate.
 Full CI for the current candidate remains a separate required result. Security audit run [#107](https://github.com/snapetech-org/slskdN/actions/runs/52685847043) on `2f2045d63bdac4e99ca7e49c75d7d87b02351bbe` passed package integrity, 656 backend tests (zero failures/skips), dependency audits, and amd64/arm64/relay scans. Its Web suite had 52 passes and one missing-locale failure; the reconnect journey was skipped. The locale source is corrected in the next candidate, which needs a fresh exact-SHA run.
+
+Security audit run [#108](https://github.com/snapetech-org/slskdN/actions/runs/52687370362) on `6bf774ae7cbb588e773737b482bdc80bdef46032` completed all five jobs successfully: 656 backend tests, zero failures/skips; 54 Web tests, zero failures; three loopback browser journeys; package checks; NuGet/npm audits; and amd64, arm64 and VPN-relay scans. The TRX artifact is [18214666814](https://github.com/snapetech-org/slskdN/actions/runs/52687370362/artifacts/18214666814). Full CI remains separately required for the exact candidate.
