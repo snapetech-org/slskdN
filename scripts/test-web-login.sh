@@ -16,7 +16,8 @@ trap 'stop; rm -rf -- "$work"' EXIT
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 url="http://127.0.0.1:$port/api/v0/session"
 secret="$work/data/security/initial-web-password.txt"
-cat > "$work/slskd.yml" <<'YAML'
+api_key="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+cat > "$work/slskd.yml" <<YAML
 remote_configuration: true
 feature:
   dht: false
@@ -27,6 +28,12 @@ feature:
 dht:
   enabled: false
   lan_only: true
+web:
+  authentication:
+    api_keys:
+      integration:
+        key: $api_key
+        role: readonly
 YAML
 start() {
   SLSKD_PASSWORD="$1" dotnet src/slskd/bin/Release/net11.0/slskd.dll \
@@ -55,7 +62,20 @@ session_status() {
   curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $1" "$url"
 }
+check_integration() {
+  local status
+  status="$(curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
+    -H "X-API-Key: $api_key" "$url")"
+  if [[ "$status" != "$1" ]]; then
+    echo "Expected integration HTTP $1, received $status" >&2
+    exit 1
+  fi
+}
 start slskd
+check_integration 200
+# A read-only integration cannot revoke a browser login.
+[[ "$(curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
+  -X DELETE -H "X-API-Key: $api_key" "$url")" == 403 ]]
 [[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/live")" == live ]]
 [[ "$(curl --noproxy '*' -fsS "http://127.0.0.1:$port/health/ready")" == ready ]]
 [[ "$(stat -c '%a' "$secret")" == 600 ]]
@@ -68,19 +88,8 @@ temporary_token="$(jq -r '.token' "$work/result")"
 [[ "$(session_status "$temporary_token")" == 200 ]]
 
 custom="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
-cat > "$work/updated.yml" <<YAML
-remote_configuration: true
-feature:
-  dht: false
-  mesh: false
-  pods: false
-  virtual_soulfind: false
-  social_federation: false
-dht:
-  enabled: false
-  lan_only: true
-web:
-  authentication:
+cp "$work/slskd.yml" "$work/updated.yml"
+cat >> "$work/updated.yml" <<YAML
     password: $custom
 YAML
 jq -Rs . "$work/updated.yml" > "$work/update.json"
@@ -90,11 +99,11 @@ status="$(curl --noproxy '*' --max-time 10 -sS -o "$work/update-result" -w '%{ht
   "http://127.0.0.1:$port/api/v0/options/yaml")"
 if [[ "$status" != 200 ]]; then
   echo "Expected password update HTTP 200, received $status" >&2
-  cat "$work/update-result" >&2
   exit 1
 fi
 sleep 0.5
 [[ "$(session_status "$temporary_token")" == 200 ]]
+check_integration 200
 login "$temporary" 401
 login "$custom" 200
 restart_token="$(jq -r '.token' "$work/result")"
@@ -102,8 +111,16 @@ logout_status="$(curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_co
   -X DELETE -H "Authorization: Bearer $temporary_token" "$url")"
 [[ "$logout_status" == 204 ]]
 [[ "$(session_status "$temporary_token")" == 401 ]]
+[[ "$(session_status "$restart_token")" == 200 ]]
+check_integration 200
 stop
 start "$custom"
+check_integration 200
 [[ "$(session_status "$restart_token")" == 401 ]]
 login "$custom" 200
-echo "Temporary, configured, password-change, logout and restart session checks passed."
+stop
+sed -i '/^    api_keys:/,/^        role: readonly/d' "$work/slskd.yml"
+start "$custom"
+check_integration 401
+login "$custom" 200
+echo "Password, independent JWT, logout, restart and API-key checks passed."
