@@ -123,6 +123,7 @@ jobs:
           retention-days: 14
       - name: Verify Web UI controls and localization
         run: |
+          python3 scripts/check-locale-counts.py
           pnpm install --frozen-lockfile
           pnpm --filter @slskdn/web exec vitest run src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/lib/interfaceLocaleCoverage.test.js
       - name: Verify local transfers, messaging and System Info after reconnect

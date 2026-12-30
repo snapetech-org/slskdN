@@ -532,7 +532,7 @@ Remote file management defaults off, but the product also contains file deletion
 
 **Evidence** — [`src/slskd/Core/Options.cs#L227`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L227) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/docker-download-permissions.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/docker-download-permissions.md)
 
-- [ ] Open · F32
+- [ ] In progress — Setup Health reports folder access and overlaps. The [Linux preview and recovery guide](../docker-download-permissions.md#review-storage-before-changing-it) and [daemon fixture](../../scripts/test-storage-review.py) cover a read-only library, writable incoming and staging directories, and an overlapping bind alias. Native permission reporting outside Linux and previews of individual file mutations remain · F32
 
 
 ## W04
@@ -1037,7 +1037,7 @@ It leads with 34 languages but later describes twelve catalogs and an older supp
 
 **Evidence** — [`docs/localization-roadmap.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/localization-roadmap.md) · [`src/web/src/lib/interfaceLocaleCoverage.test.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/interfaceLocaleCoverage.test.js)
 
-- [ ] In progress — the roadmap now reports 34 languages, 33 non-English catalogs and 5,740 source keys; the locale coverage test passes, including the new first-login help string. Native-speaker review and long-string/plural/RTL screenshot coverage remain · F77
+- [ ] In progress — [Catalog totals](../localization-roadmap.md) are checked against the selector and shipping keys by [CI](../../scripts/check-locale-counts.py). Coverage tests include the storage review. Native-speaker review and long-string, plural and RTL screenshots remain · F77
 
 ### F78
 
