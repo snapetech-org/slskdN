@@ -6,7 +6,7 @@ namespace slskd.Tests.Unit.Configuration;
 using System;
 using System.IO;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.FileProviders.Physical;
+using Microsoft.Extensions.FileProviders;
 using slskd.Bootstrap;
 using slskd.Configuration;
 using slskd.Core.Security;

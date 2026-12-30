@@ -495,6 +495,66 @@ jobs:
           $archive = Join-Path $PWD "slskdn-$env:RELEASE_CHANNEL-win-x64.zip"
           [System.IO.Compression.ZipFile]::CreateFromDirectory($source, $archive)
 
+      - name: Verify Unix archive launcher
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+          RELEASE_CHANNEL: ${{ needs.parse.outputs.channel }}
+          PUBLIC_VERSION: ${{ needs.parse.outputs.version }}
+        run: |
+          set -euo pipefail
+          asset_runtime="$RUNTIME"
+          case "$RUNTIME" in
+            linux-x64) asset_runtime="linux-glibc-x64" ;;
+            linux-arm64) asset_runtime="linux-glibc-arm64" ;;
+          esac
+          archive="slskdn-${RELEASE_CHANNEL}-${asset_runtime}.zip"
+          unzip -Z1 "$archive" | grep -Fxq -- slskd || {
+            echo "Archive $archive does not contain the case-sensitive slskd launcher." >&2
+            exit 1
+          }
+          extracted="$(mktemp -d)"
+          trap 'rm -rf "$extracted"' EXIT
+          unzip -q "$archive" -d "$extracted"
+          chmod +x "$extracted/slskd"
+          output="$("$extracted/slskd" --version)"
+          grep -Fq -- "$PUBLIC_VERSION" <<<"$output" || {
+            echo "The $RUNTIME launcher did not report $PUBLIC_VERSION: $output" >&2
+            exit 1
+          }
+
+      - name: Verify Windows archive launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          RELEASE_CHANNEL: ${{ needs.parse.outputs.channel }}
+          PUBLIC_VERSION: ${{ needs.parse.outputs.version }}
+        run: |
+          $archive = Join-Path $PWD "slskdn-$env:RELEASE_CHANNEL-win-x64.zip"
+          $entries = [System.IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            if (@($entries.Entries | ForEach-Object FullName) -cnotcontains 'slskd.exe') {
+              throw "Archive $archive does not contain the case-sensitive slskd.exe launcher."
+            }
+          }
+          finally {
+            $entries.Dispose()
+          }
+          $extracted = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString('N'))
+          try {
+            [System.IO.Compression.ZipFile]::ExtractToDirectory($archive, $extracted)
+            $output = & (Join-Path $extracted 'slskd.exe') --version
+            if ($LASTEXITCODE -ne 0 -or $output -notmatch [regex]::Escape($env:PUBLIC_VERSION)) {
+              throw "The Windows archive launcher did not report ${env:PUBLIC_VERSION}: $output"
+            }
+          }
+          finally {
+            if (Test-Path -LiteralPath $extracted) {
+              Remove-Item -LiteralPath $extracted -Recurse -Force
+            }
+          }
+
       - name: Upload Artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

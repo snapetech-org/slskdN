@@ -113,11 +113,16 @@ port mappings.
 
 ### Manual Installation
 
-1. **Download the latest release** from [GitHub Releases](https://github.com/snapetech-org/slskdN/releases)
-2. **Extract the archive** to your desired location
-3. **Run the executable**:
-   - Linux/macOS: `./slskd`
+1. **Download the archive for your operating system and CPU architecture** from
+   [GitHub Releases](https://github.com/snapetech-org/slskdN/releases).
+2. **Extract the archive** to your desired location.
+3. **Run the launcher from the extracted directory**:
+   - Linux and macOS: `./slskd`
    - Windows: `slskd.exe`
+
+The launcher names are case-sensitive on Linux and macOS. The release build
+checks each of its six platform archives for the expected launcher and runs it
+with `--version` before uploading the artifact.
 
 ### Building from Source
 

@@ -45,15 +45,15 @@ source edits as runtime or release evidence.
   read-only, custom-port and DHT-disabled assertions. The generic chart also
   passes the public-DHT NetworkPolicy assertion.
 - Packaging metadata and release-copy validator passed.
-- Both AUR PKGBUILD checksum validators pass after the post-push regression job
-  found the shared `slskd.yml` hash stale in both recipes. The correction is on
-  `main` at `e0da81f`; its hosted regression rerun is in progress (see Actions
-  run [#89](https://github.com/snapetech-org/slskdN/actions/runs/52651194715)).
-- Latest hosted run #89: dependency audit and VPN relay image scan passed;
-  amd64 and arm64 release container builds/scans and the login, network and
-  packaging regression job are still in progress. Do not treat the corrected
-  AUR recipes or full-severity container scan as hosted-verified until those
-  jobs finish successfully.
+- Both AUR PKGBUILD checksum validators now pass locally and in the hosted
+  package-integrity step. That check found the original shared `slskd.yml` hash
+  stale in both recipes; the correction is on `main` at `e0da81f`.
+- Latest hosted run #92: dependency audit, VPN relay image scan, AUR checksum
+  validation and packaging metadata checks passed. The login/network regression
+  job failed while compiling the new F27 unit tests because their
+  `PhysicalFileProvider` namespace was missing; the import is corrected in the
+  current worktree and needs a fresh hosted run. The amd64 and arm64 release
+  container scans were still running when this evidence was recorded.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -72,10 +72,12 @@ source edits as runtime or release evidence.
 
 ### Not established in this pass
 
-- Backend unit tests did not run in this workspace because the `dotnet` CLI is
-  not installed. The new F27 mixed-provider tests therefore remain unexecuted.
-  An earlier restore attempt was stopped by approval review after it tried a
-  cloud metadata endpoint; no workaround was attempted.
+- The backend unit suite still cannot run in this workspace because the
+  `dotnet` CLI is not installed. Hosted run #92 stopped at test compilation on
+  the F27 namespace error before any backend tests executed. The import is
+  corrected locally; both F27 and F29 test behavior still need a clean hosted
+  run. An earlier local restore attempt was stopped by approval review after it
+  tried a cloud metadata endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -294,7 +296,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
-- [ ] In progress — smoke requires `--version` and documents launcher names; archive-entry checks for all six downloads remain · F14
+- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; hosted release-pipeline evidence remains · F14
 
 ### F23
 
@@ -407,7 +409,7 @@ YAML loads after environment variables. A pre-existing legacy YAML value can mas
 
 **Evidence** — [`src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs#L53) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`docs/CHANGELOG.md#L11`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md#L11)
 
-- [ ] In progress — startup now identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security and configuration docs now state the actual order: environment, YAML, command line, then runtime overlay. Mixed-provider tests cover YAML masking the environment password and command-line precedence; they remain unexecuted because `dotnet` is unavailable in this workspace · F27
+- [ ] In progress — startup identifies the effective Web UI password source without logging its value and warns when multiple providers supply one. Security/configuration docs state the real precedence. The first hosted build found a missing `PhysicalFileProvider` namespace in the new mixed-provider tests; the import is corrected locally, and a clean hosted compile/test rerun is pending · F27
 
 ### F28
 
@@ -431,7 +433,7 @@ InitialWebPassword returns early when a real password is configured. It does not
 
 **Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L16`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L16) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh)
 
-- [ ] In progress — startup retires the old temporary Web UI password only when its contents match the generated 48-character uppercase-hex format and the path is a regular file. Unknown contents and symlinks are preserved. Tests cover temporary-to-persistent transition and both preserved-file cases; execution remains pending because `dotnet` is unavailable · F29
+- [ ] In progress — startup retires the old temporary Web UI password only when its contents match the generated 48-character uppercase-hex format and the path is a regular file. Unknown contents and symlinks are preserved. Tests cover temporary-to-persistent transition and both preserved-file cases; the hosted unit-test build was blocked by the separate F27 namespace error before tests ran, so behavior still needs a clean hosted run · F29
 
 ### F30
 
