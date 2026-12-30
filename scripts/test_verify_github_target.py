@@ -101,6 +101,12 @@ class VerifyGitHubTargetTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("GitHub target verified by repository ID", result.stdout)
 
+    def test_accepts_lowercase_checkout_with_the_same_repository_id(self):
+        repo = "snapetech-org/slskdn"
+        result = self.invoke(origin_url=f"https://github.com/{repo}.git", origin_repo=repo,
+                             default_repo=repo)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_rejects_unverified_or_multiple_push_targets(self):
         for target in ("git@github.com:someone/slskdN.git",
                        "git@github.com:snapetech-org/slskdN.git\ngit@github.com:other/slskdN.git"):

@@ -21,7 +21,7 @@ repo_from_origin() {
   esac
 
   repository="${repository%.git}"
-  if [[ ! "$repository" =~ ^[[:alnum:]_.-]+/slskdN$ ]]; then
+  if [[ ! "$repository" =~ ^[[:alnum:]_.-]+/slskd[Nn]$ ]]; then
     fail "origin does not identify the expected repository"
   fi
 
@@ -58,7 +58,7 @@ push_repo="$(repo_from_origin "$push_urls")"
 if [[ "$push_repo" != "$origin_repo" ]]; then
   repo_id_for "$push_repo" >/dev/null
 fi
-if [[ ! "$default_repo" =~ ^[[:alnum:]_.-]+/slskdN$ ]]; then
+if [[ ! "$default_repo" =~ ^[[:alnum:]_.-]+/slskd[Nn]$ ]]; then
   fail "GitHub default repository is unset or invalid"
 fi
 
