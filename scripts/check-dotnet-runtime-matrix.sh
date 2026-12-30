@@ -213,18 +213,20 @@ for workflow in sorted((*workflow_directory.glob("*.yml"), *workflow_directory.g
                 errors.append(f"{workflow.name}:{index + 1} must use the explicit read-only hosted route and main-only release writer")
                 continue
 
-            if workflow.name == "package-smoke.yml":
+            if workflow.name in {"package-smoke.yml", "windows-smoke.yml"}:
+                windows = workflow.name == "windows-smoke.yml"
                 workflow_text = "\n".join(lines)
                 events = re.search(r"(?ms)^on:\n(.*?)(?=^permissions:|\Z)", workflow_text)
                 if (
-                    value == "ubuntu-latest"
+                    value == ("windows-latest" if windows else "ubuntu-latest")
+                    and (not windows or "github.ref == 'refs/heads/main'" in workflow_text)
                     and "# ng-runner-policy: public-hosted-only-v1" in lines[:2]
                     and events is not None
                     and re.findall(r"(?m)^  ([a-z_]+):", events.group(1)) == ["workflow_dispatch"]
                     and re.search(r"(?m)^permissions:\n  contents: read$", workflow_text)
                 ):
                     continue
-                errors.append(f"{workflow.name}:{index + 1} must keep package smoke on a read-only manual public route")
+                errors.append(f"{workflow.name}:{index + 1} must keep smoke checks on a read-only manual public route")
                 continue
             if workflow.name in {"runtime-sync.yml", "timeways-releases.yml", "sync-unraid-legacy-ghcr.yml"}:
                 workflow_text = "\n".join(lines)
