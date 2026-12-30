@@ -233,7 +233,7 @@ const normalizeNetworkStats = (snapshot) => {
     mesh: {
       ...rawMesh,
       connectedPeerCount:
-        rawMesh.knownMeshPeers ?? rawMesh.connectedPeerCount ?? 0,
+        rawDht.activeMeshConnections ?? rawMesh.connectedPeerCount ?? 0,
       isSyncing: rawMesh.isSyncing ?? false,
       localSeqId: rawMesh.currentSeqId ?? rawMesh.localSeqId ?? 0,
       warnings: asArray(rawMesh.warnings),

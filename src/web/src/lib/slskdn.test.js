@@ -72,7 +72,7 @@ describe('slskdn', () => {
           version: '1.2.3',
         }),
         capabilitiesVersion: 'slskdn/1.2.3+mesh',
-        dht: { dhtNodeCount: 5, lanOnly: true },
+        dht: { activeMeshConnections: 0, dhtNodeCount: 5, lanOnly: true },
         discoveredPeers: [
           {
             clientVersion: 'slskdn/1.2.2',
@@ -125,7 +125,7 @@ describe('slskdn', () => {
         dbSizeBytes: 2_048,
         totalEntries: 42,
       },
-      mesh: { connectedPeerCount: 2, localSeqId: 12 },
+      mesh: { connectedPeerCount: 0, knownMeshPeers: 2, localSeqId: 12 },
       transport: { dht: 5, natType: 'FullCone', overlay: 2 },
     });
     expect(result.meshPeers).toEqual([

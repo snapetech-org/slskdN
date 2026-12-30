@@ -9,24 +9,19 @@ const countSecurityWarnings = (mesh = {}) =>
 
 export const buildNetworkHealthScore = ({
   discoveredPeers = [],
-  meshPeers = [],
   stats = {},
 } = {}) => {
   const dht = stats.dht || {};
   const mesh = stats.mesh || {};
   const backfill = stats.backfill || {};
   const hashDb = stats.hashDb || {};
-  const activeMeshConnections = dht.activeMeshConnections || 0;
   const dhtNodes = dht.dhtNodeCount || 0;
   const discoveredCount = Math.max(
     discoveredPeers.length,
     dht.discoveredPeerCount || dht.totalPeersDiscovered || 0,
   );
-  const meshCount = Math.max(
-    meshPeers.length,
-    mesh.connectedPeerCount || 0,
-    activeMeshConnections,
-  );
+  // Peer history survives disconnects. Only live registry counts indicate connectivity.
+  const meshCount = dht.activeMeshConnections ?? mesh.connectedPeerCount ?? 0;
   const dhtRunning = dht.isDhtRunning === true;
   const dhtEnabled = dht.isEnabled === true;
   const lanOnly = dht.isLanOnly === true || dht.lanOnly === true;

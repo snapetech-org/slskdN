@@ -4,6 +4,19 @@ import {
 } from './networkHealthScore';
 
 describe('networkHealthScore', () => {
+  it('does not count remembered peers when the connection registry is empty', () => {
+    const health = buildNetworkHealthScore({
+      meshPeers: [{ username: 'offline' }],
+      stats: {
+        dht: { activeMeshConnections: 0, isEnabled: true, isDhtRunning: true },
+        mesh: { connectedPeerCount: 1, knownMeshPeers: 1 },
+      },
+    });
+    expect(health.inputs.meshCount).toBe(0);
+    expect(health.findings).toContainEqual(expect.objectContaining({ area: 'Mesh' }));
+    expect(health.findings).toContainEqual(expect.objectContaining({ area: 'Connectivity' }));
+  });
+
   it('scores a connected mesh as healthy', () => {
     const health = buildNetworkHealthScore({
       discoveredPeers: [{ username: 'fixture-peer-b' }],

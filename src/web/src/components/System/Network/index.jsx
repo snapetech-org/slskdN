@@ -315,12 +315,8 @@ const Network = ({ options = {}, state = {}, theme }) => {
   const dhtNodeCount = stats?.dht?.dhtNodeCount ?? 0;
   const dhtDiscoveredPeerCount =
     stats?.dht?.discoveredPeerCount ?? stats?.dht?.totalPeersDiscovered ?? 0;
-  const dhtActiveMeshCount = stats?.dht?.activeMeshConnections ?? 0;
-  const observedMeshPeerCount = Math.max(
-    meshPeers.length,
-    mesh?.connectedPeerCount ?? 0,
-    dhtActiveMeshCount,
-  );
+  const networkHealth = buildNetworkHealthScore({ discoveredPeers, stats });
+  const observedMeshPeerCount = networkHealth.inputs.meshCount;
   const observedDiscoveredPeerCount = Math.max(
     discoveredPeers.length,
     dhtDiscoveredPeerCount,
@@ -341,11 +337,6 @@ const Network = ({ options = {}, state = {}, theme }) => {
     (stats?.dht?.isEnabled ?? false) &&
     !dhtIsLanOnly &&
     !dhtExposureAcknowledged;
-  const networkHealth = buildNetworkHealthScore({
-    discoveredPeers,
-    meshPeers,
-    stats,
-  });
 
   const copyNetworkHealthReport = async () => {
     const report = formatNetworkHealthReport(networkHealth);
@@ -502,7 +493,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
           inverted={darkTheme}
           label={<LocalizedText source="Mesh Peers" />}
           subLabel={<LocalizedText source="slskdN clients connected" />}
-          value={formatNumber(mesh?.connectedPeerCount ?? meshPeers.length ?? 0)}
+          value={formatNumber(observedMeshPeerCount)}
         />
         <StatCard
           color="green"
@@ -719,8 +710,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
             <Header as="h4">
               <Icon name="sitemap" />
               <Header.Content>
-                <LocalizedText source={"Mesh Peers"} /><Header.Subheader>
-                  <LocalizedText source={"Connected slskdN clients for hash sync"} /></Header.Subheader>
+                <LocalizedText source={"Mesh Peers"} />
               </Header.Content>
             </Header>
 
@@ -732,7 +722,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
               >
                 <Header icon>
                   <Icon name="users" />
-                  <LocalizedText source={"No mesh peers connected"} /></Header>
+                  <LocalizedText source={"Mesh Peers"} /></Header>
                 <p><LocalizedText source={"Other slskdN clients will appear here when discovered"} /></p>
               </Segment>
             ) : (
