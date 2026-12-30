@@ -53,6 +53,7 @@ import LyricsPane from './LyricsPane';
 import SpectrumAnalyzer, { getFrequencyBars } from './SpectrumAnalyzer';
 import RadioDirectory from './RadioDirectory';
 import usePlayerDialog from './usePlayerDialog';
+import usePlayerMediaSession from './usePlayerMediaSession';
 import { buildRadioStreamUrl, createRadioStreamUrl } from '../../lib/listeningParty';
 import { fadeOutputGain, getExistingAudioGraph, getOrCreateAudioGraph, releaseAudioGraph, resumeAudioGraph, setKaraokeEnabled, setOutputGain, suspendAudioGraph } from './audioGraph';
 import { usePlayer } from './PlayerContext';
@@ -3507,65 +3508,20 @@ const PlayerBar = () => {
     }
   };
 
-  useEffect(() => {
-    if (!('mediaSession' in navigator) || !window.MediaMetadata) {
-      return undefined;
-    }
-    if (!current) {
-      navigator.mediaSession.metadata = null;
-      return undefined;
-    }
-
-    navigator.mediaSession.metadata = new window.MediaMetadata({
-      album: current.album || '',
-      artist: current.artist || '',
-      artwork: current.artworkUrl ? [{ src: current.artworkUrl }] : [],
-      title: current.title || current.fileName || current.contentId,
-    });
-
-    const handlers = {
-      nexttrack: next,
-      pause: pausePlayback,
-      play: tryPlay,
-      previoustrack: previousTrack,
-      seekbackward: (details) => seekBy(-(details?.seekOffset || 15)),
-      seekforward: (details) => seekBy(details?.seekOffset || 30),
-      seekto: (details) => seekTo(details?.seekTime),
-      stop: clear,
-    };
-
-    Object.entries(handlers).forEach(([action, handler]) => {
-      try {
-        navigator.mediaSession.setActionHandler(action, handler);
-      } catch {
-        // Some browsers expose a partial Media Session implementation.
-      }
-    });
-
-    return () => {
-      Object.keys(handlers).forEach((action) => {
-        try {
-          navigator.mediaSession.setActionHandler(action, null);
-        } catch {
-          // Some browsers expose a partial Media Session implementation.
-        }
-      });
-    };
-  }, [clear, current, next, pausePlayback, previousTrack, seekBy, seekTo, tryPlay]);
-
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.playbackState = current ? (playing ? 'playing' : 'paused') : 'none';
-    if (current && duration > 0 && navigator.mediaSession.setPositionState) {
-      navigator.mediaSession.setPositionState({
-        duration,
-        playbackRate,
-        position: Math.min(position, duration),
-      });
-    } else if (navigator.mediaSession.setPositionState) {
-      navigator.mediaSession.setPositionState();
-    }
-  }, [current, duration, playbackRate, playing, position]);
+  usePlayerMediaSession({
+    clear,
+    current,
+    duration,
+    next,
+    pausePlayback,
+    playbackRate,
+    playing,
+    position,
+    previousTrack,
+    seekBy,
+    seekTo,
+    tryPlay,
+  });
 
   const switchOutputDevice = async (deviceId) => {
     if (outputSwitchingRef.current) return;

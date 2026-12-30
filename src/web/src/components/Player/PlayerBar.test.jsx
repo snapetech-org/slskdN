@@ -1090,6 +1090,30 @@ describe('PlayerBar', () => {
     expect(screen.queryByText('Could not switch audio output device.') !== null).toBe(failure);
   });
 
+  it('releases system media controls, metadata and playback state on unmount', async () => {
+    const session = { setActionHandler: vi.fn(), setPositionState: vi.fn() };
+    Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: session });
+    vi.stubGlobal('MediaMetadata', class {
+      constructor(data) {
+        Object.assign(this, data);
+      }
+    });
+    const { unmount } = renderPlayer();
+    fireEvent.click(screen.getByText('Play fixture'));
+    const audio = document.querySelector('audio');
+    await waitFor(() => expect(audio.getAttribute('src')).toContain('sha256%3Atest'));
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 120 });
+    fireEvent.loadedMetadata(audio);
+    expect(session.metadata.title).toBeTruthy();
+    expect(session.setActionHandler).toHaveBeenCalledWith('play', expect.any(Function));
+    session.setActionHandler.mockClear();
+    unmount();
+    expect(session.setActionHandler).toHaveBeenCalledWith('play', null);
+    expect(session.metadata).toBeNull();
+    expect(session.playbackState).toBe('none');
+    expect(session.setPositionState).toHaveBeenLastCalledWith();
+  });
+
   it('clears stale Media Session position after Stop', async () => {
     const setPositionState = vi.fn();
     Object.defineProperty(navigator, 'mediaSession', {
