@@ -34,6 +34,7 @@ namespace slskd.Core.API
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Serilog;
+    using slskd.Common.IO;
     using slskd.Core.Security;
     using slskd.Validation;
     using YamlDotNet.RepresentationModel;
@@ -441,26 +442,14 @@ namespace slskd.Core.API
         private static void PersistConfigurationYaml(string yaml)
         {
             var configurationFile = Program.ConfigurationFile;
-            IOFile.Copy(configurationFile, $"{configurationFile}.bak", overwrite: true);
-
-            var tempFile = $"{configurationFile}.{Guid.NewGuid():N}.tmp";
-            try
-            {
-                IOFile.WriteAllText(tempFile, yaml);
-                if (!OperatingSystem.IsWindows())
-                {
-                    IOFile.SetUnixFileMode(tempFile, IOFile.GetUnixFileMode(configurationFile));
-                }
-
-                IOFile.Move(tempFile, configurationFile, overwrite: true);
-            }
-            finally
-            {
-                if (IOFile.Exists(tempFile))
-                {
-                    IOFile.Delete(tempFile);
-                }
-            }
+            // Create the backup privately even for a legacy world-readable file.
+            // Preserve intentional sharing permissions on the live file.
+            var mode = OperatingSystem.IsWindows() ? (UnixFileMode?)null : IOFile.GetUnixFileMode(configurationFile);
+            AtomicFileWriter.WriteAllBytes(
+                $"{configurationFile}.bak",
+                IOFile.ReadAllBytes(configurationFile),
+                UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            AtomicFileWriter.WriteAllText(configurationFile, yaml, mode);
         }
 
         [HttpPost] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.

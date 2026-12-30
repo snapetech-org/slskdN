@@ -22,6 +22,12 @@ public static class AtomicFileWriter
     }
 
     public static void WriteAllBytes(string path, byte[] contents, UnixFileMode? unixFileMode = null)
+        => WriteBytes(path, contents, unixFileMode, overwrite: true);
+
+    public static void WriteNewBytes(string path, byte[] contents, UnixFileMode? unixFileMode = null)
+        => WriteBytes(path, contents, unixFileMode, overwrite: false);
+
+    private static void WriteBytes(string path, byte[] contents, UnixFileMode? unixFileMode, bool overwrite)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(contents);
@@ -39,7 +45,7 @@ public static class AtomicFileWriter
             }
 
             SetUnixFileModeIfNeeded(tempPath, unixFileMode);
-            File.Move(tempPath, path, overwrite: true);
+            File.Move(tempPath, path, overwrite);
         }
         catch
         {

@@ -190,6 +190,10 @@ public class OptionsControllerTests
             Assert.IsType<OkResult>(controller.UpdateYamlFile(candidate));
             Assert.Equal(candidate, File.ReadAllText(file));
             Assert.Equal(newer, File.ReadAllText(file + ".bak"));
+            if (!OperatingSystem.IsWindows())
+            {
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(file + ".bak"));
+            }
         }
         finally
         {

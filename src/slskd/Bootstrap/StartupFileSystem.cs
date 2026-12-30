@@ -72,7 +72,10 @@ public static class StartupFileSystem
                 "Configuration file {ConfigurationFile} does not exist; creating from example",
                 LoggingSanitizer.SanitizeFilePath(configurationFile));
             var source = Path.Combine(baseDirectory, "config", $"{appName}.example.yml");
-            File.Copy(source, configurationFile);
+            AtomicFileWriter.WriteNewBytes(
+                configurationFile,
+                File.ReadAllBytes(source),
+                UnixFileMode.UserRead | UnixFileMode.UserWrite);
         }
         catch (Exception ex)
         {

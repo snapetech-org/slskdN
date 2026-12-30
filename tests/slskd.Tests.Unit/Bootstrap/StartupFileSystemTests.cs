@@ -23,6 +23,31 @@ public sealed class StartupFileSystemTests : IDisposable
     }
 
     [Fact]
+    public void FirstRun_UsesPrivateModeAndLeavesExistingConfigurationIntact()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_tempDir, "config"));
+        var source = Path.Combine(folder.FullName, "fixture.example.yml");
+        var file = Path.Combine(_tempDir, "fixture.yml");
+        File.WriteAllText(source, "# template");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(source, UnixFileMode.UserRead | UnixFileMode.OtherRead);
+        }
+
+        StartupFileSystem.RecreateConfigurationFileIfMissing(file, "fixture", _tempDir, Log.Logger);
+        Assert.Equal("# template", File.ReadAllText(file));
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(file));
+        }
+
+        File.WriteAllText(file, "# existing");
+        StartupFileSystem.RecreateConfigurationFileIfMissing(file, "fixture", _tempDir, Log.Logger);
+        Assert.Equal("# existing", File.ReadAllText(file));
+        Assert.Empty(Directory.EnumerateFiles(_tempDir, "*.tmp"));
+    }
+
+    [Fact]
     public void GenerateX509Certificate_WritesLoadableRestrictiveBundleAtomically()
     {
         const string password = "EXAMPLE_CERTIFICATE_PASSWORD";
