@@ -1,0 +1,130 @@
+.setup-health-summary.ui.message {
+  margin-bottom: 14px;
+}
+
+.setup-health-stats.ui.statistics {
+  margin: 0 0 14px !important;
+}
+
+.setup-health-filter-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.setup-health-filter-row .ui.button {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.setup-health-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+}
+
+.setup-health-card {
+  background: var(--slskd-card-background, #fff);
+  border: 1px solid var(--slskd-border-color, rgba(34, 36, 38, 0.15));
+  border-left: 4px solid var(--slskdn-accent-purple, #a277ff);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  min-width: 0;
+  padding: 12px;
+}
+
+.setup-health-card-pass {
+  border-left-color: #21ba45;
+}
+
+.setup-health-card-warn {
+  border-left-color: var(--slskdn-accent-warm, #f0b35a);
+}
+
+.setup-health-card-fail {
+  border-left-color: #db2828;
+}
+
+.setup-health-card-info {
+  border-left-color: var(--slskd-color-subtle, #8b8b8b);
+}
+
+.setup-health-card-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.setup-health-card-title.ui.header {
+  margin: 0 !important;
+}
+
+.setup-health-card-summary {
+  color: var(--slskd-color, rgba(0, 0, 0, 0.87));
+  font-weight: 700;
+  margin: 10px 0 4px;
+}
+
+.setup-health-card-group {
+  color: var(--slskdn-accent-purple, #a277ff);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 4px 0 0;
+  text-transform: uppercase;
+}
+
+.setup-health-card-evidence,
+.setup-health-card-action {
+  color: var(--slskd-color-subtle, rgba(0, 0, 0, 0.58));
+  margin: 4px 0 0;
+}
+
+:root.dark .setup-health-card {
+  background: var(--slskd-card-background) !important;
+  border-color: var(--slskd-border-color) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28) !important;
+}
+
+:root.dark .setup-health-card-summary {
+  color: var(--slskd-color) !important;
+}
+
+:root.dark .setup-health-card-evidence,
+:root.dark .setup-health-card-action {
+  color: var(--slskd-color-subtle) !important;
+}
+
+:root.dark .setup-health-card-group {
+  color: var(--slskdn-accent-primary-hover) !important;
+}
+
+@media only screen and (max-width: 760px) {
+  .setup-health-filter-row .ui.button {
+    justify-content: space-between;
+    min-height: 42px;
+    width: 100%;
+  }
+
+  .setup-health-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .setup-health-card {
+    padding: 14px;
+  }
+}
+
+.setup-storage-review {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.setup-storage-review > small {
+  display: inline-block;
+  margin-block: 0.5rem;
+}

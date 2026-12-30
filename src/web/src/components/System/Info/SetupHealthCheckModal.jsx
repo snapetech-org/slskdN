@@ -1,3 +1,4 @@
+import './SetupHealthCheckModal.css';
 import StorageReview from './StorageReview';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";

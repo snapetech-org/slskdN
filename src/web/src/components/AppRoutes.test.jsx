@@ -5,7 +5,7 @@
 import AppRoutes from './AppRoutes';
 import { getTransferSummary } from '../lib/reports';
 import React, { Suspense } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../lib/reports', () => ({ getTransferSummary: vi.fn() }));
@@ -30,6 +30,30 @@ const renderRoutes = (initialEntry, isAgent = false) =>
 describe('AppRoutes', () => {
   beforeEach(() => {
     getTransferSummary.mockResolvedValue({ Download: {}, Upload: {} });
+  });
+
+  it('offers a nonblocking setup check, keeps the mount prefix and remembers dismissal', async () => {
+    localStorage.clear();
+    const { unmount } = render(
+      <MemoryRouter basename="/music" initialEntries={['/music/dashboard']}>
+        <Suspense fallback={null}>
+          <AppRoutes applicationOptions={{}} applicationState={{}} isAgent={false} />
+        </Suspense>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByTestId('dashboard-setup')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Visibility/ })).toHaveAttribute('href', '/music/system/network');
+    expect(screen.getByRole('link', { name: 'Options' })).toHaveAttribute('href', '/music/system/options');
+    fireEvent.click(screen.getByRole('button', { name: 'Open setup health check' }));
+    expect(await screen.findByRole('button', { name: 'Storage Review' })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape', keyCode: 27 });
+    fireEvent.click(screen.getByText('Dismiss'));
+    expect(screen.queryByTestId('dashboard-setup')).not.toBeInTheDocument();
+    unmount();
+    renderRoutes('/');
+    expect(await screen.findByRole('heading', { name: 'Transfer overview' })).toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-setup')).not.toBeInTheDocument();
+    localStorage.clear();
   });
 
   it('uses the dashboard as the normal home and unknown-route destination', async () => {

@@ -42,6 +42,20 @@ Open `http://127.0.0.1:5030` on the host, or port `5032` for the isolated Linux 
 
 ## Basic Usage
 
+The dashboard offers **Setup Health** on first use in this browser. Review
+connection and authentication status, then open **Storage Review** as an
+administrator to check your [download folders](docker-download-permissions.md#review-storage-before-changing-it).
+**Options** opens configuration. **DHT · Visibility** opens Network, where
+you can review discovery. **Dismiss** hides the prompt locally. Reopen the
+checks at **System → Info → Setup Health**.
+
+For fewer menu items, choose **Navigation** on the dashboard prompt or go
+to **System → Experience**. Enable **Compact View** and select **Save Local
+Preferences**. The menu shows Search, Browse, Transfers, Messages and
+Settings. Open Transfers for Downloads or Uploads. To restore the full menu,
+open **Settings**, turn off Compact View and save. Existing URLs still work.
+Menu choices do not change public discovery, sharing or server settings.
+
 [Search and browse](user-guide/search.md) · [Transfers](transfer-operations.md) · [Dashboard](dashboard.md) · [Visual tour](user-guide/tour.md)
 
 ## Optional: Share files with peers

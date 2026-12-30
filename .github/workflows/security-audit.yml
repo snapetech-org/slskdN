@@ -128,9 +128,16 @@ jobs:
         run: |
           python3 scripts/check-locale-counts.py
           pnpm install --frozen-lockfile
-          pnpm --filter @slskdn/web exec vitest run src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js
+          pnpm --filter @slskdn/web exec vitest run src/components/PrimaryNavigation.test.jsx src/components/AppRoutes.test.jsx src/components/Dashboard src/components/System/ExperienceSettings src/components/System/Network src/components/System/AdminPolicies src/components/System/Info src/components/Shared/Footer.test.jsx src/components/Chat/ChatSession.test.jsx src/components/Rooms/RoomSession.test.jsx src/lib/interfaceLocaleCoverage.test.js
       - name: Verify local transfers, messaging and System Info after reconnect
         run: bash scripts/test-core-soulseek-journeys.sh --prepare
+      - name: Retain synthetic user journey screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: task-screens-${{ github.sha }}
+          path: src/web/task-screens/${{ github.sha }}/*.png
+          if-no-files-found: error
+          retention-days: 14
 
   container:
     name: Scan the ${{ matrix.suffix }} release container

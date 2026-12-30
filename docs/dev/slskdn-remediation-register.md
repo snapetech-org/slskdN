@@ -1049,7 +1049,7 @@ Navigation includes Discovery Graph, Playlist Intake, Lidarr, Solid and other op
 
 **Evidence** — [`src/web/src/components/PrimaryNavigation.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/PrimaryNavigation.jsx) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md)
 
-- [ ] Open · F78
+- [ ] In progress — The [compact menu](../../src/web/src/components/PrimaryNavigation.jsx) and [preference test](../../src/web/src/components/PrimaryNavigation.test.jsx) cover both layouts, direct links and restoring the full view. The [local-peer journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) times setup and verified transfer separately and compares configuration bytes. New-user task completion remains unmeasured · F78
 
 ### F79
 
@@ -1061,7 +1061,7 @@ Setup health already covers useful connection and share checks. It is reached th
 
 **Evidence** — [`src/web/src/components/System/Info/SetupHealthCheckModal.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Info/SetupHealthCheckModal.jsx) · [`src/web/src/lib/setupHealthCheck.js`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/setupHealthCheck.js) · [`docs/design/setup-experience-contract.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/design/setup-experience-contract.md)
 
-- [ ] Open · F79
+- [ ] In progress — The [dashboard prompt](../../src/web/src/components/Dashboard/SetupPrompt.jsx) reuses Setup Health with optional sharing, storage review, configuration and visibility links. [Route tests](../../src/web/src/components/AppRoutes.test.jsx) verify dismissal and subpath links. The transfer fixture uses a client without shares. First-use credential configuration by a new operator remains unverified · F79
 
 ### F80
 
@@ -1073,7 +1073,7 @@ The main README is largely text and links. A claim about visual taste cannot be 
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`scripts/live-ui-audit.mjs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/live-ui-audit.mjs) · [`src/web/e2e/ui-regressions.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/ui-regressions.spec.ts)
 
-- [ ] Open · F80
+- [ ] In progress — The [browser journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) captures synthetic search, downloads, browse, messages and preferences at 320 and 1366 pixels for the [hosted audit](../../.github/workflows/security-audit.yml). Publication in the visual tour and new-user measurements remain · F80
 
 ### F81
 
@@ -1085,7 +1085,7 @@ Primary navigation implements Enter and Space handling, and a 320px policy test 
 
 **Evidence** — [`src/web/src/components/PrimaryNavigation.jsx#L90`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/PrimaryNavigation.jsx#L90) · [`src/web/e2e/ui-regressions.spec.ts#L1529`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/ui-regressions.spec.ts#L1529) · [`scripts/test-player-screen-reader.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-player-screen-reader.sh)
 
-- [ ] Open · F81
+- [ ] In progress — [Menu tests](../../src/web/src/components/PrimaryNavigation.test.jsx) verify keyboard entry, first-link focus and Escape focus restoration for Transfers. Zoom, high contrast, RTL, screen-reader and full workflow checks remain · F81
 
 ### F82
 

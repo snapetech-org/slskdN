@@ -23,6 +23,7 @@ const storageKey = EXPERIENCE_PREFERENCES_STORAGE_KEY;
 
 const defaults = {
   regionalFormat: 'system',
+  compactNavigation: false,
   playerVisible: true,
   searchAlbumCandidatesVisible: true,
 };
@@ -48,6 +49,7 @@ const normalizeStoredPreferences = (stored) => {
     regionalFormat: typeof stored.regionalFormat === 'string' && REGIONAL_FORMAT_OPTIONS.some((option) => option.value === stored.regionalFormat)
       ? stored.regionalFormat
       : defaults.regionalFormat,
+    compactNavigation: stored.compactNavigation === true,
     playerVisible: typeof stored.playerVisible === 'boolean'
       ? stored.playerVisible
       : defaults.playerVisible,
@@ -211,6 +213,26 @@ const ExperienceSettings = () => {
                 value={form.regionalFormat}
               />
             </Form>
+          </Card.Content>
+        </Card>
+        <Card fluid>
+          <Card.Content>
+            <Card.Header>
+              <Icon name="compass" />
+              {localized('Navigation')}
+            </Card.Header>
+            <Card.Meta>
+              {['Search', 'Browse', 'Transfers', 'Messages', 'Settings'].map((name) => t(name)).join(' · ')}
+            </Card.Meta>
+          </Card.Content>
+          <Card.Content>
+            <Checkbox
+              aria-label={t('Compact View')}
+              checked={form.compactNavigation}
+              label={localized('Compact View')}
+              onChange={(_, { checked }) => update('compactNavigation', Boolean(checked))}
+              toggle
+            />
           </Card.Content>
         </Card>
         <Card fluid>

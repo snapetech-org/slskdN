@@ -1,8 +1,19 @@
 import { useInterfaceLanguage } from "../lib/interfaceLocale";
+import { useExperiencePreference } from '../lib/experiencePreferences';
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon, Menu, Popup } from 'semantic-ui-react';
 
+
+const transfers = {
+  icon: 'exchange',
+  key: 'transfers',
+  label: 'Transfers',
+  items: [
+    { icon: 'download', label: 'Downloads', testId: 'nav-downloads', to: '/downloads' },
+    { icon: 'upload', label: 'Uploads', testId: 'nav-uploads', to: '/uploads' },
+  ],
+};
 
 const NAVIGATION_GROUPS = [
   {
@@ -69,6 +80,12 @@ const NavigationIcon = ({ alert, alertTestId, name }) => {
 
 const NavigationDropdown = ({ group }) => {
   const [open, setOpen] = React.useState(false);
+  const keyboardTrigger = React.useRef(null);
+  const firstLink = React.useRef(null);
+  React.useEffect(() => {
+    if (open && keyboardTrigger.current) firstLink.current?.focus();
+    if (!open) keyboardTrigger.current = null;
+  }, [open]);
   const { directionFor, languageFor, t } = useInterfaceLanguage();
   return (
     <Popup
@@ -91,6 +108,7 @@ const NavigationDropdown = ({ group }) => {
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
+              keyboardTrigger.current = event.currentTarget;
               setOpen((current) => !current);
             }
           }}
@@ -103,9 +121,19 @@ const NavigationDropdown = ({ group }) => {
         </Menu.Item>
       )}
     >
-      <Menu className="navigation-dropdown-menu" vertical>
-        {group.items.map((item) => (
-          <NavLink key={item.to} onClick={() => setOpen(false)} to={item.to}>
+      <Menu
+        className="navigation-dropdown-menu"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            keyboardTrigger.current?.focus();
+            setOpen(false);
+          }
+        }}
+        vertical
+      >
+        {group.items.map((item, index) => (
+          <NavLink ref={index === 0 ? firstLink : undefined} key={item.to} onClick={() => setOpen(false)} to={item.to}>
             <Menu.Item data-testid={item.testId} dir={directionFor(item.label)} lang={languageFor(item.label)}>
               <Icon name={item.icon} />
               <LocalizedText source={item.label} />
@@ -118,6 +146,7 @@ const NavigationDropdown = ({ group }) => {
 };
 
 const PrimaryNavigation = ({ isAgent, navActivity, version }) => {
+  const compact = useExperiencePreference('compactNavigation', false);
   const { directionFor, languageFor, t } = useInterfaceLanguage();
   return (
   <div className="navigation-primary">
@@ -134,30 +163,42 @@ const PrimaryNavigation = ({ isAgent, navActivity, version }) => {
       </Menu.Item>
     ) : (
       <>
-        <NavLink aria-label={t('Overview')} to="/dashboard">
-          <Menu.Item data-testid="nav-dashboard" dir={directionFor('Overview')} lang={languageFor('Overview')}>
-            <Icon name="exchange" />
-            <LocalizedText source="Overview" />
-          </Menu.Item>
-        </NavLink>
+        {!compact && (
+          <NavLink aria-label={t('Overview')} to="/dashboard">
+            <Menu.Item data-testid="nav-dashboard" dir={directionFor('Overview')} lang={languageFor('Overview')}>
+              <Icon name="exchange" />
+              <LocalizedText source="Overview" />
+            </Menu.Item>
+          </NavLink>
+        )}
         <NavLink aria-label={t('Search')} to="/searches">
           <Menu.Item data-testid="nav-search" dir={directionFor('Search')} lang={languageFor('Search')}>
             <Icon name="search" />
             <LocalizedText source="Search" />
           </Menu.Item>
         </NavLink>
-        <NavLink aria-label={t('Downloads')} to="/downloads">
-          <Menu.Item data-testid="nav-downloads" dir={directionFor('Downloads')} lang={languageFor('Downloads')}>
-            <Icon name="download" />
-            <LocalizedText source="Downloads" />
-          </Menu.Item>
-        </NavLink>
-        <NavLink aria-label={t('Uploads')} to="/uploads">
-          <Menu.Item data-testid="nav-uploads" dir={directionFor('Uploads')} lang={languageFor('Uploads')}>
-            <Icon name="upload" />
-            <LocalizedText source="Uploads" />
-          </Menu.Item>
-        </NavLink>
+        {compact ? (
+          <>
+            <NavLink aria-label={t('Browse')} to="/browse">
+              <Menu.Item data-testid="nav-browse" dir={directionFor('Browse')} lang={languageFor('Browse')}>
+                <Icon name="folder open" />
+                <LocalizedText source="Browse" />
+              </Menu.Item>
+            </NavLink>
+            <NavigationDropdown group={transfers} />
+          </>
+        ) : (
+          <>
+            {transfers.items.map((item) => (
+              <NavLink aria-label={t(item.label)} key={item.to} to={item.to}>
+                <Menu.Item data-testid={item.testId} dir={directionFor(item.label)} lang={languageFor(item.label)}>
+                  <Icon name={item.icon} />
+                  <LocalizedText source={item.label} />
+                </Menu.Item>
+              </NavLink>
+            ))}
+          </>
+        )}
         <NavLink aria-label={t('Messages')} to="/messages">
           <Menu.Item data-testid="nav-messages" dir={directionFor('Messages')} lang={languageFor('Messages')}>
             <NavigationIcon
@@ -168,7 +209,14 @@ const PrimaryNavigation = ({ isAgent, navActivity, version }) => {
             <LocalizedText source="Messages" />
           </Menu.Item>
         </NavLink>
-        {NAVIGATION_GROUPS.map((group) => (
+        {compact ? (
+          <NavLink aria-label={t('Settings')} to="/system/experience">
+            <Menu.Item data-testid="nav-settings" dir={directionFor('Settings')} lang={languageFor('Settings')}>
+              <Icon name="sliders horizontal" />
+              <LocalizedText source="Settings" />
+            </Menu.Item>
+          </NavLink>
+        ) : NAVIGATION_GROUPS.map((group) => (
           <NavigationDropdown group={group} key={group.key} />
         ))}
       </>

@@ -58,7 +58,7 @@ const AppRoutes = ({ applicationOptions, applicationState, isAgent, theme }) => 
         path="/"
       />
       <Route
-        element={<Dashboard />}
+        element={<Dashboard options={applicationOptions} state={applicationState} />}
         path="/dashboard"
       />
       <Route

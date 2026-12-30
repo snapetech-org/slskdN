@@ -23,6 +23,26 @@ import {
 
 type TestNode = ReturnType<MultiPeerHarness['getNode']>;
 
+// Only the controlled local peer fixture calls this helper. Never capture login or configuration.
+async function captureTask(page: Page, task: string) {
+  const revision = process.env.GITHUB_SHA;
+  if (!revision || !/^[a-f0-9]{40}$/.test(revision)) return;
+  const previous = page.viewportSize();
+  if (!previous) throw new Error('Expected a fixed viewport');
+  try {
+    for (const width of [320, 1366]) {
+      await page.setViewportSize({ width, height: width === 320 ? 800 : 900 });
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.screenshot({
+        animations: 'disabled',
+        path: path.join('task-screens', revision, task + '-' + width + '.png'),
+      });
+    }
+  } finally {
+    await page.setViewportSize(previous);
+  }
+}
+
 const coverFixturePath = path.resolve(
   process.cwd(),
   '..',
@@ -744,9 +764,26 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     const page = await context.newPage();
     try {
       await login(page, client.nodeCfg);
-      await page.goto(`${client.nodeCfg.baseUrl}/searches`, {
-        waitUntil: 'domcontentloaded',
-      });
+      const setupStarted = Date.now();
+      const configPath = path.join(client.getAppDir(), 'config', 'slskd.yml');
+      const configBefore = await fs.readFile(configPath);
+      await page.goto(client.nodeCfg.baseUrl + '/dashboard', { waitUntil: 'domcontentloaded' });
+      const prompt = page.getByTestId('dashboard-setup');
+      await prompt.getByRole('button', { name: 'Open setup health check' }).click();
+      await expect(page.getByRole('button', { name: 'Storage Review' })).toBeVisible();
+      await page.getByRole('button', { name: 'Close setup health check' }).click();
+      await prompt.getByRole('link', { name: 'Navigation' }).click();
+      await page.getByText('Compact View', { exact: true }).click();
+      await page.getByRole('button', { name: 'Save Local Preferences' }).click();
+      await expect(page.getByTestId('nav-settings')).toBeVisible();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await expect(page.getByTestId('nav-group-transfers')).toBeVisible();
+      await expect(page.getByTestId('nav-group-discover')).toHaveCount(0);
+      await expect(page.getByText('Experience Preferences', { exact: true })).toBeVisible();
+      await captureTask(page, 'preferences');
+      expect((await fs.readFile(configPath)).equals(configBefore)).toBe(true);
+      const searchStarted = Date.now();
+      await page.getByTestId('nav-search').click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth))
         .toBe(false);
 
@@ -782,6 +819,8 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       await fileSelection.focus();
       await page.keyboard.press('Space');
       await expect(fileSelection).toBeChecked();
+      await captureTask(page, 'search');
+      const downloadStarted = Date.now();
       await peerResult.getByRole('button', { name: 'Download', exact: true }).click();
 
       const source = await fs.readFile(
@@ -827,6 +866,14 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
 
       const downloaded = await fs.readFile(localFilename);
       expect(downloaded.equals(source)).toBe(true);
+      const verified = Date.now();
+      console.log(JSON.stringify({
+        state: 'compact-first-transfer',
+        setupMs: searchStarted - setupStarted,
+        searchToVerifiedMs: verified - searchStarted,
+        downloadToVerifiedMs: verified - downloadStarted,
+        bytes: downloaded.length,
+      }));
       const relativeDownloadPath = path.relative(musicFixtureDirectory, path.resolve(localFilename));
       expect(
         relativeDownloadPath === '..' || relativeDownloadPath.startsWith(`..${path.sep}`),
@@ -852,6 +899,21 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
             file.state === 'Completed, Succeeded' &&
             Number(file.bytesTransferred) === source.length)));
       }, { timeout: 30_000 }).toBe(true);
+
+      await page.getByTestId('nav-group-transfers').press('Enter');
+      await page.getByTestId('nav-downloads').click();
+      await expect(page.getByTestId('downloads-root')).toBeVisible();
+      await expect(page.locator('.transfer-loaded-note')).toBeVisible();
+      await captureTask(page, 'downloads');
+      await page.goto(client.nodeCfg.baseUrl + '/browse?user=' + encodeURIComponent(host.nodeCfg.username));
+      await expect(page.getByTestId('browse-content')).toBeVisible();
+      await expect(page.getByText('Journey', { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+      await captureTask(page, 'browse');
+      await page.getByTestId('nav-settings').click();
+      await page.getByText('Compact View', { exact: true }).click();
+      await page.getByRole('button', { name: 'Save Local Preferences' }).click();
+      await expect(page.getByTestId('nav-group-discover')).toBeVisible();
+      expect((await fs.readFile(configPath)).equals(configBefore)).toBe(true);
 
       const renamedLifecycleFolderName = [
         'after-rescan',
@@ -1111,6 +1173,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
         .toBeVisible({ timeout: 15_000 });
       await expect(clientPage.getByText(message, { exact: true }))
         .toBeVisible({ timeout: 15_000 });
+      await captureTask(clientPage, 'messages');
     } finally {
       await Promise.all([hostContext.close(), clientContext.close()]);
     }

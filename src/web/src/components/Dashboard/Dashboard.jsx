@@ -1,4 +1,5 @@
 import './Dashboard.css';
+import SetupPrompt from './SetupPrompt';
 import { getTransferSummary } from '../../lib/reports';
 import LocalizedText from '../Shared/LocalizedText';
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from '../../lib/interfaceLocale';
@@ -62,7 +63,7 @@ const TransferStream = ({ direction, summary }) => {
   );
 };
 
-const Dashboard = () => {
+const Dashboard = ({ options, state }) => {
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -85,6 +86,7 @@ const Dashboard = () => {
 
   return (
     <div className="view dashboard-view" data-testid="dashboard-root">
+      <SetupPrompt options={options} state={state} />
       <Segment className="dashboard-panel" raised>
         <header className="dashboard-heading">
           <div>
