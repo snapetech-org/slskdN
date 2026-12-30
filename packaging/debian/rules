@@ -8,6 +8,8 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	# Install application
+	# Fail before publishing a package that would need a system .NET runtime.
+	for lib in libhostfxr.so libhostpolicy.so libcoreclr.so; do test -s "usr/lib/slskd/$$lib" || { echo "Missing bundled $$lib" >&2; exit 1; }; done
 	install -dm755 debian/slskdn/usr/lib/slskd
 	cp -r usr/lib/slskd/* debian/slskdn/usr/lib/slskd/
 	chmod +x debian/slskdn/usr/lib/slskd/slskd

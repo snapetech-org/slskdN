@@ -45,12 +45,13 @@ sudo dnf copr enable slskdn/slskdn
 sudo dnf install slskdn
 ```
 
-**Ubuntu/Debian (PPA):**
-```bash
-sudo add-apt-repository ppa:keefshape/slskdn
-sudo apt update
-sudo apt install slskdn
-```
+**Ubuntu 22.04 (amd64)**
+
+Use the Linux glibc archive for now. The [Ubuntu PPA](https://launchpad.net/~keefshape/+archive/ubuntu/slskdn)
+package `2026121619.slskdn.362-1ppa202612162107~jammy` installs but cannot
+start on a clean system because it lacks the bundled .NET runtime. Keep your
+existing configuration and data backed up. Avoid running two services against
+the same data directory.
 
 **NixOS/Nix:**
 ```bash

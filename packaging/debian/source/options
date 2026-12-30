@@ -1,0 +1,8 @@
+# This native source package contains a staged self-contained .NET publish.
+# Explicit patterns replace dpkg-source's default list, which drops *.so.
+tar-ignore = .git
+tar-ignore = *~
+tar-ignore = *.sw?
+tar-ignore = *.o
+tar-ignore = *.a
+tar-ignore = *.la
