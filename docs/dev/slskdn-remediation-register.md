@@ -26,11 +26,16 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **15 verified, 40 in progress, 29 open**. Do not count
+pass. Current count: **15 verified, 41 in progress, 28 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 follow-up
 
+- The Web lint dependency update for [CVE-2026-162207](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)
+  moved minimatch from 11.0.10 to 11.0.25. On 2026-12-30 pnpm 12.30.1
+  reported one advisory before and zero after. The frozen install, lint,
+  production bundle checks and 1,380 Web tests passed locally. This check
+  covers the workspace dependency graph only.
 - [Run #129](https://github.com/snapetech-org/slskdN/actions/runs/52780377968)
   passed 680 backend tests with zero skips, 55 Web tests, dependency checks,
   all three scans and five browser journeys. The delayed proxy lost the
@@ -811,7 +816,7 @@ The external patch for 449 and lifecycle tests cover alias resolution. The hoste
 
 **Evidence** — [Issue 449](https://github.com/snapetech-org/slskdN/issues/449) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs#L255) · [`src/web/e2e/core-soulseek-journeys.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/core-soulseek-journeys.spec.ts)
 
-- [x] Verified — Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs. The regression stage passed 660 backend tests (0 failed, 0 skipped), 55 Web tests, and all three browser journeys. The two-peer scenario exercised two aliases, a nested exclusion, a folder rename and share rescan; it confirmed the excluded file stayed out of browse results, downloaded the refreshed permitted file, compared received bytes with the source, and confirmed the sender recorded the exact upload bytes · F48
+- [ ] In progress — [#130](https://github.com/snapetech-org/slskdN/actions/runs/52782736438) observed a stale peer listing before cache publication. The reader now waits for active publication and uses the length of the open stream. Hosted confirmation remains. Security audit run [#115](https://github.com/snapetech-org/slskdN/actions/runs/52698005510) on `797078e7da13829730c0b2c3bd7ef32922a0b23e` completed all five jobs. The regression stage passed 660 backend tests (0 failed, 0 skipped), 55 Web tests, and all three browser journeys. The two-peer scenario exercised two aliases, a nested exclusion, a folder rename and share rescan; it confirmed the excluded file stayed out of browse results, downloaded the refreshed permitted file, compared received bytes with the source, and confirmed the sender recorded the exact upload bytes · F48
 
 ### F49
 
@@ -871,7 +876,7 @@ At audit time the only open issue asked for per-item search cooldown. PR 464 tar
 
 **Evidence** — [Issue 463](https://github.com/snapetech-org/slskdN/issues/463) · [PR 464](https://github.com/snapetech-org/slskdN/pull/464) · [Issue 437](https://github.com/snapetech-org/slskdN/issues/437)
 
-- [ ] Open · F53
+- [x] Verified — adopted [Antonzlo’s contribution](https://github.com/snapetech-org/slskdN/pull/464) in `1ded0e154`. The [SQLite tests](../../tests/slskd.Tests.Unit/Wishlist/WishlistServicePersistenceTests.cs) cover zero, expiry boundary, disabled and never-searched entries. The [lifecycle test](../../tests/slskd.Tests.Unit/Search/SearchServiceLifecycleTests.cs) runs a manual search inside the cooldown, holds fallback open, completes once and recreates the scheduler against the saved item. All 126 Wishlist and fallback tests passed locally. No migration. Reset to zero to restore the original schedule · F53
 
 
 ## W07
