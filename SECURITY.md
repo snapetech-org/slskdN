@@ -19,6 +19,18 @@ reproduce the issue, impact, and a minimal reproduction when available. The
 maintainers will acknowledge reports and coordinate a fix and disclosure for
 confirmed issues. No fixed response-time or release-time guarantee is offered.
 
+## Fixes and disclosure
+
+Use the private advisory to coordinate reproduction, affected versions, a
+regression test, and a remediation or workaround. After a fix is available,
+publish the affected and fixed versions, impact, upgrade instructions and any
+required credential rotation in the advisory and release notes. Keep private
+reports and sensitive evidence out of public tickets.
+
+[Historical key cleanup](docs/SECURITY_KEY_ROTATION.md#current-state) records
+the files removed from tracking and the remaining history concern. Removal
+from the current tree alone cannot establish revocation of every prior key.
+
 ## Security documentation
 
 See [Security configuration](docs/security-configuration.md) for supported
