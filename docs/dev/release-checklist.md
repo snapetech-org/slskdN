@@ -10,7 +10,7 @@ Green CI validation on the exact commit means it is a viable release candidate. 
 
 Keep one concern per commit. Include the finding ID or reason, the tests
 and outcomes, the upgrade impact and how to revert safely. Record later
-hosted results against the actual commit in the range report. Preserve
+private runner results against the actual commit in the range report. Preserve
 existing user data during rollback.
 
 Keep ordinary fast-forward pushes available. A branch rule blocking

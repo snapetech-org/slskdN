@@ -9,6 +9,7 @@ package evidence. Hardware and long-duration checks remain separate.
 
 | Lane | Event and source | Runner and trust | Coverage | Evidence and limits |
 | --- | --- | --- | --- | --- |
+| CodeQL | Main pushes and Wednesday schedule | Private Linux JIT | Actions, C#, JavaScript/TypeScript, Python and Ruby | Verify all five analysis categories on the exact commit. PRs require isolated runner approval. |
 | Security audit, pull request | PR to the repository | Disposable, isolated `public-fork-jit` pool only | Dependency audit and container scans | Requires an approved immutable workflow in the isolated pool. No trusted main access or secrets. |
 | Security audit, main push | Push to main | Private Linux JIT | Release warnings, 825 selected backend tests locally, focused Web tests and eight browser journeys | Backend TRX must contain at least 825 passes, zero skips and passes in all nine required classes. Upload retains TRX for 14 days. |
 | Scheduled checks | Monday or manual Security audit | Private JIT | Dependencies and containers | No nightly full regression lane. A scheduled run omits the push-only regression job. |
@@ -23,7 +24,7 @@ package evidence. Hardware and long-duration checks remain separate.
 
 The regression job requires passing results in `TransferStartOffsetMigrationTests`, `YamlConfigurationSourceTests`, `ApplicationLifecycleTests`, `ConnectionWatchdogTests`, `StartupFileSystemTests`, `FileServiceTests`, `DownloadJobTrackerTests`, `PodMessageRouterTests` and `RelayClientTests`. This covers offset migration, YAML aliases, startup options, reconnect, permission and file handling, download tracking, routing deadlines and relay cleanup. The [warning inventory](build-warnings.md) uses the same clean build.
 
-The table describes intended coverage. On December 30 the deployed inventory included CI and Windows smoke but lacked Security audit admission. The isolated group also lacked the slskdN audit pin. GitHub default CodeQL still used standard runners. Resolve these routes before a main push. Preserve untrusted isolation and keep all validation on private workers.
+Before migrating a repository, check both broker admission and GitHub group restrictions. Disable standard CodeQL setup only when the advanced main workflow is ready to run. The isolated group also needs a separately approved immutable PR workflow. Keep untrusted work outside the trusted groups.
 
 ## Recording a verification result
 
