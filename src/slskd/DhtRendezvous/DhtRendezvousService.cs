@@ -78,6 +78,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
     private DateTimeOffset? _lastDiscoveryTime;
     private DateTimeOffset? _lastSummaryLogTime;
     private DateTimeOffset? _startedAt;
+    private long _totalDhtRecoveryAttempts;
+    private long _lastDhtRecoveryAtUtcTicks;
+    private long _lastDhtReadyAtUtcTicks;
+    private long _lastSuccessfulDhtContactAtUtcTicks;
+    private string? _lastDhtRecoveryReason;
     private long _totalPeersDiscovered;
     private long _totalCandidateEndpointsSeen;
     private long _totalCandidatesAccepted;
@@ -361,6 +366,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
 
                     if (waitingForFirstReady)
                     {
+                        LogPeriodicSummaryIfDue();
                         await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
                         continue;
                     }
@@ -437,8 +443,16 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
                 return;
             }
 
-            _logger.LogWarning("Restarting stalled DHT on UDP port {Port} (state: {State}, nodes: {Nodes}, announcePending: {Pending})",
-                _options.DhtPort, _dhtEngine?.State, DhtNodeCount, _stalledAnnounce is { IsCompleted: false });
+            var recoveryReason = _stalledAnnounce is { IsCompleted: false }
+                ? "stalled-announce"
+                : "bootstrap-timeout";
+            Interlocked.Increment(ref _totalDhtRecoveryAttempts);
+            Interlocked.Exchange(ref _lastDhtRecoveryAtUtcTicks, DateTimeOffset.UtcNow.UtcDateTime.Ticks);
+            Volatile.Write(ref _lastDhtRecoveryReason, recoveryReason);
+
+            _logger.LogWarning("Restarting stalled DHT on UDP port {Port} (state: {State}, nodes: {Nodes}, announcePending: {Pending}, recoveryAttempt: {RecoveryAttempt}, reason: {RecoveryReason})",
+                _options.DhtPort, _dhtEngine?.State, DhtNodeCount, _stalledAnnounce is { IsCompleted: false },
+                Interlocked.Read(ref _totalDhtRecoveryAttempts), recoveryReason);
             var engine = DetachDhtEngineNoLock();
             var listener = DetachDhtListenerNoLock();
             _lastAnnounceTime = null;
@@ -951,6 +965,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
     private void OnDhtStateChanged(object? sender, EventArgs e)
     {
         var dhtEngine = sender as DhtEngine;
+        if (dhtEngine?.State == DhtState.Ready)
+        {
+            Interlocked.Exchange(ref _lastDhtReadyAtUtcTicks, DateTimeOffset.UtcNow.UtcDateTime.Ticks);
+        }
+
         _logger.LogInformation("DHT state changed to: {State}, nodes: {NodeCount}",
             dhtEngine?.State ?? _dhtEngine?.State, dhtEngine?.NodeCount ?? _dhtEngine?.NodeCount ?? 0);
     }
@@ -990,6 +1009,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         try
         {
             await lookupTask.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
+            RecordSuccessfulDhtContact();
         }
         catch (TimeoutException)
         {
@@ -1057,6 +1077,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             }
 
             _lastAnnounceTime = DateTimeOffset.UtcNow;
+            RecordSuccessfulDhtContact(_lastAnnounceTime);
 
             async Task AnnounceHashAsync(InfoHash hash)
             {
@@ -1190,6 +1211,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             LastAnnounceTime = _lastAnnounceTime,
             LastDiscoveryTime = _lastDiscoveryTime,
             StartedAt = _startedAt,
+            TotalDhtRecoveryAttempts = Interlocked.Read(ref _totalDhtRecoveryAttempts),
+            LastDhtRecoveryAt = ReadUtcTimestamp(Interlocked.Read(ref _lastDhtRecoveryAtUtcTicks)),
+            LastDhtRecoveryReason = Volatile.Read(ref _lastDhtRecoveryReason),
+            LastDhtReadyAt = ReadUtcTimestamp(Interlocked.Read(ref _lastDhtReadyAtUtcTicks)),
+            LastSuccessfulDhtContactAt = ReadUtcTimestamp(Interlocked.Read(ref _lastSuccessfulDhtContactAtUtcTicks)),
             RendezvousInfohashes = new[]
             {
                 MainInfohash.ToHex(),
@@ -1197,6 +1223,17 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
                 BackupInfohash2.ToHex(),
             },
         };
+    }
+
+    private static DateTimeOffset? ReadUtcTimestamp(long utcTicks)
+    {
+        return utcTicks > 0 ? new DateTimeOffset(utcTicks, TimeSpan.Zero) : null;
+    }
+
+    private void RecordSuccessfulDhtContact(DateTimeOffset? completedAt = null)
+    {
+        var timestamp = completedAt ?? DateTimeOffset.UtcNow;
+        Interlocked.Exchange(ref _lastSuccessfulDhtContactAtUtcTicks, timestamp.UtcDateTime.Ticks);
     }
 
     /// <summary>
@@ -1265,7 +1302,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             _totalConnectionsSucceeded);
 
         _logger.LogInformation(
-            "DHT/overlay summary: state={State} nodes={NodeCount} connectivity={Connectivity} activeMesh={ActiveMesh} discovered={Discovered} seen={Seen} accepted={Accepted} skippedPort={SkippedPort} skippedCapacity={SkippedCapacity} deferredCapacity={DeferredCapacity} retryBackoff={RetryBackoff} attempts={Attempts} successes={Successes} cooldownSkips={CooldownSkips} failureMix=[{FailureMix}] degraded=[{DegradedEndpoints}]",
+            "DHT/overlay summary: state={State} nodes={NodeCount} connectivity={Connectivity} activeMesh={ActiveMesh} discovered={Discovered} seen={Seen} accepted={Accepted} skippedPort={SkippedPort} skippedCapacity={SkippedCapacity} deferredCapacity={DeferredCapacity} retryBackoff={RetryBackoff} recoveryAttempts={RecoveryAttempts} lastRecoveryAt={LastRecoveryAt} recoveryReason={RecoveryReason} lastAnnounce={LastAnnounceAt} lastSuccessfulContact={LastSuccessfulDhtContactAt} attempts={Attempts} successes={Successes} cooldownSkips={CooldownSkips} failureMix=[{FailureMix}] degraded=[{DegradedEndpoints}]",
             _dhtEngine?.State ?? DhtState.NotReady,
             DhtNodeCount,
             connectivity,
@@ -1277,6 +1314,11 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             _totalCandidatesSkippedDiscoveredCapacity,
             _totalCandidatesDeferredConnectorCapacity,
             _totalCandidatesSkippedReconnectBackoff,
+            Interlocked.Read(ref _totalDhtRecoveryAttempts),
+            ReadUtcTimestamp(Interlocked.Read(ref _lastDhtRecoveryAtUtcTicks)),
+            Volatile.Read(ref _lastDhtRecoveryReason) ?? "none",
+            _lastAnnounceTime,
+            ReadUtcTimestamp(Interlocked.Read(ref _lastSuccessfulDhtContactAtUtcTicks)),
             _totalConnectionsAttempted,
             _totalConnectionsSucceeded,
             connectorStats.EndpointCooldownSkips,

@@ -143,6 +143,11 @@ public sealed class DhtRendezvousStats
     public DateTimeOffset? LastAnnounceTime { get; init; }
     public DateTimeOffset? LastDiscoveryTime { get; init; }
     public DateTimeOffset? StartedAt { get; init; }
+    public long TotalDhtRecoveryAttempts { get; init; }
+    public DateTimeOffset? LastDhtRecoveryAt { get; init; }
+    public string? LastDhtRecoveryReason { get; init; }
+    public DateTimeOffset? LastDhtReadyAt { get; init; }
+    public DateTimeOffset? LastSuccessfulDhtContactAt { get; init; }
 
     /// <summary>The rendezvous infohashes we announce/query (hex).</summary>
     public IReadOnlyList<string> RendezvousInfohashes { get; init; } = Array.Empty<string>();

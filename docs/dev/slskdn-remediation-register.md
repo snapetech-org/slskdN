@@ -708,7 +708,7 @@ Issue 458 describes a 4.6-day stall. Main bounds announcement waits and has a st
 
 **Evidence** — [Issue 458](https://github.com/snapetech-org/slskdN/issues/458) · [Issue 209](https://github.com/snapetech-org/slskdN/issues/209) · [`src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/DhtRendezvous/DhtRendezvousService.cs#L58) · [`tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/DhtRendezvous/DhtRendezvousServiceTests.cs#L101)
 
-- [ ] In progress — existing recovery code and test coverage remain; the selected hosted backend suite passed in run #111, but durable recovery telemetry and the five-day soak are still outstanding · F42
+- [ ] In progress — recovery state is now exposed as attempt count, reason, time, last-ready time and last successful contact; the DHT status endpoint carries those fields. A Linux soak collector writes fsynced JSONL with announces, recovery counts, RSS and socket FDs, and rejects disabled/LAN-only policy, missing beacon capability and stale announcements. Deterministic recovery assertions and collector guard tests are added to the hosted gate. The five-day run, controlled-outage restoration, and durable host evidence remain outstanding · F42
 
 ### F43
 

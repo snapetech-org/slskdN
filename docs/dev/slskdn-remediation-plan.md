@@ -152,6 +152,21 @@ Public DHT remains on by default. A fresh administrator must be able to turn it 
 4. Use controlled local routers, counters and isolated egress. Prove a positive lookup and announcement in the public-mode fixture. After the selected mode takes effect, require zero public discovery traffic in LAN-only and off modes, including cold start and retry. Check ordinary two-peer transfers in both modes. Test local advertising, known peers, DNS, STUN, proxy and VPN paths independently on IPv4 and IPv6. Publish observed behavior by mode.
 5. For [#458](https://github.com/snapetech-org/slskdN/issues/458), inject delayed, dropped and stalled bootstrap or announcement replies. Verify cancellation releases resources, recovery resumes progress and retries stay bounded. Run at least five continuous days on a durable isolated host to exceed the reported 4.6-day interval. Persist time-stamped progress, last successful contact, retries, socket count and memory. Include restoration after a controlled outage. A gap in telemetry invalidates the affected interval. Keep the short regression in CI.
 
+Use [`scripts/soak-dht-rendezvous.py`](../../scripts/soak-dht-rendezvous.py) on the isolated Linux host. Store the bearer token in a protected file and use a PID file updated by the service manager. The collector requires enabled public DHT and beacon capability, rejects stale or missing announcements after its startup grace, and fsyncs a JSONL sample with recovery counters, announce/contact timestamps, RSS and socket FD count. Example:
+
+```bash
+python3 scripts/test-soak-dht-rendezvous.py
+python3 scripts/soak-dht-rendezvous.py \
+  --base-url http://127.0.0.1:5030 \
+  --token-file /run/slskdn/dht-soak.token \
+  --pid-file /run/slskdn/slskdn.pid \
+  --output /var/log/slskdn/dht-soak.jsonl \
+  --duration-hours 120 \
+  --interval-seconds 60
+```
+
+Use a fresh output file for each attempt. Keep the host's journal and outage/recovery timestamps alongside the JSONL. Any missing sample or collector failure invalidates that attempt.
+
 ## W06
 
 **Prove recovery with real clients and data** · [10 tasks](slskdn-remediation-register.md#w06)

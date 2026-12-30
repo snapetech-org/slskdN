@@ -128,6 +128,10 @@ public class DhtRendezvousServiceTests
         }
 
         Assert.True(original.Disposed);
+        var recoveryStats = service.GetStats();
+        Assert.True(recoveryStats.TotalDhtRecoveryAttempts >= 1);
+        Assert.Equal("bootstrap-timeout", recoveryStats.LastDhtRecoveryReason);
+        Assert.NotNull(recoveryStats.LastDhtRecoveryAt);
         overlay.Verify(server => server.StartAsync(It.IsAny<CancellationToken>()), Times.Once);
         await service.StopAsync(timeout.Token);
         Assert.Null(field.GetValue(service));

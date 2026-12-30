@@ -83,6 +83,11 @@ public class DhtRendezvousController : ControllerBase
             LastAnnounceTime = stats.LastAnnounceTime,
             LastDiscoveryTime = stats.LastDiscoveryTime,
             StartedAt = stats.StartedAt,
+            TotalDhtRecoveryAttempts = stats.TotalDhtRecoveryAttempts,
+            LastDhtRecoveryAt = stats.LastDhtRecoveryAt,
+            LastDhtRecoveryReason = stats.LastDhtRecoveryReason,
+            LastDhtReadyAt = stats.LastDhtReadyAt,
+            LastSuccessfulDhtContactAt = stats.LastSuccessfulDhtContactAt,
             UptimeSeconds = stats.StartedAt.HasValue
                 ? (long)(DateTimeOffset.UtcNow - stats.StartedAt.Value).TotalSeconds
                 : 0,
@@ -453,6 +458,11 @@ public sealed class DhtStatusResponse
     public DateTimeOffset? LastAnnounceTime { get; init; }
     public DateTimeOffset? LastDiscoveryTime { get; init; }
     public DateTimeOffset? StartedAt { get; init; }
+    public long TotalDhtRecoveryAttempts { get; init; }
+    public DateTimeOffset? LastDhtRecoveryAt { get; init; }
+    public string? LastDhtRecoveryReason { get; init; }
+    public DateTimeOffset? LastDhtReadyAt { get; init; }
+    public DateTimeOffset? LastSuccessfulDhtContactAt { get; init; }
     public long UptimeSeconds { get; init; }
     public IReadOnlyList<string> RendezvousInfohashes { get; init; } = Array.Empty<string>();
 }

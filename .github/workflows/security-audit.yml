@@ -98,6 +98,7 @@ jobs:
             --logger 'trx;LogFileName=security-regression.trx' \
             --results-directory artifacts/security-regression
           bash scripts/test-web-login.sh
+          python3 scripts/test-soak-dht-rendezvous.py
       - name: Report backend test totals and skipped tests
         if: always()
         run: python3 scripts/summarize-dotnet-trx.py artifacts/security-regression/*.trx --fail-on-skipped
