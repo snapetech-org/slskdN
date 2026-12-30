@@ -430,9 +430,9 @@ async function waitForShareScanIdle(
     });
     if (!response.ok()) return false;
     const state = (await response.json()) as {
-      shares?: { scanPending?: boolean; scanning?: boolean };
+      shares?: { ready?: boolean; scanPending?: boolean; scanning?: boolean };
     };
-    return state.shares?.scanPending === false && state.shares.scanning === false;
+    return state.shares?.ready === true && state.shares.scanPending === false && !state.shares.scanning;
   }, { intervals: [250, 500, 1_000], timeout: 30_000 }).toBe(true);
 }
 

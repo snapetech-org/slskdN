@@ -1503,20 +1503,24 @@ namespace slskd
                 var sw = new Stopwatch();
                 sw.Start();
 
-                BrowseResponse? response = null;
-
                 var cacheFilename = Path.Combine(Program.DataDirectory, "browse.cache");
-                var cacheFileInfo = Files.ResolveFileInfo(cacheFilename);
-
-                if (!cacheFileInfo.Exists)
+                if (!System.IO.File.Exists(cacheFilename))
                 {
                     Log.Warning("Browse response not cached. Rebuilding...");
-                    response = await CacheBrowseResponse();
+                    await CacheBrowseResponse();
                 }
-                else
+
+                // Wait for an in-flight rescan to publish its snapshot. Release the lock
+                // before sending so a slow peer cannot hold up subsequent replacements.
+                RawBrowseResponse response;
+                await BrowseCacheSyncRoot.WaitAsync();
+                try
                 {
-                    var stream = OpenBrowseCacheReadStream(cacheFilename);
-                    response = new RawBrowseResponse(cacheFileInfo.Length, stream);
+                    response = OpenBrowseResponse(cacheFilename);
+                }
+                finally
+                {
+                    BrowseCacheSyncRoot.Release();
                 }
 
                 Log.Information("Sent browse response to {User}", LoggingSanitizer.SanitizeExternalIdentifier(username));
@@ -3196,14 +3200,14 @@ namespace slskd
             // host configuration changed, rebuild caches and upload shares to the network controller (if connected)
             if (rebuildBrowseCache)
             {
-                _ = CacheBrowseResponse();
+                _ = ObserveBackgroundTaskAsync(CacheBrowseResponse(), "Failed to refresh browse cache");
                 _ = ObserveBackgroundTaskAsync(
                     Relay.Client.SynchronizeAsync(),
                     "Failed to synchronize relay shares after share state update");
             }
         }
 
-        private async Task<BrowseResponse> CacheBrowseResponse()
+        private async Task CacheBrowseResponse()
         {
             await BrowseCacheSyncRoot.WaitAsync();
 
@@ -3237,9 +3241,6 @@ namespace slskd
 
                 sw.Stop();
                 Log.Information("Browse response cached successfully in {Duration}ms", sw.ElapsedMilliseconds);
-
-                var cacheFileInfo = Files.ResolveFileInfo(destination);
-                return new RawBrowseResponse(cacheFileInfo.Length, OpenBrowseCacheReadStream(destination));
             }
             catch (Exception ex)
             {
@@ -3257,9 +3258,18 @@ namespace slskd
             }
         }
 
-        internal static FileStream OpenBrowseCacheReadStream(string cacheFilename)
+        internal static RawBrowseResponse OpenBrowseResponse(string cacheFilename)
         {
-            return new FileStream(cacheFilename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var stream = new FileStream(cacheFilename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            try
+            {
+                return new RawBrowseResponse(stream.Length, stream);
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
         }
 
         internal static void ReplaceBrowseCacheFile(string sourceFilename, string destinationFilename)

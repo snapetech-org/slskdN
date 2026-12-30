@@ -11,7 +11,7 @@ using Xunit;
 public class ApplicationBrowseCacheTests
 {
     [Fact]
-    public void OpenBrowseCacheReadStream_AllowsReplacingCacheFileWhileReading()
+    public void OpenBrowseResponse_KeepsLengthAndStreamOnSameSnapshotDuringReplacement()
     {
         var tempDirectory = Path.Combine(Path.GetTempPath(), $"slskdn-browse-cache-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDirectory);
@@ -22,18 +22,25 @@ public class ApplicationBrowseCacheTests
             var replacement = Path.Combine(tempDirectory, "browse.cache.replacement");
 
             File.WriteAllText(destination, "old-cache", Encoding.UTF8);
-            File.WriteAllText(replacement, "new-cache", Encoding.UTF8);
+            File.WriteAllText(replacement, "longer-new-cache", Encoding.UTF8);
 
-            using var stream = Application.OpenBrowseCacheReadStream(destination);
+            var original = Application.OpenBrowseResponse(destination);
+            using var stream = original.Stream;
 
             Application.ReplaceBrowseCacheFile(replacement, destination);
+
+            var updated = Application.OpenBrowseResponse(destination);
+            using var updatedStream = updated.Stream;
+            Assert.Equal(stream.Length, original.Length);
+            Assert.Equal(updatedStream.Length, updated.Length);
+            Assert.True(updated.Length > original.Length);
 
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: false);
             var existingReaderContents = reader.ReadToEnd();
             var replacedContents = File.ReadAllText(destination, Encoding.UTF8);
 
             Assert.Contains("old-cache", existingReaderContents);
-            Assert.Equal("new-cache", replacedContents);
+            Assert.Equal("longer-new-cache", replacedContents);
         }
         finally
         {
