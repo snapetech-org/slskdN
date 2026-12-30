@@ -84,6 +84,17 @@ def main() -> None:
         )
 
         default_docs = render(chart)
+        legacy_limits = render(chart, "env.SLSKD_UPLOAD_SPEED_LIMIT=0", "env.SLSKD_DOWNLOAD_SPEED_LIMIT=0")
+        for docs in (default_docs, legacy_limits):
+            deployment = next(item for item in docs if item.get("kind") == "Deployment")
+            settings = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+            require(not any(item["name"] in ("SLSKD_UPLOAD_SPEED_LIMIT", "SLSKD_DOWNLOAD_SPEED_LIMIT")
+                            for item in settings), f"{chart.name} must omit unsupported zero speed limits")
+        positive = render(chart, "env.SLSKD_UPLOAD_SPEED_LIMIT=123", "env.SLSKD_DOWNLOAD_SPEED_LIMIT=456")
+        configured = next(item for item in positive if item.get("kind") == "Deployment")
+        settings = {item["name"]: item.get("value") for item in configured["spec"]["template"]["spec"]["containers"][0]["env"]}
+        require(settings["SLSKD_UPLOAD_SPEED_LIMIT"] == "123" and settings["SLSKD_DOWNLOAD_SPEED_LIMIT"] == "456",
+                f"{chart.name} discarded user speed limits")
         https_docs = render(chart, "service.https.enabled=true", "persistence.shares.readOnly=false")
         explicit_read_only_docs = render(chart, "persistence.shares.readOnly=true")
         custom_docs = render(
@@ -98,6 +109,14 @@ def main() -> None:
         service = next(item for item in default_docs if item.get("kind") == "Service")
         pod = deployment["spec"]["template"]["spec"]
         container = pod["containers"][0]
+        if chart.parent.name == "charts":
+            legacy = render(chart, "securityContext.privileged=false", "securityContext.allowPrivilegeEscalation=false")
+            legacy_pod = next(item for item in legacy if item["kind"] == "Deployment")["spec"]["template"]["spec"]
+            for spec in (pod, legacy_pod):
+                for key in ("privileged", "allowPrivilegeEscalation"):
+                    require(key not in spec["securityContext"], f"TrueNAS renders container field {key} at pod level")
+                    require(spec["containers"][0]["securityContext"][key] is False, f"TrueNAS must disable {key}")
+                require(spec["securityContext"]["fsGroup"] == 568, "TrueNAS lost pod volume ownership")
         web_secret = [item for item in container["env"] if item["name"] == "SLSKD_PASSWORD"]
         require(len(web_secret) == 1, f"{chart.name} must render one Web UI Secret reference")
         require(

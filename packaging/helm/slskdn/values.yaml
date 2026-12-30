@@ -62,8 +62,9 @@ env:
   SLSKD_DOWNLOADS_DIR: "/app/downloads"
   SLSKD_INCOMPLETE_DIR: "/app/incomplete"
   SLSKD_SLSK_LISTEN_PORT: "50300"
-  SLSKD_UPLOAD_SPEED_LIMIT: "0"
-  SLSKD_DOWNLOAD_SPEED_LIMIT: "0"
+  # Positive KiB/s only. Leave empty to use the daemon defaults.
+  SLSKD_UPLOAD_SPEED_LIMIT: ""
+  SLSKD_DOWNLOAD_SPEED_LIMIT: ""
 
 # Pod
 podSecurityContext:

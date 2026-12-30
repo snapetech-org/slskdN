@@ -49,7 +49,8 @@ spec:
             {{- end }}
           env:
             {{- range $k, $v := .Values.env }}
-            {{- if and $v (not (has $k (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
+            {{- $legacyZero := and (has $k (list "SLSKD_UPLOAD_SPEED_LIMIT" "SLSKD_DOWNLOAD_SPEED_LIMIT")) (eq (toString $v) "0") }}
+            {{- if and $v (not $legacyZero) (not (has $k (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
             - name: {{ $k }}
               value: {{ $v | quote }}
             {{- end }}

@@ -36,7 +36,8 @@ spec:
       {{- with .Values.podOptions.dnsPolicy }}
       dnsPolicy: {{ . }}
       {{- end }}
-      {{- with .Values.securityContext }}
+      {{- /* Upgrades may retain container-only keys in the old pod values. */}}
+      {{- with omit (.Values.securityContext | default dict) "privileged" "allowPrivilegeEscalation" }}
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
@@ -69,7 +70,8 @@ spec:
             {{- end }}
           env:
             {{- range $key, $value := .Values.env }}
-            {{- if and $value (not (has $key (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
+            {{- $legacyZero := and (has $key (list "SLSKD_UPLOAD_SPEED_LIMIT" "SLSKD_DOWNLOAD_SPEED_LIMIT")) (eq (toString $value) "0") }}
+            {{- if and $value (not $legacyZero) (not (has $key (list "SLSKD_PASSWORD" "SLSKD_SLSK_PASSWORD"))) }}
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}

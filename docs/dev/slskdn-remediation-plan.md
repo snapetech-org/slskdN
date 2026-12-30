@@ -97,6 +97,33 @@ Mount a synthetic library read-only beside writable downloads, incomplete state 
 
 **Make the deployment configuration match the daemon** · [7 tasks](slskdn-remediation-register.md#w04)
 
+### Repeat the chart checks
+
+Build the daemon with `dotnet build src/slskd/slskd.csproj -c Release`.
+On Linux with Helm, PyYAML, iproute2 and unprivileged user namespaces, run
+
+```bash
+python3 scripts/check-helm-config-bindings.py
+unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 scripts/test-helm-runtime.py'
+```
+
+The second check uses the container launcher with disposable directories
+and generated passwords. It changes one setting per start and reads
+`/api/v0/options/startup`, process umask or the data directory.
+It does not connect to Soulseek or measure transfer rates.
+
+For each chart, run the following against a disposable Kubernetes API server.
+Repeat with `--set service.https.enabled=true` before the pipe.
+
+```bash
+for chart in packaging/helm/slskdn packaging/truenas-scale/charts/slskdn; do
+  helm template check "$chart" --set webUiPassword.secretName=check-web,soulseekPassword.secretName=check-peer |
+    kubectl apply --dry-run=server --validate=strict -f -
+done
+```
+
+### Original findings
+
 At handoff, Helm 3.17.3 reproduced the generic chart rendering `readOnly: true` for an explicit false value. The TrueNAS chart references `common` version 16.2.7. A clean dependency fetch returned HTTP 503. Resolve the dependency from a verified source and lock it, or replace the helpers with tested local templates. Preserve release names, selectors, storage paths and upgrade behavior. No TrueNAS render or native install was established by that attempt.
 
 - Check nested host paths under `persistence.*.hostPath` and `hostPath`. The current defaults contain template expressions, and the volume template interpolates them directly. Compute absolute paths using the namespace and validated base directory. Keep literal overrides working, guard against unresolved braces and avoid evaluating arbitrary input as a template. Test old values on an existing volume before changing defaults.

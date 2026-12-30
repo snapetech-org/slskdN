@@ -93,8 +93,9 @@ env:
   # Privacy layer (traffic analysis protection)
 
   # Performance
-  SLSKD_UPLOAD_SPEED_LIMIT: "0"
-  SLSKD_DOWNLOAD_SPEED_LIMIT: "0"
+  # Positive KiB/s only. Leave empty to use the daemon defaults.
+  SLSKD_UPLOAD_SPEED_LIMIT: ""
+  SLSKD_DOWNLOAD_SPEED_LIMIT: ""
 
   # Logging
 webUiPassword:
@@ -110,8 +111,6 @@ podOptions:
 
 # Security context
 securityContext:
-  privileged: false
-  allowPrivilegeEscalation: false
   runAsNonRoot: true
   runAsUser: 568
   runAsGroup: 568
