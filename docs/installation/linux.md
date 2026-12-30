@@ -6,6 +6,11 @@
 [Releases with the guarded installer](#releases-with-the-guarded-installer) · [Isolated trial](#isolated-trial) · [Standard install or migration](#standard-install-or-migration)
 <!-- /manual-nav -->
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 **Check your release first.** The [December 16 release, .362](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates installer attestations, migration checks and trial mode. Its installer can stop `slskd.service`. Use the [standalone archive](archives.md) with private application data for that release. Do not bypass the verification below.
 
 ## Releases with the guarded installer

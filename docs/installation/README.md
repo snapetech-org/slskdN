@@ -4,6 +4,11 @@
 [Manual](../README.md) · [A–Z](../index.md)
 <!-- /manual-nav -->
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 Start with the [system requirements](../system_requirements.md). [Already using slskd?](../migration/README.md) Keep the original data and services separate until you have tested the replacement.
 
 **Before first launch** prepare a [private Web UI login](../getting-started/login.md) and [choose public or local discovery](../networking/privacy.md). A release tag, a container tag and a package manager can represent different builds.

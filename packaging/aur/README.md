@@ -1,5 +1,10 @@
 # slskdn AUR Packages
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 This directory contains SnapeTech's unofficial slskd fork packages for the
 Arch User Repository (AUR). The AUR package names are `slskdn` and
 `slskdn-bin`.

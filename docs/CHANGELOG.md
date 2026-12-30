@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Installation.** Setup guides identify the publisher, warn about shared service and data paths and link the discovery controls before first launch.
+
 - **Configuration.** Chart validation uses the daemon’s environment bindings and checks that each advertised setting reaches the expected startup option.
 
 - **First use.** The dashboard explains what an external Model Context Protocol assistant can read and links to its API key settings and the separate moderation design.

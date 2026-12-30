@@ -1,5 +1,10 @@
 # slskdN - Synology Package Center (SPK)
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 Install slskdN, an unofficial fork of slskd, on Synology NAS devices through Package Center. The package uses the daemon's standard Web UI, API, Soulseek, and documented extension settings.
 
 ## Installation

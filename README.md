@@ -571,13 +571,18 @@ Experimental service layer for opt-in mesh-based applications.
 ---
 
 ## Quick Start
+
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 Choose one installation method. Read the [Linux installation guide](docs/installation/linux.md)
 before replacing an existing service and [back up your data](docs/migration/backup.md).
 [Set a unique Web UI password](docs/getting-started/login.md) before starting.
 The Web UI and Soulseek use separate credentials.
 
-**Public peer discovery is on by default** on `main`. Other peers can see
-your public IP and mesh port. To prevent public DHT traffic, review the
+To prevent public DHT traffic, review the
 [discovery settings](docs/runtime-feature-gating.md#dht-controls) before
 first launch. Omitting the UDP mapping alone still allows outbound traffic.
 

@@ -4,6 +4,11 @@
 [Manual](../README.md) · [Migrate from upstream slskd](README.md) · [A–Z](../index.md)
 <!-- /manual-nav -->
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 For a clean comparison, use separate services, data, configuration, downloads and credentials. If only one Soulseek account is available, disconnect the original before connecting the trial.
 
 | Resource | Typical original | Guarded Linux trial |

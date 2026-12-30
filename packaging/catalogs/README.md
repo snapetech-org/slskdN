@@ -1,5 +1,10 @@
 # Self-hosting catalog deployment
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 This directory is the source of truth for Docker-based self-hosting catalog
 submissions for SnapeTech's unofficial fork of slskd, slskdN. The catalog adapters intentionally use the
 public Docker Hub image because it is pullable by new installations without a

@@ -4,6 +4,11 @@
 [Manual](../README.md) · [Choose an installation](README.md) · [A–Z](../index.md)
 <!-- /manual-nav -->
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 Use the [release page](https://github.com/snapetech-org/slskdN/releases/latest) for the version you intend to run. Record the tag and choose the application zip, leaving the source archives alone. The [.362 asset list](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) is the baseline below.
 
 | Host | Filename suffix | Launcher |
