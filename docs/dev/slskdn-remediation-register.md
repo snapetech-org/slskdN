@@ -26,10 +26,18 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **11 verified, 39 in progress, 34 open**. Do not count
+pass. Current count: **12 verified, 38 in progress, 34 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
+
+- On 2026-12-30 the regression filter passed **679 tests with zero skips**
+  on .NET 11.0.101 after correcting the missing MVC routing import from
+  [run #126](https://github.com/snapetech-org/slskdN/actions/runs/52717951210)
+  and including the DHT controller tests. Both daemon smoke modes passed.
+  To repeat the fresh-install check after the Release build, run
+  `unshare -Urn sh -c 'ip link set lo up && bash scripts/test-web-login.sh --fresh-dht'`
+  on Linux with user namespaces enabled. The daemon has only loopback access.
 
 - Web focused suite: the prior **61 tests passed** across Network,
   AdminPolicies, Info, diagnostic bundle, setup-health and locale coverage.
@@ -109,70 +117,9 @@ source edits as runtime or release evidence.
 - Security audit run [#118](https://github.com/snapetech-org/slskdN/actions/runs/52704559134) on `e5922e36846d4fe7aa46b93174072ced96e69d46` passed install/package checks, **660 backend tests (0 failed, 0 skipped)**, **55 Web tests**, dependency audits and amd64, arm64 and VPN-relay scans. The browser suite passed its first journey but the new DHT journey timed out clicking a visually hidden Semantic UI checkbox because the visible label intercepted pointer events; the following two journeys did not run. Run [#119](https://github.com/snapetech-org/slskdN/actions/runs/52706609978) passed the same non-browser gates and the visible-label change reached daemon restart, but the existing health helper surfaced the expected transient connection refusal as a test failure; the remaining browser journeys did not run. Both failures are recorded against F41, which remains in progress.
 ### Not established in this pass
 
-- The backend unit suite cannot run locally because the `dotnet` CLI is not
-  installed. Hosted run #97 selected and passed `WebPasswordConfigurationSourceTests`;
-  container recreation and stored-integration behavior still need coverage.
-  F35's isolated DHT validation and invalid-port tests passed in runs #95 and
-  #97; fresh-install runtime evidence remains. F36's dedicated DHT save action
-  and incomplete-draft UI regression passed the hosted Web UI stage in #97. The
-  repeated live System Info reconnect journey passed in #97; duration-matched,
-  reverse-proxy and reporter-environment verification remain for F44.
-  F28's corrected smoke script passed in hosted run #100. It verifies existing
-  JWT survival through password change, old/new password behavior, explicit
-  logout revocation and invalidation on restart. Multi-tab/OIDC recovery and
-  API-key boundary coverage remain. An earlier local restore attempt was
-  stopped by approval review after it tried a cloud metadata endpoint.
-- The full CI dispatch, dedicated private E2E lane, native Windows smoke,
-  release notes and per-channel package smoke have not been run for the current
-  candidate. The test reporter has now been exercised by run #102; its first
-  result retained 656 passed tests and zero skipped tests.
-- The local production Web build did not complete: this checkout's pnpm links
-  resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
-  guard rejects imports outside the repository. Offline relinking could not
-  proceed because the local pnpm store lacks the `math-intrinsics@1.1.0`
-  tarball. The latest focused test attempt also hit `ENOSPC` while pnpm tried
-  to restore dependencies; a normal hosted-runner build/test is required.
-- The full remediation baseline did not complete in this pass. Checks before
-  `check-slsknet-runtime-sync.sh` passed; that check stopped when its Git fetch
-  hit the environment's self-signed certificate chain. Checks after it were
-  not run by that command.
-- No Kubernetes server-side dry-run, package installation, public package
-  smoke run, multi-host exposure check, live two-peer transfer, or five-day DHT
-  soak was performed.
-- No full clean-host or upstream-present Linux installation was run. The
-  installer fixture simulates an existing upstream unit and verifies that the
-  isolated profile does not select it; preview checks confirm the canceled
-  path writes no files. Mid-install interruption and recovery remain untested.
-  The published `.362` installer is unchanged; the new preview/trial behavior
-  requires a future release asset. Proxmox instructions now direct operators
-  to a fresh dedicated CT or the attested Linux installer for an isolated
-  side-by-side trial.
-- No new release was published. The current `.362` release does not have the
-  provenance attestation added for future release assets.
-
-## Find a task by priority
-
-**P1** — [F01](#f01) · [F02](#f02) · [F03](#f03) · [F04](#f04) · [F05](#f05) · [F06](#f06) · [F07](#f07) · [F08](#f08) · [F09](#f09) · [F10](#f10) · [F11](#f11) · [F12](#f12) · [F13](#f13) · [F14](#f14) · [F15](#f15) · [F23](#f23) · [F24](#f24) · [F25](#f25) · [F26](#f26) · [F27](#f27) · [F28](#f28) · [F31](#f31) · [F35](#f35) · [F36](#f36) · [F37](#f37) · [F41](#f41) · [F42](#f42) · [F44](#f44) · [F45](#f45) · [F47](#f47) · [F48](#f48) · [F56](#f56) · [F57](#f57) · [F58](#f58) · [F71](#f71)
-
-**P2** — [F16](#f16) · [F17](#f17) · [F18](#f18) · [F19](#f19) · [F20](#f20) · [F21](#f21) · [F22](#f22) · [F29](#f29) · [F30](#f30) · [F32](#f32) · [F33](#f33) · [F34](#f34) · [F38](#f38) · [F39](#f39) · [F40](#f40) · [F43](#f43) · [F46](#f46) · [F49](#f49) · [F50](#f50) · [F51](#f51) · [F52](#f52) · [F53](#f53) · [F54](#f54) · [F55](#f55) · [F59](#f59) · [F60](#f60) · [F61](#f61) · [F62](#f62) · [F63](#f63) · [F64](#f64) · [F65](#f65) · [F66](#f66) · [F67](#f67) · [F68](#f68) · [F70](#f70) · [F72](#f72) · [F73](#f73) · [F74](#f74) · [F75](#f75) · [F76](#f76) · [F77](#f77) · [F78](#f78) · [F79](#f79) · [F80](#f80) · [F81](#f81)
-
-**P3** — [F69](#f69) · [F82](#f82) · [F83](#f83) · [F84](#f84)
-
-### Not established in this pass
-
-- The backend unit suite cannot run locally because the `dotnet` CLI is not
-  installed. Hosted run #97 selected and passed `WebPasswordConfigurationSourceTests`;
-  container recreation and stored-integration behavior still need coverage.
-  F35's isolated DHT validation and invalid-port tests passed in runs #95 and
-  #97; fresh-install runtime evidence remains. F36's dedicated DHT save action
-  and incomplete-draft UI regression passed the hosted Web UI stage in #97. The
-  repeated live System Info reconnect journey passed in #97; duration-matched,
-  reverse-proxy and reporter-environment verification remain for F44.
-  F28's corrected smoke script passed in hosted run #100. It verifies existing
-  JWT survival through password change, old/new password behavior, explicit
-  logout revocation and invalidation on restart. Multi-tab/OIDC recovery and
-  API-key boundary coverage remain. An earlier local restore attempt was
-  stopped by approval review after it tried a cloud metadata endpoint.
+- F28 still needs multi-tab and OIDC recovery evidence. F44 still needs
+  duration-matched, reverse-proxy and reporter-environment verification.
+- Container recreation and stored-integration behavior remain to be tested.
 - The full CI dispatch, dedicated private E2E lane, native Windows smoke,
   release notes and per-channel package smoke have not been run for the current
   candidate. The test reporter has now been exercised by run #102; its first
@@ -513,7 +460,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. Multi-tab/OIDC recovery and API-key boundary behavior still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. The local daemon smoke also verified that logout leaves a separate JWT valid and a read-only API key cannot log out, survives password changes, logout and restart, and stops working after removal. Multi-tab and OIDC recovery remain · F28
 
 ### F29
 
@@ -667,7 +614,7 @@ Public DHT is intentionally on. Remote configuration defaults off, and the Polic
 
 **Evidence** — [`src/slskd/Core/Options.cs#L219`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L219) · [`src/web/src/components/System/AdminPolicies/index.jsx#L1718`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx#L1718) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md)
 
-- [ ] In progress — an admin-only, CSRF-filtered DHT route and in-app switches work independently of remote YAML editing. Runs #95 and #97 passed targeted route persistence and invalid-port no-write tests. Run #108 passed all 656 selected backend tests and 54 selected Web tests. Run #111 passed the new exact pending-DHT-policy state assertion and the Network active-versus-configured display regression within 656 backend and 55 Web tests; fresh-install runtime verification remains · F35
+- [x] Verified — the shipped comments-only file reproduced HTTP 400. The [fresh daemon check](../../scripts/test-web-login.sh) now confirms public mode by default, an administrator save with a restart prompt, disabled mode after restart and HTTP 403 for broad YAML access before and after. Runs #97 and #111 cover the UI control and active versus saved state. [Managed install guidance](../runtime-feature-gating.md#for-managed-configuration) covers overrides and read-only files · F35
 
 ### F36
 
