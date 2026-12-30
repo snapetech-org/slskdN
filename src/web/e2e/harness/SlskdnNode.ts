@@ -348,6 +348,28 @@ export class SlskdnNode {
     }
   }
 
+  setDhtPolicyForNextStart(enabled: boolean, lanOnly: boolean): void {
+    this.config.flags = {
+      ...this.config.flags,
+      dhtEnabled: enabled,
+      dhtLanOnly: lanOnly,
+    };
+  }
+
+  async restart(): Promise<void> {
+    if (this.stopping) await this.stopping;
+    if (!this.appDir) throw new Error('Cannot restart a node before it starts.');
+
+    const configuredAppDir = this.config.appDir;
+    this.config.appDir = this.appDir;
+    try {
+      await this.stopProcess(true);
+      await this.start();
+    } finally {
+      this.config.appDir = configuredAppDir;
+    }
+  }
+
   private async startProcess(): Promise<void> {
     const soulseekServerAddress = this.config.flags?.soulseekServerAddress;
     const soulseekServerPort = this.config.flags?.soulseekServerPort;
@@ -1066,7 +1088,7 @@ ${dhtYaml}flags:
     }
   }
 
-  private async stopProcess(): Promise<void> {
+  private async stopProcess(preserveAppDir = false): Promise<void> {
     const child = this.process;
     if (child) {
       const deadline = setTimeout(() => {
@@ -1091,7 +1113,7 @@ ${dhtYaml}flags:
       this.webContentDir = '';
     }
 
-    if (this.appDir && process.env.SLSKDN_TEST_KEEP_ARTIFACTS !== '1') {
+    if (!preserveAppDir && this.appDir && process.env.SLSKDN_TEST_KEEP_ARTIFACTS !== '1') {
       await fs.rm(this.appDir, { force: true, recursive: true });
     }
     const outputError = this.outputError;

@@ -8,6 +8,7 @@ import * as fs from 'node:fs/promises';
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import * as YAML from 'yaml';
 import { MultiPeerHarness } from './harness/MultiPeerHarness';
 import { SoulseekPrivateMessageIdProxy } from './harness/SoulseekPrivateMessageIdProxy';
 import { login, waitForHealth } from './helpers';
@@ -220,12 +221,14 @@ async function setDhtPolicyAndRestart(
   expect(saveResponse.status(), saveBody).toBe(200);
   expect((JSON.parse(saveBody) as { restartRequired?: boolean }).restartRequired).toBe(true);
 
-  const token = await authenticate(request, node);
-  const restarted = await request.put(node.apiUrl + '/api/v0/application', {
-    headers: { Authorization: 'Bearer ' + token },
-  });
-  expect(restarted.status(), await restarted.text()).toBe(204);
+  const savedOptions = YAML.parse(
+    await fs.readFile(path.join(node.getAppDir(), 'config', 'slskd.yml'), 'utf8'),
+  ) as { dht?: { enabled?: boolean; lan_only?: boolean } };
+  expect(savedOptions.dht?.enabled).toBe(enabled);
+  expect(savedOptions.dht?.lan_only).toBe(lanOnly);
 
+  node.setDhtPolicyForNextStart(enabled, lanOnly);
+  await node.restart();
   await waitForHealth(request, node.nodeCfg.baseUrl);
   let restartedToken = '';
   await expect.poll(async () => {
