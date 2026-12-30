@@ -566,7 +566,7 @@ Experimental service layer for opt-in mesh-based applications.
 - **Service wrappers** — Pods, VirtualSoulfind, introspection wrapped as services
 
 
-📖 **Design docs**: [Service Fabric tasks](docs/SERVICE_FABRIC_TASKS.md) • [Security audit](docs/T-SF05-AUDIT.md) • [How it works](docs/HOW-IT-WORKS.md)
+📖 **Design docs**: [Service Fabric tasks](docs/SERVICE_FABRIC_TASKS.md) • [Historical security audit](https://github.com/snapetech-org/slskdN/blob/c828cf873dfdc811438f2be6a9a125321ff695a7/docs/T-SF05-AUDIT.md) • [How it works](docs/HOW-IT-WORKS.md)
 
 ---
 
@@ -604,11 +604,8 @@ sudo usermod -aG slskd "$USER"
 newgrp slskd
 ```
 
-If an Arch upgrade fails on `python-torchaudio` with `Cannot resume`, slskdn itself is fine — it was blocked only by an optional dependency workflow in AUR. Use the package helper documented at:
-- [packaging/aur/README.md#optional-fix-for-pythontorchaudio-download-failures](packaging/aur/README.md#optional-fix-for-python-torchaudio-download-failures)
-- `bash ./scripts/fix-python-torchaudio-no-resume.sh`
-
-This issue is **Arch/AUR-only**; other platforms are unaffected by this script.
+For SongID dependencies such as `python-torchaudio`, see the
+[optional AUR extras](packaging/aur/README.md#optional-aur-extras-for-songid-workflows).
 
 ### Linux Release Zip
 Check your release before installing. For .362 use the
@@ -853,7 +850,7 @@ Detailed documentation for configuration options can be found in [docs/config.md
 | [DHT and Mesh Architecture](docs/DHT_MESH_ARCHITECTURE.md) | Distinguishes public BitTorrent DHT rendezvous, mesh DHT metadata, and overlay data transfers |
 | [DHT Rendezvous Design](docs/DHT_RENDEZVOUS_DESIGN.md) | Peer discovery architecture |
 | [slskNet.Runtime Sync Notes](docs/slsknet-runtime-sync.md) | Vendored runtime features, slskdN integration decisions, and license impact |
-| [Documentation Audit](docs/dev/documentation-audit-2026-05-05.md) | Current documentation gaps and remediation priorities |
+| [Remediation register](docs/dev/slskdn-remediation-register.md) | Current gaps, tests and remediation priorities |
 | [Lidarr Integration](docs/lidarr-integration.md) | First-class plugin-free Lidarr wanted sync, download handoff, and safe post-download import |
 | [VPN Agent](src/slskdN.VpnAgent/README.md) | Fail-closed VPN routing, port forwarding, WireGuard/OpenVPN/Tailscale modes |
 | [Self-Hosted Relay](src/slskdN.VpnAgent/self-hosted-relay.md) | Tailscale-first public VPS ingress and scoped exit-node routing for CGNAT homes |
@@ -867,8 +864,8 @@ Detailed documentation for configuration options can be found in [docs/config.md
 | [Building](docs/build.md) | Build instructions |
 | [Docker](docs/docker.md) | Container deployment |
 | [Docker Download Permissions](docs/docker-download-permissions.md) | Writable bind mounts for download destinations |
-| [Test Coverage Summary](docs/TEST_COVERAGE_SUMMARY.md) | Current test counts and coverage |
-| [Test Coverage Assessment](docs/TEST_COVERAGE_ASSESSMENT.md) | Coverage rationale and gaps |
+| [CI coverage matrix](docs/dev/ci-coverage-matrix.md) | Checks and evidence for each workflow |
+| [Testing policy](docs/dev/testing-policy.md) | Required tests and verification practices |
 
 ---
 
