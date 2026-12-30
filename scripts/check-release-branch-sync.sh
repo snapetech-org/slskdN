@@ -2,6 +2,20 @@
 
 set -euo pipefail
 
+# The tag helper needs a positive match, even with no tracking branch.
+if [[ ${1:-} == --candidate ]]; then
+    [[ $# == 2 && -n "$2" ]] || exit 2
+    candidate="$2"
+    remote="$(git ls-remote --exit-code --refs origin refs/heads/main)"
+    if [[ "$remote" != "$candidate"$'\t'refs/heads/main ||
+          "$(git symbolic-ref --quiet HEAD)" != refs/heads/main ||
+          "$(git rev-parse HEAD)" != "$candidate" ]]; then
+        echo "Release blocked. Local main and origin/main must both match the validated commit." >&2
+        exit 1
+    fi
+    exit 0
+fi
+
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Not inside a git worktree; skipping release branch sync check."
     exit 0

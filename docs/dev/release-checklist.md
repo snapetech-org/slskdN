@@ -6,6 +6,22 @@ This is the minimum release-readiness checklist for `slskdn`.
 
 Green CI validation on the exact commit means it is a viable release candidate. It does not replace the release workflow that builds and publishes that tag.
 
+## Direct changes to main
+
+Keep one concern per commit. Include the finding ID or reason, the tests
+and outcomes, the upgrade impact and how to revert safely. Record later
+hosted results against the actual commit in the range report. Preserve
+existing user data during rollback.
+
+Keep ordinary fast-forward pushes available. A branch rule blocking
+deletion and force pushes would protect the history used by the report.
+Review that setting with the repository owner separately.
+
+The tag helper checks the fetch and push destinations by repository ID
+and compares the candidate with local and remote main before validation
+and again before tagging. If either branch advances, validate the new
+revision. The helper pins the tag to the commit checked by CI.
+
 ## Compare the candidate with the previous release
 
 From a clean checkout of the pushed candidate, run

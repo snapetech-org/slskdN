@@ -111,7 +111,8 @@ echo "==> Verify GitHub target"
 
 echo
 echo "==> Verify release branch sync"
-bash scripts/check-release-branch-sync.sh
+candidate="$(git rev-parse HEAD)"
+bash scripts/check-release-branch-sync.sh --candidate "$candidate"
 
 echo
 echo "==> Validate versioned release notes"
@@ -122,11 +123,12 @@ trap 'rm -f "$notes_tmp"' EXIT
 
 echo
 echo "==> Verify CI release gate"
-./scripts/verify-release-gate-run.sh "$validation_run" "$branch" "$(git rev-parse HEAD)"
+./scripts/verify-release-gate-run.sh "$validation_run" "$branch" "$candidate"
 
 echo
 echo "==> Create and push release tag"
-git tag "$tag"
+bash scripts/check-release-branch-sync.sh --candidate "$candidate"
+git tag "$tag" "$candidate"
 git push origin "$tag"
 
 cat <<MSG
@@ -134,7 +136,7 @@ cat <<MSG
 Release tag pushed: $tag
 
 Watch the tag build:
-  gh run list --repo snapetech/slskdN --workflow build-on-tag.yml --limit 5
+  gh run list --repo snapetech-org/slskdN --workflow build-on-tag.yml --limit 5
 
 After the GitHub release is published, verify artifacts:
   scripts/verify-release-artifacts.sh "$tag"

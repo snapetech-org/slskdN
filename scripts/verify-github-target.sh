@@ -52,6 +52,12 @@ if [[ -n "$upstream_url" && "$upstream_url" != "$expected_upstream" ]]; then
 fi
 
 origin_repo="$(repo_from_origin "$origin_url")"
+push_urls="$(git remote get-url --push --all origin)"
+[[ -n "$push_urls" && "$push_urls" != *$'\n'* ]] || fail "origin must have exactly one push target"
+push_repo="$(repo_from_origin "$push_urls")"
+if [[ "$push_repo" != "$origin_repo" ]]; then
+  repo_id_for "$push_repo" >/dev/null
+fi
 if [[ ! "$default_repo" =~ ^[[:alnum:]_.-]+/slskdN$ ]]; then
   fail "GitHub default repository is unset or invalid"
 fi

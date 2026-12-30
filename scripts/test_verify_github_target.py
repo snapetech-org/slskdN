@@ -31,6 +31,7 @@ class VerifyGitHubTargetTests(unittest.TestCase):
             "set -euo pipefail\n"
             "[[ \"${1:-}\" == remote && \"${2:-}\" == get-url ]] || exit 2\n"
             "case \"${3:-}\" in\n"
+            "  --push) printf '%s\\n' \"${MOCK_PUSH_URL:-$MOCK_ORIGIN_URL}\" ;;\n"
             "  origin) printf '%s\\n' \"$MOCK_ORIGIN_URL\" ;;\n"
             "  upstream) [[ -n \"${MOCK_UPSTREAM_URL:-}\" ]] || exit 1; printf '%s\\n' \"$MOCK_UPSTREAM_URL\" ;;\n"
             "  *) exit 2 ;;\n"
@@ -70,12 +71,14 @@ class VerifyGitHubTargetTests(unittest.TestCase):
         default_repo: str = "snapetech/slskdN",
         default_id: str = REPOSITORY_ID,
         upstream_url: str = EXPECTED_UPSTREAM,
+        push_url: str = "",
     ) -> subprocess.CompletedProcess[str]:
         environment = os.environ.copy()
         environment.update(
             {
                 "PATH": f"{self.bin}{os.pathsep}{environment.get('PATH', '')}",
                 "MOCK_ORIGIN_URL": origin_url,
+                "MOCK_PUSH_URL": push_url,
                 "MOCK_UPSTREAM_URL": upstream_url,
                 "MOCK_DEFAULT_REPO": default_repo,
                 "MOCK_ORIGIN_REPO": origin_repo,
@@ -97,6 +100,12 @@ class VerifyGitHubTargetTests(unittest.TestCase):
         result = self.invoke()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("GitHub target verified by repository ID", result.stdout)
+
+    def test_rejects_unverified_or_multiple_push_targets(self):
+        for target in ("git@github.com:someone/slskdN.git",
+                       "git@github.com:snapetech-org/slskdN.git\ngit@github.com:other/slskdN.git"):
+            with self.subTest(target=target):
+                self.assertNotEqual(self.invoke(push_url=target).returncode, 0)
 
     def test_accepts_https_and_ssh_github_remotes(self) -> None:
         for origin_url in (

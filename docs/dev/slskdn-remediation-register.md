@@ -210,7 +210,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Main](https://api.github.com/repos/snapetech-org/slskdN/branches/main) · [85-file commit](https://github.com/snapetech-org/slskdN/commit/6bda2a346d1ebf19c9b9ee3873f13c83842566cd) · [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/)
 
-- [ ] Open · F59
+- [ ] In progress — [direct-main guidance](release-checklist.md) records rationale, tests and rollback. The [tag helper](../../scripts/create-release-tag.sh) pins the verified commit and rechecks remote main. [Local repository tests](../../scripts/test-release-branch-sync.sh) reject moved and missing refs. The branch API still reports no protection. No settings changed. Adoption across maintainers remains unverified · F59
 
 ### F60
 
