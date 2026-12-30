@@ -65,12 +65,12 @@ source edits as runtime or release evidence.
   localization stage, dependency audit, packaging checks, amd64 and arm64
   container scans, VPN relay scan and full local-transfer/reconnect browser
   journey. This run includes the F27 password-source tests, F35 DHT route
-  tests, F36 invalid-draft UI regression and F44 live reconnect journey. Run
-  #98 passed all 656 selected backend tests but the expanded F28 smoke test
-  received HTTP 400 on the live YAML update. Run #99 confirmed the fixture's
-  PascalCase feature keys were rejected by the underscored YAML deserializer.
-  The fixture now uses the canonical underscored keys and prints validation
-  detail on failure; the corrected live flow awaits the next hosted run.
+  tests, F36 invalid-draft UI regression and F44 live reconnect journey. Runs
+  #98 and #99 caught invalid PascalCase feature keys in the new F28 smoke
+  fixture. After switching to canonical underscored keys, run #100 passed all
+  656 selected backend tests, the password/session lifecycle smoke checks, Web
+  UI controls, the reconnect browser journey, dependency audits and all three
+  container scans.
 - Linux installer safety, Microsoft .NET source mapping and systemd permission
   matrix passed. Installer safety now includes a no-write preview and a
   side-by-side trial profile; helper tests confirm trial upgrades target only
@@ -99,12 +99,11 @@ source edits as runtime or release evidence.
   and incomplete-draft UI regression passed the hosted Web UI stage in #97. The
   repeated live System Info reconnect journey passed in #97; duration-matched,
   reverse-proxy and reporter-environment verification remain for F44.
-  The expanded F28 smoke script ran in #98, but the password update returned
-  HTTP 400 before the session lifecycle assertions; the script now prints that
-  response detail for diagnosis. An earlier local restore
-  attempt was stopped by approval review after it tried a cloud metadata endpoint.
-  An earlier local restore attempt was stopped by approval review after it
-  tried a cloud metadata endpoint.
+  F28's corrected smoke script passed in hosted run #100. It verifies existing
+  JWT survival through password change, old/new password behavior, explicit
+  logout revocation and invalidation on restart. Multi-tab/OIDC recovery and
+  API-key boundary coverage remain. An earlier local restore attempt was
+  stopped by approval review after it tried a cloud metadata endpoint.
 - The local production Web build did not complete: this checkout's pnpm links
   resolve CSS packages under `/tmp/slskqa`, and the existing Vite Less path
   guard rejects imports outside the repository. Offline relinking could not
@@ -235,7 +234,7 @@ The npm gate uses high severity. Container scans gate on high and critical findi
 
 **Evidence** — [`.github/workflows/security-audit.yml#L47`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L47) · [`.github/workflows/security-audit.yml#L143`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L143)
 
-- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present and blocking reports were empty; run #97 passed its amd64, arm64 and VPN relay scan jobs while retaining their reports. · F64
+- [x] Verified — hosted runs [#93](https://github.com/snapetech-org/slskdN/actions/runs/52653069278) and [#94](https://github.com/snapetech-org/slskdN/actions/runs/52654782967) retained full and blocking JSON reports plus `trivy --version` metadata for amd64, arm64 and VPN relay images. Run #93 used Trivy 0.77.0 and vulnerability DB v2, updated 2026-12-29 19:07:49 UTC. Both release images reported 564 medium and 11 low findings; no high or critical findings were present and blocking reports were empty. Runs #97 and #100 passed amd64, arm64 and VPN relay scans and retained their reports. · F64
 
 ### F65
 
@@ -449,7 +448,7 @@ The daemon login test proves rejection of the old password and acceptance of the
 
 **Evidence** — [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh) · [`src/slskd/Core/Security/SecurityService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/SecurityService.cs) · [`docs/oidc-authentication.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/oidc-authentication.md)
 
-- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. The daemon smoke script now covers existing JWT survival after password rotation, old-password rejection/new-password acceptance, current-token logout revocation and invalidation after restart. All 656 selected backend tests passed in #98; #99 identified that the test YAML used PascalCase feature keys rejected by the underscored deserializer. The fixture now uses canonical underscored keys and awaits hosted verification. Multi-tab/OIDC boundaries still need runtime tests · F28
+- [ ] In progress — docs now match the code: one-hour JWT default, 32–255-character signing key, password changes affect new sign-ins, logout revokes the current JWT, signing-key rotation plus restart invalidates JWT sessions, and API keys remain independent. Hosted run #100 passed the daemon smoke checks for existing JWT survival through password change, old-password rejection/new-password acceptance, logout revocation and invalidation after restart. Multi-tab/OIDC recovery and API-key boundary behavior still need runtime tests · F28
 
 ### F29
 
