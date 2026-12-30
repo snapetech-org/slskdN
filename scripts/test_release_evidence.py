@@ -2,10 +2,37 @@ import json
 import unittest
 from unittest.mock import patch
 
-from release_evidence import REPO, checks, lane_evidence, link, notes_status, skip_reason
+from release_evidence import LANES, REPO, URL, archive_receipts, checks, lane_evidence, link, notes_status, readiness, skip_reason
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
+    def test_pinned_archive_matches_one_candidate_only(self):
+        version = "2026121619-slskdn.362"
+        asset = "slskdn-main-linux-glibc-x64.zip"
+        manifest = dict(maintainer=REPO, tag="v" + version, source=URL + "/commit/current",
+                        artifacts=[dict(name=asset, sha256="a" * 64)])
+        receipt = dict(project="slskdn", channel="github-archive", archive_name=asset, archive_sha256="a" * 64,
+                       status="passed", verification_depth="installed-binary-version", archive_pin_checked=True,
+                       requested_version="v" + version, resolved_version=version)
+        self.assertTrue(archive_receipts(manifest, [receipt], "current", version)[0]["version_checked"])
+        for change in [dict(archive_sha256="b" * 64), dict(archive_pin_checked=False), dict(status="failed"),
+                       dict(resolved_version=version + "0"), dict(verification_depth="metadata-only")]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                archive_receipts(manifest, [dict(receipt, **change)], "current", version)
+        for head, inputs in [("other", [receipt]), ("current", [receipt, receipt])]:
+            with self.assertRaises(ValueError):
+                archive_receipts(manifest, inputs, head, version)
+
+    def test_workflow_success_never_qualifies_the_candidate(self):
+        lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
+        checks = [dict(version_checked=True)] * 6
+        self.assertEqual("manual review required", readiness(lanes, True, "validated for v", "v", checks)["status"])
+        for jobs in [[], [dict(status="skipped")], [dict(status="cancelled")]]:
+            lanes["Package smoke"]["jobs"] = jobs
+            result = readiness(lanes, False, "missing", "v", checks[:5])
+            self.assertEqual("incomplete", result["status"])
+            self.assertEqual(4, len(result["missing_or_unsuccessful"]))
+
     def test_codeql_transition_preserves_old_receipts(self):
         from release_evidence import checks, REPO
         old = dict(id=1, head_branch="main", head_sha="old", repository={"full_name": REPO},

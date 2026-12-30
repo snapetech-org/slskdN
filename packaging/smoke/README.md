@@ -25,16 +25,18 @@ On 2026-12-30 all 11 files matched the release checksum list. The
 [verification manifest](../../docs/dev/verification-362.json) records source,
 digests, commands and test depth. The six ZIPs contain the expected launcher
 at the root. Use `./slskd --version` on Linux and macOS or
-`.\slskd.exe --version` in Windows PowerShell. Only the Linux glibc x64
-archive was executed. Both amd64 container pulls reported the same digest
+`.\slskd.exe --version` in Windows PowerShell. Both Linux x64 archives passed the version check. Both amd64 container pulls reported the same digest
 and passed readiness. This release predates the new installer checks.
-The published Jammy package has missing native libraries. First login,
-transfers, upgrade and rollback are unqualified.
+The published Jammy package has missing native libraries. The Docker Hub [catalog check](../catalogs/README.md#catalog-isolation-check-on-2026-12-30)
+verified login with explicit credentials. Other logins, transfers, upgrades
+and rollback are unqualified.
 
 To repeat from a disposable native Linux x64 host, run
 
 ```bash
 tag=v2026121619-slskdn.362
+# For Linux glibc x64 only. Change the digest to match your exact target.
+PACKAGE_SMOKE_ARCHIVE_SHA256=6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a \
 packaging/smoke/package-smoke slskdn github-archive "$tag" --arch amd64
 packaging/smoke/package-smoke slskdn container-ghcr "${tag#v}" --arch amd64
 packaging/smoke/package-smoke slskdn container-dockerhub "${tag#v}" --arch amd64

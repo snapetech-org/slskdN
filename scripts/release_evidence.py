@@ -127,16 +127,70 @@ def notes_status(base, head, version):
     return f"validated for {version}"
 
 
+def archive_receipts(manifest, receipts, head, version):
+    """Match supplied smoke evidence to the operator's independent release manifest."""
+    if manifest is None and not receipts:
+        return []
+    if not version or not manifest or not receipts:
+        raise ValueError("Supply --version, --package-manifest and at least one --archive-receipt together")
+    if (manifest.get("source") != f"{URL}/commit/{head}" or manifest.get("tag") != f"v{version}"
+            or manifest.get("maintainer") != REPO):
+        raise ValueError("Package manifest does not identify this repository, source and version")
+    archives = [a for a in manifest["artifacts"] if a["name"].endswith(".zip")]
+    expected = {a["name"]: a["sha256"] for a in archives}
+    if len(archives) != len(expected):
+        raise ValueError("Ambiguous archive manifest")
+    seen = set()
+    for receipt in receipts:
+        name = receipt.get("archive_name")
+        digest = receipt.get("archive_sha256")
+        reported = receipt.get("resolved_version", "")
+        if (name in seen or not re.fullmatch(r"slskdn-main-(?:linux-glibc-(?:x64|arm64)|linux-musl-x64|osx-(?:x64|arm64)|win-x64)\.zip", name or "")
+                or not re.fullmatch(r"[a-f0-9]{64}", digest or "") or expected.get(name) != digest
+                or receipt.get("archive_pin_checked") is not True or receipt.get("channel") != "github-archive"
+                or receipt.get("status") != "passed" or receipt.get("project") != "slskdn"
+                or receipt.get("verification_depth") != "installed-binary-version"
+                or receipt.get("requested_version") != f"v{version}"
+                or not re.search(r"(?<![\w.])v?" + re.escape(version) + r"(?![\w.-])", reported)):
+            raise ValueError("Unmatched, duplicate or insufficient archive receipt")
+        seen.add(name)
+    return [{"name": name, "sha256": expected[name], "version_checked": name in seen} for name in sorted(expected)]
+
+
+def readiness(lanes, verified, notes, version, archives):
+    gaps = []
+    for name in LANES:
+        lane = lanes[name]
+        if lane["status"] != "success" or not lane["jobs"] or any(
+                job["status"] != "success" for job in lane["jobs"]):
+            gaps.append(name)
+    if not verified:
+        gaps.append("exact CI gate")
+    if not version or notes != f"validated for {version}":
+        gaps.append("versioned notes")
+    if len(archives) != 6 or not all(a["version_checked"] for a in archives):
+        gaps.append("six pinned native archive version checks")
+    return {"status": "incomplete" if gaps else "manual review required", "missing_or_unsuccessful": gaps}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="previous release tag, excluded")
     parser.add_argument("--version", help="logical stable version without the v prefix")
     parser.add_argument("--json-out", type=Path, help="Write the same candidate evidence for automation")
+    parser.add_argument("--package-manifest", type=Path, help="Independent version and source digest manifest")
+    parser.add_argument("--archive-receipt", type=Path, action="append", default=[], help="Pinned archive smoke evidence.json")
     args = parser.parse_args()
     if args.version and not re.fullmatch(r"\d{10}-slskdn\.\d+", args.version):
         parser.error("expected YYYYMMDDHH-slskdn.N")
     base = output("git", "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}")
     head = output("git", "rev-parse", "HEAD")
+    try:
+        archives = archive_receipts(
+            json.loads(args.package_manifest.read_text()) if args.package_manifest else None,
+            [json.loads(path.read_text()) for path in args.archive_receipt], head, args.version)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        parser.error(f"Invalid package evidence: {error}")
     subprocess.run(["git", "merge-base", "--is-ancestor", base, head], check=True)
     commits = output("git", "rev-list", "--topo-order", f"{base}..{head}").splitlines()
     if not commits:
@@ -170,6 +224,13 @@ def main():
     print("- Exact CI gate — " + ("verified" if verified else "unverified"))
     notes = notes_status(base, head, args.version)
     print("- Versioned notes — " + notes)
+    verdict = readiness(lanes, verified, notes, args.version, archives)
+    print(f"- **Release readiness — {verdict['status']}**")
+    for gap in verdict["missing_or_unsuccessful"]:
+        print(f"  - Missing or unsuccessful — {gap}")
+    for archive in archives:
+        state = "matched version receipt" if archive["version_checked"] else "unverified"
+        print(f"  - `{archive['name']}` — {state}")
     rows = []
     print("- Channel coverage — match each tested digest to its version and source before promotion\n")
     print("| Commit | Audit | CodeQL | Skip marker |")
@@ -189,7 +250,7 @@ def main():
         manifest = {
             "schema": 1, "repository": REPO, "base": base, "source": head,
             "version": args.version, "notes": notes, "exact_ci_verified": verified,
-            "checks": lanes, "commits": rows,
+            "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives,
             "package_digests_verified": False, "rollback_verified": False,
             "limitations": [
                 "Package smoke identifies the workflow revision. Verify each tested artifact digest separately.",

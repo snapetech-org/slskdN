@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Release evidence.** Archive smoke records SHA-256 and checks a supplied digest before extraction. The candidate report lists missing jobs, versioned notes and unmatched native archive checks.
+
 - **Storage review.** The Linux preview can check individual proposed files for collisions, duplicate targets and overlap with shares without writing to disk.
 
 - **Web login.** The security guide now includes a loopback configuration tested with YAML, environment and command-line passwords.

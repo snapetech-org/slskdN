@@ -30,7 +30,8 @@
       "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c",
       "checks": [
         "checksum",
-        "root-launcher"
+        "root-launcher",
+        "version"
       ],
       "command": "./slskd --version"
     },
@@ -112,15 +113,20 @@
       "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
       "checks": [
         "version",
-        "HTTP 200 /health/ready"
+        "HTTP 200 /health/ready",
+        "configured Web login and default rejection",
+        "loopback admin isolation",
+        "peer TCP accept",
+        "UDP DHT reply"
       ],
-      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780427248"
+      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780427248",
+      "catalogCheck": "../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30"
     }
   ],
   "limitations": [
     "No workflow attestation for this release",
-    "No upgrade, first login, transfer or rollback qualification",
-    "Only Linux glibc x64 archive and amd64 containers executed",
+    "No upgrade, transfer or rollback qualification. First login tested only with explicit catalog credentials.",
+    "Only Linux glibc and musl x64 archives and amd64 containers executed",
     "No standalone DEB or RPM on the release"
   ]
 }

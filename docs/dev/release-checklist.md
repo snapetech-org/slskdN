@@ -31,7 +31,20 @@ without the prefix. Set `NEW_MANIFEST` to a new file outside the checkout.
 Keep the JSON and Markdown reports together. They list candidate job outcomes,
 including skips, and reject incomplete or mismatched job lists. Artifact digests
 and rollback require independent verification.
-It links the candidate tree, latest main checks for each included commit,
+
+For each public ZIP, set `PACKAGE_SMOKE_ARCHIVE_SHA256` from the independently
+verified digest list before [native smoke](../../packaging/smoke/README.md).
+A mismatch stops extraction. Save each target’s `evidence.json` separately.
+Add `--package-manifest PATH` and repeat `--archive-receipt PATH` on the
+report command. Use the [manifest format](verification-362.json) with the
+actual tag, maintainer, commit URL and artifact names and SHA-256 values.
+The report rejects cross-version, cross-commit, duplicate, unpinned and
+metadata-only evidence. It checks consistency, not authenticity. Inspect
+the origin of the supplied files and review other channels separately.
+A prepublication report can still show missing public smoke evidence.
+The report never creates a tag or grants promotion.
+
+The report links the candidate tree, latest main checks for each included commit,
 and the candidate CI and smoke runs. It invokes the existing CI verifier
 and validates a new dated notes section. Review missing or cancelled runs
 and check package digests separately. A smoke workflow can target an older
