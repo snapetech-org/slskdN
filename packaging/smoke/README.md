@@ -10,7 +10,7 @@ The driver emits `evidence.json`, `junit.xml`, and logs under `artifacts/package
 The manual GitHub workflow runs the archive version check and container health
 check on disposable GitHub-hosted runners. Container checks bind the Web UI to
 loopback, provide a one-run password through a private temporary env file, and
-wait for `/health` to return HTTP 200. Logs are not printed because application
+wait for `/health/ready` to return HTTP 200. Logs are not printed because application
 startup diagnostics may contain operator-sensitive information.
 
 Other channels in the driver still need a dedicated runner and post-install

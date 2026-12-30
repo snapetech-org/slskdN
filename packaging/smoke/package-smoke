@@ -262,7 +262,7 @@ install_container() {
   run docker pull --platform "$platform" "$image:$registry_tag"
   set +e
   local version_out
-  version_out="$(docker run --rm --platform "$platform" "$image:$registry_tag" $VERSION_ARGS 2>&1)"
+  version_out="$(docker run --rm --platform "$platform" "$image:$registry_tag" "./$BINARY" $VERSION_ARGS 2>&1)"
   local version_rc=$?
   set -e
   echo "$version_out"
@@ -440,4 +440,4 @@ case "$channel" in
 esac
 
 status="passed"
-echo "package-smoke passed: $project $channel $version"
+echo "package-smoke $verification_depth passed: $project $channel $version ($arch)"
