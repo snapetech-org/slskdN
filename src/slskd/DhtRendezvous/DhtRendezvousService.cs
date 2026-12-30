@@ -1009,7 +1009,6 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
         try
         {
             await lookupTask.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
-            RecordSuccessfulDhtContact();
         }
         catch (TimeoutException)
         {
@@ -1145,6 +1144,7 @@ public sealed class DhtRendezvousService : BackgroundService, IDhtRendezvousServ
             {
                 _logger.LogInformation("Querying DHT for rendezvous infohash {Index}: {Hash}", index + 1, infoHashes[index]);
                 await dhtEngine.GetPeersAsync(infoHashes[index]).ConfigureAwait(false);
+                RecordSuccessfulDhtContact();
             }
             catch (Exception ex)
             {
