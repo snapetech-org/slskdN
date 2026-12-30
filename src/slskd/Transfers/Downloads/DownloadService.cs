@@ -805,6 +805,7 @@ namespace slskd.Transfers.Downloads
                                 Log.Debug("Awaiting download enqueue semaphore for {Filename} from {Username}",
                                     LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username));
                                 await enqueueSemaphore.WaitAsync(cts.Token);
+                                var updateSyncRoot = new object();
 
                                 try
                                 {
@@ -844,7 +845,7 @@ namespace slskd.Transfers.Downloads
                                         ActiveDownloadTasks,
                                         transferId,
                                         ObserveDownloadTaskAsync(
-                                            Task.Run(() => DownloadAsync(transfer, stateChanged, cancellationToken: cts.Token)),
+                                            Task.Run(() => DownloadAsync(transfer, updateSyncRoot, stateChanged, cancellationToken: cts.Token)),
                                             transferId,
                                             file.Filename,
                                             username));
@@ -890,9 +891,13 @@ namespace slskd.Transfers.Downloads
                                         LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username),
                                         LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
                                     CancelTrackedDownload(transfer.Id, transfer.Filename, transfer.Username, "remote enqueue wait ended");
-                                    if (!TryFail(transferId, exception: ex))
+                                    // Serialize the terminal write with the peer's last attempt update.
+                                    lock (updateSyncRoot)
                                     {
-                                        Log.Debug("Transfer {Id} was already cleaned up after timed out or cancelled enqueue", transfer.Id);
+                                        if (!TryFail(transferId, exception: ex))
+                                        {
+                                            Log.Debug("Transfer {Id} was already cleaned up after timed out or cancelled enqueue", transfer.Id);
+                                        }
                                     }
                                 }
                                 catch (Exception ex) when (IsExpectedRemoteDownloadFailure(ex))
@@ -1553,6 +1558,7 @@ namespace slskd.Transfers.Downloads
         ///     Downloads the specified enqueued <paramref name="transfer"/> from the remote user.
         /// </summary>
         /// <param name="transfer">The Transfer to download.</param>
+        /// <param name="updateSyncRoot">Per-transfer lock shared with the enqueue observer.</param>
         /// <param name="stateChanged">An optional delegate to invoke the transfer state changes.</param>
         /// <param name="cancellationToken">The token to monitor for cancellation.</param>
         /// <returns>The operation context.</returns>
@@ -1560,7 +1566,7 @@ namespace slskd.Transfers.Downloads
         /// <exception cref="TransferNotFoundException">Thrown if the specified Transfer ID can't be found in the database.</exception>
         /// <exception cref="InvalidOperationException">Thrown if the specified Transfer is not in the Queued | Locally state.</exception>
         /// <exception cref="DuplicateTransferException">Thrown if a download matching the username and filename is already tracked by Soulseek.NET.</exception>
-        private async Task<Transfer> DownloadAsync(Transfer transfer, Action<Transfer>? stateChanged = null, CancellationToken cancellationToken = default)
+        private async Task<Transfer> DownloadAsync(Transfer transfer, object updateSyncRoot, Action<Transfer>? stateChanged = null, CancellationToken cancellationToken = default)
         {
             if (transfer is null)
             {
@@ -1587,7 +1593,6 @@ namespace slskd.Transfers.Downloads
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cancellationTokenSource?.Token ?? CancellationToken.None);
             cancellationToken = cts.Token;
 
-            var updateSyncRoot = new object();
             string? quarantinedFilename = null;
             string? contentSafetyFailureMessage = null;
 
@@ -1745,12 +1750,12 @@ namespace slskd.Transfers.Downloads
                 Log.Debug("Invoking Soulseek DownloadAsync() for {Filename} from {Username}",
                     LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username));
                 transfer.Attempts = 1;
-                SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: cancellationToken);
 
                 Task<Soulseek.Transfer> StartDownloadAttempt()
                 {
                     transfer.NextAttemptAt = null;
-                    SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                    SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: cancellationToken);
 
                     var outputPlan = PlanIncompleteOutput(incompleteFilename, incompleteStrategy, transfer);
                     EnsureDirectoryReady(
@@ -1784,7 +1789,7 @@ namespace slskd.Transfers.Downloads
                     transfer.Attempts = attempt;
                     transfer.NextAttemptAt = DateTime.UtcNow.AddMilliseconds(delay);
                     transfer.State = TransferStates.Queued | TransferStates.Locally;
-                    SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                    SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: cancellationToken);
                     Log.Information("Retrying download of {Filename} from {Username}; attempt {Attempt} begins in about {Seconds} second(s)",
                         LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username),
                         attempt, (int)Math.Ceiling(delay / 1000d));
@@ -1794,7 +1799,15 @@ namespace slskd.Transfers.Downloads
                 {
                     transfer.Attempts = attempt;
                     transfer.Exception = ex.Message;
-                    SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                    lock (updateSyncRoot)
+                    {
+                        // Retry invokes onFailure even for cancellation. The enqueue observer
+                        // may already have stored Completed | Cancelled for this attempt.
+                        if (!cancellationToken.IsCancellationRequested)
+                        {
+                            Update(transfer);
+                        }
+                    }
                     if (IsExpectedRemoteDownloadFailure(ex))
                     {
                         Log.Debug("Attempt {Attempt} to download {Filename} from {Username} failed because {Reason}: {Diagnostic}",
@@ -2222,9 +2235,9 @@ namespace slskd.Transfers.Downloads
 
         private void SynchronizedUpdate(Transfer transfer, object semaphore, CancellationToken cancellationToken = default)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             lock (semaphore)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 Update(transfer);
             }
         }

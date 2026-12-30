@@ -835,7 +835,7 @@ Issue 438 and earlier network reports concern remote queues. A single successful
 
 **Evidence** — [Issue 438](https://github.com/snapetech-org/slskdN/issues/438) · [Issue 194](https://github.com/snapetech-org/slskdN/issues/194) · [`tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs)
 
-- [ ] Open · F49
+- [ ] In progress — [Windows smoke #439](https://github.com/snapetech-org/slskdN/actions/runs/52828485970/job/163531869542) accepted a second cancellation after completion. A [delayed peer fixture](../../tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs) reproduced a late queued write on Linux. Serializing cancellation with attempt updates kept all observed terminal writes cancelled. All 54 download service tests passed locally. Sustained two-peer fairness, slot reuse and restart deduplication remain · F49
 
 ### F50
 

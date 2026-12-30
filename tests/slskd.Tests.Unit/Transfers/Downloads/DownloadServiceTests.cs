@@ -2071,11 +2071,31 @@ public class DownloadServiceTests
         }
     }
 
-    [Fact]
-    public async Task EnqueueAsync_CancelledTransfer_DoesNotFailFromDisposedBatchSemaphore()
+    private sealed class DownloadStateRecorder : SaveChangesInterceptor
+    {
+        public ConcurrentQueue<TransferStates> States { get; } = new();
+
+        public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+        {
+            foreach (var transfer in eventData.Context!.ChangeTracker.Entries<slskd.Transfers.Transfer>())
+            {
+                States.Enqueue(transfer.Entity.State);
+            }
+
+            return result;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EnqueueAsync_CancelledTransfer_DoesNotFailFromDisposedBatchSemaphore(bool delayPeerCancellation)
     {
         var databasePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"{Guid.NewGuid():N}.db");
+        var recorder = new DownloadStateRecorder();
+        var releasePeer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var options = new DbContextOptionsBuilder<TransfersDbContext>()
+            .AddInterceptors(recorder)
             .UseSqlite($"Data Source={databasePath}")
             .Options;
 
@@ -2110,6 +2130,12 @@ public class DownloadServiceTests
                 CancellationToken cancellationToken) =>
             {
                 downloadStarted.TrySetResult();
+                if (delayPeerCancellation)
+                {
+                    // Let the enqueue observer persist cancellation before the peer unwinds.
+                    await releasePeer.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                }
+
                 await Task.Delay(Timeout.Infinite, cancellationToken);
                 return null!;
             });
@@ -2149,9 +2175,16 @@ public class DownloadServiceTests
             Assert.DoesNotContain("SemaphoreSlim", cancelledTransfer.Exception ?? string.Empty, StringComparison.Ordinal);
             Assert.DoesNotContain("disposed object", cancelledTransfer.Exception ?? string.Empty, StringComparison.OrdinalIgnoreCase);
             Assert.False(service.TryCancel(transferId));
+            releasePeer.TrySetResult();
+            await service.ShutdownAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            var terminal = recorder.States.SkipWhile(state => !state.HasFlag(TransferStates.Completed)).ToArray();
+            Assert.NotEmpty(terminal);
+            Assert.All(terminal, state => Assert.True(state.HasFlag(TransferStates.Completed | TransferStates.Cancelled)));
+            Assert.False(service.TryCancel(transferId));
         }
         finally
         {
+            releasePeer.TrySetResult();
             await ShutdownAndDeleteDatabaseAsync(service, databasePath);
         }
     }

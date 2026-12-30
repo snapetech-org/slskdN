@@ -26746,6 +26746,14 @@ return Ok(ToProfileLookupResponse(profile));
 
 ### 0z93. Cancellation-Path Download Tests Must Wait Until The Transfer Exists Before Cancelling
 
+**2026-12-30 follow-up** — Windows smoke #439 exposed a second race after
+the download had started. The enqueue observer stored cancellation while
+the peer was still unwinding. Retry then saved its stale queued state.
+Share the per-transfer update lock and check cancellation inside it before
+writing attempt state. Hold the fake peer until the first terminal write
+and inspect every saved state through shutdown. Checking the final row alone
+misses a temporary return to the queue.
+
 **The Bug**: `DownloadServiceTests.EnqueueAsync_CancelledTransfer_DoesNotFailFromDisposedBatchSemaphore` passed locally in isolation but failed in Release CI because the test cancelled the transfer immediately after `EnqueueAsync()` returned, then waited for `service.Find(...)` to show a completed transfer. On slower or differently ordered runs, cancellation could land before the background download path had actually materialized the transfer into the service state, so the test timed out waiting for a row that had never become observable in that window.
 
 **Files Affected**:
