@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Package smoke.** Results separate seven stages and report cleanup failures. The container check now signs in locally on an isolated network. Helm creates a disposable namespace and Web Secret.
+
 - **Release evidence.** Archive smoke records SHA-256 and checks a supplied digest before extraction. The candidate report lists missing jobs, versioned notes and unmatched native archive checks.
 
 - **Storage review.** The Linux preview can check individual proposed files for collisions, duplicate targets and overlap with shares without writing to disk.

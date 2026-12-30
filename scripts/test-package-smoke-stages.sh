@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Offline contract checks. No Kubernetes context or release downloads required.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+export PATH="$work:$PATH" PACKAGE_SMOKE_ARTIFACT_DIR="$work/proof" CALLS="$work/calls"
+cat >"$work/kubectl" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >>"$CALLS"
+if [[ "$1 $2" == 'create namespace' && -n "${COLLISION:-}" ]]; then exit 1; fi
+STUB
+cat >"$work/helm" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >>"$CALLS"
+if [[ "$1" == uninstall && -n "${REMOVE_FAILED:-}" ]]; then exit 1; fi
+STUB
+cat >"$work/curl" <<'STUB'
+#!/usr/bin/env bash
+while [[ "$#" -gt 0 ]]; do
+  if [[ "$1" == '-o' ]]; then printf 'fixture' >"$2"; exit 0; fi
+  shift
+done
+exit 1
+STUB
+chmod +x "$work"/{kubectl,helm,curl}
+smoke() {
+  bash "$root/packaging/smoke/package-smoke" slskdn "$1" fixture
+}
+evidence="$PACKAGE_SMOKE_ARTIFACT_DIR/evidence.json"
+smoke proxmox-lxc
+jq -e '.stages.metadata=="passed" and .stages.install=="not-run" and .stages.first_login=="not-run"' "$evidence"
+if COLLISION=1 smoke helm; then exit 1; fi
+[[ "$(wc -l <"$CALLS")" -eq 1 ]]
+grep -Eq '^create namespace package-smoke-slskdn-[a-f0-9]{16}$' "$CALLS"
+smoke helm
+grep -q 'webUiPassword.secretName=smoke-web' "$CALLS"
+jq -e '.stages.install=="passed" and .stages.uninstall=="passed" and .stages.upgrade=="not-run"' "$evidence"
+if REMOVE_FAILED=1 smoke helm; then exit 1; fi
+jq -e '.status=="failed" and .stages.uninstall=="failed"' "$evidence"
+if PACKAGE_SMOKE_ARCHIVE_SHA256=bad smoke github-archive; then exit 1; fi
+jq -e '.status=="failed" and .failure=="release archive digest mismatch" and .verification_depth=="not-run"' "$evidence"

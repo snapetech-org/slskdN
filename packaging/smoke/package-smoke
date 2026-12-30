@@ -79,6 +79,12 @@ archive_name=""
 archive_sha256=""
 archive_pin_checked=false
 uninstall_status="not-run"
+metadata_stage=not-run
+build_stage=not-run
+install_stage=not-run
+login_stage=not-run
+uninstall_stage=not-run
+container_digest=""
 start_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 exec > >(tee -a "$log_file") 2>&1
@@ -94,12 +100,26 @@ record_error() {
 
 cleanup() {
   local rc=$?
+  trap - ERR
   set +e
   [[ -n "$started_process" ]] && kill "$started_process" >/dev/null 2>&1
-  [[ -n "$started_container" ]] && docker rm -f "$started_container" >/dev/null 2>&1
+  if [[ -n "$started_container" ]]; then
+    cleanup_cmds=("docker rm -fv '$started_container'" "${cleanup_cmds[@]}")
+  fi
+  if (( ${#cleanup_cmds[@]} > 0 )); then
+    uninstall_stage=passed
+  fi
   for cmd in "${cleanup_cmds[@]}"; do
-    eval "$cmd" >/dev/null 2>&1
+    eval "$cmd" >/dev/null 2>&1 || uninstall_stage=failed
   done
+  if [[ "$uninstall_stage" == failed ]]; then
+    rc=1
+    status=failed
+    failure="${failure:+$failure. }cleanup command failed"
+    uninstall_status="cleanup failed"
+  elif [[ "$uninstall_stage" == passed ]]; then
+    uninstall_status="cleanup commands completed"
+  fi
   rm -rf "$tmp_dir"
   local end_time; end_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   local escaped_failure; escaped_failure="$(json_escape "$failure")"
@@ -119,6 +139,12 @@ cleanup() {
   "archive_name": "$archive_name",
   "archive_sha256": "$archive_sha256",
   "archive_pin_checked": $archive_pin_checked,
+  "container_digest": "$container_digest",
+  "stages": {
+    "metadata": "$metadata_stage", "build": "$build_stage", "install": "$install_stage",
+    "first_login": "$login_stage", "upgrade": "not-run", "transfer": "not-run",
+    "uninstall": "$uninstall_stage"
+  },
   "verification_depth": "$(json_escape "$verification_depth")",
   "uninstall_status": "$(json_escape "$uninstall_status")",
   "started_at": "$start_time",
@@ -137,6 +163,9 @@ JSON
   <testcase classname="package-smoke.$project" name="$channel.$arch">$message</testcase>
 </testsuite>
 XML
+  if [[ "$status" == passed ]]; then
+    echo "package-smoke $verification_depth passed: $project $channel $version ($arch)"
+  fi
   exit "$rc"
 }
 trap record_error ERR
@@ -169,6 +198,11 @@ source "$script_dir/archive-target.sh"
 
 smoke_binary() {
   local bin="${1:-$BINARY}"
+  case "$channel" in
+    github-archive) ;; # An extracted binary is not an installed package.
+    nix) build_stage=passed ;;
+    *) install_stage=passed ;;
+  esac
   binary_path="$(command -v "$bin" || true)"
   [[ -n "$binary_path" || -x "$bin" ]] || die "binary not found or not executable: $bin"
   if [[ -x "$bin" ]]; then
@@ -248,37 +282,56 @@ install_container() {
   local cpu platform
   cpu="$(archive_cpu "$arch")" || die "no container for $arch"
   platform="linux/${cpu/x64/amd64}"
-  run docker pull --platform "$platform" "$image:$registry_tag"
+  local reference="$image:$registry_tag"
+  if [[ "$registry_tag" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    reference="$image@$registry_tag"
+  fi
+  run docker pull --platform "$platform" "$reference"
+  container_digest="$(docker image inspect "$reference" --format '{{.Id}}')"
   set +e
   local version_out
-  version_out="$(docker run --rm --platform "$platform" "$image:$registry_tag" "./$BINARY" $VERSION_ARGS 2>&1)"
+  version_out="$(docker run --rm --network none --platform "$platform" "$container_digest" "./$BINARY" "$VERSION_ARGS" 2>&1)"
   local version_rc=$?
   set -e
   echo "$version_out"
   [[ $version_rc -eq 0 ]] || die "version command failed for container image $image:$registry_tag"
   assert_version_reported "$version_out"
-  started_container="package-smoke-$project-${channel//[^a-zA-Z0-9]/-}-$$"
-  local password_file="$tmp_dir/container.env" port="" mapping=""
+  local password_file="$tmp_dir/container.env"
   local password
   password="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
   printf 'SLSKD_PASSWORD=%s\n' "$password" >"$password_file"
   chmod 0600 "$password_file"
-  docker run -d --name "$started_container" --platform "$platform" \
-    --publish 127.0.0.1::5030/tcp --env-file "$password_file" "$image:$registry_tag" >/dev/null
-  mapping="$(docker port "$started_container" 5030/tcp | head -1)"
-  [[ "$mapping" =~ :([0-9]+)$ ]] || die "container did not publish its Web UI port on loopback"
-  port="${BASH_REMATCH[1]}"
+  local network
+  network="$(docker network create --internal "slskdn-smoke-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')")"
+  cleanup_cmds+=("docker network rm '$network'")
+  started_container="$(docker run -d --network "$network" --platform "$platform" \
+    --env-file "$password_file" "$container_digest")"
+  install_stage=passed
   endpoint_status="not-ready"
   for ((attempt=1; attempt<=60; attempt++)); do
-    endpoint_status="$(curl -fsS -o "$tmp_dir/health" -w "%{http_code}" "http://127.0.0.1:$port$HEALTH_PATH" || true)"
-    if [[ "$endpoint_status" == "200" ]]; then
+    if docker exec "$started_container" wget -T 5 -t 1 -S -O /dev/null \
+        "http://127.0.0.1:5030$HEALTH_PATH" 2>"$tmp_dir/health" &&
+        grep -Eq 'HTTP/[0-9.]+ 200( |$)' "$tmp_dir/health"; then
+      endpoint_status=200
       break
     fi
+    [[ "$(docker inspect --format '{{.State.Running}}' "$started_container")" == true ]] ||
+      die "container exited before readiness"
     sleep 5
   done
-  [[ "$endpoint_status" == "200" ]] || die "container Web UI health endpoint did not become ready (last HTTP status: ${endpoint_status:-none})"
-  verification_depth="container-web-health"
-  resolved_version="$(docker image inspect "$image:$registry_tag" --format '{{index .RepoTags 0}} {{.Id}}')"
+  [[ "$endpoint_status" == 200 ]] || die "container did not become ready"
+  login_stage=failed
+  printf '{"username":"slskd","password":"%s"}' "$password" |
+    docker exec -i "$started_container" sh -ec '
+      payload=$(mktemp)
+      trap "rm -f -- $payload" EXIT
+      cat >"$payload"
+      wget -q -T 10 -t 1 --header="Content-Type: application/json" --post-file="$payload" \
+        -O - http://127.0.0.1:5030/api/v0/session
+    ' | jq -e '.token | type == "string" and length > 0' >/dev/null || die "container first login failed"
+  login_stage=passed
+  verification_depth="container-first-login"
+  resolved_version="$version_out"
   uninstall_status="container removed by cleanup"
 }
 
@@ -363,6 +416,7 @@ install_flatpak() {
   have flatpak-builder || die "flatpak-builder is required for Flatpak metadata smoke"
   run flatpak-builder --force-clean --disable-rofiles-fuse "$tmp_dir/flatpak-build" "$repo_root/$FLATPAK_MANIFEST"
   endpoint_status="flatpak manifest builds"
+  build_stage=passed
   verification_depth="flatpak-build"
   uninstall_status="build dir removed"
 }
@@ -370,10 +424,16 @@ install_flatpak() {
 install_helm() {
   have helm || die "helm is required for Helm smoke"
   have kubectl || die "kubectl is required for Helm smoke"
-  local ns="package-smoke-$project"
-  run kubectl create namespace "$ns" --dry-run=client -o yaml
-  run helm upgrade --install "$project-smoke" "$repo_root/$HELM_CHART" --namespace "$ns" --set image.tag="$registry_tag" --wait --timeout 5m
-  cleanup_cmds+=("helm uninstall '$project-smoke' --namespace '$ns'; kubectl delete namespace '$ns'")
+  local ns password_file="$tmp_dir/web-password"
+  ns="package-smoke-$project-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+  run kubectl create namespace "$ns"
+  cleanup_cmds+=("kubectl delete namespace '$ns' --timeout=2m")
+  od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$password_file"
+  kubectl -n "$ns" create secret generic smoke-web --from-file=password="$password_file"
+  run helm install "$project-smoke" "$repo_root/$HELM_CHART" --namespace "$ns" \
+    --set-string image.tag="$registry_tag" --set webUiPassword.secretName=smoke-web --wait --timeout 5m
+  install_stage=passed
+  cleanup_cmds=("helm uninstall '$project-smoke' --namespace '$ns'" "${cleanup_cmds[@]}")
   endpoint_status="helm rollout succeeded"
   verification_depth="helm-rollout"
   uninstall_status="scheduled helm uninstall"
@@ -387,6 +447,7 @@ install_unraid() {
   profile="$(xmllint --xpath 'normalize-space(string(/CommunityApplications/Profile))' "$repo_root/$UNRAID_PROFILE")"
   [[ -n "$profile" ]] || die "Unraid Community Apps profile must contain a non-empty Profile element"
   endpoint_status="unraid template and Community Apps profile valid"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
@@ -394,6 +455,7 @@ install_unraid() {
 install_proxmox_lxc() {
   bash -n "$repo_root/$PROXMOX_SCRIPT"
   endpoint_status="proxmox LXC script syntax valid"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
@@ -402,11 +464,17 @@ install_synology_spk() {
   [[ -d "$repo_root/$SYNOLOGY_SPK_DIR" ]] || die "Synology SPK dir not found"
   run bash "$repo_root/$SYNOLOGY_SPK_DIR/build-spk.sh" --help
   endpoint_status="synology SPK metadata/build script present"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
 
 echo "package-smoke project=$project channel=$channel version=$version arch=$arch registry_tag=$registry_tag"
+case "$channel" in
+  unraid|proxmox-lxc|synology-spk) metadata_stage=failed ;;
+  flatpak|nix) build_stage=failed ;;
+  container-*|aur|aur-bin|slskdn|slskdn-bin|copr|ppa|snap|chocolatey|winget|homebrew|helm) install_stage=failed ;;
+esac
 case "$channel" in
   github-archive) install_github_archive ;;
   deb) die "no standalone DEB release asset; use the ppa channel on Ubuntu" ;;
@@ -429,4 +497,3 @@ case "$channel" in
 esac
 
 status="passed"
-echo "package-smoke $verification_depth passed: $project $channel $version ($arch)"

@@ -7,11 +7,20 @@ packaging/smoke/package-smoke slskdn container-ghcr 2026042900-slskdn.202
 ```
 
 The driver emits `evidence.json`, `junit.xml`, and logs under `artifacts/package-smoke/`.
-The manual GitHub workflow runs the archive version check and container health
-check on disposable GitHub-hosted runners. Container checks bind the Web UI to
-loopback, provide a one-run password through a private temporary env file, and
-wait for `/health/ready` to return HTTP 200. Logs are not printed because application
-startup diagnostics may contain operator-sensitive information.
+Container checks run on a disposable internal Docker network with no
+published ports. The driver verifies the version and starts the same image
+ID with a one-run password. It checks HTTP 200 on `/health/ready` and a
+successful local session without logging the token. To pin a container,
+pass `--registry-tag sha256:…` with the complete pull digest.
+
+Read `stages` in the JSON before making any support claim. Each of metadata,
+build, install, first login, upgrade, transfer and uninstall reports
+`passed`, `failed` or `not-run`. The top-level status covers only the
+requested smoke depth. A successful uninstall means the cleanup commands
+completed. Verify persistent data separately. A failed cleanup fails the
+run. Helm uses a newly created namespace and Secret and will not reuse an
+existing namespace. Run `bash scripts/test-package-smoke-stages.sh` for
+offline checks of metadata, namespace collisions, cleanup and bad pins.
 
 Other channels in the driver still need a dedicated runner and post-install
 acceptance path. A metadata parse or successful `--version` command does not
