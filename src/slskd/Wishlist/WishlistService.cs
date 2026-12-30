@@ -765,7 +765,7 @@ namespace slskd.Wishlist
                 .ThenBy(w => w.CreatedAt);
         }
 
-        private async Task ProcessWishlistItemsAsync(CancellationToken cancellationToken)
+        internal async Task ProcessWishlistItemsAsync(CancellationToken cancellationToken)
         {
             using var context = ContextFactory.CreateDbContext();
 
@@ -789,7 +789,10 @@ namespace slskd.Wishlist
                 try
                 {
                     await context.Entry(item).ReloadAsync(cancellationToken);
-                    if (context.Entry(item).State == EntityState.Detached || !item.Enabled)
+
+                    // A manual search may have finished while earlier items were running.
+                    if (context.Entry(item).State == EntityState.Detached || !item.Enabled ||
+                        (cooldownSeconds > 0 && item.LastSearchedAt > DateTime.UtcNow.AddSeconds(-cooldownSeconds)))
                     {
                         continue;
                     }

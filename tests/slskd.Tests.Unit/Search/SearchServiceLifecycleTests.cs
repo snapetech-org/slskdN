@@ -21,6 +21,9 @@ using slskd.Search;
 using slskd.Search.API;
 using slskd.Search.Providers;
 using slskd.VirtualSoulfind.Capture;
+using slskd.Wishlist;
+using slskd.Transfers.Downloads;
+using slskd.Transfers.Ranking;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -1028,14 +1031,38 @@ public class SearchServiceLifecycleTests
             new SearchDbContextFactory(options),
             safetyLimiter.Object);
 
-        await service.StartAsync(
-            Guid.NewGuid(),
-            SearchQuery.FromText("Linkin Park Meteora"),
-            SearchScope.Network,
-            new SearchOptions(searchTimeout: 15_000),
-            requestedProviders: null,
-            safetySource: "wishlist");
+        await using var wishlistConnection = new SqliteConnection("Data Source=:memory:");
+        await wishlistConnection.OpenAsync();
+        var wishlistOptions = new DbContextOptionsBuilder<WishlistDbContext>().UseSqlite(wishlistConnection).Options;
+        var factory = new Mock<IDbContextFactory<WishlistDbContext>>();
+        factory.Setup(f => f.CreateDbContext()).Returns(() => new WishlistDbContext(wishlistOptions));
+        var itemId = Guid.NewGuid();
+        var last = DateTime.UtcNow.AddMinutes(-1);
+        await using (var db = new WishlistDbContext(wishlistOptions))
+        {
+            await db.Database.EnsureCreatedAsync();
+            db.WishlistItems.Add(new WishlistItem
+            {
+                Id = itemId, Enabled = true, SearchText = "Linkin Park Meteora",
+                LastSearchedAt = last, MaxResults = 25,
+            });
+            await db.SaveChangesAsync();
+        }
 
+        WishlistService NewScheduler() => new(
+            factory.Object,
+            Mock.Of<IDbContextFactory<slskd.Transfers.TransfersDbContext>>(),
+            service,
+            client.Object,
+            new TestOptionsMonitor<slskd.Options>(new slskd.Options
+            {
+                Wishlist = new() { ItemCooldownSeconds = 3600 },
+            }),
+            Mock.Of<ISourceRankingService>(),
+            Mock.Of<IDownloadService>());
+
+        using var scheduler = NewScheduler();
+        var manual = scheduler.RunSearchAsync(itemId);
         await fallbackCalled.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await using (var verifyPendingContext = new SearchDbContext(options))
         {
@@ -1059,6 +1086,17 @@ public class SearchServiceLifecycleTests
         await using var verifyContext = new SearchDbContext(options);
         var completed = await verifyContext.Searches.AsNoTracking().SingleAsync();
         Assert.True(completed.State.HasFlag(SearchStates.Completed));
+        await manual.WaitAsync(TimeSpan.FromSeconds(10));
+
+        using var restarted = NewScheduler();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await restarted.ProcessWishlistItemsAsync(timeout.Token);
+        await using var reopened = new WishlistDbContext(wishlistOptions);
+        var item = await reopened.WishlistItems.SingleAsync();
+        Assert.Equal(1, item.TotalSearchCount);
+        Assert.True(item.LastSearchedAt > last);
+        Assert.Equal(completed.Id, item.LastSearchId);
+        Assert.Single(await verifyContext.Searches.AsNoTracking().ToListAsync());
     }
 
     [Fact]
