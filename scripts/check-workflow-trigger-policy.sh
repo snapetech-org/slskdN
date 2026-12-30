@@ -250,6 +250,21 @@ if not re.search(r"uses: aquasecurity/setup-trivy@[0-9a-f]{40}", security_audit)
     raise SystemExit("Trivy setup must be pinned to a full commit SHA")
 if "--exit-code 1" not in security_audit:
     raise SystemExit("the release container scan must fail on HIGH/CRITICAL findings")
+fork_validation = texts["feature-coherence-validation.yml"]
+checkout = re.search(r"(?ms)^      - uses: actions/checkout@.*?^      - name:", fork_validation)
+if not checkout or "ref: ${{ github.event.pull_request.head.sha }}" not in checkout.group(0):
+    raise SystemExit("fork validation must check out the exact pull request head SHA")
+if "persist-credentials: false" not in checkout.group(0):
+    raise SystemExit("fork validation must not persist checkout credentials")
+if "EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}" not in fork_validation:
+    raise SystemExit("fork validation must compare the checkout to the event's exact head SHA")
+if "printf 'Validated PR head SHA:" not in fork_validation:
+    raise SystemExit("fork validation must record the tested head SHA in its job summary")
+fork_caller = texts["public-fork-pr.yml"]
+if "pool:public" in fork_caller:
+    raise SystemExit("fork validation must not advertise a GitHub-hosted pool when it only uses the isolated JIT runner")
+if "contains(github.event.pull_request.labels.*.name, 'pool:hybrid')" not in fork_caller:
+    raise SystemExit("fork validation must require its documented isolated-runner label")
 PYTHON
 then
   printf 'CI action pinning or security scan policy checks failed\n' >&2

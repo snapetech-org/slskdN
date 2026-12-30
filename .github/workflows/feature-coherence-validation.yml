@@ -23,7 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Verify and record exact fork revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git rev-parse HEAD)"
+          if [[ "$actual_sha" != "$EXPECTED_SHA" ]]; then
+            printf 'Checked out %s but expected PR head %s\n' "$actual_sha" "$EXPECTED_SHA" >&2
+            exit 1
+          fi
+          printf 'Validated PR head SHA: `%s`\n' "$actual_sha" >> "$GITHUB_STEP_SUMMARY"
       - name: Run feature coherence audit
         run: bash scripts/audit-feature-coherence.sh
       - name: Run README maturity draft audit
