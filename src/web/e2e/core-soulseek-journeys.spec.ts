@@ -190,9 +190,20 @@ async function setDhtPolicyAndRestart(
   });
   const enabledControl = page.getByLabel('Enable DHT rendezvous');
   const lanOnlyControl = page.getByLabel('Use LAN-only DHT rendezvous');
-  await expect(enabledControl).toBeVisible();
-  if (await enabledControl.isChecked() !== enabled) await enabledControl.click();
-  if (await lanOnlyControl.isChecked() !== lanOnly) await lanOnlyControl.click();
+  const enabledLabel = page.getByText('Enable DHT rendezvous', { exact: true });
+  const lanOnlyLabel = page.getByText('LAN-only DHT', { exact: true });
+  await expect(enabledLabel).toBeVisible();
+  await expect(lanOnlyLabel).toBeVisible();
+  if (await enabledControl.isChecked() !== enabled) {
+    await enabledLabel.click();
+  }
+  if (await lanOnlyControl.isChecked() !== lanOnly) {
+    await lanOnlyLabel.click();
+  }
+  if (enabled) await expect(enabledControl).toBeChecked();
+  else await expect(enabledControl).not.toBeChecked();
+  if (lanOnly) await expect(lanOnlyControl).toBeChecked();
+  else await expect(lanOnlyControl).not.toBeChecked();
 
   let saveButton = page.getByRole('button', { name: 'Save DHT', exact: true });
   if (await saveButton.count() === 0) {
