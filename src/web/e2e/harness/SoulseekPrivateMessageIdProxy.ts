@@ -116,6 +116,8 @@ export class SoulseekPrivateMessageIdProxy {
 
   private readonly targetPort: number;
 
+  private offline = false;
+
   private portValue: number | null = null;
 
   constructor(targetPort: number) {
@@ -165,7 +167,19 @@ export class SoulseekPrivateMessageIdProxy {
     this.portValue = null;
   }
 
+  setOffline(offline: boolean): void {
+    this.offline = offline;
+    if (offline) {
+      for (const socket of this.sockets) socket.destroy();
+    }
+  }
+
   private handleConnection(client: net.Socket): void {
+    if (this.offline) {
+      client.destroy();
+      return;
+    }
+
     const fixture = net.createConnection({ host: '127.0.0.1', port: this.targetPort });
     const mapper = new SoulseekPrivateMessageIdMapper();
     this.sockets.add(client);

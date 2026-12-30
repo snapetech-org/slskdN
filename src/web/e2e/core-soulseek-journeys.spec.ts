@@ -273,9 +273,10 @@ async function downloadSharedFileThroughUi(
   clientToken: string,
   filename: string,
   sourcePath: string,
+  baseUrl = client.nodeCfg.baseUrl,
 ): Promise<void> {
   const source = await fs.readFile(sourcePath);
-  await page.goto(client.nodeCfg.baseUrl + '/searches', {
+  await page.goto(baseUrl + '/searches', {
     waitUntil: 'domcontentloaded',
   });
   const searchInput = page.getByTestId('search-input');
@@ -525,6 +526,8 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   let lanTransferPath = '';
   let disabledTransferFilename = '';
   let disabledTransferPath = '';
+  const reconnectFiles = ['before', 'after'].map((stage) =>
+    ['slskdn-reconnect', stage, process.pid, Date.now()].join('-') + '.txt');
   let soulseekProxy: SoulseekPrivateMessageIdProxy | null = null;
 
   test.beforeAll(async () => {
@@ -554,6 +557,10 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
     disabledTransferFilename = ['slskdn-e2e-dht-disabled', process.pid, Date.now()].join('-') + '.txt';
     disabledTransferPath = path.join(lifecycleFolderPath, disabledTransferFilename);
     await fs.writeFile(disabledTransferPath, 'ordinary Soulseek transfer while DHT is disabled');
+
+    for (const filename of reconnectFiles) {
+      await fs.writeFile(path.join(lifecycleFolderPath, filename), 'reconnect transfer ' + filename);
+    }
 
     const hostPort = await findFreePort();
     let clientPort = await findFreePort();
@@ -1139,11 +1146,73 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
       record('logged-in');
     }
 
+    const transfer = async (filename: string) => {
+      const other = await page.context().newPage();
+      try {
+        await downloadSharedFileThroughUi(
+          other, request, host, client, await authenticate(request, host), token,
+          filename, path.join(lifecycleFolderPath, filename), baseUrl,
+        );
+        record('transferred-' + filename);
+      } finally {
+        await other.close();
+      }
+    };
+
+    const proxied = baseUrl !== client.apiUrl;
+    if (proxied) {
+      const server = soulseekProxy;
+      if (!server) throw new Error('Missing Soulfind fixture proxy');
+      const hostToken = await authenticate(request, host);
+      const idle = await page.context().newPage();
+      try {
+        await idle.goto(baseUrl + '/system/info', { waitUntil: 'domcontentloaded' });
+        const idleOverview = idle.getByTestId('system-overview');
+        await expect(idleOverview.getByText('Connected', { exact: true })).toBeVisible();
+        await page.bringToFront();
+        const session = await page.context().newCDPSession(idle);
+        await session.send('Page.setWebLifecycleState', { state: 'frozen' });
+        try {
+          // Drop both peers' actual server sockets. Do not request a manual reconnect.
+          server.setOffline(true);
+          record('server-unavailable');
+          await expect.poll(async () => {
+            const response = await request.get(endpoint, { headers });
+            return response.ok() && (await response.json()).isLoggedIn === false;
+          }, { timeout: 30_000 }).toBe(true);
+          await expect.poll(() => overview.innerText(), { timeout: 30_000 }).toMatch(
+            /Disconnected|Connecting|Connected, not logged in/,
+          );
+          record('outage-visible');
+          await session.send('Page.setWebLifecycleState', { state: 'active' });
+          await idle.bringToFront();
+          await expect.poll(() => idleOverview.innerText(), { timeout: 30_000 }).toMatch(
+            /Disconnected|Connecting|Connected, not logged in/,
+          );
+          record('resumed-tab-observed-outage');
+        } finally {
+          server.setOffline(false);
+        }
+        await Promise.all([
+          waitForSoulseekLogin(request, host, hostToken),
+          waitForSoulseekLogin(request, client, token),
+        ]);
+        await expect(idleOverview.getByText('Connected', { exact: true })).toBeVisible();
+        await expect(idleOverview).toContainText(client.nodeCfg.username);
+        await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
+        record('automatic-reconnect');
+      } finally {
+        await idle.close();
+      }
+      await transfer(reconnectFiles[0]);
+    }
+
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(overview).toBeVisible();
     await expect(overview).toContainText(client.nodeCfg.username);
     await expect(overview.getByText('Connected', { exact: true })).toBeVisible();
     record('reloaded');
+    if (proxied) await transfer(reconnectFiles[1]);
   }
 
   test('keeps System Info current through repeated local server reconnects', async ({
@@ -1155,6 +1224,7 @@ test.describe('core Soulseek user journeys against loopback Soulfind', () => {
   test('recovers live System Info behind a delayed HTTP and WebSocket reverse proxy', async ({
     page, request,
   }) => {
+    test.setTimeout(420_000);
     const { preview } = await import('vite');
     const delay = new LatencyTcpProxy(Number(new URL(client.apiUrl).port), 15, 5);
     const target = 'http://127.0.0.1:' + await delay.start();
