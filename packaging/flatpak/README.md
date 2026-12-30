@@ -73,3 +73,5 @@ configuration and data into the corresponding folders under
 Web UI password, check the bind address, update download paths and review
 shares. Check old permission overrides individually. Keep the backup until
 you have verified login, downloads and the list of shares.
+
+[Native migration, permission and transfer results for .362](../linux/qualification-20261230.md#native-flatpak)

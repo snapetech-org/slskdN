@@ -61,6 +61,8 @@ then start it with `sudo systemctl enable --now slskdn-trial.service`. The
 .NET runtime and prerequisites are system-wide package changes even in trial
 mode.
 
+[Linux launch measurements and runtime update responsibilities](../../packaging/linux/qualification-20261230.md#self-contained-launch) cover the pinned x86-64 archive.
+
 ## Standard install or migration
 
 **The standard install can replace slskd.** Skip the trial installation command. Back up your existing configuration and data, then review the standard paths before proceeding.

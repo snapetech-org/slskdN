@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**26 verified, 53 in progress, 5 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+**27 verified, 54 in progress, 3 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
 ### 2026-12-30 verification on 6e25a709d
 
@@ -964,7 +964,7 @@ The launcher and pinned executable were exercised in temporary profiles. A nativ
 
 **Evidence** — [`packaging/flatpak/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/flatpak/README.md) · [`packaging/flatpak/tech.snape.slskdN.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/flatpak/tech.snape.slskdN.yml) · [`scripts/test-flatpak-launcher.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-flatpak-launcher.sh)
 
-- [ ] Open · F19
+- [x] Verified — [Native Flatpak qualification](../../packaging/linux/qualification-20261230.md#native-flatpak) on EndeavourOS with the pinned .362 archive passed manual old-ID configuration migration, translated XDG directories, legacy and current overrides, blocked library writes, a 165,403-byte loopback transfer and a confirmed daemon restart with fresh login and exact file match · F19
 
 ### F20
 
@@ -976,7 +976,7 @@ The release includes .NET and ASP.NET Core. The script also provisions a system 
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L195`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L195) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`packaging/flatpak/tech.snape.slskdN.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/flatpak/tech.snape.slskdN.yml)
 
-- [ ] Open · F20
+- [ ] In progress — [Self-contained .362 launch measurements](../../packaging/linux/qualification-20261230.md#self-contained-launch) passed on Ubuntu 22.04 and 24.04 and Debian 12 and 13 x86-64. Existing installer feeds remain until upgrades, rollback, remaining targets and runtime servicing are verified · F20
 
 ### F21
 
