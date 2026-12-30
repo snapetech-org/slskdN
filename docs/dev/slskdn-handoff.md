@@ -1,6 +1,6 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...cb546b5e7ef019332b96578b012cbc79ed103395)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...739c5b2383401ae0f7de31b91df88712e0a60460)
 
 As of 2026-12-30, **33 verified, 51 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
@@ -8,15 +8,25 @@ As of 2026-12-30, **33 verified, 51 in progress, 0 open**. All 84 findings have 
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [package manifest](verification-362.json) applies to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. Keep the observation separate from short deterministic tests.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The 479 samples from 15:24:47 to 23:23:03 UTC on December 30 all reported DHT running. The largest sampling gap was 68.02 s. This snapshot establishes neither sustained announcement progress nor completion of the 120-hour case.
+
+### What the counts mean
+
+- **Verified** covers the 33 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 51 in progress.
+- **Still under development** includes missing service telemetry, per-file mutation previews and experimental capability handling. These also stay in progress.
+- **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
+- **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
+
+Use `python3 scripts/check_handoff.py --json` for one record per ID with its acceptance criteria, evidence and remaining task. The check rejects mismatched priorities, work packages and states.
 
 ## Local verification
 
-The slskdN maintainer can repeat the checks below on Linux x64. Test results cover the code in [021d5f0a8](https://github.com/snapetech-org/slskdN/commit/021d5f0a847118368a8adaaea97891bef30ce199) and [0282aab9a](https://github.com/snapetech-org/slskdN/commit/0282aab9ade4724a3d3de16b13e55b33729c9a78). Subsequent changes cover documentation and validation. These are local results without an Actions run or a published artifact.
+The slskdN maintainer can repeat the checks below on Linux x64. Test results cover the code in [021d5f0a8](https://github.com/snapetech-org/slskdN/commit/021d5f0a847118368a8adaaea97891bef30ce199) and [0282aab9a](https://github.com/snapetech-org/slskdN/commit/0282aab9ade4724a3d3de16b13e55b33729c9a78). The last Web run includes the [activity correction](https://github.com/snapetech-org/slskdN/commit/739c5b2383401ae0f7de31b91df88712e0a60460). These are local results without an Actions run or a published artifact.
 
 | Check | Observed result |
 | --- | --- |
-| Web, Vitest, Node 26.15.0 | 1,430 passed across 214 files in 42.66 s. Production build passed the size check for all 100 assets. |
+| Web, Vitest, Node 26.15.0 | 1,446 passed across 215 files in 67.47 s. ESLint passed for the changed network files. Production build passed the size check for all 100 assets. |
 | Release unit tests, .NET SDK 11.0.101 | 6,011 passed in 82 s, zero failed or skipped. |
 | Regression selection | 825 passed in 32 s, zero failed or skipped. All nine required classes passed the [TRX check](../../scripts/summarize-dotnet-trx.py). This subset overlaps the full run. |
 | Clean build | [2,365 distinct warnings](build-warnings.md), zero new diagnostics. Six warning and result-check fixtures passed. |
