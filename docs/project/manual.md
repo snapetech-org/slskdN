@@ -4,7 +4,7 @@
 [Manual](../README.md) · [About slskdN](README.md) · [A–Z](../index.md)
 <!-- /manual-nav -->
 
-Browse [by task](../README.md), [by title](../index.md) or [by setting](../reference/options.md). For an older build use its tag in the GitHub version selector. The manual reflects the checkout that produced it.
+Browse [by task](../index.md#find-a-task), [by title](../index.md#manual-and-reference) or [by setting](../reference/options.md). For an older build use its tag in the GitHub version selector. The manual reflects the checkout that produced it.
 
 ## Build a searchable offline copy
 

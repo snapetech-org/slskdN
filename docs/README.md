@@ -1,6 +1,8 @@
+<a href="../README.md"><img align="right" src="assets/brand/slskdn-neon.png" width="150" alt="slskdN"></a>
+
 # slskdN manual
 
-[Project overview](../README.md) · [A–Z](index.md) · [Features](FEATURES.md) · [Settings](config.md) · [FAQ](user-guide/faq.md) · [Search offline](project/manual.md)
+[Project overview](../README.md) · [Find a task](index.md#find-a-task) · [A–Z](index.md#manual-and-reference) · [Features](FEATURES.md) · [Settings](config.md) · [FAQ](user-guide/faq.md) · [Search offline](project/manual.md)
 
 These guides track `main`. For a published build, compare [release notes](https://github.com/snapetech-org/slskdN/releases) with [unreleased changes](CHANGELOG.md#unreleased). Use the [feature inventory](../FEATURE_INVENTORY.md) to check maturity.
 
@@ -23,7 +25,7 @@ These guides track `main`. For a published build, compare [release notes](https:
 ## Use the application
 
 - **[Getting started](getting-started/README.md)** — [visual tour](user-guide/tour.md), [first run](getting-started.md#first-run) and basic setup.
-- **[User manual](user-guide/README.md)** — [search and browse](user-guide/search.md), [transfers](transfer-operations.md), [destinations](user-guide/destinations.md) and [dashboard](dashboard.md).
+- **[User manual](user-guide/README.md)** — [search and browse](user-guide/search.md), [saved filters](user-guide/search.md#save-a-filter), [transfers](transfer-operations.md), [destinations](user-guide/destinations.md) and [dashboard](dashboard.md).
 - **[Discovery](discovery/README.md)** — [SongID and the graph](songid-discovery.md), [recommendations](soulseek-native-discovery.md) and discographies.
 - **[Automation](automation/README.md)** — [Wishlist](wishlist.md), [Lidarr](lidarr-integration.md), [jobs](automation/jobs.md) and [transfer recovery](automation/recovery.md).
 - **[Music and playback](media/README.md)** — [collections](media/collections.md), [player](media/player.md) and [listening parties](listening-party.md).

@@ -1,0 +1,22 @@
+<a href="../README.md"><img align="right" src="assets/brand/slskdn-neon.png" width="150" alt="slskdN"></a>
+
+# Documentation A–Z
+
+[Manual home](README.md) · [Guides A–Z](#manual-and-reference) · [Engineering A–Z](#engineering-and-research) · [Settings](config.md) · [Release history](project/versions.md) · [Archive](archive/)
+
+## Find a task
+
+| I want to… | Start here |
+| --- | --- |
+| Try slskdN alongside slskd | [Side-by-side trial](migration/trial.md) · [Choose a platform](installation/README.md) · [Compare the clients](project/comparison.md) |
+| Install or upgrade a server | [Docker](docker.md) · [Release archives](installation/archives.md) · [Linux service](installation/linux.md) · [Back up](migration/backup.md) · [Upgrade](migration/upgrade.md) |
+| Get into the Web UI | [First login](getting-started.md#first-run) · [Recover a password](getting-started/login.md#recover-access) · [OpenID Connect](oidc-authentication.md) |
+| Choose between two copies of a song | [See the results](user-guide/tour.md#compare-results) · [Read the badges](user-guide/search.md#read-the-badges) · [Save a filter](user-guide/search.md#save-a-filter) |
+| Find the last track on an album | [Browse the folder](user-guide/search.md#browse-a-peer) · [Retry a stalled download](automation/recovery.md) · [Wishlist](wishlist.md) · [Lidarr](lidarr-integration.md) |
+| Identify a recording or explore an artist | [SongID](songid-discovery.md) · [Discovery Graph](songid-discovery.md#discovery-graph) · [Discography coverage](discovery/discography.md) |
+| Play an album with friends | [Collections](media/collections.md) · [Browser player](media/player.md) · [Listening parties](listening-party.md) |
+| Chat or get a notification | [Rooms and pods](pods-and-rooms.md) · [ntfy and Pushover](system-surfaces.md#integrations) · [Webhooks](reference/config-integrations.md#webhooks) |
+| Manage downloads and sharing | [Destinations](user-guide/destinations.md) · [Transfer history](transfer-operations.md) · [Limits and groups](reference/config-limits.md) · [Blacklist](reference/config-limits.md#user-blacklist) |
+| Control who can reach my server | [Network exposure](networking/privacy.md) · [DHT controls](runtime-feature-gating.md#dht-controls) · [Reverse proxy](reverse_proxy.md) · [VPN and ports](networking/remote.md) |
+| Automate a task or change a setting | [REST API](api-documentation.md) · [Integrations](integrations/README.md) · [CLI and environment](reference/options.md) · [Configuration priority](reference/config-sources.md) |
+| Fix a problem or report a bug | [Troubleshooting](troubleshooting.md) · [Check my version](user-guide/tour.md#identify-your-build) · [Get help](troubleshooting.md#getting-additional-help) · [Private security reports](../SECURITY.md) |

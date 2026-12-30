@@ -2,6 +2,8 @@
 
 <!-- manual-nav -->
 [Manual](../README.md) · [Development and testing](README.md) · [A–Z](../index.md)
+
+[Add or move a guide](#add-or-move-a-guide) · [Maintain the index](#maintain-the-index) · [Publication](#publication)
 <!-- /manual-nav -->
 
 Use [the documentation home](../README.md) for reader journeys and section README files for related tasks. Keep changed defaults, public network behaviour and known limitations next to the instructions that depend on them. Label source-only features and check [the inventory](../../FEATURE_INVENTORY.md) before describing something as stable.
@@ -12,6 +14,10 @@ Use [the documentation home](../README.md) for reader journeys and section READM
 2. Keep commands in one place. Verify every setting against `Options.cs`, package entrypoints and the example YAML. For a release, compare the actual archived launcher and installer capabilities. Keep design proposals out of setup instructions.
 3. Stage the Markdown files. Run `python3 scripts/check-manual.py --write`, stage generated indexes, then run `python3 scripts/check-manual.py` and `python3 scripts/check-markdown-links.py`. Run the README, roadmap, installer and packaging checks when editing those subjects.
 4. [Build the manual](../project/manual.md). Check desktop and narrow layouts, keyboard navigation, section links, offline search and image captions. Keep screenshots free of private paths, credentials and personal information.
+
+## Maintain the index
+
+Update the task shortcuts in `scripts/manual/index-intro.md.in`. Its links are relative to `docs/index.md`. The manual check with `--write` copies these shortcuts above the alphabetical lists, which come from each guide’s title. Check links in the generated page before committing both files.
 
 ## Publication
 

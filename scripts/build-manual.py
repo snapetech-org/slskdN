@@ -16,9 +16,16 @@ from markdown_it import MarkdownIt
 from manual.navigation import DOCS, MARKDOWN, ROOT, SECTIONS, guide, parent, title, tracked
 
 ASSETS = ROOT / 'scripts/manual'
+BRAND = DOCS / 'assets/brand'
+BANNER = BRAND / 'slskdn-shop-window.png'
+WORDMARK = BRAND / 'slskdn-neon.png'
 REPO = 'https://github.com/snapetech-org/slskdN'
 ALIAS = re.compile(r'<a (?:id|name)="([\w-]+)"></a>')
 RENDERER = MarkdownIt('commonmark', {'html': False}).enable(['table', 'strikethrough'])
+
+
+def png_url(path):
+    return 'data:image/png;base64,' + b64encode(path.read_bytes()).decode()
 
 
 def resolve(current, href, files, revision):
@@ -38,6 +45,14 @@ def resolve(current, href, files, revision):
 def render(path, files, revision):
     source = (ROOT / path).read_text(encoding='utf-8')
     source = re.sub(r'<!-- /?manual-nav -->', '', source)
+    if path == 'README.md':
+        # GitHub centers the masthead and badge rows. The reader uses its own CSS.
+        source = re.sub(r'^(?:<div align="center">|</div>)$', '', source, flags=re.M)
+    if path in ('docs/README.md', 'docs/index.md'):
+        # The reader already shows the linked wordmark in its persistent header.
+        first, _, rest = source.partition('\n')
+        if first.startswith('<a ') and f'src="assets/brand/{WORDMARK.name}"' in first:
+            source = rest
     tokens = RENDERER.parse(source)
     counts = Counter()
     label = ''
@@ -52,6 +67,11 @@ def render(path, files, revision):
                 counts[base] += 1
         if token.type != 'inline':
             continue
+        # Remote badges become linked labels so opening the manual makes no requests.
+        if path == 'README.md' and token.content.startswith('[![') and tokens[index - 1].type == 'paragraph_open':
+            if any(child.type == 'image' and child.attrGet('src').startswith('https://')
+                   for child in token.children or []):
+                tokens[index - 1].attrSet('class', 'badge-links')
         # Allow only empty, validated compatibility anchors, never arbitrary HTML.
         if ALIAS.search(token.content) and not ALIAS.sub('', token.content).strip():
             token.type = 'html_block'
@@ -64,9 +84,10 @@ def render(path, files, revision):
             if child.type == 'image':
                 src = child.attrGet('src')
                 image = (ROOT / path).parent / unquote(src)
-                if (image.resolve().is_relative_to(DOCS / 'assets/readme-showcase')
-                        and image.suffix == '.png' and image.is_file()):
-                    child.attrSet('src', 'data:image/png;base64,' + b64encode(image.read_bytes()).decode())
+                local = image.resolve()
+                if ((local.is_relative_to(DOCS / 'assets/readme-showcase') or local == BANNER)
+                        and local.suffix == '.png' and local.is_file()):
+                    child.attrSet('src', png_url(local))
                 else:
                     child.type = 'text'
                     child.content = child.content or 'Image available on GitHub'
@@ -107,8 +128,8 @@ def verify(pages):
             path, _, anchor = target.partition('#')
             if path not in parsed or (anchor and anchor not in parsed[path].ids):
                 raise ValueError(f'Unreachable link in {key}: {target}')
-    if parsed['docs/user-guide/tour.md'].images < 7 or not parsed['README.md'].images:
-        raise ValueError('Missing showcase screenshots')
+    if parsed['docs/user-guide/tour.md'].images < 7 or parsed['README.md'].images < 8:
+        raise ValueError('Missing banner or showcase screenshots')
     print('Verified', sum(len(page.targets) for page in parsed.values()), 'internal reader links')
 
 
@@ -138,6 +159,7 @@ def main():
     data = {'pages': pages, 'sections': sections, 'revision': revision}
     encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     source = (ASSETS / 'reader.html').read_text()
+    source = source.replace('<!-- WORDMARK -->', png_url(WORDMARK))
     source = source.replace('/* STYLE */', (ASSETS / 'reader.css').read_text())
     source = source.replace('/* SCRIPT */', (ASSETS / 'reader.js').read_text())
     source = source.replace('<!-- DATA -->', encoded)

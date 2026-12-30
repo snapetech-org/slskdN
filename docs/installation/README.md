@@ -28,6 +28,8 @@ Publication varies by channel. Check the publisher, version, conflicts and depen
 - Linux recipes include [AUR](../../packaging/aur/README.md), [Flatpak](../../packaging/flatpak/README.md), [Snap](../../packaging/snap/), [Debian](../../packaging/debian/) and [RPM](../../packaging/rpm/). Back up before resolving any upstream package conflict.
 - Ubuntu 22.04 amd64 users should avoid the [PPA](https://launchpad.net/~keefshape/+archive/ubuntu/slskdn) build `2026121619.slskdn.362-1ppa202612162107~jammy`. It lacks the bundled runtime on a clean system. Use the glibc archive.
 - Windows has [WinGet](../../packaging/winget/) and [Chocolatey](../../packaging/chocolatey/) manifests. macOS has a [Homebrew formula](../../packaging/homebrew/Formula/slskdn.rb). Prefer the archive if you cannot verify a published package.
+- [Nix flake](../../flake.nix) and [Fedora COPR](https://copr.fedorainfracloud.org/coprs/slskdn/slskdn/) are separate channels. Check the available revision before choosing a package.
+- If a Homebrew download fails, compare the tag in the [tap formula](https://github.com/snapetech-org/homebrew-slskdn/blob/main/Formula/slskdn.rb) with the [published asset](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362). The .362 tag starts with `v`. If the formula omits it, use the [standalone archive](archives.md).
 - For other app catalogs see [self-hosting templates](../../packaging/catalogs/README.md).
 
 Continue to [first run](../getting-started.md#first-run).

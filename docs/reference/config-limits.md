@@ -266,7 +266,9 @@ Private and chat room messages from blacklisted users are also ignored.
 
 Users can be blacklisted by adding their username to the `members` list. Additionally, users can be blacklisted by IP address, or range of addresses by adding a CIDR entry to the `cidrs` list. Username regular expressions can be added to `patterns` for families of abusive or disposable usernames.
 
-Users added to the blacklist will be blocked from enqueueing any new files.  Any existing active or queued transfers will need to be cancelled manually.
+Blacklisted users cannot queue new files. When the running daemon applies a change to `transfers.groups.blacklisted.members`, it tries to cancel unfinished uploads and downloads for each newly listed username. Check both queues afterwards. This cancellation step compares explicit usernames. Changes to patterns, CIDRs and managed lists do not trigger that same username comparison.
+
+[Hiding a peer in search results](../user-guide/search.md#clean-up-without-losing-files) only changes what this browser shows.
 
 A managed blacklist file may also be used to achieve the same effects.  Read more about this in the [Managed Blacklist](#managed-blacklist) section below.
 
@@ -289,7 +291,9 @@ In the group configuration, any number of user-defined groups can be added under
 
 User-defined groups use the same configuration as built-in groups and allow a list of `members` containing the usernames of users assigned to the group.
 
-Users can be assigned to multiple groups, with their effective group being the highest priority (lowest-numbered) group. If a user has privileges on the network, any explicit group membership is superseded, and their effective group is the built-in `privileged` group. If users are explicitly assigned to a group, they will not be identified as leechers.
+Assign each username to only one explicit group. The daemon rejects duplicate memberships during configuration validation. Network privileges can still give a user the built-in `privileged` group.
+
+To limit uploads by extension, set `upload.allowed_file_types` in the group, as in the example below. Include the leading dot. The check ignores case and applies when a peer queues a file. An empty list removes the extension restriction.
 
 #### **YAML**
 ```yaml
@@ -298,6 +302,7 @@ transfers:
     user_defined:
       my_custom_group_name:
         upload:
+          allowed_file_types: [".flac", ".mp3", ".opus"]
           priority: 500
           strategy: roundrobin
           slots: 10

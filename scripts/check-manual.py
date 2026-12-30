@@ -60,8 +60,8 @@ def versions():
 
 
 def alphabetic(pages):
-    lines = ['# Documentation A–Z', '', '[Manual home](README.md) · [Settings](config.md) · '
-             '[Release history](project/versions.md) · [Archive](archive/)', '']
+    intro = ROOT / 'scripts/manual/index-intro.md.in'
+    lines = intro.read_text(encoding='utf-8').strip().splitlines() + ['']
     for group, heading in [(True, 'Manual and reference'), (False, 'Engineering and research')]:
         lines.append('## ' + heading)
         if not group:
@@ -141,7 +141,29 @@ def verify_routes(pages):
             ERRORS.append(f'Guide only reachable from A–Z: {path}')
 
 
+def verify_showcase():
+    readme = MARKDOWN['without_code']((ROOT / 'README.md').read_text())
+    tour = (DOCS / 'user-guide/tour.md').read_text()
+    screenshots = r'assets/readme-showcase/[\w.-]+\.png'
+    originals = set(re.findall(screenshots, tour))
+    if len(originals) < 7:
+        ERRORS.append('The visual tour is missing screenshots')
+    for image in sorted(originals - set(re.findall(screenshots, readme))):
+        ERRORS.append(f'Missing tour screenshot in the README: {image}')
+    badges = re.findall(r'\[!\[([^]]+)\]\(https://[^)]+\)\]\([^)]+\)', readme)
+    for label in ('Release build', 'Latest release', 'License', 'Docker', 'Linux', 'Windows', 'macOS',
+                  'Based on slskd', 'AUR', 'COPR', 'Ubuntu PPA', 'Homebrew', 'Nix', 'Snap',
+                  'Chocolatey', 'WinGet', 'Discord', 'Ko-fi'):
+        if not any(b == label or b.startswith(label + ' ') for b in badges):
+            ERRORS.append(f'Missing linked README badge: {label}')
+
+
 def verify():
+    verify_showcase()
+    require('README.md', ['(docs/assets/brand/slskdn-shop-window.png)', '(docs/index.md#find-a-task)'])
+    for page in ('docs/README.md', 'docs/index.md'):
+        require(page, ['assets/brand/slskdn-neon.png'])
+    require('docs/index.md', ['## Find a task', '## Manual and reference', '## Engineering and research'])
     require('README.md', ['(docs/README.md)', '(docs/installation/linux.md)', '(FEATURE_INVENTORY.md)',
                           '(docs/status.md)', '(docs/security/README.md)', 'Experimental features are not guaranteed stable',
                           'Public peer discovery is on by default', '(docs/runtime-feature-gating.md#dht-controls)',

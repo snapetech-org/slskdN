@@ -8,7 +8,15 @@
 
 **Experimental.** Check the [feature inventory](../../FEATURE_INVENTORY.md) and your running version before relying on this workflow.
 
-Automatically find alternatives when downloads get stuck.
+There are three ways to recover a transfer. Check which controls are on before troubleshooting a retry.
+
+| Control | When it acts | What to check |
+| --- | --- | --- |
+| Automatic retry | Revisits failed requests after a delay. It can try an alternate source before returning to the original peer. | `transfers.download.auto_retry.enabled` and `max_attempts`. Set `alternate_sources_enabled: false` in this block to retry only the original peer through this mechanism. |
+| Auto-Replace | Looks for another matching copy of a stuck download. | **Downloads → Auto-Replace**, size tolerance and `auto_replace.max_retries`. |
+| Accelerated downloads | Can rescue underperforming transfers with verified sources. | [Multi-source guide](../user-guide/swarm.md) and **System → Swarm Analytics**. |
+
+Disabling one leaves the other controls unchanged. For example, if you need a particular edition from one specific person, check all three before you queue it.
 
 ## How It Works
 
