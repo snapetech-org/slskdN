@@ -1134,7 +1134,9 @@ The Unix file mode is 0600. See [first login](getting-started.md#first-run)
 before upgrading. YAML overrides `SLSKD_PASSWORD`; `--password` overrides
 YAML. Startup identifies the winning source without logging its value and
 warns when multiple providers supply a password. Restart after changing
-credentials.
+credentials. After restart with a persistent password, the daemon removes its
+stale temporary password file only if the contents match its generated format;
+unrelated files and symlinks are preserved.
 
 When authentication is disabled (`web.authentication.disabled: true` or
 `SLSKD_NO_AUTH=true`), unauthenticated access is limited to loopback by

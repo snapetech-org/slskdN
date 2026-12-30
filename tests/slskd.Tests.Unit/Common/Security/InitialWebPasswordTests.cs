@@ -71,4 +71,74 @@ public class InitialWebPasswordTests
         Assert.Null(instance.Resolve(" "));
         Assert.Null(new InitialWebPassword(string.Empty, new Auth { Disabled = true }).Resolve(""));
     }
+
+    [Fact]
+    public void PersistentPassword_RetiresOnlyRecognizedGeneratedBootstrapFile()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var security = Directory.CreateDirectory(Path.Combine(root.FullName, "security"));
+            var path = Path.Combine(security.FullName, "initial-web-password.txt");
+            var bootstrap = new InitialWebPassword(root.FullName, new Auth());
+            var temporaryPassword = File.ReadAllText(path).Trim();
+
+            var persistent = new InitialWebPassword(root.FullName, new Auth { Password = "persistent-custom-password" });
+
+            Assert.Equal("persistent-custom-password", persistent.Resolve("persistent-custom-password"));
+            Assert.Equal(temporaryPassword, bootstrap.Resolve("slskd"));
+            Assert.Null(persistent.Resolve("slskd"));
+            Assert.False(File.Exists(path));
+            Assert.Matches("^[0-9A-F]{48}$", temporaryPassword);
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    [Fact]
+    public void PersistentPassword_PreservesUnrecognizedFile()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var security = Directory.CreateDirectory(Path.Combine(root.FullName, "security"));
+            var path = Path.Combine(security.FullName, "initial-web-password.txt");
+            File.WriteAllText(path, "operator note\n");
+
+            _ = new InitialWebPassword(root.FullName, new Auth { Password = "persistent-custom-password" });
+
+            Assert.Equal("operator note\n", File.ReadAllText(path));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    [Fact]
+    public void PersistentPassword_PreservesBootstrapPathSymlink()
+    {
+        if (OperatingSystem.IsWindows()) return;
+
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var security = Directory.CreateDirectory(Path.Combine(root.FullName, "security"));
+            var outside = Path.Combine(root.FullName, "operator-owned-password.txt");
+            var path = Path.Combine(security.FullName, "initial-web-password.txt");
+            File.WriteAllText(outside, "operator-owned-content\n");
+            File.CreateSymbolicLink(path, outside);
+
+            _ = new InitialWebPassword(root.FullName, new Auth { Password = "persistent-custom-password" });
+
+            Assert.True(File.Exists(path));
+            Assert.Equal("operator-owned-content\n", File.ReadAllText(outside));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
 }

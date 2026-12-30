@@ -15,7 +15,11 @@ public sealed class InitialWebPassword
 
     public InitialWebPassword(string dataDirectory, Options.WebOptions.WebAuthenticationOptions auth)
     {
-        if (auth.Disabled || !NeedsPassword(auth.Password)) return;
+        if (auth.Disabled || !NeedsPassword(auth.Password))
+        {
+            RetireStaleGeneratedPassword(dataDirectory);
+            return;
+        }
 
         var directory = Path.Combine(dataDirectory, "security");
         Directory.CreateDirectory(directory);
@@ -51,4 +55,60 @@ public sealed class InitialWebPassword
 
     private static bool NeedsPassword(string? password) =>
         string.IsNullOrWhiteSpace(password) || string.Equals(password.Trim(), Program.AppName, StringComparison.OrdinalIgnoreCase);
+
+    private static void RetireStaleGeneratedPassword(string dataDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(dataDirectory)) return;
+
+        var path = Path.Combine(dataDirectory, "security", "initial-web-password.txt");
+        try
+        {
+            var file = new FileInfo(path);
+            if (!file.Exists || file.LinkTarget is not null || (file.Attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                return;
+            }
+
+            var contents = File.ReadAllText(path);
+            var value = contents.EndsWith("\r\n", StringComparison.Ordinal)
+                ? contents[..^2]
+                : contents.EndsWith('\n')
+                    ? contents[..^1]
+                    : null;
+            if (!IsGeneratedPassword(value)) return;
+
+            File.Delete(path);
+        }
+        catch (FileNotFoundException)
+        {
+            // The file can disappear while configuration is being replaced.
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // A first run with a persistent password may not have a security directory.
+        }
+        catch (IOException exception)
+        {
+            Log.Warning(exception, "Could not retire stale temporary Web UI password file {Path}", path);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            Log.Warning(exception, "Could not retire stale temporary Web UI password file {Path}", path);
+        }
+    }
+
+    private static bool IsGeneratedPassword(string? value)
+    {
+        if (value is null || value.Length != 48) return false;
+
+        foreach (var character in value)
+        {
+            if (!((character >= '0' && character <= '9') || (character >= 'A' && character <= 'F')))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

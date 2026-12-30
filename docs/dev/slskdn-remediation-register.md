@@ -26,7 +26,7 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. Current count: **6 verified, 38 in progress, 40 open**. Do not count
+pass. Current count: **6 verified, 39 in progress, 39 open**. Do not count
 source edits as runtime or release evidence.
 
 ### Local evidence
@@ -422,7 +422,7 @@ InitialWebPassword returns early when a real password is configured. It does not
 
 **Evidence** — [`src/slskd/Core/Security/InitialWebPassword.cs#L16`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Security/InitialWebPassword.cs#L16) · [`scripts/test-web-login.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-web-login.sh)
 
-- [ ] Open · F29
+- [ ] In progress — startup retires the old temporary Web UI password only when its contents match the generated 48-character uppercase-hex format and the path is a regular file. Unknown contents and symlinks are preserved. Tests cover temporary-to-persistent transition and both preserved-file cases; execution remains pending because `dotnet` is unavailable · F29
 
 ### F30
 

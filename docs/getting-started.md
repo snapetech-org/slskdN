@@ -136,9 +136,12 @@ See [Building from Source](build.md) for detailed instructions.
    directory as the service account or administrator. For the Docker example,
    run `docker exec slskdn cat /app/data/security/initial-web-password.txt`.
 4. Set a persistent unique password before restarting or connecting integrations.
-   The Web UI and Soulseek accounts are separate. Do not share the application
-   directory. Keep the configuration and password file private, including on
-   Windows where the file inherits the parent directory permissions.
+   On restart, the daemon removes its stale temporary password file when its
+   contents match the generated format. It preserves unrelated files and
+   symlinks. The Web UI and Soulseek accounts are separate. Do not share the
+   application directory. Keep the configuration and password file private,
+   including on Windows where the file inherits the parent directory
+   permissions.
 
 For Flatpak, the wrapper stores a generated persistent password in the private
 YAML configuration on first launch. Open `~/.var/app/tech.snape.slskdN/config/slskdn/slskd.yml`
