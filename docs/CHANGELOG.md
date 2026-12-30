@@ -13,6 +13,7 @@ publish the rolling unreleased notes.
   - **Using Docker?** Recreate the container after changing its environment. A password in `slskd.yml` overrides `SLSKD_PASSWORD`. Update or remove the old YAML value first.
 - **Flatpak.** Fresh profiles get a unique persistent Web UI password in the private YAML file. The wrapper restricts administration to local HTTP, including on migrated profiles. The builder verifies the bundled runtime and Web UI, and stops if the bundle export fails.
 - **Network access.** HTTPS follows the HTTP bind address. Invalid addresses stop startup.
+- **Dependency security.** Updated the Web lint tools to minimatch 11.0.25 for [CVE-2026-162207](https://github.com/advisories/GHSA-p9q2-3w37-w9wr).
 - **Dependency security.** Use the core RDF package for WebID parsing, dropping the unused full-text engine affected by [GHSA-m739-f9cm-66x2](https://github.com/advisories/GHSA-m739-f9cm-66x2).
 - **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](../packaging/flatpak/README.md) covers the new app ID and read-only media folders.
 - **Linux trial installs.** The release installer can preview the exact service, account, paths and ports before making changes, or install an isolated `slskdn-trial` service with separate config/data paths and ports without stopping the existing `slskd.service`. The trial skips system-wide VPN helper installation.
