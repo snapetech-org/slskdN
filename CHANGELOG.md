@@ -12,8 +12,8 @@ published stable release is
   separate and unchanged. See the [full migration and recovery steps](docs/CHANGELOG.md#unreleased).
 - **DHT policy.** Public discovery remains enabled by default. Administrators
   can save the DHT switches from Policies even when broad remote YAML editing
-  is disabled; the UI now reports when a daemon restart is needed to apply the
-  saved policy.
+  is disabled; the UI reports when a daemon restart is needed, and the Network pane
+  surfaces pending-restart status.
 - **Package identity.** Package descriptions identify slskdN as SnapeTech's
   unofficial slskd fork. The AUR guide documents its upstream package conflict,
   migration paths, and configuration/data backup requirements.

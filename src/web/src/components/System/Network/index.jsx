@@ -114,7 +114,7 @@ const LocalizedMeshWarning = ({ source, locale }) => {
   );
 };
 
-const Network = ({ theme }) => {
+const Network = ({ state = {}, theme }) => {
   useInterfaceLanguage();
   const regionalLocale = useRegionalLocale();
   const formatNumber = (value) => {
@@ -140,6 +140,7 @@ const Network = ({ theme }) => {
   const [dhtExposureAcknowledged, setDhtExposureAcknowledged] = useState(false);
   const dhtIsEnabled = Boolean(stats?.dht?.isEnabled);
   const dhtIsLanOnly = stats?.dht?.isLanOnly ?? stats?.dht?.lanOnly ?? false;
+  const restartPending = Boolean(state?.pendingRestart);
   const locationScope = typeof window === 'undefined'
     ? 'unknown'
     : `${window.location.host}${window.location.pathname}`;
@@ -378,6 +379,14 @@ const Network = ({ theme }) => {
             name="spinner"
           />
           <LocalizedText source={"Loading network status"} /></Message>
+      )}
+      {restartPending && (
+        <Message
+          className="network-diagnostic-message"
+          warning
+        >
+          <Message.Header><LocalizedText source={"Restart required"} /></Message.Header>
+        </Message>
       )}
       {shouldExplainLanOnlyDht && (
         <Message

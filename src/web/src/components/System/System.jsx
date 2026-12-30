@@ -111,7 +111,7 @@ const System = ({ options = {}, state = {}, theme }) => {
           />
           <LocalizedText source={"Network"} /></Menu.Item>
       ),
-      render: () => renderPane(Network, { theme }),
+      render: () => renderPane(Network, { state, theme }),
       route: 'network',
       section: 'overview',
     },

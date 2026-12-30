@@ -38,4 +38,4 @@ job failing at the package-integrity step before backend/Web regression. The
 dependency audit, amd64 and arm64 release-container scans, and VPN-relay scan
 all passed. That exposed stale AUR config checksums; both recipe hashes and the
 standard packaging gate are corrected in the next candidate.
-Full CI for the current candidate remains a separate required result.
+Full CI for the current candidate remains a separate required result. Security audit run [#107](https://github.com/snapetech-org/slskdN/actions/runs/52685847043) on `2f2045d63bdac4e99ca7e49c75d7d87b02351bbe` passed package integrity, 656 backend tests (zero failures/skips), dependency audits, and amd64/arm64/relay scans. Its Web suite had 52 passes and one missing-locale failure; the reconnect journey was skipped. The locale source is corrected in the next candidate, which needs a fresh exact-SHA run.

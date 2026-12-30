@@ -128,6 +128,12 @@ describe('Network', () => {
     expect(screen.getByText('Needs attention')).toBeInTheDocument();
   });
 
+  it('shows the daemon restart requirement on the Network page', async () => {
+    render(<Network state={{ pendingRestart: true }} theme="light" />);
+
+    expect(await screen.findByText('Restart required')).toBeInTheDocument();
+  });
+
   it('copies a network health report', async () => {
     render(<Network theme="light" />);
 

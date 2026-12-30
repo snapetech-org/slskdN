@@ -431,7 +431,7 @@ const AdminPolicies = ({ options = {} }) => {
       positive: true,
       text: interfaceText(result?.restartRequired
         ? "Policy settings saved to YAML. Restart-signalled options still require a daemon restart."
-        : "Policy settings saved to YAML."),
+        : "Configuration Updated"),
     });
   };
 
