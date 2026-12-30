@@ -80,14 +80,13 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.webUiPassword.secretName | quote }}
-                  key: {{ .Values.webUiPassword.secretKey | quote }}
+                  key: {{ required "webUiPassword.secretKey is required" .Values.webUiPassword.secretKey | quote }}
             {{- with .Values.soulseekPassword.secretName }}
             - name: SLSKD_SLSK_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ . | quote }}
-                  key: {{ $.Values.soulseekPassword.secretKey | quote }}
-                  optional: true
+                  key: {{ required "soulseekPassword.secretKey is required" $.Values.soulseekPassword.secretKey | quote }}
             {{- end }}
           volumeMounts:
             {{- if .Values.persistence.config.enabled }}

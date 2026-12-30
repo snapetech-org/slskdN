@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Chart credentials.** Helm and TrueNAS now require the selected Secret key when a Soulseek Secret is named. Check the reference before upgrading. Both charts document Web login recovery.
+
 - **Network status.** Queued downloads without connected sources no longer inflate the active swarm count. Missing measurements show as unknown in Network Configuration.
 
 - **Installation.** Setup guides identify the publisher, warn about shared service and data paths and link the discovery controls before first launch.

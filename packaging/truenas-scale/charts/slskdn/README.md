@@ -64,3 +64,37 @@ back the application database independently of the matching binary.
 See the [project documentation](https://github.com/snapetech-org/slskdN/tree/main/docs)
 and [upstream slskd project](https://github.com/slskd/slskd) for application
 configuration and behavior.
+
+### First login and recovery
+
+Create separate files containing unique passwords without trailing newlines.
+Keep them outside the checkout with owner-only permissions. In the release
+namespace, create the Secrets before installing.
+
+```sh
+kubectl create secret generic web-v1 --from-file=admin-login=./web-password
+kubectl create secret generic peer-v1 --from-file=peer-login=./peer-password
+```
+
+Use these references in your chart values. Omit the Soulseek reference if
+you have no peer account. A named Secret and its key must exist for the pod
+to start. Never pass literal passwords through Helm values.
+
+```yaml
+webUiPassword:
+  secretName: web-v1
+  secretKey: admin-login
+soulseekPassword:
+  secretName: peer-v1
+  secretKey: peer-login
+```
+
+Sign in locally as `slskd` with the Web password. The peer password is for
+Soulseek only. If locked out, back up the stopped profile and check for a
+`web.authentication.password` override in `slskd.yml` before changing the
+Secret. Keep the data volume. Create a new Secret such as `web-v2` with the
+same key and a fresh password. Upgrade with the same chart and saved values,
+changing only the Web Secret name. Wait for the replacement pod and test a
+fresh login. Verify the old password fails. Existing sessions may persist
+until expiry. To roll back, restore the prior reference only if that password
+is still safe. Remove unused Secrets only after checking for other consumers.

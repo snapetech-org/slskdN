@@ -33,10 +33,30 @@ LAN deployment requires a different host bind address. Do not expose port
 For Compose-based catalogs, persist `/app`, mount the download destination at
 `/downloads`, and mount the shared music library at `/music` (read-only is
 recommended). The Cloudron adapter instead keeps all three paths under its
-`/app/data` persistent mount. Set
+`/app/data` persistent mount.
 `SLSKD_SLSK_USERNAME` and `SLSKD_SLSK_PASSWORD` supply Soulseek credentials.
 They are separate from the required Web UI password.
 
 The platform-specific submissions prepared from this contract are CasaOS /
 ZimaOS, Umbrel, TrueNAS, Cosmos, CapRover, Portainer, Co-op Cloud, Cloudron,
 and StartOS. Unraid and YunoHost are maintained separately.
+
+## Catalog isolation check on 2026-12-30
+
+Compose rejected both missing and empty Web passwords with an empty env
+file. On Linux amd64 the tested Docker Hub image was
+`snapetech/slskdn@sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b`
+(.362). To repeat, use disposable volumes and an isolated network. Start
+the catalog with a fresh random Web password. Reproduce the rendered
+port mappings with Docker proxies in a private host network namespace.
+Connect a second client namespace by a virtual Ethernet pair without an
+internet route. The following checks passed.
+
+| Probe | Observed |
+| --- | --- |
+| Host loopback on TCP 5030 | Readiness 200, default login 401, configured login 200 |
+| Second client against the host interface | TCP 5030 refused, TCP 50300 accepted |
+| Second client DHT ping on UDP 50300 | 47-byte reply |
+
+This checks the recipe with explicit credentials. It does not establish
+safe defaults for other deployments of .362 or test an external router.

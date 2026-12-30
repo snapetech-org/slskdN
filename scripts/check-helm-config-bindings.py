@@ -155,16 +155,24 @@ def main() -> None:
                     require(key not in spec["securityContext"], f"TrueNAS renders container field {key} at pod level")
                     require(spec["containers"][0]["securityContext"][key] is False, f"TrueNAS must disable {key}")
                 require(spec["securityContext"]["fsGroup"] == 568, "TrueNAS lost pod volume ownership")
-        web_secret = [item for item in container["env"] if item["name"] == "SLSKD_PASSWORD"]
-        require(len(web_secret) == 1, f"{chart.name} must render one Web UI Secret reference")
-        require(
-            web_secret[0].get("valueFrom", {}).get("secretKeyRef", {}).get("name") == "slskdn-check-webui",
-            f"{chart.name} Web UI Secret reference is incorrect",
-        )
-        require(
-            all("value" not in item for item in container["env"] if "PASSWORD" in item["name"]),
-            f"{chart.name} rendered a password as a literal environment value",
-        )
+        require(not any(item["name"] == "SLSKD_SLSK_PASSWORD" for item in container["env"]),
+                f"{chart} must omit the unconfigured peer password")
+        for slot in ("webUiPassword", "soulseekPassword"):
+            error = run("helm", "template", "fixture", str(chart),
+                        "--set", "webUiPassword.secretName=web,soulseekPassword.secretName=peer",
+                        "--set", f"{slot}.secretKey=", expect_success=False)
+            require(f"{slot}.secretKey is required" in error, f"{chart} accepted an empty key")
+        secrets = render(chart, "webUiPassword.secretKey=admin", "soulseekPassword.secretName=peer",
+                         "soulseekPassword.secretKey=login", "env.SLSKD_PASSWORD=must-not-render",
+                         "env.SLSKD_SLSK_PASSWORD=must-not-render")
+        require("must-not-render" not in str(secrets), f"{chart} exposed literal passwords")
+        deployment = next(doc for doc in secrets if doc.get("kind") == "Deployment")
+        variables = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+        for name, secret, key in (("SLSKD_PASSWORD", "slskdn-check-webui", "admin"),
+                                  ("SLSKD_SLSK_PASSWORD", "peer", "login")):
+            actual = [item for item in variables if item["name"] == name]
+            require(actual == [{"name": name, "valueFrom": {"secretKeyRef": {"name": secret, "key": key}}}],
+                    f"{chart} must require the configured {name} Secret name and key")
         ports = service["spec"]["ports"]
         require(all(item.get("protocol") in {"TCP", "UDP"} for item in ports), f"{chart.name} has an invalid Service protocol")
         peer = next((item for item in ports if item.get("name") == "soulseek"), None)
