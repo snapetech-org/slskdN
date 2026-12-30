@@ -4,6 +4,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 python3 "$repo_root/scripts/check-locale-counts.py"
+python3 -B "$repo_root/scripts/check_handoff.py"
+python3 -B "$repo_root/scripts/test_handoff.py"
 python3 -B "$repo_root/scripts/check_install_notices.py"
 python3 -B "$repo_root/scripts/test_helm_bindings.py"
 "$repo_root/scripts/check-route-inventory.sh"

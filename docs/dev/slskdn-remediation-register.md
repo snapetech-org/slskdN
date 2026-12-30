@@ -1,6 +1,6 @@
 # slskdN remediation register
 
-[Execution plan](slskdn-remediation-plan.md) · [Audited commit](https://github.com/snapetech-org/slskdN/commit/22054faf9dc6fcf3bfd429fca105556b9f78e33f) · 2026-12-29
+[Current handoff](slskdn-handoff.md) · [Execution plan](slskdn-remediation-plan.md) · [Audited commit](https://github.com/snapetech-org/slskdN/commit/22054faf9dc6fcf3bfd429fca105556b9f78e33f) · 2026-12-29
 
 Each ID matches the December audit. Source links use the audited tree so later line changes do not erase the starting evidence. Follow the same paths in the current checkout before editing. Tracker and branch links are live. Each item has one primary work package. Its evidence may also support other items.
 
@@ -31,12 +31,14 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**28 verified, 56 in progress, 0 open**. [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
+**33 verified, 51 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The new local results cover F63, F65, F68, F75 and F82. No candidate or package was promoted.
+
+[Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
 ### 2026-12-30 verification on 6e25a709d
 
 - [Linux CI](https://github.com/snapetech-org/slskdN/actions/runs/52784248251) passed the exact release gate, Nix, 1,380 Web tests, 5,954 unit tests and 74 additional backend tests. The smoke subsets are counted separately.
-- [Windows x64](https://github.com/snapetech-org/slskdN/actions/runs/52784199813) passed 5,954 unit, 295 integration and 74 other backend tests with zero skips. The workflow is enabled for manual GitHub-hosted validation.
+- [Windows x64](https://github.com/snapetech-org/slskdN/actions/runs/52784199813) passed 5,954 unit, 295 integration and 74 other backend tests with zero skips. This is historical evidence for that commit.
 - [Audit #131](https://github.com/snapetech-org/slskdN/actions/runs/52784101747) passed all five jobs including seven browser checks. [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52784100272) passed.
 - Public .362 validation passed the [glibc x64 archive](https://github.com/snapetech-org/slskdN/actions/runs/52784305820), [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52784311433) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52784316605). These results do not qualify a new release.
 
@@ -226,7 +228,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/) · [`.github/workflows/security-audit.yml#L15`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L15)
 
-- [ ] In progress — the [range report](../../scripts/release_evidence.py) found four skip markers outside the metadata pattern in 79 commits from .362 to d5a1a116b. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. The private full CI workflow now checks the same rules after f9857f317 even without hooks. Private execution remains pending · F60
+- [ ] In progress — the [range report](../../scripts/release_evidence.py) found ten skip markers outside the metadata pattern in 178 commits from .362 to ce85cffa6. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. The private full CI workflow now checks the same rules after f9857f317 even without hooks. Private execution remains pending · F60
 
 ### F61
 
@@ -262,7 +264,7 @@ Latest logs report 541 selected backend tests, 47 UI tests, 3 message mapper tes
 
 **Evidence** — [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`.github/workflows/security-audit.yml#L89`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L89) · [`packaging/scripts/run-release-gate.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-gate.sh) · [`packaging/scripts/run-release-integration-smoke.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/run-release-integration-smoke.sh)
 
-- [ ] In progress — migration, lifecycle and alias regressions are in the trusted selection. Run #102 on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed 656 backend tests with zero skips and retained TRX artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824); Web UI and all three reconnect journey cases passed. The [coverage matrix](ci-coverage-matrix.md) and count/skip gate are now verified on that SHA. The expanded selection passed 825 local tests without skips, with nine required classes verified from actual TRX results. Private workflow verification remains · F63
+- [x] Verified — migration, lifecycle and alias regressions are in the trusted selection. Run #102 on `44f68c2057f8fd13e256532fb489810cfbe2309c` passed 656 backend tests with zero skips and retained TRX artifact [18209961824](https://github.com/snapetech-org/slskdN/actions/runs/52675868035/artifacts/18209961824); Web UI and all three reconnect journey cases passed. The [coverage matrix](ci-coverage-matrix.md) and count/skip gate are now verified on that SHA. The [local run](slskdn-handoff.md#local-verification) passed all 825 selected cases without skips. The TRX check confirmed all nine classes. No remote run is claimed for the expanded selection · F63
 
 ### F64
 
@@ -286,7 +288,7 @@ Status says the app build is warning-clean. The latest regression log has 2,356 
 
 **Evidence** — [`docs/status.md#L64`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md#L64) · [Regression log](https://github.com/snapetech-org/slskdN/actions/runs/52609186678/job/162794702803) · [`src/slskd/slskd.csproj#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj#L24)
 
-- [ ] In progress — the [clean Release comparison](build-warnings.md) records 2,365 distinct diagnostics after six fixes. It rejects added warnings and changed source diagnostics. Private CI verification remains · F65
+- [x] Verified — the [clean Release comparison](build-warnings.md) records 2,365 distinct diagnostics after six fixes. It rejects added warnings and changed source diagnostics. The [clean rebuild](slskdn-handoff.md#local-verification) matched all 2,365 distinct diagnostics with zero additions. Negative fixtures passed. This verifies the local comparison only · F65
 
 
 ## W02
@@ -447,7 +449,7 @@ NOTICE, README and several manifests already say unofficial fork. The similar na
 
 **Evidence** — [`NOTICE`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/NOTICE) · [`packaging/winget/snapetech.slskdn.locale.en-US.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/winget/snapetech.slskdn.locale.en-US.yaml) · [`packaging/cloudron/CloudronManifest.json`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/cloudron/CloudronManifest.json) · [`packaging/debian/control`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/control)
 
-- [ ] In progress — publisher/fork identity and support wording were corrected across core docs and several manifests; Cloudron raw links now target the canonical repository; every install channel still needs a final copy sweep · F75
+- [x] Verified — [26 maintained install sources](../../scripts/check_install_notices.py) put the fork, publisher, upstream, possible service and data collisions, public discovery defaults and support together. Metadata validation passed. External store publication is tracked separately under F73 · F75
 
 
 ## W03
@@ -625,7 +627,7 @@ Feature coherence checks selected terms and files. Config drift checks represent
 
 **Evidence** — [`scripts/audit-feature-coherence.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/audit-feature-coherence.sh) · [`scripts/check-config-option-drift.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/check-config-option-drift.sh) · [`packaging/scripts/validate-packaging-metadata.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/scripts/validate-packaging-metadata.sh)
 
-- [ ] In progress — the chart binding inventory checks daemon attributes. Runtime checks exercise the container launcher and effective options. Full generated schema and stale-claim fixtures remain · F68
+- [x] Verified — the [daemon provider](../../src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs) supplies the [deployment schema](../../config/environment-bindings.json) with 282 names and 289 destinations. [Four negative fixtures](../../scripts/test_helm_bindings.py), shipped YAML binding tests, both chart defaults and rendered manifests, and [48 isolated daemon starts](slskdn-handoff.md#local-verification) passed · F68
 
 
 ## W05
@@ -1101,7 +1103,7 @@ README has to disambiguate two meanings of MCP. DHT, mesh, pods, federation and 
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — [First-start guidance](../getting-started.md#before-starting) links [plain-language descriptions, data exchanged and controls](../reference/glossary.md#what-other-people-can-see). The [setup prompt](../../src/web/src/components/Dashboard/SetupPrompt.jsx) lists data visible through public DHT, mesh, pods, federation and multi-source requests with prefix-aware links. MCP disambiguation in the UI and package terminology review remain · F82
+- [x] Verified — [First-start guidance](../getting-started.md#before-starting) links [plain-language descriptions, data exchanged and controls](../reference/glossary.md#what-other-people-can-see). The [setup prompt](../../src/web/src/components/Dashboard/SetupPrompt.jsx) lists data visible through public DHT, mesh, pods, federation and multi-source requests with prefix-aware links. The setup prompt links the external Model Context Protocol bridge, its API key settings and the separate Moderation / Control Plane design. [Prefix-aware navigation tests](../../src/web/src/components/AppRoutes.test.jsx) passed. No conflicting MCP reference appeared in the tracked package text or README · F82
 
 
 ## W09
@@ -1190,7 +1192,7 @@ The inventory describes a separate Rust handoff, one broken capability and six d
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/status.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md)
 
-- [ ] In progress — [Accelerated mode](../../src/slskd/Transfers/Downloads/AcceleratedDownloadService.cs) now reports whether the worker was registered at startup. [Downloads](../../src/web/src/components/Transfers/TransferManager.jsx) hides unavailable acceleration and keeps Auto-Replace independent. [Inventory checks](../../scripts/check-feature-inventory.py) require evidence for the stable baseline. Other feature controls and per-item ownership and exit decisions remain · F83
+- [ ] In progress — [Accelerated mode](../../src/slskd/Transfers/Downloads/AcceleratedDownloadService.cs) now reports whether the worker was registered at startup. [Downloads](../../src/web/src/components/Transfers/TransferManager.jsx) hides unavailable acceleration and keeps Auto-Replace independent. [Inventory checks](../../scripts/check-feature-inventory.py) require evidence for the stable baseline. The [maintenance policy](../../FEATURE_INVENTORY.md#maintenance-responsibility) maps each decision to its responsible role, evidence and exit criteria. A [negative test](../../scripts/test_feature_inventory.py) rejects missing or incompatible policies. A capability review of the other experimental surfaces remains · F83
 
 ### F84
 

@@ -337,6 +337,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Signal: Swarm.RequestBtFallback](design/signal-request-bt-fallback.md)
 - [slskd Bug Council Negative-Space Gate](dev/bug-council-negative-space.md)
 - [slskd Focused Remediation Tracker](dev/bug-council-phases.md)
+- [slskdN handoff](dev/slskdn-handoff.md)
 - [slskdn Multi-Source & DHT Implementation Roadmap](IMPLEMENTATION_ROADMAP.md)
 - [slskdn Multi-Swarm Architecture (Experimental Branch)](multi-swarm-architecture.md)
 - [slskdn Multi-Swarm Roadmap (Experimental Branch)](multi-swarm-roadmap.md)
