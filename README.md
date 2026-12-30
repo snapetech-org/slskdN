@@ -28,22 +28,33 @@
   <a href="#quick-start">Quick Start</a> •
   <a href="https://discord.gg/5PyXBfvS6T">Discord</a>
 </p>
-<p align="center">
-  <a href="https://github.com/snapetech/slskdn/actions/workflows/build-on-tag.yml"><img src="https://github.com/snapetech/slskdn/actions/workflows/build-on-tag.yml/badge.svg" alt="Release Build"></a>
-  <a href="https://github.com/snapetech/slskdn/releases"><img src="https://img.shields.io/github/v/release/snapetech/slskdn?label=version" alt="Version"></a>
-  <a href="https://ghcr.io/snapetech/slskdn"><img src="https://img.shields.io/github/v/release/snapetech/slskdn?label=docker&logo=docker" alt="Docker"></a>
-  <a href="https://aur.archlinux.org/packages/slskdn-bin"><img src="https://img.shields.io/aur/version/slskdn-bin?logo=archlinux&label=AUR&cacheSeconds=300" alt="AUR"></a>
-  <a href="https://copr.fedorainfracloud.org/coprs/slskdn/slskdn/"><img src="https://img.shields.io/badge/copr-slskdn%2Fslskdn-51A2DA?logo=fedora" alt="COPR"></a>
-  <a href="https://launchpad.net/~snapetech/+archive/ubuntu/slskdn"><img src="https://img.shields.io/badge/ppa-snapetech%2Fslskdn-E95420?logo=ubuntu" alt="PPA"></a>
-  <a href="https://github.com/snapetech/homebrew-slskdn"><img src="https://img.shields.io/badge/homebrew-slskdn-blue?logo=homebrew" alt="Homebrew"></a>
-  <a href="https://search.nixos.org/packages?channel=unstable&query=slskdn"><img src="https://img.shields.io/badge/nix-flake-5277C3?logo=nixos" alt="Nix"></a>
-  <a href="https://snapcraft.io/slskdn"><img src="https://img.shields.io/badge/snap-slskdn-E95420?logo=snapcraft" alt="Snap"></a>
-  <a href="https://community.chocolatey.org/packages/slskdn"><img src="https://img.shields.io/badge/choco-slskdn-80B5E3?logo=chocolatey" alt="Chocolatey"></a>
-  <a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/snapetech/slskdn"><img src="https://img.shields.io/badge/winget-slskdn-00D1F1?logo=windows" alt="Winget"></a>
-  <a href="https://github.com/slskd/slskd/releases/tag/0.24.5"><img src="https://img.shields.io/badge/base%20slskd-0.24.x-purple" alt="Based on slskd 0.24.x"></a>
-  <a href="https://github.com/snapetech/slskdn/blob/main/LICENSE"><img src="https://img.shields.io/github/license/snapetech/slskdn" alt="License"></a>
-  <a href="https://discord.gg/5PyXBfvS6T"><img src="https://img.shields.io/badge/Discord-Join%20Chat-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
-</p>
+
+<div align="center">
+
+[![Release build](https://github.com/snapetech-org/slskdN/actions/workflows/build-on-tag.yml/badge.svg)](https://github.com/snapetech-org/slskdN/actions/workflows/build-on-tag.yml)
+[![Latest release](https://img.shields.io/github/v/release/snapetech-org/slskdN?sort=date&label=release&color=1967c8)](https://github.com/snapetech-org/slskdN/releases/latest)
+[![License AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-147a58)](LICENSE)
+[![Based on slskd 0.24.x](https://img.shields.io/badge/base-slskd%200.24.x-7846c5)](NOTICE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20chat-5865f2?logo=discord&logoColor=white)](https://discord.gg/5PyXBfvS6T)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-c83b60?logo=kofi&logoColor=white)](https://ko-fi.com/snapetech)
+
+[![Docker](https://img.shields.io/badge/Docker-GHCR-166ed7?logo=docker&logoColor=white)](docs/docker.md)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%2B%20arm64-674bbb?logo=linux&logoColor=white)](docs/installation/archives.md)
+[![Windows](https://img.shields.io/badge/Windows-x64-0074ba)](docs/installation/archives.md)
+[![macOS](https://img.shields.io/badge/macOS-Intel%20%2B%20Apple%20silicon-536075?logo=apple&logoColor=white)](docs/installation/archives.md)
+
+[![AUR](https://img.shields.io/badge/AUR-147da8?logo=archlinux&logoColor=white)](packaging/aur/README.md)
+[![COPR](https://img.shields.io/badge/COPR-345991?logo=fedora&logoColor=white)](https://copr.fedorainfracloud.org/coprs/slskdn/slskdn/)
+[![Ubuntu PPA](https://img.shields.io/badge/Ubuntu%20PPA-c53e11?logo=ubuntu&logoColor=white)](docs/installation/README.md#package-managers)
+[![Homebrew](https://img.shields.io/badge/Homebrew-704419?logo=homebrew&logoColor=white)](packaging/homebrew/Formula/slskdn.rb)
+[![Nix](https://img.shields.io/badge/Nix%20flake-445894?logo=nixos&logoColor=white)](flake.nix)
+[![Snap](https://img.shields.io/badge/Snap-167667?logo=snapcraft&logoColor=white)](packaging/snap/snapcraft.yaml)
+[![Chocolatey](https://img.shields.io/badge/Chocolatey-267198?logo=chocolatey&logoColor=white)](packaging/chocolatey/)
+[![WinGet](https://img.shields.io/badge/WinGet-0264a8)](packaging/winget/)
+
+[Manual](docs/README.md) · [Find a task](docs/index.md#find-a-task) · [Feature inventory](FEATURE_INVENTORY.md) · [Status](docs/status.md) · [Security](docs/security/README.md)
+
+</div>
 
 ---
 
@@ -560,14 +571,26 @@ Experimental service layer for opt-in mesh-based applications.
 ---
 
 ## Quick Start
-Getting started is simple.
+Choose one installation method. Read the [Linux installation guide](docs/installation/linux.md)
+before replacing an existing service and [back up your data](docs/migration/backup.md).
+[Set a unique Web UI password](docs/getting-started/login.md) before starting.
+The Web UI and Soulseek use separate credentials.
+
+**Public peer discovery is on by default** on `main`. Other peers can see
+your public IP and mesh port. To prevent public DHT traffic, review the
+[discovery settings](docs/runtime-feature-gating.md#dht-controls) before
+first launch. Omitting the UDP mapping alone still allows outbound traffic.
+
+Experimental features are not guaranteed stable. Check [current support](docs/status.md)
+and [report security concerns privately](SECURITY.md).
 
 ### Arch Linux (AUR)
-**Drop-in replacement for slskd** — preserves your existing config at
+Choose one AUR package. Check for an existing service using
 `/etc/slskd/slskd.yml` and data under `/var/lib/slskd/`.
 ```bash
 yay -S slskdn              # build from source (recommended)
-yay -S slskdn-bin          # Binary package
+# Or use the binary package instead
+# yay -S slskdn-bin
 sudo systemctl enable --now slskd
 ```
 Access at http://localhost:5030
@@ -588,14 +611,13 @@ If an Arch upgrade fails on `python-torchaudio` with `Cannot resume`, slskdn its
 This issue is **Arch/AUR-only**; other platforms are unaffected by this script.
 
 ### Linux Release Zip
-For Linux GitHub releases, use the bundled installer helper instead of manually unpacking a zip over an existing `slskd` service install. It rewrites the systemd unit to the extracted release tree so you do not keep launching an older package-managed binary by accident.
-
-```bash
-wget -O install-linux-release.sh https://github.com/snapetech/slskdn/releases/latest/download/install-linux-release.sh &&
-  sudo bash install-linux-release.sh
-```
-
-The installer places the release under `/opt/slskdn`, keeps config at `/etc/slskd/slskd.yml`, and points `slskd.service` at the extracted release.
+Check your release before installing. For .362 use the
+[standalone archive](docs/installation/archives.md) with a private app directory.
+Its installer predates migration checks and can stop an existing service.
+For releases with a guarded installer, [verify the installer and preview the
+change](docs/installation/linux.md) before using elevated privileges.
+The standard installation shares `slskd.service`, `/etc/slskd` and
+`/var/lib/slskd` with upstream. Back up those paths before migration.
 
 For non-AUR systemd installs, the same service-group model applies: the daemon
 runs as `slskd:slskd`, and adding your login to the `slskd` group gives you
@@ -628,55 +650,57 @@ choco install slskdn
 ```
 
 ### With Docker
-```bash
-docker run -d \
-  -p 5030:5030 -p 50300:50300 \
-  -e SLSKD_SLSK_USERNAME=your_username \
-  -e SLSKD_SLSK_PASSWORD=your_password \
-  -v /path/to/downloads:/downloads \
-  -v /path/to/app:/app \
-  --name slskdN \
-  ghcr.io/snapetech/slskdn:latest
-```
-_Add `-p 50300:50300/udp` if you enable mesh/DHT rendezvous (off by default) — it shares the
-Soulseek listen port's number for DHT, mesh overlay control, and QUIC traffic._
 
-For the default consolidated setup, the public port budget is one TCP forward:
-regular Soulseek, type-1 obfuscated traffic, and mesh TCP rendezvous share it.
-If public DHT/mesh/QUIC rendezvous is enabled, add one UDP forward using the
-same port number. A VPN provider may map a different public port to the local
-listener; the VPN integration advertises that public port without rebinding the
-local Soulseek socket.
+[Prepare private, writable host directories](docs/docker.md#prepare-the-host).
+Export `SLSKD_PASSWORD` privately. A password already in YAML takes precedence.
+The examples bind administration to loopback. TCP and UDP port 50300 are for peers.
+
+```bash
+: "${SLSKD_PASSWORD:?Export the Web UI password privately first}"
+docker run -d --name slskdn \
+  --user "$(id -u):$(id -g)" \
+  -e SLSKD_PASSWORD \
+  -e SLSKD_DOWNLOADS_DIR=/downloads \
+  -p 127.0.0.1:5030:5030 \
+  -p 50300:50300/tcp -p 50300:50300/udp \
+  -v /srv/slskdn/app:/app \
+  -v /srv/slskdn/downloads:/downloads \
+  ghcr.io/snapetech-org/slskdn:latest
+```
+
+Open [the local Web UI](http://127.0.0.1:5030) and follow the
+[first login instructions](docs/getting-started/login.md). Configure your
+Soulseek account separately. For repeatable installs, pin a reviewed image digest.
 
 ### With Docker Compose
+
+Replace `1000:1000` with your non-root UID and GID. See the
+[Compose guide](docs/installation/compose.md) for setup and upgrades.
+
 ```yaml
-version: "3"
 services:
-  slskdN:
-    image: ghcr.io/snapetech/slskdn:latest
-    container_name: slskdN
-    ports:
-      - "5030:5030"
-      - "50300:50300"
+  slskdn:
+    image: ghcr.io/snapetech-org/slskdn:latest
+    user: "1000:1000"
     environment:
-      - SLSKD_SLSK_USERNAME=your_username
-      - SLSKD_SLSK_PASSWORD=your_password
-    # If you enable mesh/DHT rendezvous (off by default), also publish 50300/udp: it shares
-    # the same port number as the Soulseek TCP listen port for DHT, mesh overlay control, and
-    # QUIC traffic. A provider may use a different public forwarded port while the app keeps
-    # its local listener on 50300. See docs/getting-started.md#first-run-ports.
+      SLSKD_PASSWORD: "${SLSKD_PASSWORD:?Set a private Web UI password}"
+      SLSKD_DOWNLOADS_DIR: /downloads
+    ports:
+      - "127.0.0.1:5030:5030"
+      - "50300:50300/tcp"
+      - "50300:50300/udp"
     volumes:
-      - ./app:/app
-      - ./downloads:/downloads
-      - ./music:/music:ro
+      - /srv/slskdn/app:/app
+      - /srv/slskdn/downloads:/downloads
+      # - /srv/media/music:/music:ro
     restart: unless-stopped
 ```
 
 ### From Source
 ```bash
-git clone https://github.com/snapetech/slskdn.git && cd slskdn
+git clone https://github.com/snapetech-org/slskdN.git slskdn && cd slskdn
 ./scripts/setup-git-hooks.sh
-curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0
+# Install the SDK pinned in global.json before running the daemon.
 export PATH="$HOME/.dotnet:$PATH"
 dotnet run --project src/slskd/slskd.csproj
 ```
@@ -753,9 +777,7 @@ shares:
 
 web:
   port: 5030
-  authentication:
-    username: admin
-    password: change_me
+  # Set the Web UI password privately with SLSKD_PASSWORD.
 
 # slskdN-specific features
 auto_replace:
