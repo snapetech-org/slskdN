@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Cancellation.** Shutdown can interrupt Soulseek startup configuration. Share announcement delivery also observes the supplied cancellation token.
+
 - **Admin policies.** Saving a policy now preserves leading zeros, large numeric identifiers and numeric-looking passwords in unrelated YAML settings.
 
 - **Documentation.** Start with the [task index](README.md) or [visual tour](user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.

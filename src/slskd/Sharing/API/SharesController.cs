@@ -240,8 +240,12 @@ public class SharesController : ControllerBase
             var payload = JsonSerializer.Serialize(msg);
             try
             {
-                await _soulseekClient.SendPrivateMessageAsync(recipient, $"SHAREGRANT:{payload}").ConfigureAwait(false);
+                await _soulseekClient.SendPrivateMessageAsync(recipient, $"SHAREGRANT:{payload}", ct).ConfigureAwait(false);
                 _log?.LogInformation("[ShareGrantAnnounce] Sent SHAREGRANT {ShareId} to {Recipient}", created.Id, LoggingSanitizer.SanitizeExternalIdentifier(recipient));
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception ex)
             {

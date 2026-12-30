@@ -145,7 +145,7 @@ public sealed class CapabilityFileServiceTests
                 capturedRemoteFilename = remoteFilename;
                 await using var stream = await outputStreamFactory();
                 var bytes = Encoding.UTF8.GetBytes(capabilityJson);
-                await stream.WriteAsync(bytes);
+                await stream.WriteAsync(bytes, cancellationToken);
                 return (Transfer)null!;
             });
 
@@ -204,7 +204,7 @@ public sealed class CapabilityFileServiceTests
                 capturedUsername = requestedUsername;
                 capturedRemoteFilename = requestedFilename;
                 await using var stream = await outputStreamFactory();
-                await stream.WriteAsync(Encoding.UTF8.GetBytes(capabilityJson));
+                await stream.WriteAsync(Encoding.UTF8.GetBytes(capabilityJson), cancellationToken);
                 return (Transfer)null!;
             });
 

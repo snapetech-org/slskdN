@@ -566,7 +566,7 @@ namespace slskd
                 Log.Warning,
                 ConfigureSocketMtu);
 
-            await Client.ReconfigureOptionsAsync(patch);
+            await Client.ReconfigureOptionsAsync(patch, cancellationToken);
 
             Log.Debug("Client configured");
             Log.Information("Listening for incoming connections on {IP}:{Port}", OptionsAtStartup.Soulseek.ListenIpAddress, OptionsAtStartup.Soulseek.ListenPort);

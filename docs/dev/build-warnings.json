@@ -1,0 +1,4741 @@
+{
+  "src/slskd/slskd.csproj": {
+    "src/slskd/API/Compatibility/CompatibilityController.cs": [
+      "SA1636:5643f2a52496494f77c7",
+      "SA1641:031982e32c62b9bc9df6"
+    ],
+    "src/slskd/API/Compatibility/DownloadsCompatibilityController.cs": [
+      "SA1636:7e899d21e6e9680a0f27",
+      "SA1641:1d27cc53df67ec794caa"
+    ],
+    "src/slskd/API/Compatibility/LibraryCompatibilityController.cs": [
+      "SA1636:1c534f17845132da6545",
+      "SA1641:ab8222503adbd2cbd98f"
+    ],
+    "src/slskd/API/Compatibility/RoomsCompatibilityController.cs": [
+      "SA1636:e0611aaabe9936a2cf2e",
+      "SA1641:b0165a649d3fe4bf7312"
+    ],
+    "src/slskd/API/Compatibility/SearchCompatibilityController.cs": [
+      "SA1636:ffaa5656c877c3a23191",
+      "SA1641:8d3109e62bbcca9b4691"
+    ],
+    "src/slskd/API/Compatibility/ServerCompatibilityController.cs": [
+      "SA1636:4b65c94e8ccf146bf84c",
+      "SA1641:dda101a3062394a90791"
+    ],
+    "src/slskd/API/Compatibility/UsersCompatibilityController.cs": [
+      "SA1636:af154c679ca1b1f4c1bb",
+      "SA1641:e35ddc397e309049f5be"
+    ],
+    "src/slskd/API/Mesh/MeshGatewayController.cs": [
+      "SA1636:faf03de6b77cc0e69ccb",
+      "SA1641:e400f3aa4d37ed70ab85"
+    ],
+    "src/slskd/API/Native/CapabilitiesController.cs": [
+      "SA1636:eceb17e0e2ff91b733c8",
+      "SA1641:795c2a0170f20417234c"
+    ],
+    "src/slskd/API/Native/JobsController.cs": [
+      "SA1636:57081593d5390f95027b",
+      "SA1641:b0c6850257f941969451"
+    ],
+    "src/slskd/API/Native/LibraryHealthController.cs": [
+      "SA1636:0b4b55305f42d32097a2",
+      "SA1641:c9752446d595d4f3d0e7"
+    ],
+    "src/slskd/API/Native/LibraryItemsController.cs": [
+      "SA1315:822bca6033225dacb2bd",
+      "SA1315:8c7016b380d40383e686",
+      "SA1315:a214490eff8a1c1c1407",
+      "SA1315:d81390ad609e7ccd5217",
+      "SA1315:dc102440a999dbef210a",
+      "SA1636:95a29440c8a17c1a8a56",
+      "SA1641:eaf69d2892b51cf91bc1"
+    ],
+    "src/slskd/API/Native/MeshStatsController.cs": [
+      "SA1636:631bdbccf1c4a251e2b5",
+      "SA1641:0822535ec6085df3251d"
+    ],
+    "src/slskd/API/Native/PodsController.cs": [
+      "SA1143:14492fa7879a9d036e64",
+      "SA1636:cb3a26420986567e151e",
+      "SA1641:f54bd21692a858d333b2"
+    ],
+    "src/slskd/API/Native/PortForwardingController.cs": [
+      "SA1636:35fec4e0bd96b8dc40bc",
+      "SA1641:c4cf5724f09af3a2ff46"
+    ],
+    "src/slskd/API/Native/SignalSystemController.cs": [
+      "SA1143:09b6ffa37b0ffe88509d",
+      "SA1636:9cb9894dc32d95d3d68a",
+      "SA1641:147a461d281809f5d8d0"
+    ],
+    "src/slskd/API/Native/SourceProvidersController.cs": [
+      "SA1636:0edc4637f52c8e4e3a11",
+      "SA1641:511fb86f2b9df2f6315a"
+    ],
+    "src/slskd/API/Native/WarmCacheController.cs": [
+      "SA1636:4caf424ee29fe5e0a378",
+      "SA1641:762a21ceb1410067a069"
+    ],
+    "src/slskd/API/VirtualSoulfind/BridgeAdminController.cs": [
+      "SA1111:08ca06eac4270672ac10",
+      "SA1636:039e14a8b9db657885cf",
+      "SA1641:a66678b7771594622e03"
+    ],
+    "src/slskd/API/VirtualSoulfind/BridgeController.cs": [
+      "SA1636:a07f8376483e2dee2461",
+      "SA1641:37365fcf3fe018aaff8d"
+    ],
+    "src/slskd/API/VirtualSoulfind/CanonicalController.cs": [
+      "SA1143:0ecaa9dc846659895185",
+      "SA1636:4fa5c938b1ca0f8b1935",
+      "SA1641:69aee6d73d8ff6e5ae7d"
+    ],
+    "src/slskd/API/VirtualSoulfind/DisasterModeController.cs": [
+      "SA1636:4891dbcb9b436884c273",
+      "SA1641:4c197c4e49acaf8e5a36"
+    ],
+    "src/slskd/API/VirtualSoulfind/ShadowIndexController.cs": [
+      "SA1636:d08b9d0373bed94087c7",
+      "SA1641:080430ab8a572c8fa2d4"
+    ],
+    "src/slskd/ApplicationHostedServiceWrapper.cs": [
+      "SA1636:fb566f26d3e4ad7e02b9",
+      "SA1641:ccf358b7cde7849bb87a"
+    ],
+    "src/slskd/Audio/API/AnalyzerMigrationController.cs": [
+      "SA1636:81ce6ec8364b46dcdffe",
+      "SA1641:f4c350bd922619d43ad2"
+    ],
+    "src/slskd/Audio/API/CanonicalController.cs": [
+      "SA1636:4fa5c938b1ca0f8b1935",
+      "SA1641:69aee6d73d8ff6e5ae7d"
+    ],
+    "src/slskd/Audio/API/DedupeController.cs": [
+      "SA1636:9c27074bf0a4c8f6e2b6",
+      "SA1641:90e92f8b6eb730d0f661"
+    ],
+    "src/slskd/Audio/AnalyzerMigrationService.cs": [
+      "SA1636:0911768a4099f66fe20f",
+      "SA1641:5eeefbdb8af43d10260c"
+    ],
+    "src/slskd/Audio/Analyzers/AacAnalyzer.cs": [
+      "SA1636:aeb416b30509d0f3381e",
+      "SA1641:88b7f943770e779ec9ed"
+    ],
+    "src/slskd/Audio/Analyzers/FlacAnalyzer.cs": [
+      "SA1636:814ebea35dff2d307295",
+      "SA1641:30bb29a6b90492969e2c"
+    ],
+    "src/slskd/Audio/Analyzers/Mp3Analyzer.cs": [
+      "SA1636:2c9888d0f15c3c5bb3f0",
+      "SA1641:9125a67c6cb331d79608"
+    ],
+    "src/slskd/Audio/Analyzers/OpusAnalyzer.cs": [
+      "SA1636:daf79f81006fdf58e8cc",
+      "SA1641:7650599ea72eb908befa"
+    ],
+    "src/slskd/Audio/AudioSketchService.cs": [
+      "SA1636:0864ff2f89dc0ddede0e",
+      "SA1641:ace7cb61d92eeeb3365f"
+    ],
+    "src/slskd/Audio/AudioVariant.cs": [
+      "SA1636:bc6d256eb11ee7a59e8a",
+      "SA1641:4e6ba3b808981f327b0e"
+    ],
+    "src/slskd/Audio/CanonicalStats.cs": [
+      "SA1636:c1a6396da18d8aa775c9",
+      "SA1641:dc6b1277bdad9f62acb0"
+    ],
+    "src/slskd/Audio/CanonicalStatsService.cs": [
+      "SA1636:c0cc762809594d42e8b7",
+      "SA1641:f82d6feffa3c48a2db0e"
+    ],
+    "src/slskd/Audio/CodecProfile.cs": [
+      "SA1636:07383c9dcb2a8431d647",
+      "SA1641:22ef4b7a9f8cfe2f8b66"
+    ],
+    "src/slskd/Audio/DedupeService.cs": [
+      "SA1636:8b2f9f81e8c6ecb08e12",
+      "SA1641:84eedd03c8a793c98ccf"
+    ],
+    "src/slskd/Audio/ICanonicalStatsService.cs": [
+      "SA1636:2f2e63c9d19bfbb4c902",
+      "SA1641:776e625a4b9fe6eeca9b"
+    ],
+    "src/slskd/Audio/QualityScorer.cs": [
+      "SA1636:cd4a8579a45a3d871b56",
+      "SA1641:cc9ab0f7c2f46bb355dd"
+    ],
+    "src/slskd/Audio/SpectralAnalyzer.cs": [
+      "SA1636:ae17f77cc8cc0c7e2edb",
+      "SA1641:ef2585732804b7d802a0"
+    ],
+    "src/slskd/Audio/TranscodeDetector.cs": [
+      "SA1636:87ceb293f639f2214654",
+      "SA1641:d338a95ba9ffcd0c9600"
+    ],
+    "src/slskd/AudioCore/AudioCore.cs": [
+      "SA1636:e1a86931155910d5f599",
+      "SA1641:59c2164aa4d7ef9da155"
+    ],
+    "src/slskd/AudioCore/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Authentication/OidcBackchannelHandler.cs": [
+      "CA2000:b0cfe1788a1423dabb94",
+      "CA2000:f37f4d7019a8c045a886",
+      "SA1636:81afd2951e74a6b0bba3",
+      "SA1641:2d22e8ec4e9c8b40405b"
+    ],
+    "src/slskd/Backfill/API/BackfillController.cs": [
+      "SA1636:44f2489470fa48d9445e",
+      "SA1641:25ea3f7b7c0d2d5c1831"
+    ],
+    "src/slskd/Backfill/BackfillSchedulerService.cs": [
+      "SA1636:4891f7645cc55d7e341d",
+      "SA1641:9dfefcc3750d2cdaf76d"
+    ],
+    "src/slskd/Backfill/IBackfillSchedulerService.cs": [
+      "SA1636:1e27a53192bd4c448ccd",
+      "SA1641:14304a245cc604763975"
+    ],
+    "src/slskd/Bootstrap/ApplicationHostServiceCollectionExtensions.cs": [
+      "SA1636:ddb9a5c3f7b4b8454e0d",
+      "SA1641:02dd79b1a7e4994c0c29"
+    ],
+    "src/slskd/Bootstrap/ApplicationRunExtensions.cs": [
+      "SA1636:a307bb84ff76d00cad89",
+      "SA1641:2ddbd58e6c1672a5594e"
+    ],
+    "src/slskd/Bootstrap/ApplicationRuntimeInfo.cs": [
+      "SA1636:5b25f637a2e3a9d89a2a",
+      "SA1641:36f1d69dd9491e8def31"
+    ],
+    "src/slskd/Bootstrap/ApplicationStartupTaskExtensions.cs": [
+      "SA1636:353296040540b871e76e",
+      "SA1641:2220a4b296bd93ddca93"
+    ],
+    "src/slskd/Bootstrap/CapabilitiesAndRendezvousServiceCollectionExtensions.cs": [
+      "SA1636:776248593fa750de86e2",
+      "SA1641:3e810f960b52dd29b572"
+    ],
+    "src/slskd/Bootstrap/ConfigureSwaggerOptions.cs": [
+      "SA1636:3c15d6179286eff32eb0",
+      "SA1641:a9984caf8d9361eb8043"
+    ],
+    "src/slskd/Bootstrap/CoreApplicationServiceCollectionExtensions.cs": [
+      "SA1636:3614ae18205da21a5861",
+      "SA1641:13f7bed79c491a422194"
+    ],
+    "src/slskd/Bootstrap/ExperimentalFeatureGraphServiceCollectionExtensions.cs": [
+      "SA1636:bda627bff51b1143dce7",
+      "SA1641:55f3320baa7fb484d995"
+    ],
+    "src/slskd/Bootstrap/ExperimentalMeshServiceCollectionExtensions.cs": [
+      "SA1636:f658973a340d04b6907a",
+      "SA1641:bd871c8a19dc1cb0fab2"
+    ],
+    "src/slskd/Bootstrap/HostDiagnosticsServiceCollectionExtensions.cs": [
+      "SA1636:bf0a35da4ea27f52e758",
+      "SA1641:86e00a2d1987a8a0ceb8"
+    ],
+    "src/slskd/Bootstrap/IntegrationAndMediaServiceCollectionExtensions.cs": [
+      "SA1636:0816e9cc5c2f6d5ba7ee",
+      "SA1641:7390b77c2df04eafb3f3"
+    ],
+    "src/slskd/Bootstrap/IntegrationsServiceCollectionExtensions.cs": [
+      "SA1636:a1358285778e452e8528",
+      "SA1641:a99f216f07027ca2a5dc"
+    ],
+    "src/slskd/Bootstrap/MediaCorePodServiceCollectionExtensions.cs": [
+      "SA1636:f7643d6a558131f6e22f",
+      "SA1641:a8e53ec45e1c840a7fc8"
+    ],
+    "src/slskd/Bootstrap/MeshStreamingServiceCollectionExtensions.cs": [
+      "SA1636:ed0ca541ec1be00def24",
+      "SA1641:b9c9a766cb2682af96c5"
+    ],
+    "src/slskd/Bootstrap/MultiSourceFeatureServiceCollectionExtensions.cs": [
+      "SA1636:c0538a8ed02c50e4c2b0",
+      "SA1641:cabac303884dd97cee38"
+    ],
+    "src/slskd/Bootstrap/RuntimeServiceCollectionExtensions.cs": [
+      "SA1636:3ce245b0ef80bbdbc428",
+      "SA1641:62d0afff4c7f13f02abf"
+    ],
+    "src/slskd/Bootstrap/SongIdServiceCollectionExtensions.cs": [
+      "SA1636:a668583e1fc775e68251",
+      "SA1641:8d77d9e8eca5e9f65156"
+    ],
+    "src/slskd/Bootstrap/StartupApplicationDirectories.cs": [
+      "SA1636:7dcd2182be02f72749b8",
+      "SA1641:88cc650d96d8a020d3b5"
+    ],
+    "src/slskd/Bootstrap/StartupCommandMode.cs": [
+      "SA1636:9817ec9e5f8da0510075",
+      "SA1641:2b9795308f2a7cdd0c35"
+    ],
+    "src/slskd/Bootstrap/StartupConfiguration.cs": [
+      "SA1143:80da8e5287175222a490",
+      "SA1636:3e4faa06a7ca4a8293f9",
+      "SA1641:bc181857de5789b11802"
+    ],
+    "src/slskd/Bootstrap/StartupConsoleOutput.cs": [
+      "SA1636:e6efd77d93efa939595b",
+      "SA1641:764fc8fc8dfd3133b5eb"
+    ],
+    "src/slskd/Bootstrap/StartupDiagnostics.cs": [
+      "SA1636:dfa2c46fea620e1ebfa3",
+      "SA1641:d267469ab7ce245fd869"
+    ],
+    "src/slskd/Bootstrap/StartupExceptionClassifier.cs": [
+      "SA1636:cfe76af97aeeb521f3de",
+      "SA1641:ad31822c492580341eab"
+    ],
+    "src/slskd/Bootstrap/StartupFileSystem.cs": [
+      "SA1118:ee0e2b7a22814fafafdd",
+      "SA1636:be2868f5650892ce6365",
+      "SA1641:a000f29b9a8f75953cf9"
+    ],
+    "src/slskd/Bootstrap/StartupLogging.cs": [
+      "SA1636:8f9a39648d05a8982513",
+      "SA1641:9bcbe0cd205fd1f473f8"
+    ],
+    "src/slskd/Bootstrap/StartupOpenApiExporter.cs": [
+      "AV0027:54fc3d62a60c781b34da",
+      "SA1636:d025050e230c6e4d0227",
+      "SA1641:4c0a5b248f78d051c93b"
+    ],
+    "src/slskd/Bootstrap/StartupShutdownTelemetry.cs": [
+      "SA1636:0b24ed568ae4f415d6e7",
+      "SA1641:6448a066f66135d8b477"
+    ],
+    "src/slskd/Bootstrap/StartupSingleInstance.cs": [
+      "SA1636:ac402b37dee6608e8816",
+      "SA1641:157271263631dcd36ebc"
+    ],
+    "src/slskd/Bootstrap/StartupSqlite.cs": [
+      "SA1636:8ae975e28c21a648e2d7",
+      "SA1641:6a198c79d0b7036839cc"
+    ],
+    "src/slskd/Bootstrap/StartupWebApplicationRunner.cs": [
+      "SA1636:31457fce79fae953cc5a",
+      "SA1641:a1f219ff6ea432c7dc58"
+    ],
+    "src/slskd/Bootstrap/TelemetryServiceCollectionExtensions.cs": [
+      "SA1636:5cae99262a73d5f74f13",
+      "SA1641:809bc4faeaf2194d36c5"
+    ],
+    "src/slskd/Bootstrap/TransferDiscoveryServiceCollectionExtensions.cs": [
+      "SA1636:445830a2fa08c8abfb36",
+      "SA1641:af408b364d9b481d0763"
+    ],
+    "src/slskd/Bootstrap/TransfersServiceCollectionExtensions.cs": [
+      "SA1636:0d8ac60f6e3b5e078813",
+      "SA1641:5304df4fe529ed4ec6e4"
+    ],
+    "src/slskd/Bootstrap/UserDataServiceCollectionExtensions.cs": [
+      "SA1636:0679ecfb51237f72e4b7",
+      "SA1641:d73a4c078e70010f9c3a"
+    ],
+    "src/slskd/Bootstrap/VirtualSoulfindServiceCollectionExtensions.cs": [
+      "SA1636:1969906c3df5c4b24fd4",
+      "SA1641:81462ab274c609a3593e"
+    ],
+    "src/slskd/Bootstrap/WebApplicationPipelineExtensions.cs": [
+      "SA1513:45588825034d769ef8a5",
+      "SA1513:f539a9c5a01e66575bf7",
+      "SA1636:09e382167ac3ca566fd3",
+      "SA1641:13f13218e1698507c761"
+    ],
+    "src/slskd/Bootstrap/WebHostConfigurationExtensions.cs": [
+      "SA1636:a9257a092ad8ab2de3f7",
+      "SA1641:64d6a3c1b8bde2340e62"
+    ],
+    "src/slskd/Bootstrap/WebHtmlRewriteRules.cs": [
+      "SA1636:9d7fcdf037d10d7db034",
+      "SA1641:0be903c83033db8a8f41"
+    ],
+    "src/slskd/Bootstrap/WebPasswordConfigurationSource.cs": [
+      "SA1636:75e254d689f277ffce47",
+      "SA1641:220a8f5ed9d3cfdae3b3"
+    ],
+    "src/slskd/Bootstrap/WebServiceCollectionExtensions.cs": [
+      "SA1513:664994b53985ce4e7643",
+      "SA1515:10247933ae74d6f29a92",
+      "SA1515:4a6f52c817fcc4f5068c",
+      "SA1636:2fef5bd6a9dd51187dad",
+      "SA1641:62636b694b8b86ebba0b"
+    ],
+    "src/slskd/Capabilities/API/CapabilitiesController.cs": [
+      "SA1636:eceb17e0e2ff91b733c8",
+      "SA1641:795c2a0170f20417234c"
+    ],
+    "src/slskd/Capabilities/CapabilityFileService.cs": [
+      "SA1636:a6d75b9fc872776d62cc",
+      "SA1641:d4816a435b5f2bc6014e"
+    ],
+    "src/slskd/Capabilities/CapabilityService.cs": [
+      "SA1636:b7a89a7b5a816b30e066",
+      "SA1641:7e8e7944c1adf5fea6a8"
+    ],
+    "src/slskd/Capabilities/ICapabilityService.cs": [
+      "SA1636:1084c88d3350e8f50ca0",
+      "SA1641:c8d2998b58f3ec9e78d3"
+    ],
+    "src/slskd/Capabilities/SoulseekCapabilityBridgeService.cs": [
+      "SA1636:34fe5b35bceab3de8602",
+      "SA1641:715c8f3e423b3ee015aa"
+    ],
+    "src/slskd/Common/Authentication/RequireScopeAttribute.cs": [
+      "SA1636:6d93de979ca1c7665ecf",
+      "SA1641:1b94066d06a3bc2c8459"
+    ],
+    "src/slskd/Common/Authentication/ScopedApiKeyDenyByDefaultFilter.cs": [
+      "SA1636:6559b73c4cb7dc93e9da",
+      "SA1641:bcf88425352d677793d3"
+    ],
+    "src/slskd/Common/Authentication/ScopedApiKeyHubFilter.cs": [
+      "SA1636:71bc9a7799877d89bc79",
+      "SA1641:1e18e307c77438c70ce1"
+    ],
+    "src/slskd/Common/CodeQuality/AnalyzerConfiguration.cs": [
+      "SA1636:756538e9316c114a4d30",
+      "SA1641:a5fdaa6997e0e077c284"
+    ],
+    "src/slskd/Common/CodeQuality/AsyncRules.cs": [
+      "SA1636:e6b06e939eaa92125406",
+      "SA1641:00d90b26c712ed2c61f5"
+    ],
+    "src/slskd/Common/CodeQuality/HotspotAnalysis.cs": [
+      "SA1636:2ab46b6e77c38176d08e",
+      "SA1641:52fd515de70d778ca659"
+    ],
+    "src/slskd/Common/CodeQuality/ModerationCoverageAudit.cs": [
+      "SA1636:6d730bc531f84c4449ed",
+      "SA1641:9079896546b0fe56c610"
+    ],
+    "src/slskd/Common/CodeQuality/RefactoringPlan.cs": [
+      "SA1636:4325ad3bfbe11b057b4f",
+      "SA1641:71cded38789491e1ac27"
+    ],
+    "src/slskd/Common/CodeQuality/RegressionHarness.cs": [
+      "SA1143:021753e859835a8180dc",
+      "SA1143:636a1ec32985fb818ae4",
+      "SA1143:636a1ec32985fb818ae4",
+      "SA1636:70dd29ed316c2bcccd8e",
+      "SA1641:51dd0e345ef404f4350e"
+    ],
+    "src/slskd/Common/CodeQuality/SafeControllerFeatureProvider.cs": [
+      "SA1636:42f1d42e7542e6f197ad",
+      "SA1641:e74430950805dd55ed46"
+    ],
+    "src/slskd/Common/CodeQuality/StaticAnalysis.cs": [
+      "SA1636:3d749ebe8a06ea88825d",
+      "SA1641:396ca88b581dc9737c96"
+    ],
+    "src/slskd/Common/CodeQuality/TaskObservation.cs": [
+      "SA1636:b3ba944d7c8e9b9c006b",
+      "SA1641:f6ff7130d25a17f8e66b"
+    ],
+    "src/slskd/Common/CodeQuality/TestCoverage.cs": [
+      "SA1636:435f32aeae753b8985c0",
+      "SA1641:583f74459511fe69690c"
+    ],
+    "src/slskd/Common/CommonExtensions.cs": [
+      "SA1143:d98c0ca7d739fd484211"
+    ],
+    "src/slskd/Common/Configuration/RetainingOptionsMonitor.cs": [
+      "SA1636:c1db075c5286acfbcece",
+      "SA1641:cd3f15f7dbb45c199901"
+    ],
+    "src/slskd/Common/Exceptions/FeatureNotImplementedException.cs": [
+      "SA1636:083f25b838cf74bb4623",
+      "SA1641:c52f3aafdcd8848b8b3a"
+    ],
+    "src/slskd/Common/IO/AtomicFileWriter.cs": [
+      "SA1636:790f74bc7b74c5a8c1b0",
+      "SA1641:20d48c6ab4c10926e0a7"
+    ],
+    "src/slskd/Common/JsonConverters/KnownUnsupportedTypeConverter.cs": [
+      "SA1121:26a7b101d7b9bf4dd56d",
+      "SA1121:eda172f7e7e917fcca4e"
+    ],
+    "src/slskd/Common/JsonConverters/TypeConverter.cs": [
+      "SA1636:736fcadc81ac8403aeeb",
+      "SA1641:f1f9ce7e9720d60bc251"
+    ],
+    "src/slskd/Common/Moderation/CompositeModerationProvider.cs": [
+      "SA1636:d796357b90c6ff575b0c",
+      "SA1641:885645ee8bf9505d6a42"
+    ],
+    "src/slskd/Common/Moderation/ExternalModerationClientFactory.cs": [
+      "SA1636:2a3be3bf4b92277b186b",
+      "SA1641:267708d0f36fd9b72d83"
+    ],
+    "src/slskd/Common/Moderation/ExternalModerationOptions.cs": [
+      "SA1636:d7df70b59a0485260f56",
+      "SA1641:7b885f27eb50057186cb"
+    ],
+    "src/slskd/Common/Moderation/HttpLlmModerationProvider.cs": [
+      "SA1636:549412419d8ee86d4ae5",
+      "SA1641:939cec646796467ea66d"
+    ],
+    "src/slskd/Common/Moderation/ILlmModerationProvider.cs": [
+      "SA1636:23b3ae8e7d097a93d5b0",
+      "SA1641:21dc785494dfabba7799"
+    ],
+    "src/slskd/Common/Moderation/IModerationProvider.cs": [
+      "SA1636:6032ed6baedb74ce18c2",
+      "SA1641:aa7a012fa96c81ff2b62"
+    ],
+    "src/slskd/Common/Moderation/IPeerReputationStore.cs": [
+      "SA1636:7f031c9c835c038f564f",
+      "SA1641:40b35610d36d8a37defd"
+    ],
+    "src/slskd/Common/Moderation/LlmModeration.cs": [
+      "SA1636:36c2af63c3640c51836f",
+      "SA1641:e05e430af2ef53d985b4"
+    ],
+    "src/slskd/Common/Moderation/LlmModerationProvider.cs": [
+      "SA1636:bdda79830a30e855c473",
+      "SA1641:a72d5a7faa6225348ad7"
+    ],
+    "src/slskd/Common/Moderation/LocalExternalModerationClient.cs": [
+      "SA1636:04197e152ea08d31988a",
+      "SA1641:c5793433d0e27d47a473"
+    ],
+    "src/slskd/Common/Moderation/LocalFileMetadata.cs": [
+      "SA1636:7b62981b7019168c3363",
+      "SA1641:5387505b1c5683371907"
+    ],
+    "src/slskd/Common/Moderation/ModerationDecision.cs": [
+      "SA1636:c4feb42232b60ccd6986",
+      "SA1641:715812afc5c0bf48a465"
+    ],
+    "src/slskd/Common/Moderation/ModerationOptions.cs": [
+      "SA1636:47863cea213144085743",
+      "SA1641:3bb6ece97fc7129894b5"
+    ],
+    "src/slskd/Common/Moderation/ModerationSubProviders.cs": [
+      "SA1636:a43c698535bd2ca22cae",
+      "SA1641:dcbe7dabf313d016e2ed"
+    ],
+    "src/slskd/Common/Moderation/ModerationVerdict.cs": [
+      "SA1636:e53bebf1c024f8480020",
+      "SA1641:68fca7106a744fdfcc68"
+    ],
+    "src/slskd/Common/Moderation/NoopLlmModerationProvider.cs": [
+      "SA1636:0921273487643716763a",
+      "SA1641:7d2a2cd9e2d14750755c"
+    ],
+    "src/slskd/Common/Moderation/PeerReputationEvent.cs": [
+      "SA1636:540e13676cc68a09908f",
+      "SA1641:7776b6523a722e6e6e31"
+    ],
+    "src/slskd/Common/Moderation/PeerReputationEventType.cs": [
+      "SA1636:aedf7128d001feecc69b",
+      "SA1641:64f060d6e3df50948bcb"
+    ],
+    "src/slskd/Common/Moderation/PeerReputationService.cs": [
+      "SA1636:b476ae500833585bcf24",
+      "SA1641:a31cd2211a00b55c9bb1"
+    ],
+    "src/slskd/Common/Moderation/PeerReputationStats.cs": [
+      "SA1636:bfe45cb4b4509b7d909b",
+      "SA1641:630c8b172019915e21cb"
+    ],
+    "src/slskd/Common/Moderation/PeerReputationStore.cs": [
+      "SA1636:e25c33add3803a412db5",
+      "SA1641:be2a5eb5b061e38c38d4"
+    ],
+    "src/slskd/Common/Moderation/RemoteExternalModerationClient.cs": [
+      "SA1636:8dac16ab6faaf455e999",
+      "SA1641:65c5b53a1588b2d06dbe"
+    ],
+    "src/slskd/Common/Moderation/WrappedOptionsMonitor.cs": [
+      "SA1636:6c146b0385efd94e3b70",
+      "SA1641:06034ad6ad4b5f0ccf5c"
+    ],
+    "src/slskd/Common/Security/API/SecurityController.cs": [
+      "SA1636:f9c339f1efb0db06ba87",
+      "SA1641:5f81c4b414583a11a76a"
+    ],
+    "src/slskd/Common/Security/API/SecurityModels.cs": [
+      "SA1636:54ab35e6a8383ef7681a",
+      "SA1641:d7b65e8fc175bf77627d"
+    ],
+    "src/slskd/Common/Security/API/SecurityRequests.cs": [
+      "SA1636:e963fc30873224883d67",
+      "SA1641:06f095c87333992c243e"
+    ],
+    "src/slskd/Common/Security/AdversarialOptions.cs": [
+      "SA1636:687b5faaa2b38754085f",
+      "SA1641:dfc16727c3e8e4f767e4"
+    ],
+    "src/slskd/Common/Security/AnonymityTransportSelector.cs": [
+      "SA1143:6e597053fe1058a77d50",
+      "SA1636:b1ca4f4edb742ea86962",
+      "SA1641:4e863640ad7ab1a4a11d"
+    ],
+    "src/slskd/Common/Security/AsymmetricDisclosure.cs": [
+      "SA1636:ae9dc24caf0e5234d252",
+      "SA1641:1672b430b2be86d6ea58"
+    ],
+    "src/slskd/Common/Security/BindExposureAnalyzer.cs": [
+      "SA1636:f14d2ab99dfd527c6361",
+      "SA1641:b8abe5a0139355f08885"
+    ],
+    "src/slskd/Common/Security/BucketPadder.cs": [
+      "SA1636:0f254ba971e5c46d802b",
+      "SA1641:1588e6e8fbd93055cccd"
+    ],
+    "src/slskd/Common/Security/ByzantineConsensus.cs": [
+      "SA1505:7fa4a0937bb135f45a03",
+      "SA1636:0f7c37cbcd69371fedb8",
+      "SA1641:cf1ae302c1ccaf588bed"
+    ],
+    "src/slskd/Common/Security/CanaryTraps.cs": [
+      "SA1636:76b3e339755d58f2e236",
+      "SA1641:91638f5012092682165d"
+    ],
+    "src/slskd/Common/Security/ConnectionFingerprint.cs": [
+      "SA1515:0bde81c3e738e4fe79bc",
+      "SA1636:40515745d709732639a2",
+      "SA1641:5f75089909bfaeaded38"
+    ],
+    "src/slskd/Common/Security/ContentSafety.cs": [
+      "SA1636:cd8e995f38a2b4e3c325",
+      "SA1641:9d2839197dfa51150559"
+    ],
+    "src/slskd/Common/Security/CoverTrafficGenerator.cs": [
+      "SA1636:58f073cf9ccbca0fca0a",
+      "SA1641:8b333f8beaf4bf421de7"
+    ],
+    "src/slskd/Common/Security/CryptographicCommitment.cs": [
+      "SA1636:0ef5dd4cf5f1fb391027",
+      "SA1641:ff265252ed5195d7aeac"
+    ],
+    "src/slskd/Common/Security/DirectTransport.cs": [
+      "SA1636:c8e90b3f4fba78bf7eb5",
+      "SA1641:a6a97cc0471af03665fb"
+    ],
+    "src/slskd/Common/Security/DnsSecurityService.cs": [
+      "SA1636:bef82962f63350b1e03d",
+      "SA1641:387c5215a7a04e2f0772"
+    ],
+    "src/slskd/Common/Security/EntropyMonitor.cs": [
+      "SA1636:f0c99aac843888a0235a",
+      "SA1641:a7b35d3511fd8f0321cc"
+    ],
+    "src/slskd/Common/Security/FingerprintDetection.cs": [
+      "SA1636:446b9146fc0e646d276d",
+      "SA1641:cdacd771b711f3c33d56"
+    ],
+    "src/slskd/Common/Security/HardeningValidator.cs": [
+      "SA1636:7630e6686b4a845cfaf9",
+      "SA1641:82e537de59c16ee18fe0"
+    ],
+    "src/slskd/Common/Security/Honeypot.cs": [
+      "SA1636:1f64fc8cdbd2cdac8eda",
+      "SA1641:aa544db177ac004163a9"
+    ],
+    "src/slskd/Common/Security/HttpTunnelTransport.cs": [
+      "SA1636:1f4cf0421598a2451726",
+      "SA1641:44a542644c0f12961dba"
+    ],
+    "src/slskd/Common/Security/I2PTransport.cs": [
+      "SA1636:329418e8c12cd1002226",
+      "SA1641:901509844388b8ce0c67"
+    ],
+    "src/slskd/Common/Security/I2pTransportOptions.cs": [
+      "SA1636:34c2114a69b8ccc525ca",
+      "SA1641:ee8506e2dbf3e2504c42"
+    ],
+    "src/slskd/Common/Security/IAnonymityTransport.cs": [
+      "SA1636:048eb119bb1f103d172e",
+      "SA1641:20bc6705832467cbaac3"
+    ],
+    "src/slskd/Common/Security/IAnonymityTransportSelector.cs": [
+      "SA1636:7402c88e2c7158c034d4",
+      "SA1641:cca6e4cd8601003d8a62"
+    ],
+    "src/slskd/Common/Security/ICoverTrafficGenerator.cs": [
+      "SA1636:d67928082301a50250b9",
+      "SA1641:2dd5635a3fa312a464c9"
+    ],
+    "src/slskd/Common/Security/IDnsSecurityService.cs": [
+      "SA1636:4056e1c84f56ddbc23a8",
+      "SA1641:975441cfa765dcab8c36"
+    ],
+    "src/slskd/Common/Security/IMessageBatcher.cs": [
+      "SA1636:55ffb2c43fc7b8c6a8b7",
+      "SA1641:7ba99a49299d408746f1"
+    ],
+    "src/slskd/Common/Security/IMessagePadder.cs": [
+      "SA1636:43c2bc4284aebd065e30",
+      "SA1641:dd8ec8c9e4602e93f21f"
+    ],
+    "src/slskd/Common/Security/IObfs4VersionChecker.cs": [
+      "SA1636:493bf57485d192011cfd",
+      "SA1641:4d22ff2f583d73f89589"
+    ],
+    "src/slskd/Common/Security/IPrivacyLayer.cs": [
+      "SA1636:1ef19a6fedd1bab8e12d",
+      "SA1641:009c9240cdc8cc960d52"
+    ],
+    "src/slskd/Common/Security/ITimingObfuscator.cs": [
+      "SA1636:94c9119aac56785d4970",
+      "SA1641:8b20ef5dd145177e52d8"
+    ],
+    "src/slskd/Common/Security/IdentityConfigurationAuditor.cs": [
+      "SA1636:6581de89cf9323363c50",
+      "SA1641:ef44fdfe9e09a075096a"
+    ],
+    "src/slskd/Common/Security/IdentitySeparationEnforcer.cs": [
+      "SA1636:d39bc491c06263c6b560",
+      "SA1641:c17d6183d5572e1a83e5"
+    ],
+    "src/slskd/Common/Security/IdentitySeparationValidator.cs": [
+      "SA1636:7c46fc6ba23714f14e6f",
+      "SA1641:5778c1e38b7cd20c3381"
+    ],
+    "src/slskd/Common/Security/IpRangeClassifier.cs": [
+      "SA1636:607710eeca22f6ad10db",
+      "SA1641:00b605fb05a37451ae30"
+    ],
+    "src/slskd/Common/Security/LocalPortForwarder.cs": [
+      "SA1636:c913e8b5e1e3c147b897",
+      "SA1641:a301a99bb7dc21969a5c"
+    ],
+    "src/slskd/Common/Security/LoggingSanitizer.cs": [
+      "SA1636:be98c2818d9daaafae0f",
+      "SA1641:a04d0c1c52f2a263afd2"
+    ],
+    "src/slskd/Common/Security/MeekTransport.cs": [
+      "SA1636:28ccc726ec6ae3638d66",
+      "SA1641:e4ad1243631fa5187cc4"
+    ],
+    "src/slskd/Common/Security/NetworkGuard.cs": [
+      "SA1315:8b8b3410cadcf73df371",
+      "SA1315:e20278635ab34354d02d",
+      "SA1636:9eed97b88eec38ac925f",
+      "SA1641:ce13a0b250947846e5a3"
+    ],
+    "src/slskd/Common/Security/Obfs4Transport.cs": [
+      "SA1636:afeb750085e03dc74683",
+      "SA1641:41eff6e438339d27a941"
+    ],
+    "src/slskd/Common/Security/Obfs4VersionChecker.cs": [
+      "SA1636:3c8ca35583d3fcaec950",
+      "SA1641:a5cb110e5222bed5e0a7"
+    ],
+    "src/slskd/Common/Security/ObfuscatedTransportMode.cs": [
+      "SA1636:39ead6ad33fd57cdf34c",
+      "SA1641:f5608d89364dbc15ea64"
+    ],
+    "src/slskd/Common/Security/OutboundUriGuard.cs": [
+      "SA1636:28d166c8ef3fb201af5d",
+      "SA1641:17727686c9013c6e8635"
+    ],
+    "src/slskd/Common/Security/ParanoidMode.cs": [
+      "SA1636:d924642600bd34fd60d6",
+      "SA1641:837b2f30909f4439ae87"
+    ],
+    "src/slskd/Common/Security/PathGuard.cs": [
+      "SA1636:b4843579f7ca0921f6b5",
+      "SA1641:49d0b1d06a45f7cebf31"
+    ],
+    "src/slskd/Common/Security/PeerReputation.cs": [
+      "SA1315:767c53192891836354cc",
+      "SA1315:767c53192891836354cc",
+      "SA1315:f8342255fdcd6fff9a0d",
+      "SA1315:f8342255fdcd6fff9a0d",
+      "SA1636:fa14ad3c703e6bc3ba85",
+      "SA1641:493e4f04b0b00c7e882e"
+    ],
+    "src/slskd/Common/Security/PrivacyLayer.cs": [
+      "SA1636:032efdec5b041d3a308d",
+      "SA1641:f7087a5edd81fe30fb5a"
+    ],
+    "src/slskd/Common/Security/PrivacyMode.cs": [
+      "SA1636:95418e5e2c7fa18525ef",
+      "SA1641:f8604cf4a114b6bafdb9"
+    ],
+    "src/slskd/Common/Security/ProbabilisticVerification.cs": [
+      "SA1636:9ecee66eb65b4c0399c1",
+      "SA1641:dc8c5547be2f7e5a52c6"
+    ],
+    "src/slskd/Common/Security/ProofOfStorage.cs": [
+      "SA1636:48d9512f757af9662731",
+      "SA1641:7b82ca0c08f582c25d8c"
+    ],
+    "src/slskd/Common/Security/RandomJitterObfuscator.cs": [
+      "SA1636:2c883b40edbfd99bff6e",
+      "SA1641:8f84947ceff289ca6f9c"
+    ],
+    "src/slskd/Common/Security/RecentQueueReader.cs": [
+      "SA1636:876191ec56d4e69e7c0c",
+      "SA1641:48677271a172f5c2c629"
+    ],
+    "src/slskd/Common/Security/RelayOnlyTransport.cs": [
+      "SA1636:cf4637fbf351cb9b900e",
+      "SA1641:ebdf2005c9b1fe467d75"
+    ],
+    "src/slskd/Common/Security/SecureFileWriter.cs": [
+      "SA1121:12e1853551aae4f27ff0",
+      "SA1121:617f4f2a2c325fdc7886",
+      "SA1121:96b8bba4a3187cf61988",
+      "SA1636:61903500ed9c55d96aae",
+      "SA1641:c1e1e4044cb89fbc6a28"
+    ],
+    "src/slskd/Common/Security/SecurityEventSink.cs": [
+      "SA1636:35f0ff6e904884b5d1c2",
+      "SA1641:4b3b59ec59dc3f36cf7c"
+    ],
+    "src/slskd/Common/Security/SecurityHealthCheck.cs": [
+      "SA1636:2882e1d8f190fde1d9cd",
+      "SA1641:d642799875ac4fff06b9"
+    ],
+    "src/slskd/Common/Security/SecurityMiddleware.cs": [
+      "SA1636:a9fb56eef6c29965700a",
+      "SA1641:01eb121766be68776b30"
+    ],
+    "src/slskd/Common/Security/SecurityOptions.cs": [
+      "SA1636:39edcd3832a9a0fa86ee",
+      "SA1641:50e78f248d643c0b9ec2"
+    ],
+    "src/slskd/Common/Security/SecurityServiceExtensions.cs": [
+      "SA1636:24ddb13c00dd569fe36f",
+      "SA1641:a0683ddfc2a1446d6fe8"
+    ],
+    "src/slskd/Common/Security/SecurityServices.cs": [
+      "SA1636:8d53dc6be5bda155f39c",
+      "SA1641:3b4bede5129475f0c010"
+    ],
+    "src/slskd/Common/Security/SecurityStartup.cs": [
+      "SA1636:3f94c337896dd8ba07fc",
+      "SA1641:89d53f735095474c7433"
+    ],
+    "src/slskd/Common/Security/SecurityUtils.cs": [
+      "SA1636:106799bc29e247cf7d2a",
+      "SA1641:2516d70d96b7b8291ece"
+    ],
+    "src/slskd/Common/Security/SoulseekSafetyLimiter.cs": [
+      "SA1636:4a2c227b7f9a6d5829a0",
+      "SA1641:aeca83985f47facf8105"
+    ],
+    "src/slskd/Common/Security/TemporalConsistency.cs": [
+      "SA1636:3044a68899a46284a274",
+      "SA1641:80d02fe8fbdff0cd1bee"
+    ],
+    "src/slskd/Common/Security/TimedBatcher.cs": [
+      "SA1636:5ff624855f7f6f240dd5",
+      "SA1641:52ff32a3764390ef0476"
+    ],
+    "src/slskd/Common/Security/TorSocksTransport.cs": [
+      "SA1636:8357bd0570f6f2d3f340",
+      "SA1641:c31159878446058ed62c"
+    ],
+    "src/slskd/Common/Security/ViolationTracker.cs": [
+      "SA1636:f7bedce780fd6c3cdfb9",
+      "SA1641:4af8c23882e4fe87ba40"
+    ],
+    "src/slskd/Common/Security/WebSocketTransport.cs": [
+      "SA1636:cea2a5f088645154413a",
+      "SA1641:b7bd85ea28861e84cce2"
+    ],
+    "src/slskd/Common/Security/WorkBudget.cs": [
+      "SA1636:46a3c478522b58bfda07",
+      "SA1641:ad19c1fc254962984b1d"
+    ],
+    "src/slskd/Common/SocialFederationOptions.cs": [
+      "SA1636:079e037d724d84eefb46",
+      "SA1641:6100f89c5e22e66bf71c"
+    ],
+    "src/slskd/Common/TimerDisposer.cs": [
+      "SA1636:6035e0fa42ae855d91de",
+      "SA1641:e5bb1201575e9d6eb63f"
+    ],
+    "src/slskd/Common/Ulid.cs": [
+      "SA1636:5173b66ad332e02d436b",
+      "SA1641:1f359c726c4fe6c280d4"
+    ],
+    "src/slskd/Configuration/AppPathResolver.cs": [
+      "SA1636:d18a6f0c3a45e851652c",
+      "SA1641:4bc7140804908804b7e6"
+    ],
+    "src/slskd/Configuration/ConfigurationCompatibilityWarnings.cs": [
+      "SA1636:971106fa56199e73e358",
+      "SA1641:30148f405fd07d081578"
+    ],
+    "src/slskd/Configuration/SlskdConfigurationBuilderExtensions.cs": [
+      "SA1636:d7c1c2a728715126dc71",
+      "SA1641:a4d8e998ec2af33f5d43"
+    ],
+    "src/slskd/Core/API/Controllers/NetworkController.cs": [
+      "SA1636:b071a01259f87a4d9174",
+      "SA1641:bdcb90c286ae2e994d87"
+    ],
+    "src/slskd/Core/API/Controllers/OptionsController.cs": [
+      "SA1515:fd7adc3aab1618ddfe02"
+    ],
+    "src/slskd/Core/API/LogFileCatalog.cs": [
+      "SA1636:fe7eb1d6d3faeb9a1160",
+      "SA1641:b0bdebb1acdb750ce0b0"
+    ],
+    "src/slskd/Core/API/StorageReview.cs": [
+      "SA1636:52cb591a70119df41b14",
+      "SA1641:024dfdc34deb791fb763"
+    ],
+    "src/slskd/Core/Data/Migrations/Z04292026_TransferRetryBatchMigration.cs": [
+      "SA1636:87e8f2647aeb761dfe0a",
+      "SA1641:396fafb7261a0f82fa89"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05132026_TransferDestinationDirectoryMigration.cs": [
+      "SA1636:5c05d79a66c6475fd725",
+      "SA1641:8d215fd904ffba30ce10"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05152026_SearchStartedAtIndexMigration.cs": [
+      "SA1636:5dc7e2e07503f19edacc",
+      "SA1641:8aebe0df2084331af908"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05182026_SearchSourceAndWishlistItemIdMigration.cs": [
+      "SA1636:3ba48d116975c704bc30",
+      "SA1641:1f2634f24eda2a5d9414"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05182026_WishlistItemViewingAndDownloadLimitsMigration.cs": [
+      "SA1636:5afaa4c49a2f1a927618",
+      "SA1641:92374b729e6c0732705f"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05192026_TransferAudioMetadataMigration.cs": [
+      "SA1636:7eb1c078f5c1a1e652f3",
+      "SA1641:7a2273638bbc988443ac"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05222026_TransferFileDetailsMigration.cs": [
+      "SA1636:0254698f73cd3ab8a9d2",
+      "SA1641:d148b53ec76dedf1e6d2"
+    ],
+    "src/slskd/Core/Data/Migrations/Z05292026_DownloadRequestMigration.cs": [
+      "SA1636:f485283054fa8b5e8daa",
+      "SA1641:73ac7741967d5542c8cd"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07142026_WishlistIgnoredResultsMigration.cs": [
+      "SA1636:c8fed8ee1ce08987ae9a",
+      "SA1641:f07bfc625be5e45d4988"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07152026_PrivateMessageAcknowledgementIndexMigration.cs": [
+      "SA1636:4787fd645c2f93908d64",
+      "SA1641:3827f8261922276f822a"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07152026_PrivateMessageTimelineIndexMigration.cs": [
+      "SA1636:83209ecccf2d57bec8be",
+      "SA1641:42b8889a9b528c027886"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07152026_TransferHistoryIndexesMigration.cs": [
+      "SA1636:28c370fe42e71732c21d",
+      "SA1641:003af52a9e8a50f81bb3"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07152026_TransferUpdatedAtMigration.cs": [
+      "SA1636:6f745f9903dfff6a9404",
+      "SA1641:2c9ca610395339ae6a01"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07162026_AutoRetryIndexMigration.cs": [
+      "SA1636:d82651675e186de80155",
+      "SA1641:19048342d496521c5dca"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07162026_DownloadRequestSummaryIndexMigration.cs": [
+      "SA1636:055d1c0cea78fd58c002",
+      "SA1641:cda89c464dd2dcd60cbc"
+    ],
+    "src/slskd/Core/Data/Migrations/Z07162026_WishlistSearchTextIndexMigration.cs": [
+      "SA1636:9ddf92b53b0123e8cc60",
+      "SA1641:b01b39b1a50f6ee26605"
+    ],
+    "src/slskd/Core/Data/Migrations/Z08032026_AutoReplaceAttemptsMigration.cs": [
+      "SA1636:e6f81dd916c33bb7bcd7",
+      "SA1641:cf131ffef8054eafe2f3"
+    ],
+    "src/slskd/Core/Data/Migrations/Z08032026_LidarrWishlistTrackingMigration.cs": [
+      "SA1636:b414b500917c44b6b760",
+      "SA1641:9163a1276b81003a2549"
+    ],
+    "src/slskd/Core/Data/Migrations/Z08162026_LidarrEditionMatchingMigration.cs": [
+      "SA1636:b8c54a8434479ae61e49",
+      "SA1641:46c87528b308f9f9f306"
+    ],
+    "src/slskd/Core/Data/Migrations/Z08172026_LidarrImportHistoryMigration.cs": [
+      "SA1636:d6739d2191be8fe1d183",
+      "SA1641:890f6d83041e37074877"
+    ],
+    "src/slskd/Core/Data/Migrations/Z09062026_WishlistBlockedHitCountMigration.cs": [
+      "SA1636:63485f4afc67b5a7f49e",
+      "SA1641:6ecfe562c1cb5042d241"
+    ],
+    "src/slskd/Core/Data/Migrations/Z10112026_TransferLookupIndexesMigration.cs": [
+      "SA1505:7fa4a0937bb135f45a03",
+      "SA1636:5333edd8df69fd72da56",
+      "SA1641:b0400f6dc18547778544"
+    ],
+    "src/slskd/Core/Data/Migrations/Z10132026_DownloadRequestOriginMetadataMigration.cs": [
+      "SA1636:7502c6abbdb9cc8f0974",
+      "SA1641:dda61fe2fd8ce2c08690"
+    ],
+    "src/slskd/Core/Data/Migrations/Z10132026_SearchBrowseIndexMigration.cs": [
+      "SA1505:7fa4a0937bb135f45a03",
+      "SA1636:f8f9b9d0838c66a01225",
+      "SA1641:6060dd4b3f3a38f0752e"
+    ],
+    "src/slskd/Core/Data/Migrations/Z10132026_TransferBrowseIndexMigration.cs": [
+      "SA1505:7fa4a0937bb135f45a03",
+      "SA1636:2ed6559235887557c0bb",
+      "SA1641:e7a5024783851c745683"
+    ],
+    "src/slskd/Core/Data/Migrations/Z11302026_TransferStartOffsetMigration.cs": [
+      "SA1636:e17364ac6ba7c431a7ac",
+      "SA1641:b56fe7b2a4abb9304599"
+    ],
+    "src/slskd/Core/Diagnostics/HostedServiceTracer.cs": [
+      "SA1636:4cdd7f7bfb4fdad5736c",
+      "SA1641:32da6a8a82a7e72500fa"
+    ],
+    "src/slskd/Core/Features/FeatureGate.cs": [
+      "SA1636:a24215bd7de5cf19c855",
+      "SA1641:1ca1273c045f6ca5b2cc"
+    ],
+    "src/slskd/Core/Features/FeatureGateAttribute.cs": [
+      "SA1636:ef29c04602b1cd55064a",
+      "SA1641:f98fba401bfa617e53d2"
+    ],
+    "src/slskd/Core/Features/FeatureGateFilter.cs": [
+      "SA1636:19de3ef1cd993e92820a",
+      "SA1641:95f3d1e1db14dd0a8792"
+    ],
+    "src/slskd/Core/Features/FeatureGateGlobalUsings.cs": [
+      "SA1636:3d825481916e800bb747",
+      "SA1641:c85d3885daa5042e5016"
+    ],
+    "src/slskd/Core/Features/FeatureGateResult.cs": [
+      "SA1636:dad349f185381dbe4ee1",
+      "SA1641:a4582d420829ca95880a"
+    ],
+    "src/slskd/Core/Features/FeatureId.cs": [
+      "SA1636:f050a248348622c99b45",
+      "SA1641:871479cf711cf27cdd9a"
+    ],
+    "src/slskd/Core/Features/FeatureStatus.cs": [
+      "SA1636:b3a8915e37bbfeada18a",
+      "SA1641:133b13f8af32321170b6"
+    ],
+    "src/slskd/Core/Features/IFeatureGate.cs": [
+      "SA1636:50e86f8e5cca90130bb8",
+      "SA1641:9bc4394503909fa4f9b6"
+    ],
+    "src/slskd/Core/Security/AntiforgeryCookieRecovery.cs": [
+      "SA1636:9094fcc79db5cf1c9716",
+      "SA1641:fd2442e77a36fced6865"
+    ],
+    "src/slskd/Core/Security/AuthenticatedWebUserId.cs": [
+      "SA1636:969753f08738b9fa8780",
+      "SA1641:eadd6c420100f2da5de8"
+    ],
+    "src/slskd/Core/Security/InitialWebPassword.cs": [
+      "SA1636:2ccad914009442d557b7",
+      "SA1641:34ea6d886de4ac9731e1"
+    ],
+    "src/slskd/Core/Security/JwtRevocationStore.cs": [
+      "SA1636:6f344eb58e17f1fc81f0",
+      "SA1641:8c9a956397a43e489a2c"
+    ],
+    "src/slskd/Core/Security/ValidateCsrfForCookiesOnlyAttribute.cs": [
+      "SA1636:a0422d4b4e20753539f1",
+      "SA1641:082657853b6790bb199f"
+    ],
+    "src/slskd/Core/TypedOptions.cs": [
+      "SA1636:aef6bd8bfa145bb0a337",
+      "SA1641:b95d785bb570472e6891"
+    ],
+    "src/slskd/Core/VirtualSoulfindOptions.cs": [
+      "SA1636:2f7794231a2684e8dd0a",
+      "SA1641:8294d9869d18722d0048"
+    ],
+    "src/slskd/Core/WarmCacheOptions.cs": [
+      "SA1636:6dfd36e5320d3b8a6cd4",
+      "SA1641:cacd975a96cbb0c4bcca"
+    ],
+    "src/slskd/Core/Web/DeprecatedEndpointAttribute.cs": [
+      "SA1636:cbaa9c3c01db73e42fcb",
+      "SA1641:2a001d1441ceb20a7ce7"
+    ],
+    "src/slskd/Destinations/API/Controllers/DestinationsController.cs": [
+      "SA1636:a62f4d864fbfb8ebaaea",
+      "SA1641:f20a9b898911d61fbe38"
+    ],
+    "src/slskd/Destinations/DownloadDestinationResolver.cs": [
+      "SA1636:dcb8a2d36f450948b0fe",
+      "SA1641:4302fd9a28ea2cde6d58"
+    ],
+    "src/slskd/DhtRendezvous/API/DhtRendezvousController.cs": [
+      "SA1636:3586e7ab6e42cfdb33f4",
+      "SA1641:758fa79a6423a11348e3"
+    ],
+    "src/slskd/DhtRendezvous/DhtExposureWarningService.cs": [
+      "SA1636:45fdf735cd28790efbad",
+      "SA1641:13a37eda4a7e1fa3f61c"
+    ],
+    "src/slskd/DhtRendezvous/DhtPeerGreetingService.cs": [
+      "SA1636:18f32fc49bd06a94a1e7",
+      "SA1641:2aef28fada20b9d0e3eb"
+    ],
+    "src/slskd/DhtRendezvous/DhtRendezvousService.cs": [
+      "SA1636:9bce680952c9dbba838e",
+      "SA1641:71a6772eda1bc117309f"
+    ],
+    "src/slskd/DhtRendezvous/IDhtRendezvousService.cs": [
+      "SA1636:7ce1b0c2cca3ba3b8214",
+      "SA1641:350d1a02226b17fffb12"
+    ],
+    "src/slskd/DhtRendezvous/IMeshOverlayConnector.cs": [
+      "SA1636:7a3e52f4e9cd6f206666",
+      "SA1641:4aedaacce251189f0e5a"
+    ],
+    "src/slskd/DhtRendezvous/IMeshOverlayServer.cs": [
+      "SA1636:8f91921d2dd558062541",
+      "SA1641:a801e4e3103ee22d7d98"
+    ],
+    "src/slskd/DhtRendezvous/MeshNeighborPeerSyncService.cs": [
+      "SA1636:34ec3ea3e77de8ebcef3",
+      "SA1641:43526f49ffc8bb96da26"
+    ],
+    "src/slskd/DhtRendezvous/MeshNeighborRegistry.cs": [
+      "SA1636:4e65ba1c3129a29fd1fb",
+      "SA1641:710c73135d4bd040364e"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayConnection.cs": [
+      "SA1636:827fdae180e1f20e0c45",
+      "SA1641:b958199987d62b019e99"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayConnector.cs": [
+      "SA1636:87cac3d71694052f643f",
+      "SA1641:5bdd4852068b1840b245"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayConnectorStats.cs": [
+      "SA1636:c2d2678dd2f953ae97bf",
+      "SA1641:9229843c9ee88e7b2196"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayRequestRouter.cs": [
+      "SA1636:8fce8704efdf1e82a7a9",
+      "SA1641:65ed3b26768e9c467832"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayServer.cs": [
+      "SA1636:d86c035234c460d27562",
+      "SA1641:83f6c93c036f8f36ea4a"
+    ],
+    "src/slskd/DhtRendezvous/MeshOverlayServerStats.cs": [
+      "SA1636:90eb5c9aa57008d89bb4",
+      "SA1641:418d5ceb1e0906106e0e"
+    ],
+    "src/slskd/DhtRendezvous/Messages/OverlayMessages.cs": [
+      "SA1636:eadbd0970d1780221dc4",
+      "SA1641:598f06b337ebb87088b6"
+    ],
+    "src/slskd/DhtRendezvous/NatDetectionService.cs": [
+      "SA1636:f2631ce92b3380a0cbb8",
+      "SA1641:aad41bc8e6874cad7089"
+    ],
+    "src/slskd/DhtRendezvous/OverlayConnectionFailureReason.cs": [
+      "SA1636:d3e8ae8607781b66108c",
+      "SA1641:07b776346a5bda3d1bc2"
+    ],
+    "src/slskd/DhtRendezvous/OverlayLogSanitizer.cs": [
+      "SA1636:4485d3e22a9f53c5c92c",
+      "SA1641:5ab1abc4a135f8e4dca7"
+    ],
+    "src/slskd/DhtRendezvous/QuicInitialAlpnSniffer.cs": [
+      "SA1636:da2084f03a2ebebb03ea",
+      "SA1641:90722dc4c0958bc36369"
+    ],
+    "src/slskd/DhtRendezvous/Search/MeshOverlaySearchService.cs": [
+      "SA1636:929081dc6c997530722b",
+      "SA1641:58e4c9ac50188856a111"
+    ],
+    "src/slskd/DhtRendezvous/Search/MeshSearchRpcHandler.cs": [
+      "SA1636:64afae3363bbe275cc8d",
+      "SA1641:e5e9788ac2c1879733eb"
+    ],
+    "src/slskd/DhtRendezvous/Security/CertificateManager.cs": [
+      "SA1636:928a80ad9ec897f2afd9",
+      "SA1641:73b65b71e2d501171a9c"
+    ],
+    "src/slskd/DhtRendezvous/Security/ConnectionFingerprint.cs": [
+      "SA1636:40515745d709732639a2",
+      "SA1641:5f75089909bfaeaded38"
+    ],
+    "src/slskd/DhtRendezvous/Security/ContentSafety.cs": [
+      "SA1636:cd8e995f38a2b4e3c325",
+      "SA1641:9d2839197dfa51150559"
+    ],
+    "src/slskd/DhtRendezvous/Security/MessageValidator.cs": [
+      "SA1636:bf119db29b08a67d2ee2",
+      "SA1641:d8acafe00ed38234d623"
+    ],
+    "src/slskd/DhtRendezvous/Security/OverlayBlocklist.cs": [
+      "SA1636:7649a3c63dc36a04a089",
+      "SA1641:0e9f7e6657d94c48ed35"
+    ],
+    "src/slskd/DhtRendezvous/Security/OverlayRateLimiter.cs": [
+      "SA1636:78db167bd8e77494d4a7",
+      "SA1641:336b05040ff1b1488a7d"
+    ],
+    "src/slskd/DhtRendezvous/Security/OverlayTimeouts.cs": [
+      "SA1636:5ce56394afe98b978997",
+      "SA1641:82ee81b96ace41dbb400"
+    ],
+    "src/slskd/DhtRendezvous/Security/PathGuard.cs": [
+      "SA1636:b4843579f7ca0921f6b5",
+      "SA1641:49d0b1d06a45f7cebf31"
+    ],
+    "src/slskd/DhtRendezvous/Security/PeerDiversityChecker.cs": [
+      "SA1636:28566a368cdc961f6ec4",
+      "SA1641:986e3839ebf0b80ba913"
+    ],
+    "src/slskd/DhtRendezvous/Security/PeerVerificationService.cs": [
+      "SA1636:1ee2adcc4a1807ad2c5a",
+      "SA1641:3641de4e184ad0391359"
+    ],
+    "src/slskd/DhtRendezvous/Security/SecureMessageFramer.cs": [
+      "SA1636:3ad2a98f364dec802b5c",
+      "SA1641:7fcf962873d57160836f"
+    ],
+    "src/slskd/DhtRendezvous/SharedMeshTcpListener.cs": [
+      "SA1636:bdef0cfffb4878a2fd36",
+      "SA1641:d579d667ecf7ef214c23"
+    ],
+    "src/slskd/DhtRendezvous/SharedMeshUdpListener.cs": [
+      "SA1636:2ce2b22064eb471641a4",
+      "SA1641:3f3a28cd695c5ff5301c"
+    ],
+    "src/slskd/DiscoveryGraph/API/DiscoveryGraphController.cs": [
+      "SA1636:2983cecb33637969a0a1",
+      "SA1641:318cb73354823d6ec5c9"
+    ],
+    "src/slskd/DiscoveryGraph/DiscoveryGraphModels.cs": [
+      "SA1636:759d676fb3b4823cd56f",
+      "SA1641:5548f77024aa4333739f"
+    ],
+    "src/slskd/DiscoveryGraph/DiscoveryGraphService.cs": [
+      "SA1636:0c0d7d22f3feb4f250f5",
+      "SA1641:6232f2d5f75e0f382e74"
+    ],
+    "src/slskd/Files/API/DeleteItemsRequest.cs": [
+      "SA1636:c7a24561a0a30be48345",
+      "SA1641:ef07f4a1cdb684b04141"
+    ],
+    "src/slskd/GlobalUsings.cs": [
+      "SA1636:c68f007c0f280636e804",
+      "SA1641:717513ba5533ae489902"
+    ],
+    "src/slskd/HashDb/API/HashDbController.cs": [
+      "SA1636:28f6e355e42814dd4bd8",
+      "SA1641:c247c21f301965c56fbc"
+    ],
+    "src/slskd/HashDb/HashDbService.VirtualSoulfind.cs": [
+      "SA1636:9043993488f985fe2c69",
+      "SA1641:7a3de3bb0de555942951",
+      "SA1653:d0b6d53a39988fd22f44"
+    ],
+    "src/slskd/HashDb/HashDbService.cs": [
+      "SA1636:b1481b256844576ede53",
+      "SA1641:fa73ea47b61008e4ed86",
+      "SA1653:2c759ca509c332f17418"
+    ],
+    "src/slskd/HashDb/IHashDbService.VirtualSoulfind.cs": [
+      "SA1636:03ac913cf7ca7e0b427d",
+      "SA1641:cc98056dd607681e7061",
+      "SA1653:e59da477a64011ef80e1"
+    ],
+    "src/slskd/HashDb/IHashDbService.cs": [
+      "SA1636:64576bb52bc0cc40ba29",
+      "SA1641:bd4a71bb1422cbecaf19",
+      "SA1653:2d26fdeb267175addfbc"
+    ],
+    "src/slskd/HashDb/Migrations/HashDbMigrations.cs": [
+      "SA1636:f66d55a3cb16325c10f7",
+      "SA1641:799780daffa6a17a9cd0"
+    ],
+    "src/slskd/HashDb/Models/AlbumTargetEntry.cs": [
+      "SA1636:094ba3349b046e4ed605",
+      "SA1641:a76684b1a0bb2f900261"
+    ],
+    "src/slskd/HashDb/Models/AlbumTargetTrackEntry.cs": [
+      "SA1636:78c6b4647a090c25c00b",
+      "SA1641:496ef15024e3adb36ae3"
+    ],
+    "src/slskd/HashDb/Models/FileSource.cs": [
+      "SA1636:736fa701ae6d6dcb263f",
+      "SA1641:24f69cbe19a3432392f8"
+    ],
+    "src/slskd/HashDb/Models/FlacInventoryEntry.cs": [
+      "SA1636:73fc58b99e88cec964b3",
+      "SA1641:5fa6572efaad750b35a0"
+    ],
+    "src/slskd/HashDb/Models/HashDbEntry.cs": [
+      "SA1636:73491ab5d393582c2b81",
+      "SA1641:9558e1d024f467f7c60d"
+    ],
+    "src/slskd/HashDb/Models/Peer.cs": [
+      "SA1636:b6947c4afa13c008378a",
+      "SA1641:a13ebde96221beb4b154"
+    ],
+    "src/slskd/HashDb/Models/TrafficTotals.cs": [
+      "SA1636:8ea21a2a18fb0ebe978e",
+      "SA1641:5ed8fd2e6001e2601263"
+    ],
+    "src/slskd/HashDb/Models/WarmCacheEntry.cs": [
+      "SA1636:890c6ca0280efedc255f",
+      "SA1641:2150a3c00c357baa2e09"
+    ],
+    "src/slskd/HashDb/Optimization/HashDbOptimizationHostedService.cs": [
+      "SA1636:a16819dea0df7c775c0b",
+      "SA1641:4aedc25407b569b62beb"
+    ],
+    "src/slskd/HashDb/Optimization/HashDbOptimizationService.cs": [
+      "SA1636:91e66391d59c39d18431",
+      "SA1641:b20cdd88a08a323f84ca"
+    ],
+    "src/slskd/Identity/API/ContactsController.cs": [
+      "SA1636:91a48a176cdf99121d43",
+      "SA1641:159d489c918f89621193"
+    ],
+    "src/slskd/Identity/API/ProfileController.cs": [
+      "SA1636:d3c0fc633ca6fbef7a05",
+      "SA1641:72fff016b247670603c0"
+    ],
+    "src/slskd/Identity/Contact.cs": [
+      "SA1636:67e1b5b6b3a2f59c5b03",
+      "SA1641:6d97228b52a4b527a2fb"
+    ],
+    "src/slskd/Identity/ContactRepository.cs": [
+      "SA1636:9fefbbd6a1fbebceba11",
+      "SA1641:db3cdd8e3bc86b09df19"
+    ],
+    "src/slskd/Identity/ContactService.cs": [
+      "SA1636:375e2eac11fa41baef03",
+      "SA1641:45497d962cc04f89c310"
+    ],
+    "src/slskd/Identity/FriendInvite.cs": [
+      "SA1636:38d743af2c1b66417632",
+      "SA1641:f7aee639fab9bdc4d554"
+    ],
+    "src/slskd/Identity/IContactRepository.cs": [
+      "SA1636:e97272e1ca7ae973ea24",
+      "SA1641:12650552fd0dc19b7e26"
+    ],
+    "src/slskd/Identity/IContactService.cs": [
+      "SA1636:251fda634328080e9e9b",
+      "SA1641:c24151e3e3f5a5437727"
+    ],
+    "src/slskd/Identity/ILanDiscoveryService.cs": [
+      "SA1636:1501dedca6d7bccd629a",
+      "SA1641:399e3405860882ca7d92"
+    ],
+    "src/slskd/Identity/IProfileService.cs": [
+      "SA1636:b5a0b5c787fadb09afa8",
+      "SA1641:b85e7020ec1b10058004"
+    ],
+    "src/slskd/Identity/IdentityDbContext.cs": [
+      "SA1636:b98226a96d57c53ba939",
+      "SA1641:5b2ee0f17f6022b846a9"
+    ],
+    "src/slskd/Identity/LanDiscoveryService.cs": [
+      "SA1636:ede8c9a26b4ebbcf2085",
+      "SA1641:e339fb8c97d88107bfd1"
+    ],
+    "src/slskd/Identity/MdnsAdvertiser.cs": [
+      "SA1636:5eacc675557564bb4891",
+      "SA1641:9a230ceaa344818b6a1a"
+    ],
+    "src/slskd/Identity/PeerEndpointPolicy.cs": [
+      "SA1636:291403013a71066cde90",
+      "SA1641:8688b5bff8608ecac020"
+    ],
+    "src/slskd/Identity/PeerProfile.cs": [
+      "SA1636:01a297c43924e11b3961",
+      "SA1641:2ea8a8873530a3823c7e"
+    ],
+    "src/slskd/Identity/ProfileService.cs": [
+      "SA1636:220aa634bc16a68a3bec",
+      "SA1641:8f069695e6c59df639d0"
+    ],
+    "src/slskd/Integrations/AcoustId/AcoustIdClient.cs": [
+      "SA1636:10b32ea71d1035bb433b",
+      "SA1641:0b527e66fb0ee22dbfe5"
+    ],
+    "src/slskd/Integrations/AcoustId/IAcoustIdClient.cs": [
+      "SA1636:8a290d4736fc3c57ca6b",
+      "SA1641:41e58314448f854788e9"
+    ],
+    "src/slskd/Integrations/AcoustId/Models/AcoustIdResult.cs": [
+      "SA1636:a2fa46050fe27c55bd31",
+      "SA1641:6b2fef06ac01c641e274"
+    ],
+    "src/slskd/Integrations/AutoTagging/AutoTagResult.cs": [
+      "SA1636:70041b7feb55415b51e0",
+      "SA1641:bc64149cdfc3afdf1dd0"
+    ],
+    "src/slskd/Integrations/AutoTagging/AutoTaggingService.cs": [
+      "SA1636:38b4b547a898e88ceea2",
+      "SA1641:4178c6a61faba04f173d"
+    ],
+    "src/slskd/Integrations/AutoTagging/IAutoTaggingService.cs": [
+      "SA1636:631d482d87afc1b557bb",
+      "SA1641:7267680992a97715cf15"
+    ],
+    "src/slskd/Integrations/Brainz/BrainzClient.cs": [
+      "SA1636:17f21706f674d839b791",
+      "SA1641:8a743ba8dd40c2d838dd"
+    ],
+    "src/slskd/Integrations/Chromaprint/ChromaprintContext.cs": [
+      "SA1121:0887e05dbffc257da8cd",
+      "SA1121:0c5f90a81e75d804370e",
+      "SA1121:0c9281b511d58bc5df67",
+      "SA1121:441c4df076d67d6864c6",
+      "SA1121:5a89fea881659b5fabc6",
+      "SA1121:70daccd2593f3596f58b",
+      "SA1121:737051ea64fcd687dc97",
+      "SA1121:75d609c1472f28c412c9",
+      "SA1121:7a9e89ece32c9c496196",
+      "SA1121:826646e1f966fa591c25",
+      "SA1121:935a99e15b98c4dc5ff0",
+      "SA1121:b317219046b824127788",
+      "SA1121:b7064547545481030a8c",
+      "SA1121:bffb0fbc4466b96a5b69",
+      "SA1121:eac076d127d96dd18c1c",
+      "SA1636:68296879b672142bc3d1",
+      "SA1641:410cb27a1b20423541c9"
+    ],
+    "src/slskd/Integrations/Chromaprint/ChromaprintService.cs": [
+      "SA1636:6181684658eb58e2b0f1",
+      "SA1641:dfa1f5a9a0be78cb408e"
+    ],
+    "src/slskd/Integrations/Chromaprint/FingerprintExtractionService.cs": [
+      "SA1636:735819db0b0d6baa0120",
+      "SA1641:2ad1b44e21191e598902"
+    ],
+    "src/slskd/Integrations/Chromaprint/IChromaprintService.cs": [
+      "SA1636:05d18d92cf3c89533f39",
+      "SA1641:30c1cdb1e8343d486685"
+    ],
+    "src/slskd/Integrations/Chromaprint/IFingerprintExtractionService.cs": [
+      "SA1636:7f7433ae255ff2683a10",
+      "SA1641:0b4e171d051776250b36"
+    ],
+    "src/slskd/Integrations/Lidarr/API/LidarrController.cs": [
+      "SA1636:db7f18b5c03f7bc61b6e",
+      "SA1641:d1a8432679773228f7af"
+    ],
+    "src/slskd/Integrations/Lidarr/LidarrClient.cs": [
+      "SA1636:ff521e9c084d4120c42d",
+      "SA1641:b9884b9e84675b33242b"
+    ],
+    "src/slskd/Integrations/Lidarr/LidarrImportHistoryRecord.cs": [
+      "SA1636:ad355d5906902dac89e9",
+      "SA1641:5bde5c951bcb09c2a0a1"
+    ],
+    "src/slskd/Integrations/Lidarr/LidarrImportService.cs": [
+      "SA1636:4f11ea2518db68ed97bd",
+      "SA1641:2835b3f579bb00cd4a89"
+    ],
+    "src/slskd/Integrations/Lidarr/LidarrSyncService.cs": [
+      "SA1636:d484db4ffbf58e1ff1a0",
+      "SA1641:2e0b20ef397b5f598b2e"
+    ],
+    "src/slskd/Integrations/MetadataFacade/IMetadataFacade.cs": [
+      "SA1636:613f81ab0a5e6b88b105",
+      "SA1641:3aaaeea3fc41bc6b867c"
+    ],
+    "src/slskd/Integrations/MetadataFacade/MetadataFacade.cs": [
+      "SA1636:0b4dc74930f8bc400b2b",
+      "SA1641:114d76a70f71bb6e2d1c"
+    ],
+    "src/slskd/Integrations/MetadataFacade/MetadataResult.cs": [
+      "SA1636:d17be08f3eee44b3aff6",
+      "SA1641:fa9109777b5134eb7b83"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/ArtistReleaseRadarController.cs": [
+      "SA1636:80468c27f00e9a54f568",
+      "SA1641:3a30ae29c00501a3f14b"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/DTO/AlbumCompletionResponse.cs": [
+      "SA1636:32b217180beb5e0a701f",
+      "SA1641:aa82eeb9e28bb37c650c"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/DTO/MusicBrainzTargetRequest.cs": [
+      "SA1636:183e883afe71759d4e88",
+      "SA1641:56c06959288249a60180"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/DTO/MusicBrainzTargetResponse.cs": [
+      "SA1636:9e58be85a9d1a1d66b23",
+      "SA1641:4e273e6cff8316d1455f"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/LibraryBloomDiffController.cs": [
+      "SA1636:e5ccf728bbea7562c6a8",
+      "SA1641:289a3cdfe32247bf5add"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/MusicBrainzController.cs": [
+      "SA1636:27ca1144a921434c4b5c",
+      "SA1641:0ce70f6ef2a1f61f25d0"
+    ],
+    "src/slskd/Integrations/MusicBrainz/API/MusicBrainzOverlayController.cs": [
+      "SA1636:3be19ec211d7ad6933c8",
+      "SA1641:b13fb06195641b65617b"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Bloom/ILibraryBloomDiffService.cs": [
+      "SA1636:a10d4bba82aa25a78037",
+      "SA1641:a014748a0c1b6d37f6ab"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Bloom/LibraryBloomDiffModels.cs": [
+      "SA1636:7ee9992d07c79b62cf43",
+      "SA1641:9d1eb178e1ca09fe5230"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Bloom/LibraryBloomDiffService.cs": [
+      "SA1636:a7f91f99ebf36812a9c4",
+      "SA1641:1792e9222146fb646070"
+    ],
+    "src/slskd/Integrations/MusicBrainz/DiscographyCoverageModels.cs": [
+      "SA1636:b4ae8e8e2b73153684d5",
+      "SA1641:560711c4b153f7cb5eba"
+    ],
+    "src/slskd/Integrations/MusicBrainz/DiscographyCoverageService.cs": [
+      "SA1636:9be3202567a25b3af139",
+      "SA1641:8557b445706472f5b918"
+    ],
+    "src/slskd/Integrations/MusicBrainz/DiscographyProfileService.cs": [
+      "SA1636:9c9a67c2047802b8bbb2",
+      "SA1641:f4e8a2af46159cb9018d"
+    ],
+    "src/slskd/Integrations/MusicBrainz/DiscographyProfiles.cs": [
+      "SA1636:785ddac99501b16fda7f",
+      "SA1641:01053159ff54ffcbf815"
+    ],
+    "src/slskd/Integrations/MusicBrainz/IMusicBrainzClient.cs": [
+      "SA1636:ded55a2931a366004ab0",
+      "SA1641:4128eebbc3308b985d33"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Models/AlbumTarget.cs": [
+      "SA1636:c5c89378ee92c9d056f5",
+      "SA1641:819054b10d6609fd9343"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Models/LabelPresence.cs": [
+      "SA1636:bf372a65af39a13c44a3",
+      "SA1641:01ecf8c52017a9d30e43"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Models/RecordingSearchHit.cs": [
+      "SA1636:7d877800b6a7f52f8b4c",
+      "SA1641:21e37a563d041d17d5a5"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Models/ReleaseGraph.cs": [
+      "SA1636:e350ee0acab12ddce194",
+      "SA1641:374a919f1a2ad687a2d0"
+    ],
+    "src/slskd/Integrations/MusicBrainz/MusicBrainzClient.cs": [
+      "SA1636:833788155c0e3ad66b6e",
+      "SA1641:af896155779b9e46e7ab"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Overlay/IMusicBrainzOverlayService.cs": [
+      "SA1636:c64ef0f747922b7c39dd",
+      "SA1641:0532e9c596a043ca832d"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Overlay/MusicBrainzOverlayModels.cs": [
+      "SA1636:fdebbcd9d7f4c97086d3",
+      "SA1641:909282380d962407268a"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Overlay/MusicBrainzOverlayService.cs": [
+      "SA1636:7d6e60cc2c8d60d46cd1",
+      "SA1641:2ed206d80389d6ed7528"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Radar/ArtistReleaseRadarModels.cs": [
+      "SA1636:a24501ba84329d4e86d1",
+      "SA1641:34674c9079dd5294b3a0"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Radar/ArtistReleaseRadarService.cs": [
+      "SA1636:4e70730615d04b885736",
+      "SA1641:1edf61ea583cd88515c3"
+    ],
+    "src/slskd/Integrations/MusicBrainz/Radar/IArtistReleaseRadarService.cs": [
+      "SA1636:d6c44d2b602220e72b7a",
+      "SA1641:bbf03fed92290bc4b73d"
+    ],
+    "src/slskd/Integrations/MusicBrainz/ReleaseGraphService.cs": [
+      "SA1636:41425c0ec18813432848",
+      "SA1641:a4c5628578307573f56f"
+    ],
+    "src/slskd/Integrations/Notifications/INotificationService.cs": [
+      "SA1636:da8589a92be296cc4b7f",
+      "SA1641:1eba6c0d1b33fe783cc6"
+    ],
+    "src/slskd/Integrations/Notifications/NotificationService.cs": [
+      "SA1636:7edd89fbad9959edbbce",
+      "SA1641:ee7160a86f08faf35f48"
+    ],
+    "src/slskd/Integrations/VPN/Clients/Gluetun.cs": [
+      "SA1143:ae100333350c970fce77"
+    ],
+    "src/slskd/Jobs/API/DiscographyJobsController.cs": [
+      "SA1636:998d2d9495c3c78fca8f",
+      "SA1641:5ac70b22c8b062742fa1"
+    ],
+    "src/slskd/Jobs/API/LabelCrateJobsController.cs": [
+      "SA1636:08576455926bfcf867af",
+      "SA1641:eaa5b5e8a9f2726c5b3e"
+    ],
+    "src/slskd/Jobs/DiscographyJob.cs": [
+      "SA1636:f4cf3873feec27c73a98",
+      "SA1641:5afc17ee8e7865c2bac1"
+    ],
+    "src/slskd/Jobs/DiscographyJobService.cs": [
+      "SA1636:08b2f5360ab1d34c44b3",
+      "SA1641:ff242c03560e3f9c4f66"
+    ],
+    "src/slskd/Jobs/HashDbJobServiceListAdapter.cs": [
+      "SA1636:158a7d01e5b506030e3c",
+      "SA1641:bff94212c50a2acc206e"
+    ],
+    "src/slskd/Jobs/JobListPage.cs": [
+      "SA1636:7becc8b49f9fc13a252b",
+      "SA1641:2d345fc7a4ce3232ea55"
+    ],
+    "src/slskd/Jobs/LabelCrateJob.cs": [
+      "SA1636:768d75bfa8d259d4698b",
+      "SA1641:a2302eb725cd4b240d3b"
+    ],
+    "src/slskd/Jobs/LabelCrateJobService.cs": [
+      "SA1636:76ea7bac7589dd2ca48f",
+      "SA1641:4341d9ee33eb73c15a8e"
+    ],
+    "src/slskd/Jobs/Manifests/JobManifest.cs": [
+      "SA1636:cce551ab23908b6aebdc",
+      "SA1641:9536ea7f0da157315c10"
+    ],
+    "src/slskd/Jobs/Manifests/JobManifestService.cs": [
+      "SA1636:3047fe3ffa6259cef9e3",
+      "SA1641:2a088ca91af6dadf5e2d"
+    ],
+    "src/slskd/Jobs/Manifests/JobManifestValidator.cs": [
+      "SA1636:490b68b9658eced1b9d0",
+      "SA1641:00a84f91db657dd46ba1"
+    ],
+    "src/slskd/Jobs/Metadata/IMetadataJob.cs": [
+      "SA1636:9985556add1546f83dbe",
+      "SA1641:45a72d10718029cbf2ad"
+    ],
+    "src/slskd/Jobs/Metadata/MetadataJobRunner.cs": [
+      "SA1636:ebe0ac560c41eba70b02",
+      "SA1641:73ae55ec9667556a5d39"
+    ],
+    "src/slskd/Jobs/Metadata/NetworkSimulationJob.cs": [
+      "SA1636:36a63021e8f9baa9c436",
+      "SA1641:ffa3c595d05efe589909"
+    ],
+    "src/slskd/LibraryHealth/API/LibraryHealthController.cs": [
+      "SA1636:0b4b55305f42d32097a2",
+      "SA1641:c9752446d595d4f3d0e7"
+    ],
+    "src/slskd/LibraryHealth/ILibraryHealthService.cs": [
+      "SA1636:e908fed9d442cda1e4ee",
+      "SA1641:7e3dd201ea26fd435fa4"
+    ],
+    "src/slskd/LibraryHealth/LibraryHealthService.cs": [
+      "SA1636:55c982f9b20fc61fd11d",
+      "SA1641:b3749abcbc6f68e0354f"
+    ],
+    "src/slskd/LibraryHealth/LibraryIssueModels.cs": [
+      "SA1636:b5994998aeb25d660f03",
+      "SA1641:0ffc5457904133873437"
+    ],
+    "src/slskd/LibraryHealth/Remediation/ILibraryHealthRemediationService.cs": [
+      "SA1636:4568935f5b6f85c98c27",
+      "SA1641:eee7a01afabdcefede00"
+    ],
+    "src/slskd/LibraryHealth/Remediation/LibraryHealthRemediationService.cs": [
+      "SA1636:7a630ecc4d9221246313",
+      "SA1641:f738f5723ddc0e2c0805"
+    ],
+    "src/slskd/ListeningParty/API/ListedRadioController.cs": [
+      "SA1636:c1e5b43c733a000f5b58",
+      "SA1641:737805481e386b589e8c"
+    ],
+    "src/slskd/ListeningParty/API/ListeningPartyController.cs": [
+      "SA1636:8317938e80bcb4d0991a",
+      "SA1641:05b9b733c7a008343156"
+    ],
+    "src/slskd/ListeningParty/IListeningPartyService.cs": [
+      "SA1636:0da963ef268cec2db75b",
+      "SA1641:561ddd358b503f6707a0"
+    ],
+    "src/slskd/ListeningParty/ListeningPartyAnnouncement.cs": [
+      "SA1636:63886053939b01b19d89",
+      "SA1641:bb618da030ed198005f3"
+    ],
+    "src/slskd/ListeningParty/ListeningPartyEvent.cs": [
+      "SA1636:8b05efce3042c3f502b4",
+      "SA1641:9d2b83a1c7f65509af92"
+    ],
+    "src/slskd/ListeningParty/ListeningPartyHub.cs": [
+      "SA1636:bc13e7af44a4ccb807a5",
+      "SA1641:cb67f7ab5d9141e8a61f"
+    ],
+    "src/slskd/ListeningParty/ListeningPartyService.cs": [
+      "SA1636:dc9324332fe082e45df0",
+      "SA1641:01d0272e522e6e279bec"
+    ],
+    "src/slskd/MediaCore/API/Controllers/ContentDescriptorPublisherController.cs": [
+      "SA1636:59b314013c9175f09adc",
+      "SA1641:9213cdbbab09bbabd9cc"
+    ],
+    "src/slskd/MediaCore/API/Controllers/ContentIdController.cs": [
+      "SA1636:5bc8314080fcf995aeed",
+      "SA1641:976d33264bee6175892f"
+    ],
+    "src/slskd/MediaCore/API/Controllers/DescriptorRetrieverController.cs": [
+      "SA1636:52d8fb0ab528117b7545",
+      "SA1641:500a10a4f9ba40d33f4d"
+    ],
+    "src/slskd/MediaCore/API/Controllers/FuzzyMatcherController.cs": [
+      "SA1636:5ff3213707cf02946aa9",
+      "SA1641:27551c923660a4718543"
+    ],
+    "src/slskd/MediaCore/API/Controllers/IpldController.cs": [
+      "SA1636:127d085fdfc0f0a46470",
+      "SA1641:d400591878ae71693553"
+    ],
+    "src/slskd/MediaCore/API/Controllers/MediaCoreStatsController.cs": [
+      "SA1636:0833b2036027fc3b8ef4",
+      "SA1641:c452770a10e0832fb7da"
+    ],
+    "src/slskd/MediaCore/API/Controllers/MetadataPortabilityController.cs": [
+      "SA1636:3363080dc79dc78633fb",
+      "SA1641:9148dcb51dd38518d966"
+    ],
+    "src/slskd/MediaCore/API/Controllers/PerceptualHashController.cs": [
+      "SA1636:f95692bd97bc1d1a0bdf",
+      "SA1641:fa636444262b8be185bb"
+    ],
+    "src/slskd/MediaCore/ContentDescriptor.cs": [
+      "SA1636:cd1326538d22126b2f83",
+      "SA1641:df46cf59a0806e2a5d6a"
+    ],
+    "src/slskd/MediaCore/ContentDescriptorPublisher.cs": [
+      "SA1636:c245a6dda8ac3da97cbc",
+      "SA1641:1b735351e2dabe73aa30"
+    ],
+    "src/slskd/MediaCore/ContentId.cs": [
+      "SA1636:426d2856190b8739f09d",
+      "SA1641:7cac7268d88b583a32c6"
+    ],
+    "src/slskd/MediaCore/ContentIdRegistry.cs": [
+      "SA1636:6d8507a767b40839ac42",
+      "SA1641:86dd7b3beabf2354cdc8"
+    ],
+    "src/slskd/MediaCore/ContentPublisherService.cs": [
+      "SA1636:1d67396851898ea1b9a3",
+      "SA1641:87d5bfa27388be9b5de8"
+    ],
+    "src/slskd/MediaCore/DescriptorPublisher.cs": [
+      "SA1636:c6f410c548bb7e538dc5",
+      "SA1641:2147ccd8c6ff9812dd9b"
+    ],
+    "src/slskd/MediaCore/DescriptorRetriever.cs": [
+      "SA1315:144b9381c072a60ee53e",
+      "SA1315:bcaf0b2870fbd9ba5237",
+      "SA1636:24e878669fc68c31ddf2",
+      "SA1641:c943c5cd6b9ee52f9dcc"
+    ],
+    "src/slskd/MediaCore/DescriptorValidation.cs": [
+      "SA1636:1afa8e070dfeaa206814",
+      "SA1641:2829649b854835362b4f"
+    ],
+    "src/slskd/MediaCore/FuzzyMatcher.cs": [
+      "SA1143:1fad67294f0120e5d11b",
+      "SA1636:cd1a7ad72ad4612fe0a3",
+      "SA1641:5ee2630c510dc3409535"
+    ],
+    "src/slskd/MediaCore/HashDbMediaVariantStore.cs": [
+      "SA1636:a6f0c0e2d961b934fef0",
+      "SA1641:88b1caeb48f2030d2c9d"
+    ],
+    "src/slskd/MediaCore/IContentDescriptorPublisher.cs": [
+      "SA1636:ebec7ef61109331fd909",
+      "SA1641:05bdc153c53627ea2044"
+    ],
+    "src/slskd/MediaCore/IContentIdRegistry.cs": [
+      "SA1636:d5024a4d986d818bac4e",
+      "SA1641:541f0febc1df3a6e8912"
+    ],
+    "src/slskd/MediaCore/IDescriptorRetriever.cs": [
+      "SA1636:8a0d6202f572b0a823bb",
+      "SA1641:1925ac9f92b493b92b78"
+    ],
+    "src/slskd/MediaCore/IIpldMapper.cs": [
+      "SA1636:e7fd7884fb6daa6a1970",
+      "SA1641:cbb5dce4266e67d5083e"
+    ],
+    "src/slskd/MediaCore/IMediaCoreStatsService.cs": [
+      "SA1636:87f34e4652afc1a32d4e",
+      "SA1641:ef907efa3887081f051c"
+    ],
+    "src/slskd/MediaCore/IMediaVariantStore.cs": [
+      "SA1636:1a93a317d23c0bdea5d0",
+      "SA1641:f0c711dc7bf03623b419"
+    ],
+    "src/slskd/MediaCore/IMetadataPortability.cs": [
+      "SA1636:67bbb3da6f3eb5e03d0a",
+      "SA1641:fb50a9c2cffc14ece877"
+    ],
+    "src/slskd/MediaCore/IpldLink.cs": [
+      "SA1636:44e1978ca9002efccf2b",
+      "SA1641:7812cabe1c420a97a0b3"
+    ],
+    "src/slskd/MediaCore/IpldMapper.cs": [
+      "SA1636:2eb37a18072e79414440",
+      "SA1641:14b3bc7c39d39c7e55a2"
+    ],
+    "src/slskd/MediaCore/MediaCoreOptions.cs": [
+      "SA1636:f27fa0c78b19ec743a1f",
+      "SA1641:2c704588d603db519923"
+    ],
+    "src/slskd/MediaCore/MediaCoreStatsService.cs": [
+      "SA1636:05a6ca5afc35c5e6b38b",
+      "SA1641:9c3298a3283149a77842"
+    ],
+    "src/slskd/MediaCore/MediaVariant.cs": [
+      "SA1636:d6e9d5053ce82a6f24a2",
+      "SA1641:7553bc682d7c7be3b7c5"
+    ],
+    "src/slskd/MediaCore/MetadataPortability.cs": [
+      "SA1636:2dd548fcea8d3cd85f6d",
+      "SA1641:3832986827c9af478d4f"
+    ],
+    "src/slskd/MediaCore/PerceptualHasher.cs": [
+      "SA1636:49c5529bc87a2654c52c",
+      "SA1641:783a3b3ebd8ae9d4c0bd"
+    ],
+    "src/slskd/MediaCore/ShadowIndexDescriptorSource.cs": [
+      "SA1315:85843dcfe596f1702b3f",
+      "SA1315:dd0531490c4811f6964e",
+      "SA1315:e3eb8f318fc57da436d9",
+      "SA1636:63e817fd0261c88d6ee0",
+      "SA1641:bc46fe3aec6964bdd152"
+    ],
+    "src/slskd/Mesh/API/MeshController.cs": [
+      "SA1636:d13dfbc323c502ca79c6",
+      "SA1641:5074ad1d30fad4dfa99f"
+    ],
+    "src/slskd/Mesh/API/MeshHealthController.cs": [
+      "SA1636:52f6d677db57b9f73974",
+      "SA1641:932b253f4aca29a942ca"
+    ],
+    "src/slskd/Mesh/Bootstrap/MeshBootstrapService.cs": [
+      "SA1636:6718e4e8e08ccb03fab3",
+      "SA1641:af9b71e676f538d6f563"
+    ],
+    "src/slskd/Mesh/CircuitMaintenanceService.cs": [
+      "SA1636:46f4350975f2d23611ba",
+      "SA1641:77a19269996d36083a46"
+    ],
+    "src/slskd/Mesh/Dht/ContentDirectory.cs": [
+      "SA1636:3c9bedf53fd2f755d39d",
+      "SA1641:392bebac443c77181001"
+    ],
+    "src/slskd/Mesh/Dht/ContentPeerHintService.cs": [
+      "SA1636:16de9519a753f1bc7f35",
+      "SA1641:b6d19ccc08e7e1756053"
+    ],
+    "src/slskd/Mesh/Dht/ContentPeerHints.cs": [
+      "SA1636:7a44a50189c176628b96",
+      "SA1641:c4a41a3a61fda42230b4"
+    ],
+    "src/slskd/Mesh/Dht/ContentPeerPublisher.cs": [
+      "SA1636:c0c86daaa89c9eb1aae2",
+      "SA1641:37112e0816276e3c04e5"
+    ],
+    "src/slskd/Mesh/Dht/DhtRateLimiter.cs": [
+      "SA1636:e3c39d8041fb878c9b0b",
+      "SA1641:352317fd526548dd17ae"
+    ],
+    "src/slskd/Mesh/Dht/DhtService.cs": [
+      "SA1636:0b50da07a1561348e056",
+      "SA1641:f7cac019c43cb49e5218"
+    ],
+    "src/slskd/Mesh/Dht/InMemoryDhtClient.cs": [
+      "SA1636:6f75f59e790146ab21df",
+      "SA1641:e00877376e93e445cefa"
+    ],
+    "src/slskd/Mesh/Dht/KademliaRoutingTable.cs": [
+      "SA1111:08ca06eac4270672ac10",
+      "SA1504:3615c673e82a8431d69b",
+      "SA1636:1c4b86929987c7b01daa",
+      "SA1641:ab7ffeca04f67792724b"
+    ],
+    "src/slskd/Mesh/Dht/KademliaRpcClient.cs": [
+      "SA1636:52afb6ac982ebbc7ba19",
+      "SA1641:582259e544ae09adb7c8"
+    ],
+    "src/slskd/Mesh/Dht/MeshDhtClient.cs": [
+      "SA1636:dbdb0e576bae2239e4ae",
+      "SA1641:7d20312318a3f0574f17"
+    ],
+    "src/slskd/Mesh/Dht/MeshDirectory.cs": [
+      "SA1636:8f09834222d96b5c9b55",
+      "SA1641:30b7842bd200124c14eb"
+    ],
+    "src/slskd/Mesh/Dht/MeshPeerDescriptor.cs": [
+      "SA1636:55dc7f190cdfd2d5db69",
+      "SA1641:bf71cc2b4d363ef45bf6"
+    ],
+    "src/slskd/Mesh/Dht/PeerDescriptorPublisher.cs": [
+      "SA1636:9ec5db76c9c915d73590",
+      "SA1641:8c1767f2c58d5e07c4d3"
+    ],
+    "src/slskd/Mesh/Dht/PeerDescriptorRefreshService.cs": [
+      "SA1636:efc3c681e1428c2214a1",
+      "SA1641:58e1ca70e4204631c743"
+    ],
+    "src/slskd/Mesh/Gossip/GossipMessage.cs": [
+      "SA1636:370cd16970863a31590a",
+      "SA1641:358b4f79dafc8c438c9c"
+    ],
+    "src/slskd/Mesh/Gossip/IGossipService.cs": [
+      "SA1636:7d43c25ecc0bf33947f0",
+      "SA1641:0a2cdef2771ab7472b83"
+    ],
+    "src/slskd/Mesh/Gossip/RealmAwareGossipService.cs": [
+      "SA1636:c845ccd3c009f2848b25",
+      "SA1641:8791101816f99c8586ad"
+    ],
+    "src/slskd/Mesh/Gossip/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Mesh/Governance/GovernanceDocument.cs": [
+      "SA1636:73d8bfc923be703924b9",
+      "SA1641:66b9c754ff0699894fac"
+    ],
+    "src/slskd/Mesh/Governance/IGovernanceClient.cs": [
+      "SA1636:1d4302d97ec078c23697",
+      "SA1641:c1a8e8f206be247dbe79"
+    ],
+    "src/slskd/Mesh/Governance/RealmAwareGovernanceClient.cs": [
+      "SA1636:bfe99fdf97c1f28047db",
+      "SA1641:52eae971663675c2d9f7"
+    ],
+    "src/slskd/Mesh/Governance/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Mesh/Health/MeshHealthService.cs": [
+      "SA1636:d5d3d030bed34c4afe7b",
+      "SA1641:33cc9b6a24b5ce51b39d"
+    ],
+    "src/slskd/Mesh/IChunkRequestSender.cs": [
+      "SA1636:b06eabe3533301f066d0",
+      "SA1641:3f17091221cf7aea650a"
+    ],
+    "src/slskd/Mesh/IFlacKeyToPathResolver.cs": [
+      "SA1636:9669bf32ef3755256a34",
+      "SA1641:f82c69f2c2c3a3131dbc"
+    ],
+    "src/slskd/Mesh/IMeshAdvanced.cs": [
+      "SA1636:2e9ad87057f7b31ca58b",
+      "SA1641:30b0033ed2649da75ba3"
+    ],
+    "src/slskd/Mesh/IMeshCircuitBuilder.cs": [
+      "SA1636:d6b236e3d82e498e9e6b",
+      "SA1641:20886b1836363e659be4"
+    ],
+    "src/slskd/Mesh/IMeshDirectory.cs": [
+      "SA1636:fe8aefd0cdc82ff88e8f",
+      "SA1641:9e302e2e0c945944adc2"
+    ],
+    "src/slskd/Mesh/IMeshPeerManager.cs": [
+      "SA1636:cfdc5160c29bca6fa528",
+      "SA1641:2aa96ee569ce0df8efce"
+    ],
+    "src/slskd/Mesh/IMeshStatsCollector.cs": [
+      "SA1636:82881728cb3fc8c99306",
+      "SA1641:177c81afdf1e919bd8cc"
+    ],
+    "src/slskd/Mesh/IMeshSyncService.cs": [
+      "SA1636:3d1271ef8ca6b074935d",
+      "SA1641:9de478b45c2cb7f4fe09"
+    ],
+    "src/slskd/Mesh/IProofOfPossessionService.cs": [
+      "SA1636:c5176c8cf61879317e62",
+      "SA1641:bcd10048f601b6c84244"
+    ],
+    "src/slskd/Mesh/MeshAdvancedImpl.cs": [
+      "SA1636:7bee76de9e0998d40339",
+      "SA1641:efa55906da47642d78aa"
+    ],
+    "src/slskd/Mesh/MeshCircuit.cs": [
+      "SA1636:a5ae8a881a27b36ea39f",
+      "SA1641:20521ca39e3347e7ec9d"
+    ],
+    "src/slskd/Mesh/MeshCircuitBuilder.cs": [
+      "SA1143:980edc515b9c025832b1",
+      "SA1636:be21c4d4d0532b6162b6",
+      "SA1641:46315b7b91dd0859bedc"
+    ],
+    "src/slskd/Mesh/MeshHealthCheck.cs": [
+      "SA1636:97f58a2b18737e5af91b",
+      "SA1641:06efd09ca8a186153c5b"
+    ],
+    "src/slskd/Mesh/MeshMessageSigner.cs": [
+      "SA1636:8b3b1a6b54545168bcec",
+      "SA1641:1829640c023b81bdf3a1"
+    ],
+    "src/slskd/Mesh/MeshOptions.cs": [
+      "SA1636:ff5cb2d0f3c6674b7d62",
+      "SA1641:36d0675b1ed6624cc618"
+    ],
+    "src/slskd/Mesh/MeshPeer.cs": [
+      "SA1636:c7cb78641a5832f14021",
+      "SA1641:3eefbe9b4504de34d275"
+    ],
+    "src/slskd/Mesh/MeshPeerManager.cs": [
+      "SA1636:e677f0034974d56b35bd",
+      "SA1641:720f2b70ce21eab4369b"
+    ],
+    "src/slskd/Mesh/MeshSecurityOptions.cs": [
+      "SA1636:10f7ec610db8f6209031",
+      "SA1641:2f1c361a20cb94d6a343"
+    ],
+    "src/slskd/Mesh/MeshStatsCollector.cs": [
+      "SA1636:4f9896fc6b6db5fd1921",
+      "SA1641:f1b5781a9bc93e7e22bb"
+    ],
+    "src/slskd/Mesh/MeshSyncSecurityOptions.cs": [
+      "SA1636:2f433c222fafa8837d1e",
+      "SA1641:cf0b8e400c4b1744695a"
+    ],
+    "src/slskd/Mesh/MeshSyncService.cs": [
+      "SA1636:8646b8da655561942cc2",
+      "SA1641:16e5634beace5ed28152"
+    ],
+    "src/slskd/Mesh/MeshTransportOptions.cs": [
+      "SA1636:8e8e015840c294a0f610",
+      "SA1641:551fdcabf138092d609f"
+    ],
+    "src/slskd/Mesh/MeshTransportService.cs": [
+      "SA1636:d0f5f7e1c13d238877a7",
+      "SA1641:5286169afb06f32008a5"
+    ],
+    "src/slskd/Mesh/Messages/MeshHashEntrySigner.cs": [
+      "SA1636:1105022244d5979fc89d",
+      "SA1641:7d2943cd0af577b62f31"
+    ],
+    "src/slskd/Mesh/Messages/MeshMessages.cs": [
+      "SA1636:aa64a36f31975f814cb9",
+      "SA1641:c7192efafe3962fed8fc"
+    ],
+    "src/slskd/Mesh/Nat/HolePunchCoordinator.cs": [
+      "SA1636:1abe01a6d30f4d4d2329",
+      "SA1641:1ac8b8d0b9065aca1837"
+    ],
+    "src/slskd/Mesh/Nat/INatDetector.cs": [
+      "SA1636:68bcd9b203cd30b9d07e",
+      "SA1641:1b1712d686171cc60038"
+    ],
+    "src/slskd/Mesh/Nat/NatTraversalService.cs": [
+      "SA1636:f6de821e77e4047733f3",
+      "SA1641:a7827b0993d85057bc36"
+    ],
+    "src/slskd/Mesh/Nat/RelayClient.cs": [
+      "SA1636:caec41245996e1f2d04f",
+      "SA1641:34b43a1853318135bbaa"
+    ],
+    "src/slskd/Mesh/Nat/StunNatDetector.cs": [
+      "SA1636:ae431cb4d1217b091628",
+      "SA1641:37c640d360dd6645b70b"
+    ],
+    "src/slskd/Mesh/Nat/UdpHolePuncher.cs": [
+      "SA1636:6fe714fed9adf89d75ea",
+      "SA1641:0cb8cb0a95e152cf1dab"
+    ],
+    "src/slskd/Mesh/NoOpFlacKeyToPathResolver.cs": [
+      "SA1636:c713d41ae12868238e0b",
+      "SA1641:5258e1a2c2f0e3c57075"
+    ],
+    "src/slskd/Mesh/Overlay/ControlDispatcher.cs": [
+      "SA1636:cb6c969db40b2f6f01aa",
+      "SA1641:2f92f29156ef78e23a8a"
+    ],
+    "src/slskd/Mesh/Overlay/ControlEnvelope.cs": [
+      "SA1636:00f1166c82fedf6c49a5",
+      "SA1641:16a2544304303b3a16a4"
+    ],
+    "src/slskd/Mesh/Overlay/ControlEnvelopeValidator.cs": [
+      "SA1636:0352360df6114b8edd96",
+      "SA1641:4a8b07b62ba58db401fe"
+    ],
+    "src/slskd/Mesh/Overlay/DataOverlayOptions.cs": [
+      "SA1636:16504993b21187f355a0",
+      "SA1641:01778b287d9c534628b9"
+    ],
+    "src/slskd/Mesh/Overlay/IOverlayConnectionMetrics.cs": [
+      "SA1636:260622758e970274c1f8",
+      "SA1641:2385fd903ce90c6324ad"
+    ],
+    "src/slskd/Mesh/Overlay/IOverlayDataPlane.cs": [
+      "SA1636:b86e6431c3f598969d4e",
+      "SA1641:05ea6595951069ae03ae"
+    ],
+    "src/slskd/Mesh/Overlay/KeyStore.cs": [
+      "SA1636:6cbc9191c9582d3d31ab",
+      "SA1641:ec3e84a76b90b3a5697b"
+    ],
+    "src/slskd/Mesh/Overlay/KeyedSigner.cs": [
+      "SA1636:4ca00884581ea6767432",
+      "SA1641:11cce58b1628c02131ee"
+    ],
+    "src/slskd/Mesh/Overlay/OverlayControlTypes.cs": [
+      "SA1636:26c62150058bf69119c6",
+      "SA1641:9243dca8e7593a15d9c3"
+    ],
+    "src/slskd/Mesh/Overlay/OverlayOptions.cs": [
+      "SA1636:9c7cefb7c532c8d4895c",
+      "SA1641:f5f5fec3a850e67b624e"
+    ],
+    "src/slskd/Mesh/Overlay/QuicDataClient.cs": [
+      "SA1636:3c5e24faa6a21e6be5c7",
+      "SA1641:a7553b5e71288c038e41"
+    ],
+    "src/slskd/Mesh/Overlay/QuicDataServer.cs": [
+      "SA1636:7fef82640f4c3c9eb412",
+      "SA1641:7e61cb21cbe18d9aeb3a"
+    ],
+    "src/slskd/Mesh/Overlay/QuicOverlayClient.cs": [
+      "SA1636:e13d3ca5c2a261afa266",
+      "SA1641:a4657b79789f71e99463"
+    ],
+    "src/slskd/Mesh/Overlay/QuicOverlayFactory.cs": [
+      "SA1636:f02d95ff8c0d71f094e3",
+      "SA1641:14b91e791c14fa55d6a7"
+    ],
+    "src/slskd/Mesh/Overlay/QuicOverlayServer.cs": [
+      "SA1636:016dae779a8388b3517d",
+      "SA1641:095f5e285e1f4820becf"
+    ],
+    "src/slskd/Mesh/Overlay/SelfSignedCertificate.cs": [
+      "SA1636:e1f92bf24c30d35fe88f",
+      "SA1641:3cd9d2ad103c437d9877"
+    ],
+    "src/slskd/Mesh/Overlay/UdpOverlayClient.cs": [
+      "SA1636:8b38d222d67a318bab2d",
+      "SA1641:7bd7da25a18e00980fb8"
+    ],
+    "src/slskd/Mesh/Overlay/UdpOverlayServer.cs": [
+      "SA1636:d0f13fd900b3b7e1b6e1",
+      "SA1641:1c698dcdf3d3a8e16bb7"
+    ],
+    "src/slskd/Mesh/Privacy/BucketPadder.cs": [
+      "SA1636:0f254ba971e5c46d802b",
+      "SA1641:1588e6e8fbd93055cccd"
+    ],
+    "src/slskd/Mesh/Privacy/CoverTrafficGenerator.cs": [
+      "SA1636:58f073cf9ccbca0fca0a",
+      "SA1641:8b333f8beaf4bf421de7"
+    ],
+    "src/slskd/Mesh/Privacy/IMessagePadder.cs": [
+      "SA1636:43c2bc4284aebd065e30",
+      "SA1641:dd8ec8c9e4602e93f21f"
+    ],
+    "src/slskd/Mesh/Privacy/IPrivacyLayer.cs": [
+      "SA1636:1ef19a6fedd1bab8e12d",
+      "SA1641:009c9240cdc8cc960d52"
+    ],
+    "src/slskd/Mesh/Privacy/PrivacyLayer.cs": [
+      "SA1636:032efdec5b041d3a308d",
+      "SA1641:f7087a5edd81fe30fb5a"
+    ],
+    "src/slskd/Mesh/Privacy/RandomJitterObfuscator.cs": [
+      "SA1636:2c883b40edbfd99bff6e",
+      "SA1641:8f84947ceff289ca6f9c"
+    ],
+    "src/slskd/Mesh/Privacy/TimedBatcher.cs": [
+      "SA1636:5ff624855f7f6f240dd5",
+      "SA1641:52ff32a3764390ef0476"
+    ],
+    "src/slskd/Mesh/ProofOfPossessionService.cs": [
+      "SA1636:bba430ffa49607687166",
+      "SA1641:9f549183fa9c7a645675"
+    ],
+    "src/slskd/Mesh/QuicRuntime.cs": [
+      "SA1636:c28fe601bff37140f6fa",
+      "SA1641:67662adadefe83bf3dc6"
+    ],
+    "src/slskd/Mesh/Realm/Bridge/ActivityPubBridge.cs": [
+      "SA1636:709a6934573af601e2a4",
+      "SA1641:7df5ef01fd0f5cad0019"
+    ],
+    "src/slskd/Mesh/Realm/Bridge/BridgeFlowEnforcer.cs": [
+      "SA1636:b6a73fcbdbe0cdf0352e",
+      "SA1641:b4154e1ea132c5c538a3"
+    ],
+    "src/slskd/Mesh/Realm/Bridge/BridgeFlowTypes.cs": [
+      "SA1636:3c02038ffd6d19dada89",
+      "SA1641:b00f29eab45352daaf2a"
+    ],
+    "src/slskd/Mesh/Realm/Bridge/MetadataBridge.cs": [
+      "SA1636:f6a3fea4504dc9036dd0",
+      "SA1641:13d2ad88c7c5385225ad"
+    ],
+    "src/slskd/Mesh/Realm/Bridge/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Mesh/Realm/IRealmService.cs": [
+      "SA1636:39f8f31138ac81c20b04",
+      "SA1641:18ebd9fc22986d8a76ef"
+    ],
+    "src/slskd/Mesh/Realm/Migration/RealmChangeValidator.cs": [
+      "SA1636:71a3378fede5aec3bbcd",
+      "SA1641:6e1d29f2a1c1117725aa"
+    ],
+    "src/slskd/Mesh/Realm/Migration/RealmMigrationTool.cs": [
+      "SA1636:10d9efb4dd270d277388",
+      "SA1641:92525d300763376986a3"
+    ],
+    "src/slskd/Mesh/Realm/Migration/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Mesh/Realm/MultiRealmConfig.cs": [
+      "SA1636:bbadf9de48cf55aeaf96",
+      "SA1641:7ab57d8a55f282c3ac52"
+    ],
+    "src/slskd/Mesh/Realm/MultiRealmHostedService.cs": [
+      "SA1636:c14ba5c81408ee8a5acd",
+      "SA1641:c3a92b46616e53f58d6f"
+    ],
+    "src/slskd/Mesh/Realm/MultiRealmService.cs": [
+      "SA1636:7b29ad838992fa6d2019",
+      "SA1641:1b4770a3a6389fb67e84"
+    ],
+    "src/slskd/Mesh/Realm/RealmConfig.cs": [
+      "SA1636:419d88ce5e8e9a292b3e",
+      "SA1641:d423e739dd4710b0e8cb"
+    ],
+    "src/slskd/Mesh/Realm/RealmHostedService.cs": [
+      "SA1636:65a57b3c78869acc6bed",
+      "SA1641:a84b561b79e2478fbec8"
+    ],
+    "src/slskd/Mesh/Realm/RealmService.cs": [
+      "SA1636:572968fe64aba55cb9dd",
+      "SA1641:7126d44834a2b42f627d"
+    ],
+    "src/slskd/Mesh/Realm/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/Mesh/Realm/SubjectIndex/API/RealmSubjectIndexesController.cs": [
+      "SA1636:194d052722b363117836",
+      "SA1641:d37d76746388469bc4d7"
+    ],
+    "src/slskd/Mesh/Realm/SubjectIndex/IRealmSubjectIndexService.cs": [
+      "SA1636:468c0a72e3e6e2b60ea0",
+      "SA1641:dae8172ceaa8619c0adb"
+    ],
+    "src/slskd/Mesh/Realm/SubjectIndex/RealmSubjectIndexModels.cs": [
+      "SA1636:72049d89ccd848438238",
+      "SA1641:2fd215f51cd43ed310fb"
+    ],
+    "src/slskd/Mesh/Realm/SubjectIndex/RealmSubjectIndexService.cs": [
+      "SA1636:57ebac55caa1f626a008",
+      "SA1641:2aba9aff524f8b6934b1"
+    ],
+    "src/slskd/Mesh/ServiceFabric/DhtMeshServiceDirectory.cs": [
+      "SA1209:a75fc48d2c2c31182d9a",
+      "SA1636:eae0e7bc52dfc51f1a42",
+      "SA1641:eac453c2bbece19546a6"
+    ],
+    "src/slskd/Mesh/ServiceFabric/IMeshService.cs": [
+      "SA1636:7075d63b0674d1f5d5de",
+      "SA1641:0dc06b19e663272d6c26"
+    ],
+    "src/slskd/Mesh/ServiceFabric/IMeshServiceClient.cs": [
+      "SA1636:ba0d0ed7119d13f6a5d6",
+      "SA1641:25d19d3b8524395c585f"
+    ],
+    "src/slskd/Mesh/ServiceFabric/IMeshServiceDirectory.cs": [
+      "SA1636:8b75a4897cd8b90d247f",
+      "SA1641:c837f34c11422957eb21"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshGatewayAuthMiddleware.cs": [
+      "SA1636:f62b71e242ebcd27426e",
+      "SA1641:103c60da224ac06fcb6c"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshGatewayCliHelper.cs": [
+      "SA1636:0247906216a97e72b7a6",
+      "SA1641:c60f92fcac8537470b76"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshGatewayConfigValidator.cs": [
+      "SA1636:5323e6a76a61e0fc6f01",
+      "SA1641:4b134d8a5363f41116ec"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshGatewayOptions.cs": [
+      "SA1636:189802c76de99dadd685",
+      "SA1641:ab8aaeee4fa660375aa5"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshPeerPublicKeyResolver.cs": [
+      "SA1636:0013caad5fef997e0845",
+      "SA1641:05d535ddbad49c6af0c0"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServiceClient.cs": [
+      "SA1636:66c7f2e7e742eac0f44e",
+      "SA1641:81123174a97b72ae6205"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServiceDescriptor.cs": [
+      "SA1636:ca435050b78384469d9f",
+      "SA1641:7b46b5409829ad337a86"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServiceDescriptorValidator.cs": [
+      "SA1636:af4246297cfa682f1631",
+      "SA1641:88d02531ff3285a70b17"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServiceFabricOptions.cs": [
+      "SA1636:a5fd0a80dd0121ad556a",
+      "SA1641:c6b8ecc88e9f8f62b0b5"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServicePublisher.cs": [
+      "SA1636:153693e490b5bc5019a9",
+      "SA1641:69fb9a49b4bf352e0700"
+    ],
+    "src/slskd/Mesh/ServiceFabric/MeshServiceRouter.cs": [
+      "SA1636:3e4448c19ed943f9c742",
+      "SA1641:73f7734a68951f4c24d7"
+    ],
+    "src/slskd/Mesh/ServiceFabric/SecurityEventLogger.cs": [
+      "SA1636:c5327a1db0c5161b355d",
+      "SA1641:a5d659a03b6b5390ccf0"
+    ],
+    "src/slskd/Mesh/ServiceFabric/ServiceCallReply.cs": [
+      "SA1636:ea354a542a1f52d08d83",
+      "SA1641:178dc14c019e122b1770"
+    ],
+    "src/slskd/Mesh/ServiceFabric/ServicePayloadParser.cs": [
+      "SA1636:7e8d0e86decfef375eb6",
+      "SA1641:081d5120238aa639077b"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/DhtMeshService.cs": [
+      "SA1636:208abdbc721f4d9ca684",
+      "SA1641:de5ae0509e703b8c6e63"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/HolePunchMeshService.cs": [
+      "SA1636:93450a48805a38e46af1",
+      "SA1641:973128e49ff8b8b95f51"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/ITunnelConnectivity.cs": [
+      "SA1636:51dacde2523a0597cf76",
+      "SA1641:a9a3b34e62084e89a225"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/ListedRadioMeshService.cs": [
+      "SA1636:579e5943a9241947a524",
+      "SA1641:ee9349ba2a6b067f6d4d"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/MeshContentMeshService.cs": [
+      "SA1636:2375ae1d929b4ae2b645",
+      "SA1641:d484bef5c833db7ab226"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/MeshIntrospectionService.cs": [
+      "SA1143:63b5c498a98399490ed2",
+      "SA1636:dc0126b8476e8ba7fe29",
+      "SA1641:f16d3067eed665984300"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/PodsMeshService.cs": [
+      "SA1636:479e6e01eb2b852359e3",
+      "SA1641:c0dd0a831d0faf4eee69"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/PrivateGatewayMeshService.cs": [
+      "SA1636:d9bf4914c2109d1d7575",
+      "SA1641:b2905e1d22df581169ef"
+    ],
+    "src/slskd/Mesh/ServiceFabric/Services/VirtualSoulfindMeshService.cs": [
+      "SA1636:1e0ce717d265d92ea930",
+      "SA1641:09c62a3b295b29f2d3fe"
+    ],
+    "src/slskd/Mesh/ShareBasedFlacKeyToPathResolver.cs": [
+      "SA1636:c2a956c96a92afb7f7ed",
+      "SA1641:f70dff0a26e037ae457e"
+    ],
+    "src/slskd/Mesh/SmallWorldNeighborService.cs": [
+      "SA1636:35ea17263fec6175f309",
+      "SA1641:6f7efb8af166356636ec"
+    ],
+    "src/slskd/Mesh/Transport/CanonicalSerialization.cs": [
+      "SA1636:a6283dc756739b15002a",
+      "SA1641:155f5b0015b5485058d1"
+    ],
+    "src/slskd/Mesh/Transport/CertificatePinManager.cs": [
+      "SA1636:7762a9d868d842794a48",
+      "SA1641:bab8eb61184d6edd0ea5"
+    ],
+    "src/slskd/Mesh/Transport/ConnectionThrottler.cs": [
+      "SA1636:b106a2c20ce9758b433e",
+      "SA1641:0bf687e0b82385304241"
+    ],
+    "src/slskd/Mesh/Transport/DescriptorSigningService.cs": [
+      "SA1636:646e760b3c189d0e37f5",
+      "SA1641:d4c5abfec6d35097e014"
+    ],
+    "src/slskd/Mesh/Transport/DirectQuicDialer.cs": [
+      "SA1636:5b2f3875476c9187df78",
+      "SA1641:dd8df16f943f84f952e4"
+    ],
+    "src/slskd/Mesh/Transport/DnsLeakPreventionVerifier.cs": [
+      "SA1636:84b7941fa9ce8b803d09",
+      "SA1641:f8fc121425a9570989af"
+    ],
+    "src/slskd/Mesh/Transport/Ed25519Signer.cs": [
+      "SA1636:43c5a2a3672a390d5c50",
+      "SA1641:895e6895baa04d146cc4"
+    ],
+    "src/slskd/Mesh/Transport/EndpointCertificatePinValidator.cs": [
+      "SA1636:be7021101d6ae67b8722",
+      "SA1641:4087d41c0b56971bfc03"
+    ],
+    "src/slskd/Mesh/Transport/I2pSocksDialer.cs": [
+      "SA1636:452539cf303e62918aa3",
+      "SA1641:afe3cd73eb4375fe2a69"
+    ],
+    "src/slskd/Mesh/Transport/ITransportDialer.cs": [
+      "SA1636:b05c603d6617164fff0d",
+      "SA1641:136a9443f3cb14c70c9e"
+    ],
+    "src/slskd/Mesh/Transport/LoggingUtils.cs": [
+      "SA1636:64ad19e6f669cc761d75",
+      "SA1641:b51ba6f8e608f01248a0"
+    ],
+    "src/slskd/Mesh/Transport/RateLimiter.cs": [
+      "SA1636:4100c6f8cf672b44209b",
+      "SA1641:2cb1eb067d756f6d5771"
+    ],
+    "src/slskd/Mesh/Transport/SecurityUtils.cs": [
+      "SA1636:106799bc29e247cf7d2a",
+      "SA1641:2516d70d96b7b8291ece"
+    ],
+    "src/slskd/Mesh/Transport/TorSocksDialer.cs": [
+      "SA1515:74807c5d9e8c52c6eade",
+      "SA1636:ed6de14a6143b2a4f0d5",
+      "SA1641:b81e278238cb34a423a1"
+    ],
+    "src/slskd/Mesh/Transport/TransportDowngradeProtector.cs": [
+      "SA1636:a55d3aec494af6527479",
+      "SA1641:21472c1bfd3d820ca394"
+    ],
+    "src/slskd/Mesh/Transport/TransportPolicy.cs": [
+      "SA1636:95329b59ffe491aac7b8",
+      "SA1641:7a508b676b6f461d0c6d"
+    ],
+    "src/slskd/Mesh/Transport/TransportSelector.cs": [
+      "SA1636:3d0d83383f7b7bcd9fd7",
+      "SA1641:2f386720d543afb7e56a"
+    ],
+    "src/slskd/Mesh/TransportEndpoint.cs": [
+      "SA1636:3e7774f5c1ce7cdd5cc5",
+      "SA1641:96ec2fbd330343655994"
+    ],
+    "src/slskd/Messaging/PodIdFactory.cs": [
+      "SA1636:e6c78a591e17aa7f6bc5",
+      "SA1641:8cea33096a6bd6b9b444"
+    ],
+    "src/slskd/NowPlaying/API/NowPlayingController.cs": [
+      "SA1143:513e6ead88f2da9ad637",
+      "SA1636:d4b5b6b177e9c9b825aa",
+      "SA1641:8c94b5c7d87e1d658854"
+    ],
+    "src/slskd/NowPlaying/NowPlayingService.cs": [
+      "SA1636:1a7b1ea260348cbeef26",
+      "SA1641:55d7db105034d25ce69c"
+    ],
+    "src/slskd/Opinions/API/OpinionController.cs": [
+      "SA1636:ca4ad834b27d51a73b13",
+      "SA1641:1e4d09da6de926a6cbfe"
+    ],
+    "src/slskd/Opinions/IOpinionService.cs": [
+      "SA1636:6b13fbed4f0fe6780da7",
+      "SA1641:a520456d990eb8b94cb7"
+    ],
+    "src/slskd/Opinions/OpinionModels.cs": [
+      "SA1636:f9bd03b0da502d5bec31",
+      "SA1641:7873b94ba3d987a2e060"
+    ],
+    "src/slskd/Opinions/OpinionService.cs": [
+      "SA1315:49a53807c9bba395f8f4",
+      "SA1315:7237995a41a3f46aa1ba",
+      "SA1636:df5c0f21fed7d5505422",
+      "SA1641:4a3bd8c2930d2d4dd761"
+    ],
+    "src/slskd/Opinions/OpinionSubject.cs": [
+      "SA1636:3b3de9636f09cc6dd89f",
+      "SA1641:c15ef9a133d6ca86d46f"
+    ],
+    "src/slskd/Player/API/ExternalVisualizerController.cs": [
+      "SA1636:c2a19438aa4afc458c45",
+      "SA1641:5ef4531e7c545b854704"
+    ],
+    "src/slskd/Player/ExternalVisualizerLauncher.cs": [
+      "SA1636:d7cd7d11d1fa5e7ac29c",
+      "SA1641:8b3ddd94db788a1acec3"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodChannelController.cs": [
+      "SA1636:70195043149c476a09ce",
+      "SA1641:7c1b861456f5d08ca2c8"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodContentController.cs": [
+      "SA1636:e4f3b6cdf659ef2936af",
+      "SA1641:1062d1186efab70b0b46"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodDhtController.cs": [
+      "SA1143:14492fa7879a9d036e64",
+      "SA1636:7cae17f0924dc7d4d51b",
+      "SA1641:e92d6a5c867ffd6fe3af"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodDiscoveryController.cs": [
+      "SA1636:f0a765773622af6d9354",
+      "SA1641:bd2b004daa3c7f0b01b9"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodJoinLeaveController.cs": [
+      "SA1636:c80b1fd584acbcd10332",
+      "SA1641:3e559d5f2e5dcc15ef1b"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodMembershipController.cs": [
+      "SA1636:3fbcc8cd9039fee15ed4",
+      "SA1641:b3ffe03a2c0bec48f928"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodMessageBackfillController.cs": [
+      "SA1636:718a70dc694df46ecc25",
+      "SA1641:4589193af84720a56ab4"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodMessageRoutingController.cs": [
+      "SA1636:06fb7966629c95a6413c",
+      "SA1641:54a64883ec281b1ac07a"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodMessageSigningController.cs": [
+      "SA1636:fb59dbd4a287e8c689ff",
+      "SA1641:91426a20171803ad718c"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodMessageStorageController.cs": [
+      "SA1636:f3762a8ebb2dd433a060",
+      "SA1641:655905f8d0bb355f0bac"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodOpinionController.cs": [
+      "SA1636:ff831c61e67381b16216",
+      "SA1641:c83e16e4b4104860c038"
+    ],
+    "src/slskd/PodCore/API/Controllers/PodVerificationController.cs": [
+      "SA1636:f0846dd2fd83e6ea2027",
+      "SA1641:8fe5a7b1e9c0119254b6"
+    ],
+    "src/slskd/PodCore/API/PodApiAuthorizer.cs": [
+      "SA1636:fc554a2f92f151b0d648",
+      "SA1641:a1a3b93ebf6f86d95f2a"
+    ],
+    "src/slskd/PodCore/BloomFilter.cs": [
+      "SA1636:1f755f634f58867cd66a",
+      "SA1641:5a76d2c26a68b3fa3812"
+    ],
+    "src/slskd/PodCore/ContentLinkService.cs": [
+      "SA1636:c5d1f0bbf962d2e4669e",
+      "SA1641:129a8b7fd75c2f8f8abd"
+    ],
+    "src/slskd/PodCore/ConversationPodCoordinator.cs": [
+      "SA1636:f9027c783f65857f8ab8",
+      "SA1641:2fcb6736ee336baf935b"
+    ],
+    "src/slskd/PodCore/GoldStarClubService.cs": [
+      "SA1636:239768a281b640b5b13b",
+      "SA1641:058891e8be04516cb808"
+    ],
+    "src/slskd/PodCore/IContentLinkService.cs": [
+      "SA1636:24e923393951195a1418",
+      "SA1641:21da95ab715f0abe9aeb"
+    ],
+    "src/slskd/PodCore/IMessageSigner.cs": [
+      "SA1636:5a0efb1e5ef351f18d77",
+      "SA1641:9e4f03638dad8b64f7ed"
+    ],
+    "src/slskd/PodCore/IPodDhtPublisher.cs": [
+      "SA1636:d85d9f4a9e22463e4b69",
+      "SA1641:28c948fec4cd3a6412a4"
+    ],
+    "src/slskd/PodCore/IPodDiscoveryService.cs": [
+      "SA1636:97776228bb84ea3e0250",
+      "SA1641:aee7b189e5ea47bd2e64"
+    ],
+    "src/slskd/PodCore/IPodMembershipService.cs": [
+      "SA1636:48c6f3ddc64c1e739ba8",
+      "SA1641:13c3d6e1e2757d7a08e2"
+    ],
+    "src/slskd/PodCore/IPodMembershipVerifier.cs": [
+      "SA1636:6e234bc323507c52e9a2",
+      "SA1641:442c91aab2f1f4ebc8c2"
+    ],
+    "src/slskd/PodCore/IPodMessageBackfill.cs": [
+      "SA1636:968075d68134a982c431",
+      "SA1641:a89c75a0777124d3ac56"
+    ],
+    "src/slskd/PodCore/IPodMessageRouter.cs": [
+      "SA1636:fba16ef9a7f4e01cd831",
+      "SA1641:dc4d64fef27a44988ba1"
+    ],
+    "src/slskd/PodCore/IPodMessageStorage.cs": [
+      "SA1636:9110bb4177b3c4379138",
+      "SA1641:bd96e84d62cd581d2e71"
+    ],
+    "src/slskd/PodCore/IPodOpinionAggregator.cs": [
+      "SA1636:9acafd27010b57526772",
+      "SA1641:84e5bcc015a054c7aaad"
+    ],
+    "src/slskd/PodCore/IPodOpinionService.cs": [
+      "SA1636:e0c81d12f705d777cce8",
+      "SA1641:c11548132b26abf403db"
+    ],
+    "src/slskd/PodCore/MessageSigner.cs": [
+      "SA1636:b737e9733ce371322d91",
+      "SA1641:013ef614ab86860eaa4b"
+    ],
+    "src/slskd/PodCore/PeerIdFactory.cs": [
+      "SA1636:e204869b693427524868",
+      "SA1641:802490b0d5918950dab1"
+    ],
+    "src/slskd/PodCore/PeerResolutionService.cs": [
+      "SA1636:41872fd0e08d25491059",
+      "SA1641:b51806cd7848a09c2792"
+    ],
+    "src/slskd/PodCore/PodAffinityScorer.cs": [
+      "SA1636:2db216ab734b1128c39d",
+      "SA1641:f9d9621bb7cb3be44e96"
+    ],
+    "src/slskd/PodCore/PodDbContext.cs": [
+      "SA1636:6695f5a7188709e087e0",
+      "SA1641:95c021f93f54b356c992"
+    ],
+    "src/slskd/PodCore/PodDhtPublisher.cs": [
+      "SA1636:cf8c3b37f828fcf50e23",
+      "SA1641:c0b42d69f09e2efac914"
+    ],
+    "src/slskd/PodCore/PodDiscovery.cs": [
+      "SA1636:2935591ef6626bdc0e48",
+      "SA1641:6c45940a9b29269a81ec"
+    ],
+    "src/slskd/PodCore/PodDiscoveryService.cs": [
+      "SA1636:de6e09b7eafac76c11b2",
+      "SA1641:66b495e884cd42793224"
+    ],
+    "src/slskd/PodCore/PodJoinLeave.cs": [
+      "SA1636:c196ae5033a61b6e1bd3",
+      "SA1641:795aa9204b03b194e8ec"
+    ],
+    "src/slskd/PodCore/PodJoinLeaveService.cs": [
+      "SA1636:eee73d7d961de890c8f7",
+      "SA1641:fef749c6bb8ba613f8c9"
+    ],
+    "src/slskd/PodCore/PodJoinOptions.cs": [
+      "SA1636:eebacec305db31dcf999",
+      "SA1641:a0aace7bd899e8a75dab"
+    ],
+    "src/slskd/PodCore/PodMembershipRecord.cs": [
+      "SA1636:f0ca55c1a5916c8c4ccc",
+      "SA1641:6db33b6465abfe849738"
+    ],
+    "src/slskd/PodCore/PodMembershipService.cs": [
+      "SA1636:d24a6b89a99ca8fc5a01",
+      "SA1641:8dda50950e5749c948fe"
+    ],
+    "src/slskd/PodCore/PodMembershipSigner.cs": [
+      "SA1636:988c0393fb401b637396",
+      "SA1641:fc72f3b360a13ba122e3"
+    ],
+    "src/slskd/PodCore/PodMembershipVerifier.cs": [
+      "SA1636:8634a7bce293fb0cfda1",
+      "SA1641:5e405d2d6af290e8b4f1"
+    ],
+    "src/slskd/PodCore/PodMessageBackfill.cs": [
+      "SA1636:55fcc83d5aba65ed22db",
+      "SA1641:813dc18528bf45df54e4"
+    ],
+    "src/slskd/PodCore/PodMessageRouter.cs": [
+      "SA1636:9a1b5e754f1666518010",
+      "SA1641:7d77e67958c0a7372e06"
+    ],
+    "src/slskd/PodCore/PodMessageSignerOptions.cs": [
+      "SA1636:5221fd777979dd2918ce",
+      "SA1641:780952e69b180e9f0b44"
+    ],
+    "src/slskd/PodCore/PodModels.cs": [
+      "SA1636:26bcad38d293b0a019d6",
+      "SA1641:f8a8c2ef977e81d5e03c"
+    ],
+    "src/slskd/PodCore/PodOpinionAggregator.cs": [
+      "SA1636:1df60b21513c9e19a0ff",
+      "SA1641:65ab7b626d9a59c98ff9"
+    ],
+    "src/slskd/PodCore/PodOpinionService.cs": [
+      "SA1636:e14dc9fce09b2d3d9b4d",
+      "SA1641:08541e7ce3156e7cafda"
+    ],
+    "src/slskd/PodCore/PodPublisher.cs": [
+      "SA1636:c86f75c6dea01d44090f",
+      "SA1641:6037e324059bfe3f2983"
+    ],
+    "src/slskd/PodCore/PodServices.cs": [
+      "SA1636:f8eef54d2de6d754d6c3",
+      "SA1641:7660f68dba23228cdceb"
+    ],
+    "src/slskd/PodCore/PodValidation.cs": [
+      "SA1636:eb09e8c0a4d827b4b864",
+      "SA1641:1856b45998cde10a2513"
+    ],
+    "src/slskd/PodCore/SqlitePodMessageStorage.cs": [
+      "SA1636:b5cd683efbc9e8ac8a0f",
+      "SA1641:f816a5fdbd50c0d73805"
+    ],
+    "src/slskd/PodCore/SqlitePodMessaging.cs": [
+      "SA1636:a498c34940035926f894",
+      "SA1641:ef2dbc67755f84a37fb3"
+    ],
+    "src/slskd/PodCore/SqlitePodService.cs": [
+      "SA1143:362fda484d72b664f559",
+      "SA1143:69103a90a996d8e652ea",
+      "SA1143:c26a3ab7d507e0a77c6b",
+      "SA1636:083d4ced191d1c6ce3e5",
+      "SA1641:dd51a368f92bfb742818"
+    ],
+    "src/slskd/Privacy/MessagePadder.cs": [
+      "SA1636:1e8b08a1faa2276e633f",
+      "SA1641:77d812dbde1eb607eb84"
+    ],
+    "src/slskd/Properties/AssemblyInfo.SongId.cs": [
+      "SA1636:855eed4cbc08006e93f5",
+      "SA1641:0ca4d4c3b433686c6612"
+    ],
+    "src/slskd/QuarantineJury/API/QuarantineJuryController.cs": [
+      "SA1636:c36304fb5cd059ab0898",
+      "SA1641:09bf9e4e64ca63c01fb2"
+    ],
+    "src/slskd/QuarantineJury/IQuarantineJuryService.cs": [
+      "SA1636:bd8b99c17f09896efd31",
+      "SA1641:db7e34aca9ad19e10574"
+    ],
+    "src/slskd/QuarantineJury/QuarantineJuryModels.cs": [
+      "SA1636:494036aaf75782d00c46",
+      "SA1641:dc2e73d45c4e8898d86c"
+    ],
+    "src/slskd/QuarantineJury/QuarantineJuryService.cs": [
+      "SA1636:3a2e5da356269c7d2527",
+      "SA1641:ce54e0196fef8847471c"
+    ],
+    "src/slskd/Relay/RelayTlsPinValidator.cs": [
+      "SA1636:0138aca0d69a18f99f27",
+      "SA1641:20f8a184eb03e8931b34"
+    ],
+    "src/slskd/Relay/RelayTlsWarningService.cs": [
+      "SA1636:c8f497e5a5f9ebbb5481",
+      "SA1641:fb8c52785390eba97a4b"
+    ],
+    "src/slskd/Search/API/Controllers/SearchActionsController.cs": [
+      "SA1636:d9a84a208988b10d6126",
+      "SA1641:a578a1370bb3a9e779fc"
+    ],
+    "src/slskd/Search/Providers/ISearchProvider.cs": [
+      "SA1636:2b6465cc22eb6f5417bb",
+      "SA1641:59144e432d4edb2b51cc"
+    ],
+    "src/slskd/Search/Providers/PodSearchProvider.cs": [
+      "SA1636:bfd71f3370555f3343dc",
+      "SA1641:aa92362170e0f6514e4d"
+    ],
+    "src/slskd/Search/Providers/SceneSearchProvider.cs": [
+      "SA1636:cc5d9630b765aa85633d",
+      "SA1641:10ec6b4610a757e8c173"
+    ],
+    "src/slskd/Search/Providers/SearchAggregator.cs": [
+      "SA1636:930279439ae7adc1edb3",
+      "SA1641:e77e1ed4cd99866760c4"
+    ],
+    "src/slskd/Search/SearchResponseMerger.cs": [
+      "SA1636:77672f962b472c7e30cf",
+      "SA1641:0e3377ffc634d200dba4"
+    ],
+    "src/slskd/Search/SearchService.BridgedSearch.cs": [
+      "SA1636:e482835ddf04907b270f",
+      "SA1641:cca68888e938263d7805",
+      "SA1653:45cb35e03b51ffce4118"
+    ],
+    "src/slskd/Search/SearchService.cs": [
+      "SA1653:90b25ee3026a3e900d67"
+    ],
+    "src/slskd/Search/SmartSearchFallback.cs": [
+      "SA1636:227fa569d8eb1e52fd50",
+      "SA1641:5cc0a6890eaab44c51b6"
+    ],
+    "src/slskd/Search/SoulseekSearchExclusions.cs": [
+      "SA1636:ddffdf149d9bdf8d6213",
+      "SA1641:c40a9e4dab0b4dc10ce8"
+    ],
+    "src/slskd/Search/SuppressedTermRegistry.cs": [
+      "SA1636:0aedf1417fb7d7a4453a",
+      "SA1641:04074ef0b6b6460487d8"
+    ],
+    "src/slskd/Search/Types/Search.cs": [
+      "SA1504:d217af2e8618d296e7dc"
+    ],
+    "src/slskd/Search/WishlistSearchPolicy.cs": [
+      "SA1636:56e4d673fb04ca7c99af",
+      "SA1641:490c4eec74593c383c4a"
+    ],
+    "src/slskd/Security/CompositeSecurityPolicy.cs": [
+      "SA1636:e692bed199c2bcf9fee6",
+      "SA1641:9f4fe2cce544ab52d170"
+    ],
+    "src/slskd/Security/ISecurityPolicyEngine.cs": [
+      "SA1636:c39175ec55acc5aeacb9",
+      "SA1641:600b6b6c043b6c8643fb"
+    ],
+    "src/slskd/Security/Policies.cs": [
+      "SA1636:4fa775b693ef23c6d1e5",
+      "SA1641:df8f1c6484559d294957"
+    ],
+    "src/slskd/Shares/SharePathGuard.cs": [
+      "SA1636:31d65a3ba1a0f582edc1",
+      "SA1641:384863f3e08ac73f4384"
+    ],
+    "src/slskd/Shares/ShareService.cs": [
+      "SA1315:453337f51ac7d629617f",
+      "SA1315:d87b88f776041da963ff"
+    ],
+    "src/slskd/Sharing/API/CollectionsController.cs": [
+      "SA1636:606c35d11c6660359516",
+      "SA1641:c7ac1524beaea2f2b483"
+    ],
+    "src/slskd/Sharing/API/ShareGroupsController.cs": [
+      "SA1636:1ae22c00f90deaa7078d",
+      "SA1641:ca9da4cffd30e9827523"
+    ],
+    "src/slskd/Sharing/API/SharesController.cs": [
+      "SA1636:188833ccc93aebaae698",
+      "SA1641:638faaab20c6bfb7eb2b"
+    ],
+    "src/slskd/Sharing/Collection.cs": [
+      "SA1636:d450af97a04962cfde9b",
+      "SA1641:1155e1e09684b1f13c8d"
+    ],
+    "src/slskd/Sharing/CollectionItem.cs": [
+      "SA1636:fd27c04bbc27ee41ba1e",
+      "SA1641:9aae575b63f4114d291d"
+    ],
+    "src/slskd/Sharing/CollectionRepository.cs": [
+      "SA1636:b6b57e4f275800c283b0",
+      "SA1641:0d3d3d1d91548ce86b08"
+    ],
+    "src/slskd/Sharing/CollectionsDbContext.cs": [
+      "SA1636:0ff2db47878c1e975853",
+      "SA1641:48be8068cfb0ecdcd290"
+    ],
+    "src/slskd/Sharing/ICollectionRepository.cs": [
+      "SA1636:608efb18d7057d8275a8",
+      "SA1641:e0dfb22e029910a2683f"
+    ],
+    "src/slskd/Sharing/IShareGrantRepository.cs": [
+      "SA1636:b67f9aac8a4a2cf96475",
+      "SA1641:87746eb65184c357d24c"
+    ],
+    "src/slskd/Sharing/IShareGroupRepository.cs": [
+      "SA1636:cd05c64512860dc722c0",
+      "SA1641:a658ef214e392868907a"
+    ],
+    "src/slskd/Sharing/IShareTokenService.cs": [
+      "SA1636:c2b22c0985728d18ea7a",
+      "SA1641:c103b4d6fb6a66707ec7"
+    ],
+    "src/slskd/Sharing/ISharingService.cs": [
+      "SA1636:ad216e5e3442b644e264",
+      "SA1641:a1c9ef5ac6a94df69a62"
+    ],
+    "src/slskd/Sharing/ShareGrant.cs": [
+      "SA1636:f011db0e35fcc6a23da9",
+      "SA1641:1468abccfa113e6f43e4"
+    ],
+    "src/slskd/Sharing/ShareGrantAnnouncementService.cs": [
+      "SA1636:5777fe03d6a1538e3756",
+      "SA1641:7ff738f47335bd54bcaa"
+    ],
+    "src/slskd/Sharing/ShareGrantRepository.cs": [
+      "SA1143:c95e652d80b2b81d3493",
+      "SA1636:69368393ccacf5a3767b",
+      "SA1641:dedd8f7d60b08a5d8aa7"
+    ],
+    "src/slskd/Sharing/ShareGroup.cs": [
+      "SA1636:fe76f474754a8fc06f90",
+      "SA1641:4313cb768787329290af"
+    ],
+    "src/slskd/Sharing/ShareGroupMember.cs": [
+      "SA1636:e49db0ffe0f1853398e7",
+      "SA1641:78bb2928e6fcb4fcd900"
+    ],
+    "src/slskd/Sharing/ShareGroupRepository.cs": [
+      "CS0618:0b3f3a17e9a6855b248b",
+      "CS0618:0b3f3a17e9a6855b248b",
+      "CS0618:0b3f3a17e9a6855b248b",
+      "SA1636:d972e85eaa5dc9879850",
+      "SA1641:0871b96ced44b777dccc"
+    ],
+    "src/slskd/Sharing/ShareTokenService.cs": [
+      "SA1636:dba815f56b9cec41d4cb",
+      "SA1641:c14360dd80c16ee8a475"
+    ],
+    "src/slskd/Sharing/SharingService.cs": [
+      "SA1636:ed31a88de9283badd996",
+      "SA1641:9cd7cd4cf6a2ed1c8728"
+    ],
+    "src/slskd/Signals/BtExtensionSignalChannelHandler.cs": [
+      "SA1636:ab6fbcb46637e40db7ac",
+      "SA1641:b0fa524d6a321fb72532"
+    ],
+    "src/slskd/Signals/ISignalBus.cs": [
+      "SA1636:a5ed116bd5e7d7ba5cbf",
+      "SA1641:dd3a68bd9a79cb86bd53"
+    ],
+    "src/slskd/Signals/ISignalChannelHandler.cs": [
+      "SA1636:31560c3cd511ad28cae2",
+      "SA1641:c6fd47482540112fa7f1"
+    ],
+    "src/slskd/Signals/MeshSignalChannelHandler.cs": [
+      "SA1636:efc884aecb02301979e3",
+      "SA1641:d95e40b9e02aa25a8b68"
+    ],
+    "src/slskd/Signals/Signal.cs": [
+      "SA1636:bba65ee35e731bf2127c",
+      "SA1641:5f9bb55fc08686221b35"
+    ],
+    "src/slskd/Signals/SignalBus.cs": [
+      "SA1636:7ea38130c6e134041f39",
+      "SA1641:6b207e11a6018894bae2"
+    ],
+    "src/slskd/Signals/SignalServiceExtensions.cs": [
+      "SA1636:4ce4862584c71d0cef52",
+      "SA1641:67dd3f16ff2f5724fee2"
+    ],
+    "src/slskd/Signals/SignalSystemOptions.cs": [
+      "SA1636:8482ca05dedf40600c13",
+      "SA1641:74c6b2f3442f1fbfe002"
+    ],
+    "src/slskd/Signals/Swarm/MonoTorrentBitTorrentBackend.cs": [
+      "SA1636:0e893f765a19311ea6f6",
+      "SA1641:099e373764f315bf1a93"
+    ],
+    "src/slskd/Signals/Swarm/SwarmJobStore.cs": [
+      "SA1636:d39e89f10d0e93a59be3",
+      "SA1641:833a2bae676b6ebe3209"
+    ],
+    "src/slskd/Signals/Swarm/SwarmSignalHandlers.cs": [
+      "SA1636:4866b7e9190852323d9d",
+      "SA1641:2983af28bcc6d675ea81"
+    ],
+    "src/slskd/SocialFederation/API/ActivityPubController.cs": [
+      "SA1636:87523d42d38b553b59af",
+      "SA1641:05af51caea774422febf"
+    ],
+    "src/slskd/SocialFederation/API/FederationDiagnosticsController.cs": [
+      "SA1636:773af36bd7a68da5baa4",
+      "SA1641:4146ff174e5a70f8bc07"
+    ],
+    "src/slskd/SocialFederation/API/TasteRecommendationsController.cs": [
+      "SA1636:38bc7dfa81c55485f064",
+      "SA1641:56a91e6504500628ef8d"
+    ],
+    "src/slskd/SocialFederation/API/WebFingerController.cs": [
+      "SA1636:e7e4b5b377215618f637",
+      "SA1641:af1b5ba6e6e2190fc48b"
+    ],
+    "src/slskd/SocialFederation/ActivityDeliveryService.cs": [
+      "SA1636:fb9f8be52db4963a2664",
+      "SA1641:8aa9bc0cf7a11bd1f393"
+    ],
+    "src/slskd/SocialFederation/ActivityPubInboxStore.cs": [
+      "SA1636:4bf70dd3b1d6f9ed22e9",
+      "SA1641:1b191a231a2542740042"
+    ],
+    "src/slskd/SocialFederation/ActivityPubKeyStore.cs": [
+      "SA1636:eb289fd726a68f2bdb1b",
+      "SA1641:8ac2840585f0c181fb54"
+    ],
+    "src/slskd/SocialFederation/ActivityPubOutboxStore.cs": [
+      "SA1636:7ac17e1878b83f452079",
+      "SA1641:f3751f12e743acba3c2d"
+    ],
+    "src/slskd/SocialFederation/ActivityPubRelationshipStore.cs": [
+      "SA1636:b5df0ca560d5f38c0237",
+      "SA1641:3a89547c1d7110eecf4e"
+    ],
+    "src/slskd/SocialFederation/FederationPublishingOptions.cs": [
+      "SA1636:59ded64707da45080f67",
+      "SA1641:b3550190110ad95f63b7"
+    ],
+    "src/slskd/SocialFederation/FederationService.cs": [
+      "SA1636:6bfcca9c1d0c3419d73a",
+      "SA1641:53af4aee2bef88769e62"
+    ],
+    "src/slskd/SocialFederation/GenericLibraryActor.cs": [
+      "SA1636:9b5c8611f46350c20689",
+      "SA1641:0c69f233491a482c841a"
+    ],
+    "src/slskd/SocialFederation/HttpSignatureKeyFetcher.cs": [
+      "SA1003:912702bf8d09a00c48da",
+      "SA1636:1cf9a178faf1cff68912",
+      "SA1641:b50cc86298e9d5879c11"
+    ],
+    "src/slskd/SocialFederation/IActivityPubKeyStore.cs": [
+      "SA1636:425e4bd30433dcd1fda4",
+      "SA1641:673a869a088f232dfc83"
+    ],
+    "src/slskd/SocialFederation/IEd25519KeyPairGenerator.cs": [
+      "SA1636:756a76f0d3c7334fbe1d",
+      "SA1641:209ea3fdf1d81d7724cc"
+    ],
+    "src/slskd/SocialFederation/IHttpSignatureKeyFetcher.cs": [
+      "SA1636:d200f6dc5260b66fead9",
+      "SA1641:72f4b092f7b70a874b99"
+    ],
+    "src/slskd/SocialFederation/ITasteRecommendationService.cs": [
+      "SA1636:12e01b803ddac67e8bb0",
+      "SA1641:4c30bbf65c2752c43b22"
+    ],
+    "src/slskd/SocialFederation/LibraryActor.cs": [
+      "SA1636:7a05f730c75b5eba65b3",
+      "SA1641:c2faf3a43295d03d038e"
+    ],
+    "src/slskd/SocialFederation/LibraryActorService.cs": [
+      "SA1636:ac3fdba7a3bb03411876",
+      "SA1641:1628c39fa9dd33232aad"
+    ],
+    "src/slskd/SocialFederation/MusicLibraryActor.cs": [
+      "SA1636:8b96753122aff6b666e3",
+      "SA1641:32376657d8840bd10362"
+    ],
+    "src/slskd/SocialFederation/NsecEd25519KeyPairGenerator.cs": [
+      "SA1636:b3c93b091efface4ab33",
+      "SA1641:e1c64ed72b24855c6965"
+    ],
+    "src/slskd/SocialFederation/ServiceCollectionExtensions.cs": [
+      "CS1573:e29044e959a982d454b9",
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/SocialFederation/TasteRecommendationModels.cs": [
+      "SA1636:5e87ca2d995189e71945",
+      "SA1641:8763f95df21a6a9ace5f"
+    ],
+    "src/slskd/SocialFederation/TasteRecommendationService.cs": [
+      "SA1636:919df8630775e1b1c866",
+      "SA1641:548aecd2ac75f81fdbcd"
+    ],
+    "src/slskd/SocialFederation/VirtualSoulfindFederationIntegration.cs": [
+      "SA1636:a196e3eb8142471f6296",
+      "SA1641:b9cf3a962cb3003d066a"
+    ],
+    "src/slskd/SocialFederation/WorkRef.cs": [
+      "SA1636:04addc51bf338a32db31",
+      "SA1641:bc1464f2ba41258fd4cf"
+    ],
+    "src/slskd/Solid/API/SolidController.cs": [
+      "SA1636:5f424fdf4fa7ae5fde37",
+      "SA1641:4431f89147382a5859e3"
+    ],
+    "src/slskd/Solid/ISolidClientIdDocumentService.cs": [
+      "SA1636:2dce46c8fb8730ce4aa0",
+      "SA1641:9342d865d5115c6fee10"
+    ],
+    "src/slskd/Solid/ISolidFetchPolicy.cs": [
+      "SA1636:1a065f15c45fa0d0bd11",
+      "SA1641:69f35f4b6b9d1013e251"
+    ],
+    "src/slskd/Solid/ISolidWebIdResolver.cs": [
+      "SA1636:652268786831325bcad2",
+      "SA1641:c2926e58da53e295c31e"
+    ],
+    "src/slskd/Solid/SolidClientIdDocumentService.cs": [
+      "SA1636:d09f6b5f1c8958c88034",
+      "SA1641:be9759e157f4ed3d8731"
+    ],
+    "src/slskd/Solid/SolidFetchPolicy.cs": [
+      "SA1636:661eb39f46f468f54cd6",
+      "SA1641:1b3a04c5b397955ddf39"
+    ],
+    "src/slskd/Solid/SolidWebIdResolver.cs": [
+      "SA1636:2f649a32f8a33c5a7217",
+      "SA1641:2891ac9d644eeb498376"
+    ],
+    "src/slskd/SongID/API/SongIdController.cs": [
+      "SA1636:926c8962b1acacc0114c",
+      "SA1641:9f8792a77d25a037074e"
+    ],
+    "src/slskd/SongID/API/SongIdHub.cs": [
+      "SA1636:26ab1eadccf5573441e6",
+      "SA1641:da137471e7cf6f006b77"
+    ],
+    "src/slskd/SongID/SongIdCapabilities.cs": [
+      "SA1636:b46608f1a5d11ad20766",
+      "SA1641:51b3f965d8cedb0206d9"
+    ],
+    "src/slskd/SongID/SongIdModels.cs": [
+      "SA1636:d043b3bcb5b16b982b88",
+      "SA1641:736d4d10cc5ef0d42f3b"
+    ],
+    "src/slskd/SongID/SongIdRunStore.cs": [
+      "SA1636:e6e7b7c4c318267d0e24",
+      "SA1641:d244c8507d492e0a68a8"
+    ],
+    "src/slskd/SongID/SongIdScoring.cs": [
+      "SA1315:15e20fe2c3546a4c5552",
+      "SA1315:33323869065d6e5613bd",
+      "SA1315:77a9e4ab5d41c12ebfb3",
+      "SA1315:be53f63a5909670b9352",
+      "SA1315:caa0ac1985d7955fe70a",
+      "SA1315:e20a6f8feae3819827ed",
+      "SA1408:702d708f237a071db4ca",
+      "SA1408:704afd9459c672a8e383",
+      "SA1636:317fcc26299e453bb5f3",
+      "SA1641:ae01496e1a7e4c146fb5"
+    ],
+    "src/slskd/SongID/SongIdService.cs": [
+      "SA1143:db5cea890fbed6115369",
+      "SA1636:079da69aaca606e99fec",
+      "SA1641:4eeaf3fcc8e7a34fed2f"
+    ],
+    "src/slskd/Soulseek/FedTcpListener.cs": [
+      "SA1636:e6b62d9fa55482fdacf7",
+      "SA1641:95eddedbdb48f69fffc7"
+    ],
+    "src/slskd/Soulseek/SoulseekClientOptionsFactory.cs": [
+      "SA1636:94151f3f8c3a2652d4c4",
+      "SA1641:c86367b2d890cea479c4"
+    ],
+    "src/slskd/Soulseek/SoulseekNetworkExceptionClassifier.cs": [
+      "SA1636:1ff36d2291f938d72de9",
+      "SA1641:4544000070e8628d4471"
+    ],
+    "src/slskd/SoulseekDiscovery/API/SoulseekDiscoveryController.cs": [
+      "SA1636:93e07be539f3a059b287",
+      "SA1641:f1b5c4abc9676aeefa5d"
+    ],
+    "src/slskd/SoulseekDiscovery/SoulseekDiscoveryService.cs": [
+      "SA1636:4306d2aad44440558bca",
+      "SA1641:3009800094594b50a206"
+    ],
+    "src/slskd/SoulseekObfuscationSupport.cs": [
+      "SA1636:661771144cebfe9f9275",
+      "SA1641:216220cb90cf1ade5aa3"
+    ],
+    "src/slskd/SourceFeeds/API/SourceFeedImportsController.cs": [
+      "SA1636:f07be910fe5dc70348f7",
+      "SA1641:ba0fe2e79c0af6073144"
+    ],
+    "src/slskd/SourceFeeds/API/SpotifyConnectionController.cs": [
+      "SA1636:2370e70a273382eafd3d",
+      "SA1641:4a14cba82ab4720d7788"
+    ],
+    "src/slskd/SourceFeeds/ISourceFeedImportService.cs": [
+      "SA1636:3ab7928d7aa0cf42394f",
+      "SA1641:9d71dd3868d9af073336"
+    ],
+    "src/slskd/SourceFeeds/ISpotifyConnectionService.cs": [
+      "SA1636:bdfe19e2626734764bd9",
+      "SA1641:5d968fd4118635994aec"
+    ],
+    "src/slskd/SourceFeeds/SourceFeedImportModels.cs": [
+      "SA1636:82af796e6cfa8a967ee7",
+      "SA1641:cade0aa98c452d73d171"
+    ],
+    "src/slskd/SourceFeeds/SourceFeedImportService.cs": [
+      "SA1636:8c9a9e816b5de6dcb455",
+      "SA1641:3acd333648c451f11e4c"
+    ],
+    "src/slskd/SourceFeeds/SpotifyConnectionModels.cs": [
+      "SA1636:5b93bea71fd721e64a0b",
+      "SA1641:4789a8b54825a33ed6c9"
+    ],
+    "src/slskd/SourceFeeds/SpotifyConnectionService.cs": [
+      "SA1636:ef3675719dfd7e4359e1",
+      "SA1641:0c3d021f2e60bb1bb056"
+    ],
+    "src/slskd/Streaming/ContentLocator.cs": [
+      "SA1636:a108f394f6e6b5755639",
+      "SA1641:2746e62cecae865f0622"
+    ],
+    "src/slskd/Streaming/IContentLocator.cs": [
+      "SA1636:121f0ac76bff21b373a0",
+      "SA1641:8f8bfb1120005b9f7aa8"
+    ],
+    "src/slskd/Streaming/IMeshContentFetcher.cs": [
+      "SA1636:c941b1a0d0e1492f9756",
+      "SA1641:1110a8f67c75b32bda2d"
+    ],
+    "src/slskd/Streaming/IMeshStreamService.cs": [
+      "SA1636:3c323171703c8de570f0",
+      "SA1641:912c3fc21b2405406656"
+    ],
+    "src/slskd/Streaming/IMeshStreamTicketService.cs": [
+      "SA1636:bff5f8251be2b38c3a3e",
+      "SA1641:836d292b953c5305dc94"
+    ],
+    "src/slskd/Streaming/IPeerStreamService.cs": [
+      "SA1636:f6956c51201301092aaf",
+      "SA1641:060433a5dc37e4a469cc"
+    ],
+    "src/slskd/Streaming/IPeerStreamTicketService.cs": [
+      "SA1636:6cbdce8f54000c497207",
+      "SA1641:4973b5a041ceb9645070"
+    ],
+    "src/slskd/Streaming/IStreamSessionLimiter.cs": [
+      "SA1636:93673d5673ed7892c8d9",
+      "SA1641:81da5a5d28505240d41a"
+    ],
+    "src/slskd/Streaming/IStreamTicketService.cs": [
+      "SA1636:9c678dd08fb89437617b",
+      "SA1641:d54e1dbdaa295e72c327"
+    ],
+    "src/slskd/Streaming/MeshContentFetcher.cs": [
+      "SA1636:6ac7dc41a6c654fe85e1",
+      "SA1641:c5ef4c649101b36ad02f"
+    ],
+    "src/slskd/Streaming/MeshStreamService.cs": [
+      "SA1143:0d5481ae7fdcb55feab1",
+      "SA1636:5c6c17b4eb402e67ed75",
+      "SA1641:a3dbe21c05a602111faf"
+    ],
+    "src/slskd/Streaming/MeshStreamTicketService.cs": [
+      "SA1143:c8d4d6f43bd6a471f754",
+      "SA1636:395e188b7ad00e225765",
+      "SA1641:2b4d19b33fb4cf489a3f"
+    ],
+    "src/slskd/Streaming/MeshStreamsController.cs": [
+      "SA1636:180d4e8cf6a27009115b",
+      "SA1641:1714669d0f8d3c8f3860"
+    ],
+    "src/slskd/Streaming/PeerStreamService.cs": [
+      "SA1636:a9cd6564439fc451c845",
+      "SA1641:72b85dab036d856f78da"
+    ],
+    "src/slskd/Streaming/PeerStreamTicketService.cs": [
+      "SA1636:d9ec716aa74396f6bf2e",
+      "SA1641:76f4ed0bb848068a1fed"
+    ],
+    "src/slskd/Streaming/PeerStreamsController.cs": [
+      "SA1636:6cc38f1a5438228d81e9",
+      "SA1641:3a67f68e705263cadb84"
+    ],
+    "src/slskd/Streaming/PlayerTagsController.cs": [
+      "SA1636:8216429c596f9cad6edf",
+      "SA1641:3c7bfd29c0396fcf6390"
+    ],
+    "src/slskd/Streaming/ReleaseOnDisposeStream.cs": [
+      "SA1636:33d46d26dce345b2f0f6",
+      "SA1641:0f7501361f94150c124b"
+    ],
+    "src/slskd/Streaming/StreamSessionLimiter.cs": [
+      "SA1636:8d7dbaad838deb65c287",
+      "SA1641:909276d374030713915c"
+    ],
+    "src/slskd/Streaming/StreamTicketService.cs": [
+      "SA1636:6e09b95d6aa173a643cd",
+      "SA1641:b4d4bdca5bc502b6df86"
+    ],
+    "src/slskd/Streaming/StreamsController.cs": [
+      "SA1636:728fca78092f2c8cabc6",
+      "SA1641:3f7908d70b9867f1c9df"
+    ],
+    "src/slskd/Swarm/IVerificationEngine.cs": [
+      "SA1636:ccf1f0d5359f34be43c2",
+      "SA1641:6e5f814cff5663e53a3f"
+    ],
+    "src/slskd/Swarm/SwarmDownloadOrchestrator.cs": [
+      "SA1636:a971fd10a668a9ea6b73",
+      "SA1641:1796ad3a76c226a14932"
+    ],
+    "src/slskd/Swarm/SwarmJobModels.cs": [
+      "SA1636:b56a172b9d21618fbd4a",
+      "SA1641:a35cc6785b7cac64a396"
+    ],
+    "src/slskd/Telemetry/API/MetricsController.cs": [
+      "SA1137:d71bd47b84776593e2d3"
+    ],
+    "src/slskd/Telemetry/API/TelemetryController.cs": [
+      "SA1636:33d5de86578dedc2e500",
+      "SA1641:907fc2ad4966c9ce37eb"
+    ],
+    "src/slskd/Telemetry/ContentDomainMetrics.cs": [
+      "SA1636:c66d90d474be0aba60d0",
+      "SA1641:2b85a34895b1ea0ad9f4"
+    ],
+    "src/slskd/Telemetry/OpenTelemetryExtensions.cs": [
+      "SA1636:9e9450575b03308f0f76",
+      "SA1641:a0e3df32b14152aecd87"
+    ],
+    "src/slskd/Telemetry/PeerMetrics.cs": [
+      "SA1636:9b3b2d7f1e14402b6f41",
+      "SA1641:be04f21565d1a62d0ac8"
+    ],
+    "src/slskd/Telemetry/PrometheusMetricFilter.cs": [
+      "SA1636:6d6b2a937b8a3c195e90",
+      "SA1641:2e2beb3667ed3f2ca855"
+    ],
+    "src/slskd/Telemetry/SwarmMetrics.cs": [
+      "SA1636:d46a76d7a7cf6197b011",
+      "SA1641:2c7ab5ed82fc08287f3c"
+    ],
+    "src/slskd/Transfers/API/DTO/DownloadBatchResponse.cs": [
+      "SA1636:c339f466a5e9e1a6d78a",
+      "SA1641:efa23305325d029ba2ee"
+    ],
+    "src/slskd/Transfers/API/DTO/TransferActivity.cs": [
+      "SA1636:ed525e4b55cd111856fa",
+      "SA1641:3a26c5d810d285eec35e"
+    ],
+    "src/slskd/Transfers/API/DTO/TransferChangesResponse.cs": [
+      "SA1636:2b1677a0476f7dde7180",
+      "SA1641:a4202e9ff3e6c9c31eee"
+    ],
+    "src/slskd/Transfers/API/DTO/TransferHistoryResponse.cs": [
+      "SA1636:8fe09eba2bb23d1a0371",
+      "SA1641:85ae31303261b0d97bd0"
+    ],
+    "src/slskd/Transfers/API/Hubs/TransfersHub.cs": [
+      "SA1636:1f2e22c2d60edd081079",
+      "SA1641:24762aac9811c1b11d9d"
+    ],
+    "src/slskd/Transfers/AutoReplace/API/AutoReplaceController.cs": [
+      "SA1636:faf7aa8ca8b231097d43",
+      "SA1641:1e151ba16f61e62eefbe"
+    ],
+    "src/slskd/Transfers/AutoReplace/AutoReplaceBackgroundService.cs": [
+      "SA1636:cf76b7d2346a4900b0cf",
+      "SA1641:a8bd10aa4c93168b08cf"
+    ],
+    "src/slskd/Transfers/AutoReplace/AutoReplaceService.cs": [
+      "SA1636:9d342241e21ce2ad4776",
+      "SA1641:6ef8198e5a6125c69774"
+    ],
+    "src/slskd/Transfers/Downloads/API/DownloadRequestsController.cs": [
+      "SA1636:817233363b2be59c7466",
+      "SA1641:7e102398b2cbd188f366"
+    ],
+    "src/slskd/Transfers/Downloads/AcceleratedDownloadService.cs": [
+      "SA1636:4538cb2509f8cb9d566f",
+      "SA1641:c91b5b84624b0352a33a"
+    ],
+    "src/slskd/Transfers/Downloads/DownloadAutoRetryService.cs": [
+      "SA1636:9c0a2adeccb3245c740c",
+      "SA1641:71d8d013a9f15ea90258"
+    ],
+    "src/slskd/Transfers/Downloads/DownloadDestinationTemplate.cs": [
+      "SA1636:d509fcab8489b459ef5d",
+      "SA1641:745be51cc82342b5977b"
+    ],
+    "src/slskd/Transfers/Downloads/DownloadEnqueueRequest.cs": [
+      "SA1636:a835342f2c48ce3a4790",
+      "SA1641:abd253e6f70355f9583e"
+    ],
+    "src/slskd/Transfers/Downloads/DownloadFilter.cs": [
+      "SA1636:0bddbfe536b96d6f55ff",
+      "SA1641:be4034ac2bb21ee1269f"
+    ],
+    "src/slskd/Transfers/Downloads/DownloadService.cs": [
+      "SA1513:507ff3bbd36c36d5dbc4",
+      "SA1515:214057a7dc25e451d0d0"
+    ],
+    "src/slskd/Transfers/MultiSource/API/AnalyticsController.cs": [
+      "SA1636:966ae2bf7eb8f9dec686",
+      "SA1641:50a8758e57f32183ecda"
+    ],
+    "src/slskd/Transfers/MultiSource/API/FairnessController.cs": [
+      "SA1636:fd82939cb78bcbb5cea5",
+      "SA1641:18b41a15e830c267125c"
+    ],
+    "src/slskd/Transfers/MultiSource/API/MultiSourceController.cs": [
+      "SA1143:4bb9036b520d60632267",
+      "SA1636:163f5c90feffd1189ef8",
+      "SA1641:2a9ff5417af6d4a45bc7"
+    ],
+    "src/slskd/Transfers/MultiSource/API/PlaybackController.cs": [
+      "SA1636:6829ea7d231b8af316ae",
+      "SA1641:afbaef2d66f9fd2548bb"
+    ],
+    "src/slskd/Transfers/MultiSource/API/TracingController.cs": [
+      "SA1636:591fdbc874d0c3f1d2c8",
+      "SA1641:1e6ce8b8c827b07925b4"
+    ],
+    "src/slskd/Transfers/MultiSource/Analytics/ISwarmAnalyticsService.cs": [
+      "SA1636:96294df37ef41e3bdcf5",
+      "SA1641:2b536e8708b78dc204e8"
+    ],
+    "src/slskd/Transfers/MultiSource/Analytics/SwarmAnalyticsModels.cs": [
+      "SA1636:6f5605e31e9c8ec599a0",
+      "SA1641:8dd216fcf6c4ba13045d"
+    ],
+    "src/slskd/Transfers/MultiSource/Analytics/SwarmAnalyticsService.cs": [
+      "SA1636:7d60d8efd492ab0fbf9c",
+      "SA1641:0fa04a3845c067c7b20b"
+    ],
+    "src/slskd/Transfers/MultiSource/Caching/WarmCachePopularityService.cs": [
+      "SA1636:e024b8666f2566d9d912",
+      "SA1641:c3d11f26dac8847a701c"
+    ],
+    "src/slskd/Transfers/MultiSource/Caching/WarmCacheService.cs": [
+      "SA1636:8d4a100362500a2cabe3",
+      "SA1641:29051a11b7b9eb97ebe7"
+    ],
+    "src/slskd/Transfers/MultiSource/ContentVerificationService.cs": [
+      "SA1636:256435f12d90e673d774",
+      "SA1641:65074022f23e33c20518"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/API/DiscoveryController.cs": [
+      "SA1636:eeb1ffce12f62c5b91e3",
+      "SA1641:0775d0f52f489d81c41f"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/AdvancedDiscoveryModels.cs": [
+      "SA1636:959a25973261ecfcf253",
+      "SA1641:fab399111454ec610e45"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/AdvancedDiscoveryService.cs": [
+      "SA1143:3bfbc9e630120de7efad",
+      "SA1636:13cf6f9a6f920e5ba077",
+      "SA1641:40b73c45a3618b9b1f9c"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/IAdvancedDiscoveryService.cs": [
+      "SA1636:65be3ecfbdd13c271f51",
+      "SA1641:db69d16bc320d9463141"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/ISourceDiscoveryService.cs": [
+      "SA1636:23c3e5a48d10d209785b",
+      "SA1641:b77e25dec8a3cf31b8fe"
+    ],
+    "src/slskd/Transfers/MultiSource/Discovery/SourceDiscoveryService.cs": [
+      "SA1636:ea9b4f330f7c26c42267",
+      "SA1641:944ae612b512d9284fb5"
+    ],
+    "src/slskd/Transfers/MultiSource/FlacStreamInfo.cs": [
+      "SA1636:1c000ba8ce9db1bdf1c8",
+      "SA1641:e541c2ab851b53f411bb"
+    ],
+    "src/slskd/Transfers/MultiSource/IContentVerificationService.cs": [
+      "SA1636:f9c89230f133f9cba029",
+      "SA1641:eb0227f0f01a8cadc97d"
+    ],
+    "src/slskd/Transfers/MultiSource/IMediaCoreSwarmIntelligence.cs": [
+      "SA1636:b2e382ee0f385c55f550",
+      "SA1641:eef98bb62bc5618c1289"
+    ],
+    "src/slskd/Transfers/MultiSource/IMediaCoreSwarmService.cs": [
+      "SA1636:c77fef94aa0c229ec232",
+      "SA1641:6dd50ee1bd3cb36c52ff"
+    ],
+    "src/slskd/Transfers/MultiSource/IMultiSourceDownloadService.cs": [
+      "SA1636:36fcef2719818035da9e",
+      "SA1641:c2f24414e7b3c1aa83b1"
+    ],
+    "src/slskd/Transfers/MultiSource/MediaCoreSwarmIntelligence.cs": [
+      "SA1636:82574906f3a99a7685ba",
+      "SA1641:605a17e318fc0868a337"
+    ],
+    "src/slskd/Transfers/MultiSource/MediaCoreSwarmService.cs": [
+      "SA1636:29a6c39fd65334a4ce55",
+      "SA1641:030688e1d7dca3ba6c4f"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/FairnessGuard.cs": [
+      "SA1636:00f8244df709c34b8e0a",
+      "SA1641:5565f4ec9f9cc573aa57"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/IPeerMetricsService.cs": [
+      "SA1636:49fca694157f8fe23ca7",
+      "SA1641:d89309c369d086e4f376"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/PeerCostFunction.cs": [
+      "SA1636:888f237c3ccd78bd7f02",
+      "SA1641:a239d55bdc28a4467df4"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/PeerMetricsService.cs": [
+      "SA1636:a451f378c0d6a30c0a36",
+      "SA1641:97a942034b8c3bf6b2b8"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/PeerPerformanceMetrics.cs": [
+      "SA1636:1c5d6652db9e6b849779",
+      "SA1641:76c9c61657ea4554e9f7"
+    ],
+    "src/slskd/Transfers/MultiSource/Metrics/TrafficAccountingService.cs": [
+      "SA1636:a53fdc8b2377f8c10b95",
+      "SA1641:08457710fba3c8336bae"
+    ],
+    "src/slskd/Transfers/MultiSource/MultiSourceDownloadService.cs": [
+      "SA1143:69c6b2cfd026c146fa9d",
+      "SA1143:8e4eac54987a97e3646e",
+      "SA1636:d3177d6e880947543b07",
+      "SA1641:ace02159cd84b1af2481"
+    ],
+    "src/slskd/Transfers/MultiSource/Optimization/ChunkSizeOptimizer.cs": [
+      "SA1636:e255ba10d7a323ddf98f",
+      "SA1641:a7fd34d859db403479b3"
+    ],
+    "src/slskd/Transfers/MultiSource/Optimization/IChunkSizeOptimizer.cs": [
+      "SA1636:a2585910d7d096011d5d",
+      "SA1641:a925bbbfce0accec5aa3"
+    ],
+    "src/slskd/Transfers/MultiSource/PeerProbeBudget.cs": [
+      "SA1636:e1ec19a70584dc5811db",
+      "SA1641:aa5ef80a336ec662dd55"
+    ],
+    "src/slskd/Transfers/MultiSource/Playback/PlaybackDiagnostics.cs": [
+      "SA1636:dadced80ab5eea40ad3d",
+      "SA1641:994ee4c150b567e634a9"
+    ],
+    "src/slskd/Transfers/MultiSource/Playback/PlaybackFeedback.cs": [
+      "SA1636:7977a7320a280bc967d7",
+      "SA1641:deaa45bc540f847d68eb"
+    ],
+    "src/slskd/Transfers/MultiSource/Playback/PlaybackFeedbackService.cs": [
+      "SA1636:6aec2ee34a49678c7d92",
+      "SA1641:edce5960490dda44f933"
+    ],
+    "src/slskd/Transfers/MultiSource/Playback/PlaybackPriority.cs": [
+      "SA1636:bc49abd2ed107a0885e2",
+      "SA1641:1b6642a17ccee936bf60"
+    ],
+    "src/slskd/Transfers/MultiSource/Playback/PlaybackPriorityService.cs": [
+      "SA1636:e2caa2b7ef06840d2a4c",
+      "SA1641:159174111a9fe4857604"
+    ],
+    "src/slskd/Transfers/MultiSource/Scheduling/AdaptiveScheduler.cs": [
+      "SA1636:2e4087c5d1818fe9894a",
+      "SA1641:66728ae63c89a1869499"
+    ],
+    "src/slskd/Transfers/MultiSource/Scheduling/ChunkScheduler.cs": [
+      "SA1636:0a3c4e81802010cadee9",
+      "SA1641:c091910a3227429807f8"
+    ],
+    "src/slskd/Transfers/MultiSource/Scheduling/IAdaptiveScheduler.cs": [
+      "SA1636:9fe2d5dda1abca819d36",
+      "SA1641:a4c77ca4d873e4746881"
+    ],
+    "src/slskd/Transfers/MultiSource/Scheduling/IChunkScheduler.cs": [
+      "SA1636:930e71c745bf270891c5",
+      "SA1641:ca022d3f05920037ce0e"
+    ],
+    "src/slskd/Transfers/MultiSource/Scheduling/MediaCoreChunkScheduler.cs": [
+      "SA1143:e795f4d2bf1b167b3005",
+      "SA1636:7a30eef3ef582b2a1089",
+      "SA1641:de98620c4efff6216d02"
+    ],
+    "src/slskd/Transfers/MultiSource/Tracing/SwarmEvent.cs": [
+      "SA1636:8585948cb7b3526e32d9",
+      "SA1641:060cffb97d191e5be65e"
+    ],
+    "src/slskd/Transfers/MultiSource/Tracing/SwarmEventStore.cs": [
+      "SA1636:fa3bf1fb2f87190e90b9",
+      "SA1641:0aeda8ea63f6354b54f3"
+    ],
+    "src/slskd/Transfers/MultiSource/Tracing/SwarmTraceSummarizer.cs": [
+      "SA1636:e768f6608b1a438accc7",
+      "SA1641:9bcdad976de96bdf218d"
+    ],
+    "src/slskd/Transfers/MultiSource/Tracing/SwarmTraceSummary.cs": [
+      "SA1636:ccf2e7721dcf343783b2",
+      "SA1641:286f850ab9ad3077c315"
+    ],
+    "src/slskd/Transfers/Ranking/API/RankingController.cs": [
+      "SA1636:501ef793956f5274e5fc",
+      "SA1641:5eb9c07328b0d8613148"
+    ],
+    "src/slskd/Transfers/Ranking/ISourceRankingService.cs": [
+      "SA1636:9f383a99c70420e49434",
+      "SA1641:cffa1cc2a6777ee2f161"
+    ],
+    "src/slskd/Transfers/Ranking/SourceRankingDbContext.cs": [
+      "SA1636:ff1ca0f6a1d5f1408320",
+      "SA1641:6700372833fd8f7c736c"
+    ],
+    "src/slskd/Transfers/Ranking/SourceRankingService.cs": [
+      "CS0618:3f1548edaf85521c9abf",
+      "SA1636:d0e10525f843cf9e5a3b",
+      "SA1641:be1cbab4d304636db54c"
+    ],
+    "src/slskd/Transfers/Rescue/RescueGuardrailService.cs": [
+      "SA1636:da6f5866e54a6a1c9e45",
+      "SA1641:13d3d65f92b206d3f9e7"
+    ],
+    "src/slskd/Transfers/Rescue/RescueService.cs": [
+      "SA1636:11ec71fb3dd5f008ea7f",
+      "SA1641:82235a9f3bbcb80a51da"
+    ],
+    "src/slskd/Transfers/Rescue/UnderperformanceDetectorHostedService.cs": [
+      "SA1636:feaee73a1d508aad3ff8",
+      "SA1641:010d813263ee1f9d2ffc"
+    ],
+    "src/slskd/Transfers/ScheduledRateLimitService.cs": [
+      "SA1636:ac6de70b3921b6433026",
+      "SA1641:e86503ef3b7f0be4a743"
+    ],
+    "src/slskd/Transfers/Types/DownloadRequest.cs": [
+      "SA1636:a7ec3234e1b50c0ebf2e",
+      "SA1641:63615885a387a98d4051"
+    ],
+    "src/slskd/Transfers/Types/RetryIncompleteStrategy.cs": [
+      "SA1636:57d0137d1a104990db78",
+      "SA1641:64dd5cb5a0a9c0f85bc7"
+    ],
+    "src/slskd/Transfers/Types/UploadQueueForecast.cs": [
+      "SA1636:587c223ec5e762c5f3e2",
+      "SA1641:16be2033c6ac11c835f2"
+    ],
+    "src/slskd/Transfers/Types/UserDownloadStats.cs": [
+      "SA1636:970e2dfc458bcfa1115c",
+      "SA1641:2d6914984e55e6068834"
+    ],
+    "src/slskd/Users/IUsernameMatcher.cs": [
+      "SA1636:7b6589bb264c8a3c0b31",
+      "SA1641:bf52c945fbb122ead32d"
+    ],
+    "src/slskd/Users/Notes/API/UserBlocksController.cs": [
+      "SA1636:737aafccfd071121dd06",
+      "SA1641:15a18092e69ac1abf722"
+    ],
+    "src/slskd/Users/Notes/API/UserNotesController.cs": [
+      "SA1636:ee59ac1a8c3a71bc94ec",
+      "SA1641:413544285e9a59051a1c"
+    ],
+    "src/slskd/Users/Notes/IUserBlockService.cs": [
+      "SA1636:2092b2dea3b226b50f4c",
+      "SA1641:69fef89d01a1089beaa4"
+    ],
+    "src/slskd/Users/Notes/IUserNoteService.cs": [
+      "SA1636:2c05d7511c73502e1faf",
+      "SA1641:106289a29542bf131317"
+    ],
+    "src/slskd/Users/Notes/UserBlock.cs": [
+      "SA1636:ae31d0652aeebc7657d3",
+      "SA1641:2d656131bcf591610fc7"
+    ],
+    "src/slskd/Users/Notes/UserBlockService.cs": [
+      "SA1636:b32be6e324fcebce6852",
+      "SA1641:84c955909ba70c32efdf"
+    ],
+    "src/slskd/Users/Notes/UserNote.cs": [
+      "SA1636:4254d46be0f36abf7124",
+      "SA1641:acffd20f684edd7a939f"
+    ],
+    "src/slskd/Users/Notes/UserNoteService.cs": [
+      "SA1636:3ed335f219dc241dc8a4",
+      "SA1641:f42d0733eda0afe6a9d1"
+    ],
+    "src/slskd/Users/Notes/UserNotesDbContext.cs": [
+      "SA1636:88461485399d2f89fa84",
+      "SA1641:f9931eab483632ddab31"
+    ],
+    "src/slskd/Users/RegexUsernameMatcher.cs": [
+      "SA1636:73b818750692be5813f5",
+      "SA1641:99e3e5b1fc84f70ddcc5"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/BridgeApi.cs": [
+      "SA1636:f77cc24b93b45bc5b046",
+      "SA1641:c14bf104a525cbd71673"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/BridgeDashboard.cs": [
+      "SA1636:260de314ac2b31d949ee",
+      "SA1641:ecbf151e3e9ead4eb209"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/BridgeHelpers.cs": [
+      "SA1636:889eca709b7a874f4954",
+      "SA1641:3f0b69c4fa9c1fa799f3"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/Protocol/SoulseekProtocolParser.cs": [
+      "SA1636:bd6c7e4b5c2d1dd81b51",
+      "SA1641:d15aec18c20bdbe3c0c4"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/Proxy/BridgeProxyServer.cs": [
+      "SA1636:d47c658c7711ee10aa6d",
+      "SA1641:4d808ab4fdb68be11db9"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/SoulfindBridgeService.cs": [
+      "SA1636:887e5b13ebebd7db23be",
+      "SA1641:9519ff7c3b47c27f02a4"
+    ],
+    "src/slskd/VirtualSoulfind/Bridge/TransferProgressProxy.cs": [
+      "SA1636:f6509bd93e9216778760",
+      "SA1641:a8fcb6da68778f6b9404"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/NormalizationPipeline.cs": [
+      "SA1636:78b8544fadd514a69f64",
+      "SA1641:64decfc950d30be25dcb"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/ObservationStore.cs": [
+      "SA1636:87e08ba97a2b065a7ad5",
+      "SA1641:b1f9fdd591bc31768481"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/Observations.cs": [
+      "SA1636:2663d583d4bbf053019a",
+      "SA1641:29edefb0e74fc3997aae"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/PrivacyControls.cs": [
+      "SA1636:7ffc222377b75ac8d7b7",
+      "SA1641:126ab2a4ab431adfb11c"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/TrafficObserver.cs": [
+      "SA1636:770221c00cf2eef65a89",
+      "SA1641:33543a97b6012a3ea951"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/TrafficObserverIntegrationService.cs": [
+      "SA1636:48bb6af508a4fe857a96",
+      "SA1641:4665045f29c8144e7ad0"
+    ],
+    "src/slskd/VirtualSoulfind/Capture/UsernamePseudonymizer.cs": [
+      "SA1636:247aa6871c0deb8a674b",
+      "SA1641:cb693e5b8afc8e6edff6"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Book/BookContentDomainProvider.cs": [
+      "SA1636:ef9ef34bdcf67c0b41c9",
+      "SA1641:36690005e20dbf6b1ebf"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Book/BookDomainMapping.cs": [
+      "SA1636:15d529cf5c49bd43df28",
+      "SA1641:d69788ba01beec2a646c"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Book/IBookContentDomainProvider.cs": [
+      "SA1636:fe53990ed789f55e2cae",
+      "SA1641:dee20a90b9a1d6275ed6"
+    ],
+    "src/slskd/VirtualSoulfind/Core/ContentDomain.cs": [
+      "SA1636:e6f495ad7dd410476cb0",
+      "SA1641:edf28b809f014dd54033"
+    ],
+    "src/slskd/VirtualSoulfind/Core/ContentDomainProviderAdapters.cs": [
+      "SA1636:a1e7d5482ed9cadd5530",
+      "SA1641:c1805e8856ee7634948f"
+    ],
+    "src/slskd/VirtualSoulfind/Core/ContentDomainProviderRegistry.cs": [
+      "SA1636:19e3dea92e470aba4478",
+      "SA1641:8e4afb23dab1fb9a944b"
+    ],
+    "src/slskd/VirtualSoulfind/Core/ContentIdentifiers.cs": [
+      "SA1636:7568c08501d2680deeb5",
+      "SA1641:86d39c3604f49a9bc049"
+    ],
+    "src/slskd/VirtualSoulfind/Core/GenericFile/GenericFileContentDomainProvider.cs": [
+      "SA1636:492b730cc5cbd784fd2a",
+      "SA1641:0d061f69213a21cf63d2"
+    ],
+    "src/slskd/VirtualSoulfind/Core/GenericFile/GenericFileItem.cs": [
+      "SA1636:665855c0ec99332590ef",
+      "SA1641:958f28ae0593004efa56"
+    ],
+    "src/slskd/VirtualSoulfind/Core/GenericFile/IGenericFileContentDomainProvider.cs": [
+      "SA1636:36a46080ecea561301b4",
+      "SA1641:4f84540d9d4adef23291"
+    ],
+    "src/slskd/VirtualSoulfind/Core/IContentDomainProvider.cs": [
+      "SA1636:4f09f4c8fe88c238a58b",
+      "SA1641:cb96599477966d930adb"
+    ],
+    "src/slskd/VirtualSoulfind/Core/IContentItem.cs": [
+      "SA1636:c5c8b7ce906f74628194",
+      "SA1641:38181775f6d36edd8213"
+    ],
+    "src/slskd/VirtualSoulfind/Core/IContentWork.cs": [
+      "SA1636:8008814f2a58bfe3c4ec",
+      "SA1641:a233a2ef2a66341fdc61"
+    ],
+    "src/slskd/VirtualSoulfind/Core/LoggingSanitizer.cs": [
+      "SA1636:be98c2818d9daaafae0f",
+      "SA1641:a04d0c1c52f2a263afd2"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Movie/IMovieContentDomainProvider.cs": [
+      "SA1636:64e17e9383fda00c3763",
+      "SA1641:605cc03a9187a4ba01b7"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Movie/MovieContentDomainProvider.cs": [
+      "SA1636:ae512a84fb5e740edc66",
+      "SA1641:76d0605303c488c58c00"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Movie/MovieDomainMapping.cs": [
+      "SA1636:d4d1f488dda3457bdf1e",
+      "SA1641:443b990ff9760f0987e7"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/AudioTags.cs": [
+      "SA1636:7f017659aee3bbc53134",
+      "SA1641:b9f17997fc45d6a6653c"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/IMusicContentDomainProvider.cs": [
+      "SA1636:b2a49e51c20189c58378",
+      "SA1641:56dc7999a5fdf6b53751"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/MusicContentDomainProvider.cs": [
+      "SA1636:ec30cad1e41837cf5a87",
+      "SA1641:9f3e10e1943267718f68"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/MusicDomainMapping.cs": [
+      "SA1636:bf9bb8e1b876fc346c9d",
+      "SA1641:20765aab27208a133065"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/MusicItem.cs": [
+      "SA1636:cf62fefa5c1e6a8539ae",
+      "SA1641:0e4550ecef8d9db606cc"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Music/MusicWork.cs": [
+      "SA1636:20b8cdf41ed303634358",
+      "SA1641:36e7996ce398e0dcfdbc"
+    ],
+    "src/slskd/VirtualSoulfind/Core/ServiceCollectionExtensions.cs": [
+      "SA1636:8f7ccea70416853ff057",
+      "SA1641:016186cc8f2ff18582e9"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Tv/ITvContentDomainProvider.cs": [
+      "SA1636:1ca55144389f252e67e2",
+      "SA1641:d9328f381718e3a1f206"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Tv/TvContentDomainProvider.cs": [
+      "SA1636:1f4b8dc2c580fc524d08",
+      "SA1641:0e9d0eb8f478919a5148"
+    ],
+    "src/slskd/VirtualSoulfind/Core/Tv/TvDomainMapping.cs": [
+      "SA1636:c414ee444b380ba436d2",
+      "SA1641:265ce8fbb5d2108927f9"
+    ],
+    "src/slskd/VirtualSoulfind/Core/VirtualSoulfindValidation.cs": [
+      "SA1636:9c1dff2ebb0c98e7f950",
+      "SA1641:f18db4f9a6c8b921cee8"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/DisasterModeCoordinator.cs": [
+      "SA1636:05967a97c3f16492327c",
+      "SA1641:21349529f8a60d8b60e4"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/DisasterModeRecovery.cs": [
+      "SA1636:87fb5f22269a98437d21",
+      "SA1641:d38334090ef1130dccc2"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/DisasterModeTelemetry.cs": [
+      "SA1636:d2ed2f95ac4fcfc53121",
+      "SA1641:35ac9631c83f16ad85e7"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/GracefulDegradation.cs": [
+      "SA1636:d0817a51f1e69bfe54fe",
+      "SA1641:edad461de9febc1bbba4"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/MeshSearchService.cs": [
+      "SA1636:d0a496e1df8327ed48e8",
+      "SA1641:90453dd40e91ada56f30"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/MeshTransferService.cs": [
+      "SA1636:d1b7ec02f8565391d37a",
+      "SA1641:9188e2a403598587d7e5"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/ScenePeerDiscovery.cs": [
+      "SA1636:72a640936d17ad9cf01f",
+      "SA1641:72b40b5ac5399c803502"
+    ],
+    "src/slskd/VirtualSoulfind/DisasterMode/SoulseekHealthMonitor.cs": [
+      "SA1504:54882da942daaeae4b14",
+      "SA1636:b9fdf127228e8ff41a0d",
+      "SA1641:de9c4d919e153871551a"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/DisasterRescueIntegration.cs": [
+      "SA1636:6becd690a7ed32d4a461",
+      "SA1641:55e72397a41cfc9af725"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/PerformanceOptimizer.cs": [
+      "SA1636:486413864b9c31fa8f38",
+      "SA1641:f61c746c0e0a3dcdee4f"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/PrivacyAudit.cs": [
+      "SA1636:dd90f8c806088d4f9e66",
+      "SA1641:6fe69543c8d01deedb33"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/SceneLabelCrateIntegration.cs": [
+      "SA1636:9a26929440de9f58d852",
+      "SA1641:fa71f421fd821468a983"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/ShadowIndexJobIntegration.cs": [
+      "SA1636:7886cbd9528e5d818e47",
+      "SA1641:e456c79fc2279c9791be"
+    ],
+    "src/slskd/VirtualSoulfind/Integration/TelemetryDashboard.cs": [
+      "SA1636:afbfbc768c05105827b5",
+      "SA1641:0d114ed98ddbc7ea65b2"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneAnnouncementService.cs": [
+      "SA1636:479dec12dcc53d145386",
+      "SA1641:dcbcb2812f7f0448f4fa"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneChatService.cs": [
+      "MsgPack108:93ccc2c77216d86a2297",
+      "MsgPack108:aa17d8d7ab4663e926aa",
+      "SA1636:5e31b8f8ae4316d3592f",
+      "SA1641:d9a9a037fa9240f4d38f"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneJobService.cs": [
+      "SA1636:13ad862711c0107813b7",
+      "SA1641:5ace9b81973d92223532"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneMembershipTracker.cs": [
+      "SA1636:e48f64bf0760919561fc",
+      "SA1641:c728181b208aaa930e22"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneModels.cs": [
+      "SA1636:8f87f5c5e93378e64000",
+      "SA1641:d8deb22047a98bf5c05b"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneModerationService.cs": [
+      "SA1636:10c3f128804ef9abcd20",
+      "SA1641:c8900c7b688bc91f99e4"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/ScenePubSubService.cs": [
+      "MsgPack108:e8373b7e10b66b0a9380",
+      "SA1636:51d3982f28532dfd8924",
+      "SA1641:08c4faea8e77e3aab598"
+    ],
+    "src/slskd/VirtualSoulfind/Scenes/SceneService.cs": [
+      "SA1636:eb0998ceb700254dc54c",
+      "SA1641:3c49b3e120bb535961a4"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/DhtKeyDerivation.cs": [
+      "SA1636:5001d7adfb7bf7910708",
+      "SA1641:b15452f83f4b23df2393"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/IShadowIndexBuilder.cs": [
+      "SA1636:d09d9d312a16d594d925",
+      "SA1641:eab97ebbacb0b92df129"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/RateLimiter.cs": [
+      "SA1636:4100c6f8cf672b44209b",
+      "SA1641:2cb1eb067d756f6d5771"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShadowIndexBuilderImpl.cs": [
+      "SA1636:998c526fae79ccc21542",
+      "SA1641:b36f1ffe3c4377e32127"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShadowIndexQueryImpl.cs": [
+      "SA1636:57582f4701fcb8b38f26",
+      "SA1641:0e67c379dd0ed59e2c98"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShardCache.cs": [
+      "SA1636:3d59bf6f7ecdb6bfc00d",
+      "SA1641:3c4c56eba4366f0141aa"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShardEvictionPolicy.cs": [
+      "SA1636:fdbcc635df7f55b806e8",
+      "SA1641:629da995ff7d403a74c7"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShardFormat.cs": [
+      "SA1636:d15e8333730321742dea",
+      "SA1641:ce1795e9c4a623f088bd"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShardMerger.cs": [
+      "SA1636:f5024bccbba39c393223",
+      "SA1641:55300edc45295db0c06d"
+    ],
+    "src/slskd/VirtualSoulfind/ShadowIndex/ShardPublisher.cs": [
+      "SA1636:5c3b4fd1b78bb1258563",
+      "SA1641:192ce51423593d97bb77"
+    ],
+    "src/slskd/VirtualSoulfind/v2/API/VirtualSoulfindV2Controller.cs": [
+      "SA1636:3dfa0944435d8941ec61",
+      "SA1641:8eca85ed9d0b6440eb19"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Api/ContentItemDto.cs": [
+      "SA1636:6cdcbd9779468f68a801",
+      "SA1641:21f8d34946c7c029b54b"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/BackendWorkCosts.cs": [
+      "SA1636:1e0a685a8039ac14e36e",
+      "SA1641:9d762a733568b858cd7b"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/ContentBackendType.cs": [
+      "SA1636:85bb92abc9cf0e8fdff2",
+      "SA1641:354f2cc8624be07a8966"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/HttpBackend.cs": [
+      "SA1636:851bfc61761707c1763d",
+      "SA1641:21ba0e518693e0c03a5e"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/IContentBackend.cs": [
+      "SA1636:50682bfe699d84833ba8",
+      "SA1641:6f55a3c063fcc7f59531"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/IContentFetchBackend.cs": [
+      "SA1636:a4e9736c1e738a7cebe8",
+      "SA1641:2a4327aca6336c455e84"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/LanBackend.cs": [
+      "SA1636:6cea8de826d4b04ff52d",
+      "SA1641:c216da7fae5c83bcdcb4"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/LocalLibraryBackend.cs": [
+      "SA1636:708c846e358df1b8ca21",
+      "SA1641:71b3b0e58cf75b3796f2"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/MeshDhtBackend.cs": [
+      "SA1636:6c8c88850206f0cffd6b",
+      "SA1641:55ffe887cc4f5a470cda"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/MockContentBackend.cs": [
+      "SA1636:2ac01bb224edc3cf1ef7",
+      "SA1641:5c634eb7f2a64294f492"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/NativeMeshBackend.cs": [
+      "SA1636:da7027ac0c41fcc34929",
+      "SA1641:ec731f1fae6fdc44b300"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/NoopContentBackend.cs": [
+      "SA1636:ba8e8efe5638513221ed",
+      "SA1641:c76e2df5dca8cb12d052"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/S3Backend.cs": [
+      "SA1636:4a7d35394fbd77caf09e",
+      "SA1641:dec810ce86e6ab558783"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/SoulseekBackend.cs": [
+      "SA1636:41e5c5810c1bdb311964",
+      "SA1641:ce5ff72a0035ae9ff114"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/SourceCandidateValidationResult.cs": [
+      "SA1636:2163fad92af2ffde7d49",
+      "SA1641:571ae3d97e87bb8e329a"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/TorrentBackend.cs": [
+      "SA1636:9014f48dd223b46521aa",
+      "SA1641:37fc3a0500381ca5efa0"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Backends/WebDavBackend.cs": [
+      "SA1636:4d2080f4ebb375ff126b",
+      "SA1641:3829983c1f8a8640bf22"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/Artist.cs": [
+      "SA1636:008e39f4f5e20cd5b816",
+      "SA1641:947dc96c61051a777db2"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/ICatalogueStore.cs": [
+      "SA1636:f2dd369953c7498c2103",
+      "SA1641:88726b9cbc4e15129ed3"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/IVirtualCatalogueStore.cs": [
+      "SA1636:62a1c4148e77b31fb2e7",
+      "SA1641:d28ae49abdcaaf3639c0"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/InMemoryCatalogueStore.cs": [
+      "SA1636:8efcbe56ec36b9368d1b",
+      "SA1641:39f98f85866ac5feb87f"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/LocalFile.cs": [
+      "SA1636:d554e2a3fd3392ea4557",
+      "SA1641:1341539ce5cfb2897fba"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/Release.cs": [
+      "SA1636:16c76c74ef0ee4e2127d",
+      "SA1641:7652160e012350612d69"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/ReleaseGroup.cs": [
+      "SA1636:3d06434d90ec7a21a7a3",
+      "SA1641:364dfcf4accafc9305af"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/SqliteCatalogueStore.cs": [
+      "SA1143:1ad76dd01efc58d115d8",
+      "SA1636:adaf45e379795a899a39",
+      "SA1641:ff96eea705cac3439788"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/Track.cs": [
+      "SA1636:f42761ef19bfede78af7",
+      "SA1641:8906c60884bb5540c53e"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/TrackCopyState.cs": [
+      "SA1636:f6c365204131aba37494",
+      "SA1641:f02ea46922a5f642566c"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/VerifiedCopy.cs": [
+      "SA1636:94f41b654d84ab91de92",
+      "SA1641:fb7c33ff247ee9d406ca"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/VirtualArtist.cs": [
+      "SA1636:b811e0b4503229849644",
+      "SA1641:cc79a0b53da072eb4a75"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/VirtualRelease.cs": [
+      "SA1636:622f8755dcdcea09b688",
+      "SA1641:0c5b1a9011a604f20a5d"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Catalogue/VirtualTrack.cs": [
+      "SA1636:8c3421dd9ca8e9299c25",
+      "SA1641:e7109c08427d7820f905"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Configuration/VirtualSoulfindOptions.cs": [
+      "SA1636:2f7794231a2684e8dd0a",
+      "SA1641:8294d9869d18722d0048"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Execution/PlanExecutionState.cs": [
+      "SA1636:e1c55338c01e3f899199",
+      "SA1641:615c18ad84205285c880"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Fingerprinting/AudioFingerprintingOptions.cs": [
+      "SA1636:b6fe45759ed612e7ed8d",
+      "SA1641:3eaf12f2f76d762bf7ce"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Fingerprinting/IAudioFingerprintService.cs": [
+      "SA1636:6050da651c549aeb9ab6",
+      "SA1641:d759db513be81cf7faf7"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Fingerprinting/NoopAudioFingerprintService.cs": [
+      "SA1636:b41a0ee833e19acf036f",
+      "SA1641:7baaf07b3702abc32eca"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Intents/DesiredRelease.cs": [
+      "SA1636:34328c753410fecc8654",
+      "SA1641:e319096af174f16f029f"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Intents/DesiredTrack.cs": [
+      "SA1636:2d3b51020b4a832c62b0",
+      "SA1641:04267dd1af32e00b4bf1"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Intents/IIntentQueue.cs": [
+      "SA1636:f1de0ace30e063683279",
+      "SA1641:4037cf49b19ec3f25da4"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Intents/InMemoryIntentQueue.cs": [
+      "SA1315:95c987ed2afb78c0a3e8",
+      "SA1315:e3de1b274c09804b1755",
+      "SA1636:8321776661f7912a7d8a",
+      "SA1641:9a5a5b8ba5c1efc1a380"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Intents/IntentEnums.cs": [
+      "SA1636:a814c059aab9c6a74625",
+      "SA1641:d7d10a77c2f0a7017b09"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Matching/CandidateFileMetadata.cs": [
+      "SA1636:c6b22f04ae0c3a5902db",
+      "SA1641:2849f3f74017d7670954"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Matching/IMatchEngine.cs": [
+      "SA1636:4402a7f6e72eefd158f1",
+      "SA1641:5c6b55b304024f5a0398"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Matching/MatchConfidence.cs": [
+      "SA1636:b97a6be6628714044c90",
+      "SA1641:65558109d05fc9ca55e9"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Matching/QualityScorer.cs": [
+      "SA1636:cd4a8579a45a3d871b56",
+      "SA1641:cc9ab0f7c2f46bb355dd"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Matching/SimpleMatchEngine.cs": [
+      "SA1636:d76d203bf38987039f1c",
+      "SA1641:4cd8e5bd18b5dbfc99c1"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Planning/IPlanner.cs": [
+      "SA1636:615f04a0e2c22b259328",
+      "SA1641:76c007cfcf8350cab6d6"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Planning/MultiSourcePlanner.cs": [
+      "SA1636:21bdcf7243202211d409",
+      "SA1641:4dc2d39154c1a3314422"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Planning/PlanStatus.cs": [
+      "SA1636:43f8abc281afe3a4fb54",
+      "SA1641:512cd4297001dbe2784e"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Planning/PlanningMode.cs": [
+      "SA1636:efcb86fbdbd5eba9679b",
+      "SA1641:cd2730ed47f75d1102ea"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Planning/TrackAcquisitionPlan.cs": [
+      "SA1636:be1e2835adb4b717945a",
+      "SA1641:a7673f4d0fca9e11629c"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Processing/IIntentQueueProcessor.cs": [
+      "SA1636:c699668269caac76b260",
+      "SA1641:bb7682472b0f6847cfb8"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Processing/IntentQueueProcessor.cs": [
+      "SA1636:0fbe7a72ddae4df0f4bb",
+      "SA1641:f01683a5e83e046c269f"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Processing/IntentQueueProcessorBackgroundService.cs": [
+      "SA1636:6a460456fcc887be85d7",
+      "SA1641:ae374c55ebad59aa0a1a"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Reconciliation/ILibraryReconciliationService.cs": [
+      "SA1636:692c30705597168847f8",
+      "SA1641:69fffd6120f89da2cedf"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Reconciliation/LibraryReconciliationService.cs": [
+      "SA1636:5c106dd4489e912d43b7",
+      "SA1641:0b0f160bb1449c00abf9"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Resolution/IResolver.cs": [
+      "SA1636:14aa0cbce72a5d1ab0bb",
+      "SA1641:619f0c5e3e969645b588"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Resolution/ResolverOptions.cs": [
+      "SA1636:d85a0ddf9bebc4a7dfbd",
+      "SA1641:0022304b7edd5e63ad6a"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Resolution/SimpleResolver.cs": [
+      "SA1636:94ea3eb609afe69c991c",
+      "SA1641:c7ee38313b82b42a0623"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Sources/ISourceRegistry.cs": [
+      "SA1636:e120220617f0b58f6650",
+      "SA1641:c2c7f34666a4d7fbe704"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Sources/InMemorySourceRegistry.cs": [
+      "SA1636:85e9e212acb0dcef6273",
+      "SA1641:ae2c617d614700c1c14c"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Sources/SourceCandidate.cs": [
+      "SA1636:4686fb140fbe1072594a",
+      "SA1641:3aad6c6d680a62b52b26"
+    ],
+    "src/slskd/VirtualSoulfind/v2/Sources/SqliteSourceRegistry.cs": [
+      "SA1636:ed372a72afbda50578e0",
+      "SA1641:2dc3ec9b6d3c8b9cb778"
+    ],
+    "src/slskd/VirtualSoulfind/v2/V2Exceptions.cs": [
+      "SA1636:6f12808944589ae49e1b",
+      "SA1641:c5a9c5edd20a3307fd26"
+    ],
+    "src/slskd/VirtualSoulfind/v2/V2Metrics.cs": [
+      "SA1636:5759dfd70b61c52640f2",
+      "SA1641:f2c2991b9c064c30eb90"
+    ],
+    "src/slskd/VirtualSoulfind/v2/VirtualSoulfindV2Options.cs": [
+      "SA1636:dc4a39e495de1da9bf5e",
+      "SA1641:2f6134f89f585eda53e8"
+    ],
+    "src/slskd/Wishlist/API/Controllers/WishlistController.cs": [
+      "SA1636:3f10f6a8a9a1ccb40550",
+      "SA1641:505e50aa22297e74fa2c"
+    ],
+    "src/slskd/Wishlist/Types/WishlistIgnoredResult.cs": [
+      "SA1636:c89bf2897d6062c0588a",
+      "SA1641:1ef1679e5a6ecc26ff46"
+    ],
+    "src/slskd/Wishlist/Types/WishlistItem.cs": [
+      "SA1636:2d4a67585ae04c00168f",
+      "SA1641:9ec3c28a252f6c59d430"
+    ],
+    "src/slskd/Wishlist/WishlistCsvImport.cs": [
+      "SA1636:5949c8477294fe77453e",
+      "SA1641:19b7a37e59de68eabe05"
+    ],
+    "src/slskd/Wishlist/WishlistDbContext.cs": [
+      "SA1636:e004dc0c64b9e3f4a06c",
+      "SA1641:796ca0fe1e217781babc"
+    ],
+    "src/slskd/Wishlist/WishlistService.cs": [
+      "SA1636:00a0c78e0c8409ce84f8",
+      "SA1641:3dd0e9bed93ac2caa3e2"
+    ]
+  },
+  "tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj": {
+    "tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs": [
+      "CS0618:bedf5d8b26a36d8b7cc0",
+      "CS0618:bedf5d8b26a36d8b7cc0"
+    ],
+    "tests/slskd.Tests.Unit/Transfers/Uploads/UploadServiceLifecycleTests.cs": [
+      "CS0618:a1fc5aa3a65ec322eb80"
+    ],
+    "tests/slskd.Tests.Unit/slskd.Tests.Unit.csproj": [
+      "NU1510:03d0a7feedb771ba540e",
+      "NU1510:5626936181f2f41e16c3",
+      "NU1510:e129f5b715a5397cda8c"
+    ]
+  },
+  "tools/slskd.BuildTasks/slskd.BuildTasks.csproj": {
+    "tools/slskd.BuildTasks/slskd.BuildTasks.csproj": [
+      "NU1510:e129f5b715a5397cda8c"
+    ]
+  },
+  "vendor/MonoTorrent/src/MonoTorrent.BEncoding/MonoTorrent.BEncoding.csproj::TargetFramework=net8.0": {
+    "vendor/MonoTorrent/src/MonoTorrent.BEncoding/MonoTorrent.BEncoding/BEncodeParser.cs": [
+      "CS1570:97b3f88df2b27ea0f6a9"
+    ]
+  },
+  "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client.csproj::TargetFramework=net8.0": {
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client.Modes/Mode.cs": [
+      "CS0436:b287e840d3e5029e0321"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client/ClientEngine.cs": [
+      "CS0436:33ac33202a5fc5dc22ea"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client/Managers/ConnectionManager.cs": [
+      "CS1574:77a7b1b6bb4f317b575c"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.Client/Managers/ConnectionMonitor.cs": [
+      "CS1574:3609bfb7a28351692a78",
+      "CS1574:5aeadba3db95cc5114c7",
+      "CS1574:5c464b0d058b3e3581bc",
+      "CS1574:5d26baabf30525d11fc9",
+      "CS1574:7aad876855f817fdf466",
+      "CS1574:86c9ce42d71edb60a390",
+      "CS1574:8d14cf4f26de2eb2eac3",
+      "CS1574:9e5965dcfae8b4b1a8e3",
+      "CS1574:b4756fb9e1f41c911b07",
+      "CS1574:b48b6ad9b2b058ba9f9e"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent.TrackerServer/TrackerServer.cs": [
+      "CS0436:82d4b0c686e5dad86739"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent/TorrentCreator.cs": [
+      "CS0436:28e5ac881240fd4a1871"
+    ],
+    "vendor/MonoTorrent/src/MonoTorrent.Client/MonoTorrent/VersionInfo.cs": [
+      "CS0436:a8669bf0967621f8eee4"
+    ]
+  },
+  "vendor/slskNet.Runtime/src/Soulseek.csproj::TargetFramework=netstandard2.1": {
+    "vendor/slskNet.Runtime/src/BrowseResponse.cs": [
+      "S6617:29a64c6c5815babdcbe6",
+      "S6617:87cd2c53998efe714eef"
+    ],
+    "vendor/slskNet.Runtime/src/Common/Constants.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Common/Extensions.cs": [
+      "SA1117:338e7827be10c82141f1"
+    ],
+    "vendor/slskNet.Runtime/src/Common/ITokenBucket.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Common/IWaiter.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Common/TokenBucket.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Common/WaitKey.cs": [
+      "S2365:615832a1b89fb6933f4b"
+    ],
+    "vendor/slskNet.Runtime/src/Diagnostics/DiagnosticLevel.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Diagnostics/IDiagnosticFactory.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Diagnostics/IDiagnosticGenerator.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Directory.cs": [
+      "S6617:8cc2c9e0c10cd2791a89"
+    ],
+    "vendor/slskNet.Runtime/src/Ed25519PeerDescriptorSigner.cs": [
+      "S2325:441493eb9d0f56b178cb"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/BrowseEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/DownloadDeniedEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/DownloadFailedEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/RoomTickerListReceivedEventArgs.cs": [
+      "S6617:aece8341f648fbe22ccc"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/SearchEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/SearchRequestResponseEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/SearchResponseReceivedEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/SoulseekClientDisconnectedEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/SoulseekClientEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/TransferEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/TransferProgressUpdatedEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/EventArgs/UserEventArgs.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/AddressException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/ConnectionException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/DownloadEnqueueException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/DuplicateTokenException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/DuplicateTransferException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/KickedFromServerException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/ListenException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/MessageCompressionException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/MessageException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/MessageReadException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/NoResponseException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/ProxyException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/RoomException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/RoomJoinForbiddenException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/SoulseekClientException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferNotFoundException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferRejectedException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferReportedFailedException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferSizeMismatchException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/TransferStreamException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/UserEndPointCacheException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/UserEndPointException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/UserNotFoundException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Exceptions/UserOfflineException.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/File.cs": [
+      "S6617:e34c86eabebd3d083728"
+    ],
+    "vendor/slskNet.Runtime/src/FileAttributeType.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/ISearchResponder.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/ISearchResponseCache.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/ISoulseekClient.cs": [
+      "SA1414:dda2388dad77c7e99c04"
+    ],
+    "vendor/slskNet.Runtime/src/ItemRecommendations.cs": [
+      "S6617:29e03a8f2e1d4d77783b"
+    ],
+    "vendor/slskNet.Runtime/src/ItemSimilarUsers.cs": [
+      "S6617:eceefecfa5bc74da7407"
+    ],
+    "vendor/slskNet.Runtime/src/MeshRendezvousResult.cs": [
+      "S6617:bb70bd4535ef76793715",
+      "S6617:d8a235c00a12afb82b4a"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Handlers/IDistributedMessageHandler.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Handlers/IMessageHandler.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Handlers/IServerMessageHandler.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Handlers/RawMessageWriter.cs": [
+      "S6966:f2bda9f3f6e07ada5958"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/MessageReader.cs": [
+      "S2325:23cedaad16f2d75db822"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Distributed/DistributedPingRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/EmbeddedMessage.cs": [
+      "S2365:4e63c57debaeb11c80c5"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Peer/BrowseRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Peer/FolderContentsResponse.cs": [
+      "S6617:ac91b60685b4242c3b54"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Peer/UserInfoRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/ProtocolValueValidator.cs": [
+      "S4144:cfad525beb5280315147"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/AcceptChildrenCommand.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/CannotJoinRoomNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/CheckPrivilegesRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/GlobalMessageNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/GlobalRecommendationsRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/HaveNoParentsCommand.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/IntegerResponse.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/InterestRecommendationsRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/InterestSimilarUsersRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/LeaveRoomResponse.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/MessageUsersCommand.cs": [
+      "S6617:eceefecfa5bc74da7407"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/NetInfoNotification.cs": [
+      "S3267:2358dad8e36e0b231d19"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/PersonalRecommendationsRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/PersonalSimilarUsersRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/PrivilegeNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/PrivilegedUserNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/PublicChatMessageNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/RoomListRequest.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/RoomMessageNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/RoomTickerAddedNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/RoomTickerListNotification.cs": [
+      "S6617:aece8341f648fbe22ccc"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/RoomTickerRemovedNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/ServerPing.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/StartPublicChatCommand.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/StopPublicChatCommand.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/StringResponse.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/UserInterestsResponse.cs": [
+      "S6617:9885e06472bd717b89fa",
+      "S6617:f99bb25e83b3ea268dad"
+    ],
+    "vendor/slskNet.Runtime/src/Messaging/Messages/Server/UserLeftRoomNotification.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/DistributedConnectionManager.cs": [
+      "SA1143:05c74864f3456acb7e5f",
+      "SA1316:ba5b083bb42679048f8e"
+    ],
+    "vendor/slskNet.Runtime/src/Network/IDistributedConnectionManager.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/IListenerHandler.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/ListenerHandler.cs": [
+      "S108:0aa7756e2e1b7a568755",
+      "S108:f36581b1ddb9d8fd5d38",
+      "S2486:61b966efd5bbd94f8b88",
+      "S2486:a73bbda3c690dde7c94c"
+    ],
+    "vendor/slskNet.Runtime/src/Network/MessageConnection.cs": [
+      "S2325:ca7d811f4e28eb17f1c3",
+      "SA1117:df3a1036b8ee709f5d35",
+      "SA1117:df3a1036b8ee709f5d35",
+      "SA1117:df3a1036b8ee709f5d35"
+    ],
+    "vendor/slskNet.Runtime/src/Network/MessageConnectionEventArgs.cs": [
+      "S2365:aad52a55a5b9452e4902",
+      "S2365:aad52a55a5b9452e4902",
+      "S2365:e071b24c5cc939b4c4ea"
+    ],
+    "vendor/slskNet.Runtime/src/Network/PeerConnectionManager.cs": [
+      "S2325:856645eb8e225176b5d8",
+      "S3358:3267fb8e3d0987069aec"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/Connection.cs": [
+      "S2325:ca7d811f4e28eb17f1c3",
+      "SA1117:df3a1036b8ee709f5d35",
+      "SA1117:df3a1036b8ee709f5d35"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/ConnectionState.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/INetworkStream.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/ITcpClient.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/ITcpListener.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/Listener.cs": [
+      "CA2000:03aa4b9e81ff2c21e825",
+      "S8949:61ba3fb1b17dd625d649",
+      "S8949:9b2869d305ad987b2842",
+      "SA1623:66c47e57d531f37ebf11"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/NetworkStreamAdapter.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Network/Tcp/TcpListenerAdapter.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/Options/ProxyOptions.cs": [
+      "S1117:8b6c87000cd148cc6611"
+    ],
+    "vendor/slskNet.Runtime/src/PeerDescriptorSignature.cs": [
+      "S2365:c835909fa0fa1e26d061",
+      "S2365:ea16860999bd9460733b"
+    ],
+    "vendor/slskNet.Runtime/src/Properties/AssemblyInfo.cs": [
+      "SA1518:6fafacd5db2c66b0ec4e"
+    ],
+    "vendor/slskNet.Runtime/src/Recommendation.cs": [
+      "SA1642:c9aeec2c43871d0f22a3"
+    ],
+    "vendor/slskNet.Runtime/src/RecommendationList.cs": [
+      "S6617:29e03a8f2e1d4d77783b",
+      "S6617:d77832f4fea307f288b8"
+    ],
+    "vendor/slskNet.Runtime/src/RoomData.cs": [
+      "S6617:54f38a830ef887bbe924",
+      "S6617:d8a235c00a12afb82b4a"
+    ],
+    "vendor/slskNet.Runtime/src/RoomInfo.cs": [
+      "S6617:3b9bbeeac0c4e0dcce45"
+    ],
+    "vendor/slskNet.Runtime/src/RoomList.cs": [
+      "S6617:20d02ef550971aef7b46",
+      "S6617:44021d0943f48033ecc8",
+      "S6617:64cf34e8d1a58a19637c",
+      "S6617:cc3fa9afe731cface822"
+    ],
+    "vendor/slskNet.Runtime/src/RoomTicker.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/SearchQuery.cs": [
+      "S6617:246b0228a34d6be75bee",
+      "S6617:cb472bac87e45ec17c38"
+    ],
+    "vendor/slskNet.Runtime/src/SearchResponse.cs": [
+      "S6617:22d4ac6ce4ed7ab55e96",
+      "S6617:8cc2c9e0c10cd2791a89"
+    ],
+    "vendor/slskNet.Runtime/src/SearchScopeType.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/SearchStates.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/ServerInfo.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/SoulseekClient.cs": [
+      "S1854:031762c44bcd50a76400",
+      "S1854:ec2304ef581edf1199dc",
+      "S2325:360d17181eea93b30f8a",
+      "S2325:68b18f9a4be104322f48",
+      "S2325:993726745190f914107f",
+      "S2325:eb9dd77f167f7b68c34a",
+      "SA1414:1d805d1d21838ff7fb87"
+    ],
+    "vendor/slskNet.Runtime/src/SoulseekClientState.cs": [
+      "SA1518:6b075030ea63c959e056",
+      "SA1649:0b310469f7436abdfc22"
+    ],
+    "vendor/slskNet.Runtime/src/TransferDirection.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/TransferStates.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/UserInfo.cs": [
+      "S1168:3e7b0acc8b3378b5aae1",
+      "S2365:95ef58c641bef79b82c9"
+    ],
+    "vendor/slskNet.Runtime/src/UserInterests.cs": [
+      "S6617:970d4786bcd9bf5eee30",
+      "S6617:bea85388d7007edeb9f7",
+      "SA1642:c9aeec2c43871d0f22a3"
+    ],
+    "vendor/slskNet.Runtime/src/UserPresence.cs": [
+      "SA1518:6b075030ea63c959e056"
+    ],
+    "vendor/slskNet.Runtime/src/WishlistSearchCompletedEventArgs.cs": [
+      "S6617:d6b574b76a187db17aba"
+    ]
+  }
+}

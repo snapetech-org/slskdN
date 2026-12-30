@@ -187,7 +187,8 @@ namespace slskd.Users
         public string GetGroup(string username)
         {
             // note: this is an extremely hot path; keep the work done to an absolute minimum.
-            if (UserDictionary.TryGetValue(username ?? string.Empty, out var user))
+            username ??= string.Empty;
+            if (UserDictionary.TryGetValue(username, out var user))
             {
                 if (IsBlacklisted(username))
                 {
