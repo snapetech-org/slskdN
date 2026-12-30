@@ -14,7 +14,7 @@ const localeIds = [
 ];
 const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
 const rawTechnicalJsxText = new Set([
-  'feature.Pods', 'EQ', 'JSON', 'CSV', 'localhost:', 'MB', 'ID:', 'PrivateServiceGateway',
+  'feature.Pods', 'feature.SocialFederation', 'EQ', 'JSON', 'CSV', 'localhost:', 'MB', 'ID:', 'PrivateServiceGateway',
   'POD', 'MESH', 'SCENE', 'OCR', 'IP', 'URL', 'Last.fm', 'VPN', 'Mbit/s', 'chunks/s',
   'ed25519:&lt;base64 signature&gt;', 'TTL:', 'KB', 'ops/sec', 'mesh.enableSoulseekRendezvous',
   'dhtRendezvous.lanOnly: true', 'dhtRendezvous.lanOnly: false', '50300/tcp',

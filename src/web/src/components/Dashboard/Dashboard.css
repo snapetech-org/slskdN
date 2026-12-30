@@ -122,3 +122,11 @@
 .dashboard-setup-actions > .basic.button {
   margin-inline-start: auto;
 }
+
+.dashboard-setup details {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-setup summary {
+  cursor: pointer;
+}

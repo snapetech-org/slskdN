@@ -738,7 +738,7 @@ Multiple experimental feature gates default true. Individual services have addit
 
 **Evidence** — [`src/slskd/Core/Options.cs#L1918`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L1918) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). Some services lack activity and last-contact telemetry and show Unknown · F43
+- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). [Network health](../../src/web/src/lib/networkHealthScore.js) now counts live mesh connections separately from known peers. Some services lack activity and last-contact telemetry and show Unknown · F43
 
 ### F33
 
@@ -1101,7 +1101,7 @@ README has to disambiguate two meanings of MCP. DHT, mesh, pods, federation and 
 
 **Evidence** — [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — [First-start guidance](../getting-started.md#before-starting) links [plain-language descriptions, data exchanged and controls](../reference/glossary.md#what-other-people-can-see). In-app first-use explanations and package terminology review remain · F82
+- [ ] In progress — [First-start guidance](../getting-started.md#before-starting) links [plain-language descriptions, data exchanged and controls](../reference/glossary.md#what-other-people-can-see). The [setup prompt](../../src/web/src/components/Dashboard/SetupPrompt.jsx) lists data visible through public DHT, mesh, pods, federation and multi-source requests with prefix-aware links. MCP disambiguation in the UI and package terminology review remain · F82
 
 
 ## W09
@@ -1166,7 +1166,7 @@ At audit time, 340 historical records included 329 Verified, 10 Accepted and one
 
 **Evidence** — [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs) · [`src/web/src/components/Player/PlayerBar.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/Player/PlayerBar.jsx) · [`src/web/src/components/System/AdminPolicies/index.jsx`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/AdminPolicies/index.jsx)
 
-- [ ] In progress — [Download job tracking](../../src/slskd/Transfers/MultiSource/DownloadJobTracker.cs) is now independent of the transfer worker. [Tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/DownloadJobTrackerTests.cs) cover duplicates, retry, eviction and immutable snapshots. [Network profile serialization](../../src/web/src/lib/networkProfile.js) is isolated from the editor. Player lifecycle and before/after measurements remain · F69
+- [ ] In progress — [Download job tracking](../../src/slskd/Transfers/MultiSource/DownloadJobTracker.cs) is now independent of the transfer worker. [Tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/DownloadJobTrackerTests.cs) cover duplicates, retry, eviction and immutable snapshots. [Network profile serialization](../../src/web/src/lib/networkProfile.js) is isolated from the editor. [Browser media lifecycle](../../src/web/src/components/Player/usePlayerMediaSession.js) clears system controls, playback position and track metadata on unmount. Before/after measurements remain · F69
 
 ### F74
 

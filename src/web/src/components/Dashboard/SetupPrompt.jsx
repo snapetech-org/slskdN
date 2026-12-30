@@ -41,6 +41,38 @@ const SetupPrompt = ({ options, state }) => {
       <p>
         <LocalizedText source="Sharing is optional. Add a share root only when you want other peers to browse selected folders." />
       </p>
+      <details>
+        <summary><LocalizedText source="What others can see" /></summary>
+        <ul>
+          <li>
+            <Link to="/system/policies#dht"><LocalizedText source="Public" /> DHT</Link>
+            {' — '}<LocalizedText source="IP address and port" />
+          </li>
+          <li>
+            <Link to="/system/options"><LocalizedText source="Mesh" /></Link>
+            {' — '}<LocalizedText source="Server metadata" />
+          </li>
+          <li>
+            <Link to="/system/options"><LocalizedText source="Pods" /></Link>
+            {' — '}<LocalizedText source="Group membership" />
+          </li>
+          <li>
+            <Link to="/system/options"><code dir="ltr">feature.SocialFederation</code></Link>
+            {' — '}<LocalizedText source="Profile and activity" />
+          </li>
+          <li>
+            <Link to="/system/options"><LocalizedText source="Multi-source downloads" /></Link>
+            {' — '}<LocalizedText source="Requests for parts of a file" />
+          </li>
+        </ul>
+        <a
+          href="https://github.com/snapetech-org/slskdN/blob/main/docs/reference/glossary.md#what-other-people-can-see"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <LocalizedText source="Network Configuration" />
+        </a>
+      </details>
     </Segment>
   );
 };

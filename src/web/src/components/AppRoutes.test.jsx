@@ -44,6 +44,12 @@ describe('AppRoutes', () => {
     expect(await screen.findByTestId('dashboard-setup')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Visibility/ })).toHaveAttribute('href', '/music/system/network');
     expect(screen.getByRole('link', { name: 'Options' })).toHaveAttribute('href', '/music/system/options');
+    fireEvent.click(screen.getByText('What others can see'));
+    expect(screen.getByRole('link', { name: 'Public DHT' })).toHaveAttribute('href', '/music/system/policies#dht');
+    expect(screen.getByText(/IP address and port/)).toBeVisible();
+    for (const name of ['Mesh', 'Pods', 'feature.SocialFederation', 'Multi-source downloads']) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/music/system/options');
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Open setup health check' }));
     expect(await screen.findByRole('button', { name: 'Storage Review' })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape', keyCode: 27 });
