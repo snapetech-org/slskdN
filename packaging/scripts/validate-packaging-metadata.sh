@@ -539,6 +539,7 @@ expect_literal .github/workflows/ci-enhancements.yml "DOTNET_VERSION: '${ci_sdk_
 expect_literal .github/workflows/e2e-tests.yml "DOTNET_VERSION: '${ci_sdk_version}'"
 expect_literal global.json "\"version\": \"${ci_sdk_version}\""
 expect_literal .github/workflows/release-linux.yml "dotnet-version: '${ci_sdk_version}'"
+expect_literal packaging/aur/PKGBUILD "_dotnet_sdk_version=${ci_sdk_version}"
 reject_literal .github/workflows/build-on-tag.yml "DOTNET_VERSION: '10'"
 reject_literal .github/workflows/build-on-tag.yml 'dotnet-version: 10.0.x'
 reject_literal .github/workflows/release-linux.yml 'dotnet-version: 10.0.x'
