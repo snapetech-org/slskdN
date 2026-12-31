@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Release evidence.** The [.362 verification report](dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.
+
 - **Release review.** The release report links each commit to its purpose, checks, upgrade impact and recovery instructions. It flags changes without a review entry.
 
 - **Container attribution.** Maintainers can compare both registry indexes with the release commit, inspect the two Linux launchers and check notices and source links in each image.

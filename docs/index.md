@@ -370,6 +370,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 
 ### Engineering V
 
+- [Verification for slskdN .362](dev/verification-362.md)
 - [Virtual Soulfind Mesh Architecture](virtual-soulfind-mesh-architecture.md)
 - [VirtualSoulfind Content Domain Refactoring (T-VC series)](VIRTUALSOULFIND-CONTENT-DOMAINS.md)
 - [VirtualSoulfind v2 – Design Document](virtualsoulfind-v2-design.md)

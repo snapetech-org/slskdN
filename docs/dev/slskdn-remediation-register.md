@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**54 verified, 30 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**55 verified, 29 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F70, F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -1014,7 +1014,7 @@ The repository has multiple workflows, check scripts and status documents. A rea
 
 **Evidence** — [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`.github/workflows/build-on-tag.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml)
 
-- [ ] In progress — [public manifest](verification-362.json) and [repeat instructions](../../packaging/smoke/README.md) cover .362. The candidate JSON report adds per-job skip accounting. Per-artifact qualification, skipped test evidence and rollback proof remain · F70
+- [x] Verified — The public [.362 summary](verification-362.md) and [manifest](verification-362.json) link the exact tag, SHA, 13 GitHub assets, two registry references, platform limits, five test summaries, skipped steps and jobs, two failed publishers and pinned rollback. The [verifier](../../scripts/verify_published_release.py) matched the live digests, job attempts, test totals and an isolated .359 → .362 → .359 rollback with 22 restored files. Four offline tests passed. This historical record does not qualify a later candidate · F70
 
 ### F76
 
