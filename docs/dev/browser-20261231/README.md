@@ -3,7 +3,7 @@
 <!-- manual-nav -->
 [Manual](../../README.md) · [Development and testing](../README.md) · [A–Z](../../index.md)
 
-[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session)
+[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session) · [Connection status with Web authentication disabled](#connection-status-with-web-authentication-disabled)
 <!-- /manual-nav -->
 
 [Handoff](../slskdn-handoff.md) · [Register](../slskdn-remediation-register.md) · [Measurements](measurements.json)
@@ -90,3 +90,28 @@ This verifies the simulated idle-session scenario for F44 alongside the
 server interruptions above. It does not establish the outcome in the
 reporter's installation. Opening a second tab left the instrumented page
 reporting visible. Genuine background wake remains outstanding under F46.
+
+## Connection status with Web authentication disabled
+
+The [browser observations](passthrough.csv) used a disposable loopback server,
+a direct visit to `/check/system/info` and a fresh profile for each run.
+The daemon started with `--no-connect`. The application API reported both
+Soulseek connection and login as false, so the expected status was
+“Disconnected”. Only the disposable HTML loaded an observer script. It
+sampled the phase and active element type every 500 ms, recording changes,
+visibility events and periodic samples.
+
+On 05231c5bc Chrome showed “Waiting for status” throughout a minute of
+observation. Passthrough sessions have no login token, so the startup check
+never started the application hub. On 79191262a Chrome and Firefox showed
+“Disconnected”. Chrome also recovered on the same route after stopping
+the test daemon at Unix time 1798742285676 ms and launching it again at
+1798742289861 ms. The stale and restored samples were 7.50 seconds apart.
+Both samples show an anchor as the active element. The observer did not
+record which anchor. The navigation control and System Info agreed after
+recovery. The Web suite passed 1,487 tests, including checks for explicit
+passthrough, required authentication and a missing authentication setting.
+
+Opening a second tab in both browsers left the original document reporting
+visible. The hidden samples coincide with closing the Chrome sessions and
+do not verify background wake.

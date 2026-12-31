@@ -1,6 +1,6 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...bc5877bcae94a0f4d4bace2f174cb7ff4de2fbca)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...ce5744fef0ed951d168f9d0015595c79100f4330)
 
 As of 2026-12-31, **60 verified, 24 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
@@ -193,7 +193,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | Finding | Area | Condition | Next check |
 | --- | --- | --- | --- |
 | [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and package receipts to one candidate SHA. |
-| [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
+| [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Verify [independent review](release-checklist.md#historical-skips-after-362) for ten historical skips and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
 | [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run native package smoke on Windows x64 and Intel macOS. All six .362 launchers reported the expected version, including Windows under Wine and Intel macOS under Rosetta. |
@@ -204,7 +204,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Verify the [listed gaps](package-listings.md) are fixed in published listings and real installation prompts. |
-| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) with a genuinely backgrounded tab. Chrome and Firefox cleared stale worker caches. Visible idle restart, login recovery and missing module checks passed. |
+| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) with a genuinely backgrounded tab. Chrome and Firefox cleared stale worker caches. Visible idle restart, login recovery, [passthrough status](browser-20261231/README.md#connection-status-with-web-authentication-disabled) and missing module checks passed. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Repeat the [container checks](../../packaging/smoke/README.md#container-transfers-and-upgrades) for the final images and collect equivalent stage receipts for the remaining supported packages. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
