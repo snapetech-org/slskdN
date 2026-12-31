@@ -452,12 +452,11 @@ namespace slskd.Core.API
             var configurationFile = Program.ConfigurationFile;
             // Create the backup privately even for a legacy world-readable file.
             // Preserve intentional sharing permissions on the live file.
-            var mode = OperatingSystem.IsWindows() ? (UnixFileMode?)null : IOFile.GetUnixFileMode(configurationFile);
             AtomicFileWriter.WriteAllBytes(
                 $"{configurationFile}.bak",
                 IOFile.ReadAllBytes(configurationFile),
                 UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            AtomicFileWriter.WriteAllText(configurationFile, yaml, mode);
+            AtomicFileWriter.ReplaceConfiguration(configurationFile, yaml);
         }
 
         [HttpPost] // nosemgrep: csharp.dotnet.security.mvc-missing-antiforgery.mvc-missing-antiforgery -- the controller-level ValidateCsrfForCookiesOnly filter validates unsafe cookie-authenticated requests.

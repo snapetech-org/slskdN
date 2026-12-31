@@ -24,9 +24,9 @@ public static class StartupFileSystem
             {
                 try
                 {
-                    if (privateOnCreate && !OperatingSystem.IsWindows())
+                    if (privateOnCreate)
                     {
-                        Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                        PrivateState.CreateDirectory(directory);
                     }
                     else
                     {
