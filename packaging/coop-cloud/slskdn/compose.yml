@@ -1,6 +1,6 @@
 services:
   app:
-    image: docker.io/snapetech/slskdn:2026121415-slskdn.359
+    image: docker.io/snapetech/slskdn:2026121619-slskdn.362
     environment:
       SLSKD_HTTP_ADDRESS: 0.0.0.0
       SLSKD_HTTP_PORT: "5030"
@@ -36,7 +36,7 @@ services:
         - "traefik.http.routers.${STACK_NAME}.rule=Host(`${DOMAIN}`${EXTRA_DOMAINS})"
         - "traefik.http.routers.${STACK_NAME}.entrypoints=web-secure"
         - "traefik.http.routers.${STACK_NAME}.tls.certresolver=${LETS_ENCRYPT_ENV}"
-        - "coop-cloud.${STACK_NAME}.version=2026121415-slskdn.359"
+        - "coop-cloud.${STACK_NAME}.version=2026121619-slskdn.362"
 
 volumes:
   slskdn_app:

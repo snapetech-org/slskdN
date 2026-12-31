@@ -1,4 +1,4 @@
-FROM docker.io/snapetech/slskdn:2026121415-slskdn.359
+FROM docker.io/snapetech/slskdn:2026121619-slskdn.362
 
 ENV SLSKD_APP_DIR=/app/data \
     SLSKD_DOWNLOADS_DIR=/app/data/downloads \

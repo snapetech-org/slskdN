@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**49 verified, 35 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**50 verified, 34 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -930,7 +930,7 @@ StartOS instructions and Co-op Cloud reference .325, Cloudron builds on .359, Tr
 
 **Evidence** — [`packaging/startos/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/startos/README.md) · [`packaging/coop-cloud/slskdn/compose.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/coop-cloud/slskdn/compose.yml) · [`packaging/cloudron/Dockerfile`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/cloudron/Dockerfile) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`packaging/unraid/slskdn.xml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/unraid/slskdn.xml)
 
-- [ ] In progress — repository pins now point to the latest observed stable release `.362`; the [dated manifest](verification-362.json) covers archives and containers. Other channels and pinned rollback remain · F08
+- [x] Verified — The [generated manifest](channels-362.json) covers nine repository image defaults and both registry digests. Cloudron, Co-op Cloud, Unraid and both optional build images now use .362. The [rollback replay](../../scripts/test-catalog-rollback.py) verified .359 → .362 → .359 readiness and login, restoring 22 files exactly. [Floating tags are opt-in](../../packaging/catalogs/README.md#pinned-channels-and-recovery). External catalog publication is separate · F08
 
 ### F10
 

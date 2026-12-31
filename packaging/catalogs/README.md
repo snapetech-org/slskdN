@@ -60,3 +60,22 @@ internet route. The following checks passed.
 
 This checks the recipe with explicit credentials. It does not establish
 safe defaults for other deployments of .362 or test an external router.
+
+## Pinned channels and recovery
+
+The [channel manifest](../../docs/dev/channels-362.json) lists nine repository defaults, their version, maintainer, verification date and image index digest. The Docker Hub and GHCR indexes matched on December 30. This check covers repository templates. Check the external catalog separately before installing. Cloudron remains in testing.
+
+Keep the pinned version for repeatable installs. To opt into automatic changes, explicitly choose the floating `latest` tag in your deployment or set `image.tag=latest` in Helm. A later pull can replace that tag. For immutable deployments use `repository@sha256:…` with the full digest from the manifest.
+
+Before upgrading, stop writes and back up the application directory, configuration and any separately mounted data. Record the installed digest. To roll back, stop the new instance, restore the previous snapshot into a separate directory, start the previous digest against that copy and verify readiness and login before switching traffic. Keep the upgraded copy for recovery.
+
+The [Linux amd64 replay](../../scripts/test-catalog-rollback.py) used disposable, network-isolated containers. It started .359, backed up its application directory, upgraded to .362, restored all 22 original files with matching paths, permissions and bytes, then started .359 on the restored directory. All three starts passed readiness and password login. This does not test opening upgraded databases with an older binary. No production data or public listings changed.
+
+To repeat, pull both image digests listed in the replay from `docker.io/snapetech/slskdn` and run these commands as a non-root user from the repository root.
+
+```sh
+python3 -B scripts/test-catalog-rollback.py
+python3 -B scripts/catalog_manifest.py docs/dev/verification-362.json --check docs/dev/channels-362.json
+```
+
+For another release, update the stable version and channel sources, check both registry digests and supply a corresponding verification receipt to the generator. Omit `--check` to print the new JSON. Keep previous receipts unchanged.

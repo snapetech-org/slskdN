@@ -1,0 +1,62 @@
+{
+  "version": "2026121619-slskdn.362",
+  "maintainer": "snapetech-org/slskdN",
+  "checked": "2026-12-30",
+  "scope": "Repository defaults and upstream image indexes. External catalog listings unverified.",
+  "channels": [
+    {
+      "channel": "StartOS",
+      "source": "packaging/startos/README.md",
+      "image": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "Co-op Cloud",
+      "source": "packaging/coop-cloud/slskdn/compose.yml",
+      "image": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "Cloudron",
+      "source": "packaging/cloudron/Dockerfile",
+      "image": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "Compose",
+      "source": "packaging/catalogs/compose.yaml",
+      "image": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "experimental-media",
+      "source": "packaging/docker/Dockerfile.experimental-media",
+      "image": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "all-tools",
+      "source": "packaging/docker/Dockerfile.all-tools",
+      "image": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "Unraid",
+      "source": "packaging/unraid/slskdn.xml",
+      "image": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "Helm",
+      "source": "packaging/helm/slskdn/values.yaml",
+      "image": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    },
+    {
+      "channel": "TrueNAS SCALE",
+      "source": "packaging/truenas-scale/charts/slskdn/values.yaml",
+      "image": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
+      "digest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b"
+    }
+  ]
+}

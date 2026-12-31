@@ -261,7 +261,9 @@ expect_line ca_profile.xml '^<CommunityApplications>$'
 expect_line ca_profile.xml '<Profile>[^<[:space:]][^<]*</Profile>'
 expect_literal ca_profile.xml '<Icon>https://github.com/snapetech-org/slskdN/raw/refs/heads/main/etc/icon.svg</Icon>'
 expect_literal ca_profile.xml '<WebPage>https://github.com/snapetech-org/slskdN</WebPage>'
-expect_literal packaging/unraid/slskdn.xml '<Repository>ghcr.io/snapetech-org/slskdn:latest</Repository>'
+expect_literal packaging/unraid/slskdn.xml "<Repository>ghcr.io/snapetech-org/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}</Repository>"
+expect_literal packaging/unraid/slskdn.xml "<Tag>${CLOUDRON_STABLE_IMAGE_VERSION}</Tag>"
+expect_literal packaging/coop-cloud/slskdn/compose.yml "image: docker.io/snapetech/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}"
 expect_literal packaging/unraid/slskdn.xml '<Registry>https://ghcr.io</Registry>'
 reject_literal packaging/unraid/slskdn.xml '<Registry>https://github.com/'
 expect_literal packaging/unraid/slskdn.xml '<Category>Downloaders: MediaApp:Music Status:Stable</Category>'
@@ -461,7 +463,9 @@ expect_literal Dockerfile 'COPY packaging/docker/slskdn-container-start /usr/loc
 expect_literal Dockerfile 'COPY packaging/docker/install-optional-media-tools /usr/local/bin/install-optional-media-tools'
 expect_literal Dockerfile 'COPY src/slskdN.VpnAgent src/slskdN.VpnAgent/.'
 expect_literal Dockerfile 'SLSKD_DOCKER_REVISION=$REVISION'
-expect_literal packaging/docker/Dockerfile.experimental-media 'ARG BASE_IMAGE=ghcr.io/snapetech-org/slskdn:latest'
+for variant in experimental-media all-tools; do
+  expect_literal "packaging/docker/Dockerfile.$variant" "ARG BASE_IMAGE=ghcr.io/snapetech-org/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}"
+done
 expect_literal packaging/docker/Dockerfile.experimental-media 'FROM ${BASE_IMAGE}'
 expect_literal packaging/docker/Dockerfile.experimental-media 'openjdk-21-jre-headless'
 expect_literal packaging/docker/Dockerfile.experimental-media 'build-essential'

@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>slskdn</Name>
-  <Repository>ghcr.io/snapetech-org/slskdn:latest</Repository>
+  <Repository>ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362</Repository>
   <Registry>https://ghcr.io</Registry>
   <Branch>
-    <Tag>latest</Tag>
-    <TagDescription>Latest stable release</TagDescription>
+    <Tag>2026121619-slskdn.362</Tag>
+    <TagDescription>Pinned stable release</TagDescription>
   </Branch>
   <Network>bridge</Network>
   <Shell>bash</Shell>

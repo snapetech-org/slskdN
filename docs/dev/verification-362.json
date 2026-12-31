@@ -125,7 +125,7 @@
   ],
   "limitations": [
     "No workflow attestation for this release",
-    "No upgrade, transfer or rollback qualification. First login tested only with explicit catalog credentials.",
+    "Linux amd64 container snapshot rollback from .362 to .359 passed in the isolated replay. No cross-platform upgrade or transfer qualification.",
     "Only Linux glibc and musl x64 archives and amd64 containers executed",
     "No standalone DEB or RPM on the release"
   ]
