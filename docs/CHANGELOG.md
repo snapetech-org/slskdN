@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Archive checks.** Version receipts include the detected host target. Release reports reject mismatched platforms and inconsistent job inventories.
+
 - **Album comparison.** The local helper now reads Ogg and Opus stream tags, orders tracks by disc and position, and reports unreadable tracks without printing private filenames.
 
 - **Local privacy.** The daemon now creates private Unix state and log directories. Review permissions on existing mounts and directories when upgrading. Download permissions are unchanged.

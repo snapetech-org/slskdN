@@ -76,6 +76,7 @@ binary_path=""
 endpoint_status=""
 verification_depth="not-run"
 archive_name=""
+archive_host=""
 archive_sha256=""
 archive_pin_checked=false
 uninstall_status="not-run"
@@ -137,6 +138,7 @@ cleanup() {
   "binary_path": "$(json_escape "$binary_path")",
   "endpoint_status": "$(json_escape "$endpoint_status")",
   "archive_name": "$archive_name",
+  "archive_host": "$archive_host",
   "archive_sha256": "$archive_sha256",
   "archive_pin_checked": $archive_pin_checked,
   "container_digest": "$container_digest",
@@ -249,7 +251,14 @@ install_github_archive() {
     esac
   fi
   target="$(archive_target "$os" "$arch" "$libc")" || die "no release archive for $os $libc $arch"
-  [[ "$(archive_cpu "$arch")" == "$(archive_cpu "$(uname -m)")" ]] || die "use a native $arch runner for $target"
+  archive_host="$(archive_target "$os" "$(uname -m)" "$libc")" || die "unsupported archive host"
+  [[ "$archive_host" == "$target" ]] || die "use a native $arch runner for $target"
+  if [[ "$os" == Darwin && "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" == 1 ]]; then
+    die "run the archive check outside Rosetta"
+  fi
+  if [[ "$target" == win-x64 && "${PROCESSOR_ARCHITEW6432:-${PROCESSOR_ARCHITECTURE:-}}" == ARM64 ]]; then
+    die "use a native x64 Windows host"
+  fi
   asset="$RELEASE_ASSET_PREFIX-$target.zip"
   local url; url="$(release_url "$asset")"
   wait_for_url "$url" 30 20 || die "release archive unavailable: $url"

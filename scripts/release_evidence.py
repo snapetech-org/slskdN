@@ -106,7 +106,8 @@ def lane_evidence(run):
     endpoint = f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100"
     pages = json.loads(output("gh", "api", "--paginate", "--slurp", endpoint))
     jobs = [job for page in pages for job in page["jobs"]]
-    if len({job["id"] for job in jobs}) != pages[0]["total_count"]:
+    if (not pages or len({job["id"] for job in jobs}) != len(jobs)
+            or any(page["total_count"] != len(jobs) for page in pages)):
         raise ValueError(f"Incomplete jobs for run {run_id}")
     if any(job["head_sha"] != run["head_sha"] or job["run_id"] != run_id for job in jobs):
         raise ValueError(f"Job revision mismatch for run {run_id}")
@@ -140,6 +141,10 @@ def notes_status(base, head, version):
     return f"validated for {version}"
 
 
+ARCHIVE_CPUS = {"x86_64": "x64", "x64": "x64", "amd64": "x64", "arm64": "arm64", "aarch64": "arm64"}
+ARCHIVE_TARGETS = {"linux-glibc-x64", "linux-glibc-arm64", "linux-musl-x64", "osx-x64", "osx-arm64", "win-x64"}
+
+
 def archive_receipts(manifest, receipts, head, version):
     """Match supplied smoke evidence to the operator's independent release manifest."""
     if manifest is None and not receipts:
@@ -153,12 +158,14 @@ def archive_receipts(manifest, receipts, head, version):
     expected = {a["name"]: a["sha256"] for a in archives}
     if len(archives) != len(expected):
         raise ValueError("Ambiguous archive manifest")
-    seen = set()
+    seen = {}
     for receipt in receipts:
         name = receipt.get("archive_name")
         digest = receipt.get("archive_sha256")
         reported = receipt.get("resolved_version", "")
-        if (name in seen or not re.fullmatch(r"slskdn-main-(?:linux-glibc-(?:x64|arm64)|linux-musl-x64|osx-(?:x64|arm64)|win-x64)\.zip", name or "")
+        host = receipt.get("archive_host")
+        if (host not in ARCHIVE_TARGETS or name != f"slskdn-main-{host}.zip" or name in seen
+                or ARCHIVE_CPUS.get(receipt.get("arch")) != host.rsplit("-", 1)[1]
                 or not re.fullmatch(r"[a-f0-9]{64}", digest or "") or expected.get(name) != digest
                 or receipt.get("archive_pin_checked") is not True or receipt.get("channel") != "github-archive"
                 or receipt.get("status") != "passed" or receipt.get("project") != "slskdn"
@@ -166,8 +173,9 @@ def archive_receipts(manifest, receipts, head, version):
                 or receipt.get("requested_version") != f"v{version}"
                 or not re.search(r"(?<![\w.])v?" + re.escape(version) + r"(?![\w.-])", reported)):
             raise ValueError("Unmatched, duplicate or insufficient archive receipt")
-        seen.add(name)
-    return [{"name": name, "sha256": expected[name], "version_checked": name in seen} for name in sorted(expected)]
+        seen[name] = host
+    return [{"name": name, "sha256": expected[name], "version_checked": name in seen,
+             "archive_host": seen.get(name)} for name in sorted(expected)]
 
 
 def readiness(lanes, verified, notes, version, archives):

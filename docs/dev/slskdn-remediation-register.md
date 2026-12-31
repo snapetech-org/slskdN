@@ -204,7 +204,7 @@ The latest push has Security audit and CodeQL success. The release checklist sep
 
 **Evidence** — [Security audit](https://github.com/snapetech-org/slskdN/actions/runs/52609186678) · [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52609186068) · [`.github/workflows/ci.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/ci.yml) · [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`scripts/create-release-tag.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/create-release-tag.sh)
 
-- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. JSON and Markdown now list skipped jobs and reject incomplete or mismatched job inventories. Actual promotion and artifact checks remain. The candidate report now lists all missing lanes, unmatched archive receipts and versioned notes. Seven tests passed. One pinned .362 receipt matched and a bad pin failed before extraction. · F56
+- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. JSON and Markdown list skipped jobs. The collector rejects empty page sets, duplicate job IDs, inconsistent page totals and mismatched job revisions. Actual promotion and artifact checks remain. The candidate report now lists all missing lanes, unmatched archive receipts and versioned notes. Seven tests passed. One pinned .362 receipt matched and a bad pin failed before extraction. · F56
 
 ### F59
 
@@ -906,7 +906,7 @@ The GitHub package-smoke job has a literal false condition. Its README points to
 
 **Evidence** — [`.github/workflows/package-smoke-disabled.yml#L24`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/package-smoke-disabled.yml#L24) · [`packaging/smoke/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/README.md)
 
-- [ ] In progress — public .362 [Linux glibc amd64](https://github.com/snapetech-org/slskdN/actions/runs/52779039238) version passed. After correcting the tini invocation, [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52780422406) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52780427248) passed version and readiness checks on amd64. Candidate coverage remains · F06
+- [ ] In progress — public .362 [Linux glibc amd64](https://github.com/snapetech-org/slskdN/actions/runs/52779039238) version passed. After correcting the tini invocation, [GHCR](https://github.com/snapetech-org/slskdN/actions/runs/52780422406) and [Docker Hub](https://github.com/snapetech-org/slskdN/actions/runs/52780427248) passed version and readiness checks on amd64. The [pinned .362 archive receipt](archive-linux-x64-362.json) matched the manifest. The collector rejected modified host OS, libc and CPU values. Candidate coverage remains · F06
 
 ### F07
 

@@ -39,7 +39,7 @@ Add `--package-manifest PATH` and repeat `--archive-receipt PATH` on the
 report command. Use the [manifest format](verification-362.json) with the
 actual tag, maintainer, commit URL and artifact names and SHA-256 values.
 The report rejects cross-version, cross-commit, duplicate, unpinned and
-metadata-only evidence. It checks consistency, not authenticity. Inspect
+metadata-only evidence. A [sample Linux receipt](archive-linux-x64-362.json) shows the observed host target and requested architecture. The collector requires both to match the ZIP. Replace older receipts that lack the host field. Inspect
 the origin of the supplied files and review other channels separately.
 A prepublication report can still show missing public smoke evidence.
 The report never creates a tag or grants promotion.

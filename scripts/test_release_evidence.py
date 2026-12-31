@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from release_evidence import LANES, REPO, URL, archive_receipts, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
@@ -19,16 +20,35 @@ class ReleaseEvidenceTests(unittest.TestCase):
         manifest = dict(maintainer=REPO, tag="v" + version, source=URL + "/commit/current",
                         artifacts=[dict(name=asset, sha256="a" * 64)])
         receipt = dict(project="slskdn", channel="github-archive", archive_name=asset, archive_sha256="a" * 64,
+                       arch="amd64", archive_host="linux-glibc-x64",
                        status="passed", verification_depth="installed-binary-version", archive_pin_checked=True,
                        requested_version="v" + version, resolved_version=version)
         self.assertTrue(archive_receipts(manifest, [receipt], "current", version)[0]["version_checked"])
-        for change in [dict(archive_sha256="b" * 64), dict(archive_pin_checked=False), dict(status="failed"),
+        for change in [dict(arch="arm64"), dict(archive_host=None), dict(archive_host="osx-x64"),
+                       dict(archive_host="linux-musl-x64"), dict(archive_sha256="b" * 64), dict(archive_pin_checked=False), dict(status="failed"),
                        dict(resolved_version=version + "0"), dict(verification_depth="metadata-only")]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 archive_receipts(manifest, [dict(receipt, **change)], "current", version)
         for head, inputs in [("other", [receipt]), ("current", [receipt, receipt])]:
             with self.assertRaises(ValueError):
                 archive_receipts(manifest, inputs, head, version)
+
+    def test_published_linux_receipt_and_six_platform_selectors(self):
+        docs = Path(__file__).resolve().parents[1] / "docs/dev"
+        manifest = json.loads((docs / "verification-362.json").read_text())
+        receipt = json.loads((docs / "archive-linux-x64-362.json").read_text())
+        head = manifest["source"].split("/")[-1]
+        version = manifest["tag"][1:]
+        matched = archive_receipts(manifest, [receipt], head, version)
+        self.assertEqual([a["archive_host"] for a in matched if a["version_checked"]], ["linux-glibc-x64"])
+        # Only the Linux receipt above is live evidence. Exercise other selectors with synthetic rows.
+        fixtures = []
+        for artifact in matched:
+            target = artifact["name"].removeprefix("slskdn-main-").removesuffix(".zip")
+            fixtures.append(dict(receipt, archive_host=target, arch=target.rsplit("-", 1)[1],
+                                 archive_name=artifact["name"], archive_sha256=artifact["sha256"]))
+        self.assertEqual(len(fixtures), 6)
+        self.assertTrue(all(a["version_checked"] for a in archive_receipts(manifest, fixtures, head, version)))
 
     def test_workflow_success_never_qualifies_the_candidate(self):
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
@@ -56,6 +76,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
         output.return_value = json.dumps([{"jobs": [job], "total_count": 1}])
         self.assertEqual("skipped", lane_evidence(run)["jobs"][0]["status"])
         self.assertEqual("missing", lane_evidence(None)["status"])
+        for pages in ([], [{"jobs": [job, job], "total_count": 1}],
+                      [{"jobs": [job], "total_count": 1}, {"jobs": [], "total_count": 2}]):
+            output.return_value = json.dumps(pages)
+            with self.assertRaises(ValueError):
+                lane_evidence(run)
         for invalid in (dict(job, run_id=4), dict(job, head_sha="previous")):
             output.return_value = json.dumps([{"jobs": [invalid], "total_count": 1}])
             with self.assertRaises(ValueError):

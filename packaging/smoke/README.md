@@ -53,7 +53,7 @@ packaging/smoke/package-smoke slskdn container-dockerhub "${tag#v}" --arch amd64
 
 Archive checks use the host OS, libc and CPU. Supported selectors are
 Linux glibc and macOS on x64 or arm64, plus Linux musl and Windows on x64.
-Use a matching runner. To check the selector without executing binaries, run
+Use a matching runner. Each receipt includes the detected `archive_host` separately from the requested `arch`. The collector rejects missing or contradictory values. The launcher rejects detected Rosetta and Windows ARM64 translation. Confirm native hardware in the runner inventory because a guest can present an emulated CPU. To check the selector without executing binaries, run
 `bash scripts/test-package-targets.sh /absolute/path/to/downloaded-zips`.
 Use the PPA or COPR channel for repository testing on disposable hosts.
 Before any upgrade, retain the previous immutable package and a matching
