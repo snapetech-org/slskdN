@@ -236,6 +236,7 @@ const normalizeNetworkStats = (snapshot) => {
       lastSeqId: peer.lastSeqId ?? peer.latestSeqId,
       lastSyncAt: peer.lastSyncAt ?? peer.lastSyncTime,
     })),
+    lanAdvertisement: snapshot.lanAdvertisement,
     swarmJobs: normalizeSwarmJobs(snapshot.swarmJobs),
     transport: {
       dht: rawTransport.dht ?? rawTransport.activeDhtSessions ?? 0,

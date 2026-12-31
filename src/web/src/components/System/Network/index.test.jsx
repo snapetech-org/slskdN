@@ -87,10 +87,11 @@ describe('Network', () => {
         lastSuccessfulDhtContactAt: '2026-12-30T21:00:00Z',
         activeMeshConnections: 0,
       },
+      lanAdvertisement: { active: false, lastSentAt: '2026-12-30T20:00:00Z' },
       swarmJobs: [],
     });
     render(<Network
-      options={{ feature: { mesh: true, pods: true } }}
+      options={{ feature: { mesh: true, pods: true }, lanDiscovery: { advertise: true } }}
       state={{ pendingDhtPolicy: { enabled: false, lanOnly: true } }}
     />);
     await userEvent.click(await screen.findByText('Network Configuration'));
@@ -102,6 +103,11 @@ describe('Network', () => {
     const table = dht.closest('table');
     const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
     expect(row('feature.Mesh').cells[2]).toHaveTextContent('Off');
+    const advertisement = row('lan_discovery.advertise');
+    expect(advertisement.cells[1]).toHaveTextContent('On');
+    expect(advertisement.cells[2]).toHaveTextContent('Off');
+    expect(advertisement.cells[3]).toHaveTextContent(/sent/i);
+    expect(advertisement.querySelector('time')).toHaveAttribute('datetime', '2026-12-30T20:00:00.000Z');
     expect(row('feature.Pods').cells[2]).toHaveTextContent('Unknown');
     expect(row('feature.Pods').querySelector('a')).toHaveAttribute('href', '/system/options');
     expect(slskdnAPI.getSlskdnStats).toHaveBeenCalledTimes(1);

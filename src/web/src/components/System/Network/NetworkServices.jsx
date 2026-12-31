@@ -36,7 +36,8 @@ const NetworkServices = ({ gates, options, state, stats }) => {
     ['feature.Pods', feature.pods ?? gates.pods?.enabled],
     ['feature.SocialFederation', feature.socialFederation ?? gates.socialFederation?.enabled],
     ['feature.VirtualSoulfind', feature.virtualSoulfind ?? gates.virtualSoulfind?.enabled],
-    ['lan_discovery.advertise', options.lanDiscovery?.advertise],
+    ['lan_discovery.advertise', options.lanDiscovery?.advertise,
+      stats?.lanAdvertisement?.active, stats?.lanAdvertisement?.lastSentAt],
     ['signalSystem.enabled', options.signalSystem?.enabled],
   ];
 
@@ -68,7 +69,12 @@ const NetworkServices = ({ gates, options, state, stats }) => {
                     <th scope="row"><code dir="ltr">{key}</code></th>
                     <td>{flag(configured)}</td>
                     <td>{flag(active)}</td>
-                    <td>{lastSeen(contact, locale)}</td>
+                    <td>
+                      {key === 'lan_discovery.advertise' && Date.parse(contact) > 0 && (
+                        <><LocalizedText source="sent" />{' '}</>
+                      )}
+                      {lastSeen(contact, locale)}
+                    </td>
                     <td>
                       <a href={urlBase + (key === 'dht.enabled' ? '/system/policies#dht' : '/system/options')}>
                         <LocalizedText source={key === 'dht.enabled' ? 'Policies' : 'Options'} />

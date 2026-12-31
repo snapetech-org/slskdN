@@ -53,6 +53,13 @@ publish the peer ID, friend code, display name, API port, and capabilities on
 the local network. The Nearby peers browse action remains user-triggered and
 works while automatic advertising is off.
 
+In Network Configuration, the active indicator for `lan_discovery.advertise`
+requires a running advertiser and a successful local multicast send within
+the last 30 seconds. The time marked **sent** records the local send. It
+cannot confirm reception by another device. Older daemons without this
+measurement show **Unknown**. Changing the switch requires an application
+restart. Turning off DHT alone leaves this separate control unchanged.
+
 ## Explicit reduction profile
 
 In **System → Network & Mesh → Network**, expand **Network Configuration**.

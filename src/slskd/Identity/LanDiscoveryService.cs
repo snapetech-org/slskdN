@@ -27,7 +27,8 @@ public sealed class LanDiscoveryService : ILanDiscoveryService, IDisposable
     private readonly ILoggerFactory _loggerFactory;
     private readonly CancellationTokenSource _cts = new();
     private MdnsAdvertiser? _advertiser;
-    private bool _advertising;
+    private volatile bool _advertising;
+    private long previousSendTicks;
     private bool _disposed;
 
     public LanDiscoveryService(
@@ -43,6 +44,19 @@ public sealed class LanDiscoveryService : ILanDiscoveryService, IDisposable
     }
 
     public event EventHandler<DiscoveredPeer>? PeerDiscovered;
+
+    /// <inheritdoc/>
+    public LanAdvertisementStatus Advertisement
+    {
+        get
+        {
+            var running = _advertising;
+            var current = _advertiser?.LastSentAt;
+            var previous = Interlocked.Read(ref previousSendTicks);
+            var last = current ?? (previous > 0 ? new DateTimeOffset(previous, TimeSpan.Zero) : (DateTimeOffset?)null);
+            return LanAdvertisementStatus.Snapshot(running && current.HasValue, last, DateTimeOffset.UtcNow);
+        }
+    }
 
     public async Task StartAdvertisingAsync(CancellationToken ct = default)
     {
@@ -111,6 +125,11 @@ public sealed class LanDiscoveryService : ILanDiscoveryService, IDisposable
     {
         if (!_advertising) return;
         _advertising = false;
+        if (_advertiser?.LastSentAt is { } last)
+        {
+            Interlocked.Exchange(ref previousSendTicks, last.UtcTicks);
+        }
+
         _advertiser?.Stop();
         _advertiser?.Dispose();
         _advertiser = null;

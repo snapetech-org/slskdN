@@ -13,12 +13,29 @@ using slskd.Capabilities;
 using slskd.Core.API;
 using slskd.DhtRendezvous;
 using slskd.HashDb;
+using slskd.Identity;
 using slskd.Mesh;
 using slskd.Transfers.MultiSource;
 using Xunit;
 
 public class NetworkControllerTests
 {
+    [Theory]
+    [InlineData(true, 0, true)]
+    [InlineData(true, 29, true)]
+    [InlineData(true, 30, false)]
+    [InlineData(true, -1, false)]
+    [InlineData(false, 2, false)]
+    public void Lan_Advertisements_Require_Recent_Success(bool running, int age, bool expected)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var sent = now.AddSeconds(-age);
+        var status = LanAdvertisementStatus.Snapshot(running, sent, now);
+        Assert.Equal(expected, status.Active);
+        Assert.Equal(sent, status.LastSentAt);
+        Assert.False(LanAdvertisementStatus.Snapshot(running, null, now).Active);
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(4, 2)]
@@ -33,6 +50,7 @@ public class NetworkControllerTests
         var response = Assert.IsType<NetworkStatsResponse>(ok.Value);
         Assert.Equal("slskdn/1.0+mesh", response.CapabilitiesVersion);
         Assert.Equal(42, response.HashDb.TotalHashEntries);
+        Assert.True(response.LanAdvertisement?.Active);
         Assert.Equal(3, response.Mesh.KnownMeshPeers);
         Assert.Single(response.MeshPeers);
         Assert.Single(response.DiscoveredPeers);
@@ -139,7 +157,8 @@ public class NetworkControllerTests
                 backfill.Object,
                 multiSource.Object,
                 dht.Object,
-                meshStats.Object),
+                meshStats.Object,
+                Mock.Of<ILanDiscoveryService>(s => s.Advertisement == new LanAdvertisementStatus(true, DateTimeOffset.UtcNow))),
             capabilities,
             meshSync);
     }

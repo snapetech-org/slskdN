@@ -16,6 +16,7 @@ using slskd.Capabilities;
 using slskd.Core.Security;
 using slskd.DhtRendezvous;
 using slskd.HashDb;
+using slskd.Identity;
 using slskd.Mesh;
 using slskd.Transfers.MultiSource;
 
@@ -40,7 +41,8 @@ public class NetworkController : ControllerBase
         IBackfillSchedulerService backfill,
         IMultiSourceDownloadService multiSource,
         IDhtRendezvousService dht,
-        IMeshStatsCollector meshStats)
+        IMeshStatsCollector meshStats,
+        ILanDiscoveryService? lanDiscovery = null)
     {
         Capabilities = capabilities;
         HashDb = hashDb;
@@ -49,12 +51,14 @@ public class NetworkController : ControllerBase
         MultiSource = multiSource;
         Dht = dht;
         MeshStats = meshStats;
+        LanDiscovery = lanDiscovery;
     }
 
     private IBackfillSchedulerService Backfill { get; }
     private ICapabilityService Capabilities { get; }
     private IDhtRendezvousService Dht { get; }
     private IHashDbService HashDb { get; }
+    private ILanDiscoveryService? LanDiscovery { get; }
     private IMeshStatsCollector MeshStats { get; }
     private IMeshSyncService MeshSync { get; }
     private IMultiSourceDownloadService MultiSource { get; }
@@ -84,6 +88,7 @@ public class NetworkController : ControllerBase
             Dht = Dht.GetStats(),
             DiscoveredPeers = discoveredPeers,
             HashDb = HashDb.GetStats(),
+            LanAdvertisement = LanDiscovery?.Advertisement,
             Mesh = MeshSync.Stats,
             MeshPeers = meshPeers,
             SwarmJobs = MultiSource.ActiveDownloads.Select(download => new NetworkSwarmJobResponse
@@ -111,6 +116,7 @@ public sealed class NetworkStatsResponse
     public required DhtRendezvousStats Dht { get; init; }
     public required IReadOnlyList<PeerCapabilities> DiscoveredPeers { get; init; }
     public required HashDbStats HashDb { get; init; }
+    public LanAdvertisementStatus? LanAdvertisement { get; init; }
     public required MeshSyncStats Mesh { get; init; }
     public required IReadOnlyList<slskd.Mesh.MeshPeerInfo> MeshPeers { get; init; }
     public required IReadOnlyList<NetworkSwarmJobResponse> SwarmJobs { get; init; }
