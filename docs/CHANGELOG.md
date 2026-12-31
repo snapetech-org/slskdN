@@ -10,6 +10,10 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Storage Review.** macOS and Windows now check directory permissions without creating files. Repairs stop if the server cannot confirm write access to the destination.
+
+- **Library repairs.** MusicBrainz lookups now retain artist credits. Repairs stop before downloading when a recording ID, title or artist is missing or does not match the selection.
+
 - **Session recovery.** When a server rejects the current login, the sign-in page now explains why you need to sign in again. The notice appears once in the affected tab.
 
 - **Web UI behind a proxy.** Direct links and reloads now retain the configured URL prefix when the server sends HTML with a charset. Navigation and API calls stay under that prefix.

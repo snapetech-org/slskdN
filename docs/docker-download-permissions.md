@@ -72,10 +72,11 @@ In **System → Info → Setup Health**, sign in as an administrator and select
 It checks the running download and incomplete folders, current named
 destinations and positive share roots, even when exclusions hide a subtree.
 
-On Linux, **Read only** indicates a read-only filesystem response. **Write
-denied** can also result from permissions. **Read and write** on a share
-deserves review. **Unknown** means a check was inconclusive, including
-permission checks on other operating systems. Verify unknown results manually.
+Linux and macOS check directory access with the server's account. Windows
+requests permission to list the directory and add files and subdirectories.
+**Read only** indicates a read-only filesystem response. **Write denied**
+can also result from permissions. **Read and write** on a share deserves
+review. **Unknown** means a check was inconclusive. Verify it manually.
 Directory access does not guarantee access to each file, free space, or
 protection from changes through another mount. The check compares nested
 roots and Linux bind mounts. It cannot identify every network filesystem

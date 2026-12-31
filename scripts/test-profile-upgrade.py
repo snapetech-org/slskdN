@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise two self-contained Linux builds in an isolated loopback namespace."""
+"""Exercise self-contained builds on isolated Linux loopback or sandboxed macOS."""
 import argparse
 import hashlib
 import http.client
@@ -12,6 +12,7 @@ import signal
 import socket
 import subprocess
 import tempfile
+import sys
 import time
 
 
@@ -38,7 +39,14 @@ def request(port, path="", password=None, key=None):
         conn.close()
 
 
-def check_listener(port):
+def check_listener(port, pid):
+    if sys.platform == "darwin":
+        listing = subprocess.check_output(
+            ["/usr/sbin/lsof", "-nP", "-a", "-p", str(pid), "-iTCP:" + str(port),
+             "-sTCP:LISTEN", "-Fn"], text=True)
+        endpoints = [line[1:] for line in listing.splitlines() if line.startswith("n")]
+        require(endpoints == [f"127.0.0.1:{port}"], "Unexpected HTTP listener")
+        return
     listeners = []
     for file in (Path("/proc/net/tcp"), Path("/proc/net/tcp6")):
         if not file.exists():
@@ -56,13 +64,18 @@ def start_and_check(binary, app, port, key, password, upgraded):
     before = config.read_bytes()
     command = [str(binary), "--app-dir", str(app), "--config", str(config),
                "--no-connect", "--no-version-check", "--no-share-scan", "--no-https"]
+    if sys.platform == "darwin":
+        policy = ('(version 1)(allow default)(deny network*)'
+                  '(allow network* (local ip "localhost:*"))'
+                  '(allow network-outbound (remote ip "localhost:*"))')
+        command = ["/usr/bin/sandbox-exec", "-p", policy, *command]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
     env["HOME"] = str(app.parent)
     recovery = app / "data/security/initial-web-password.txt"
     with subprocess.Popen(command, cwd=app.parent, env=env, stdout=subprocess.DEVNULL,
                           stderr=subprocess.STDOUT) as daemon:
         try:
-            for _ in range(150):
+            for _ in range(900 if sys.platform == "darwin" else 150):
                 require(daemon.poll() is None, "Daemon exited during startup")
                 try:
                     if request(port, "/enabled") == (200, b"true"):
@@ -72,7 +85,7 @@ def start_and_check(binary, app, port, key, password, upgraded):
                 time.sleep(.2)
             else:
                 raise TimeoutError("Authentication did not become ready")
-            check_listener(port)
+            check_listener(port, daemon.pid)
             require(request(port, key=key)[0] == 200, "Integration stopped working")
             if upgraded and password in ("", "slskd"):
                 require(recovery.is_file() and not recovery.is_symlink()
@@ -130,7 +143,8 @@ if __name__ == "__main__":
     parser.add_argument("previous", type=Path)
     parser.add_argument("candidate", type=Path)
     args = parser.parse_args()
-    require([name for _, name in socket.if_nameindex()] == ["lo"], "Run with isolated loopback only")
+    if sys.platform != "darwin":
+        require([name for _, name in socket.if_nameindex()] == ["lo"], "Run with isolated loopback only")
     os.umask(0o077)
     paths = [p.resolve(strict=True) for p in (args.previous, args.candidate)]
     hashes = [hashlib.sha256(p.with_suffix(".dll").read_bytes()).hexdigest() for p in paths]

@@ -2,6 +2,7 @@
 """Build Release, then run under unshare -Urnm with only loopback enabled."""
 from contextlib import contextmanager
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import os
@@ -74,7 +75,7 @@ def check_remediation(client, token, library):
     print("PASS library scan and both remediation endpoints")
 
 
-def exercise(app, library, incoming, stage, alias):
+def exercise(app, library, incoming, stage, alias, binary=None):
     password = secrets.token_hex(24)
     key = secrets.token_hex(24)
     (app / "slskd.yml").write_text(json.dumps({
@@ -86,13 +87,23 @@ def exercise(app, library, incoming, stage, alias):
     }))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
     env.update(SLSKD_APP_DIR=str(app), SLSKD_PASSWORD=password)
+    command = ["dotnet", "src/slskd/bin/Release/net11.0/slskd.dll"]
+    if binary:
+        command = [str(binary)]
+        if sys.platform == "darwin":
+            # Only this fixture's child is constrained. The share may be mounted over SMB.
+            policy = ('(version 1)(allow default)(deny network*)'
+                      '(allow network* (local ip "localhost:*"))'
+                      '(allow network-outbound (remote ip "localhost:*"))'
+                      '(deny file-write* (subpath ' + json.dumps(str(library)) + '))')
+            command = ["/usr/bin/sandbox-exec", "-p", policy, *command]
     client, pfx = loopback_tls(app)
     proc = subprocess.Popen(
-        ["dotnet", "src/slskd/bin/Release/net11.0/slskd.dll", "--no-connect", "--no-version-check",
-         "--no-share-scan", "--https-cert-pfx", pfx, "--http-address", "127.0.0.1"], env=env, cwd=ROOT,
+        [*command, "--no-connect", "--no-version-check",
+         "--no-share-scan", "--https-cert-pfx", pfx, "--http-address", "127.0.0.1"], env=env, cwd=binary.parent if binary else ROOT,
         stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + (180 if binary else 60)
         while proc.poll() is None and time.monotonic() < deadline:
             try:
                 with client.open(BASE + "session/enabled", timeout=4) as response:
@@ -120,12 +131,13 @@ def exercise(app, library, incoming, stage, alias):
                 raise RuntimeError("Private values in review")
             rows = json.loads(body)
         print(rows)
+        protected = "writeDenied" if binary else "readOnly"
         checks = {r["setting"]: (r["access"], r["conflicts"], r["incomplete"]) for r in rows}
         if checks != {
-            "shares.directories[0]": ("readOnly", ["destinations.folders[0]"], False),
+            "shares.directories[0]": (protected, ["destinations.folders[0]"], False),
             "directories.downloads": ("readWrite", [], False),
             "directories.incomplete": ("readWrite", [], False),
-            "destinations.folders[0]": ("readWrite", ["shares.directories[0]"], False),
+            "destinations.folders[0]": (protected if binary else "readWrite", ["shares.directories[0]"], False),
         }:
             raise RuntimeError("Wrong storage classifications")
         check_remediation(client, token, library)
@@ -139,7 +151,50 @@ def exercise(app, library, incoming, stage, alias):
             raise
 
 
+def native(binary, parent):
+    """Exercise one disposable collection on the requested volume with a separate local profile."""
+    if sys.platform not in ("darwin", "win32"):
+        raise RuntimeError("Use the isolated bind-mount test on Linux")
+    with tempfile.TemporaryDirectory(dir=parent) as folder, tempfile.TemporaryDirectory() as state:
+        root = Path(folder).resolve()
+        app = Path(state).resolve()
+        library, incoming, stage = [root / name for name in ("private music", "incoming", "stage")]
+        for path in (library, incoming, stage):
+            path.mkdir()
+        alias = library / "child"
+        alias.mkdir()
+        (alias / "fixture.mp3").write_text("original")
+        if sys.platform == "darwin":
+            alias.chmod(0o555)
+            library.chmod(0o555)
+        else:
+            # Apply only to this disposable collection. Keep deletion rights for cleanup.
+            subprocess.run(["icacls", str(library), "/deny", "*S-1-1-0:(OI)(CI)(WD,AD)"], check=True)
+        before = snapshot(library)
+        try:
+            exercise(app, library, incoming, stage, alias, binary)
+        finally:
+            after = snapshot(library)
+            if sys.platform == "darwin":
+                library.chmod(0o755)
+                alias.chmod(0o755)
+            else:
+                subprocess.run(["icacls", str(library), "/remove:d", "*S-1-1-0"], check=True)
+            if after != before:
+                raise RuntimeError("Native collection changed")
+        print("PASS native collection fingerprint and storage access review")
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", type=Path, help="Self-contained launcher on macOS or an offline Windows guest")
+    parser.add_argument("--volume", type=Path, help="Writable parent for synthetic files only")
+    args = parser.parse_args()
+    if args.native or args.volume:
+        if not (args.native and args.volume):
+            parser.error("--native and --volume must be used together")
+        native(args.native.resolve(strict=True), args.volume.resolve(strict=True))
+        sys.exit(0)
     if socket.if_nameindex() != [(1, "lo")] or os.geteuid() != 0 or Path("/proc/self/uid_map").read_text().split()[-1] != "1":
         raise RuntimeError("Use unshare -Urnm with loopback enabled")
     with tempfile.TemporaryDirectory() as folder:

@@ -4,6 +4,8 @@
 namespace slskd.Tests.Unit.LibraryHealth;
 
 using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -11,7 +13,6 @@ using Moq;
 using ContentSafety = slskd.Common.Security.ContentSafety;
 using slskd.HashDb;
 using slskd.Integrations.MusicBrainz;
-using slskd.Integrations.MusicBrainz.Models;
 using slskd.LibraryHealth;
 using slskd.LibraryHealth.Remediation;
 using slskd.Transfers.MultiSource;
@@ -91,7 +92,47 @@ public class LibraryHealthRemediationServiceTests
         Assert.Empty(Directory.EnumerateFileSystemEntries(folder.Path));
     }
 
+    // MusicBrainz recording lookups from 2026-12-31. These distinct recordings have
+    // the same title. Losing artist-credit would collapse their output paths.
+    private const string FirstRecording = "5e1609ce-e24e-4433-bd74-53ff6784155e";
+    private const string SecondRecording = "9305ee40-ee26-4360-9320-278dbce76852";
+
+    private sealed class RecordingHandler(string scenario) : HttpMessageHandler
+    {
+        public List<string> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var id = request.RequestUri!.Segments.Last();
+            Requests.Add(id);
+            var second = id == SecondRecording;
+            if (second && scenario == "unavailable")
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            }
+
+            var metadata = new Dictionary<string, object>
+            {
+                ["id"] = second && scenario == "wrong recording" ? "rec-3" : id,
+                ["title"] = second && scenario == "missing title" ? " " : "Silence, Silence",
+                ["artist-credit"] = new[] { new { name = second && scenario != "collision" ? "Discharge" : "I Am the Architect" } },
+            };
+            if (second && scenario == "missing artist")
+            {
+                metadata.Remove("artist-credit");
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(metadata)),
+            });
+        }
+    }
+
     [Theory]
+    [InlineData("wrong recording")]
+    [InlineData("missing title")]
+    [InlineData("missing artist")]
     [InlineData("success")]
     [InlineData("second failed")]
     [InlineData("second threw")]
@@ -102,10 +143,10 @@ public class LibraryHealthRemediationServiceTests
     {
         using var folder = new TemporaryDirectory();
         var albumDirectory = folder.Path;
-        using var metadata = JsonDocument.Parse("""
+        using var metadata = JsonDocument.Parse($$"""
             [
-              { "recording_id": "rec-1" },
-              { "recording_id": "rec-2" }
+              { "recording_id": "{{FirstRecording}}" },
+              { "recording_id": "{{SecondRecording}}" }
             ]
             """);
 
@@ -135,24 +176,13 @@ public class LibraryHealthRemediationServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario == "stale" ? 0 : 1);
 
-        var musicBrainz = new Mock<IMusicBrainzClient>();
-        musicBrainz
-            .Setup(service => service.GetRecordingAsync("rec-1", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TrackTarget { MusicBrainzRecordingId = "rec-1", Artist = "Artist", Title = "Track One" });
-        musicBrainz
-            .Setup(service => service.GetRecordingAsync("rec-2", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TrackTarget { MusicBrainzRecordingId = "rec-2", Artist = "Artist", Title = "Track Two" });
-
-        if (scenario == "unavailable")
-        {
-            musicBrainz.Setup(client => client.GetRecordingAsync("rec-2", It.IsAny<CancellationToken>()))
-                .ReturnsAsync((TrackTarget?)null);
-        }
-        else if (scenario == "collision")
-        {
-            musicBrainz.Setup(client => client.GetRecordingAsync("rec-2", It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new TrackTarget { Artist = "Artist", Title = "Track One" });
-        }
+        using var handler = new RecordingHandler(scenario);
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(() => new HttpClient(handler, false));
+        var musicBrainz = new MusicBrainzClient(
+            factory.Object,
+            new TestOptionsMonitor<slskd.Options>(new slskd.Options()),
+            NullLogger<MusicBrainzClient>.Instance);
 
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finished = new TaskCompletionSource<LibraryIssueStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -206,7 +236,7 @@ public class LibraryHealthRemediationServiceTests
             })
             .Returns(async (MultiSourceDownloadRequest request, CancellationToken _) =>
             {
-                var second = request.TargetMusicBrainzRecordingId == "rec-2";
+                var second = request.TargetMusicBrainzRecordingId == SecondRecording;
                 if (second)
                 {
                     await release.Task;
@@ -230,10 +260,10 @@ public class LibraryHealthRemediationServiceTests
             Mock.Of<IOptionsMonitor<slskd.Options>>(o => o.CurrentValue == new slskd.Options()),
             hashDb.Object,
             multiSource.Object,
-            musicBrainz.Object,
+            musicBrainz,
             NullLogger<LibraryHealthRemediationService>.Instance);
 
-        if (scenario is "unavailable" or "collision" or "stale")
+        if (scenario is "unavailable" or "collision" or "stale" or "missing artist" or "missing title" or "wrong recording")
         {
             await Assert.ThrowsAsync<InvalidRemediationSelectionException>(
                 () => service.CreateRemediationJobAsync(new List<string> { "issue-1" }));
@@ -245,10 +275,9 @@ public class LibraryHealthRemediationServiceTests
         var jobId = await service.CreateRemediationJobAsync(new List<string> { "issue-1" });
 
         Assert.True(Guid.TryParse(jobId, out _));
-        musicBrainz.Verify(client => client.GetRecordingAsync("rec-1", It.IsAny<CancellationToken>()), Times.Once);
-        musicBrainz.Verify(client => client.GetRecordingAsync("rec-2", It.IsAny<CancellationToken>()), Times.Once);
-        multiSource.Verify(service => service.FindVerifiedSourcesAsync("Artist - Track One.flac", 0, null, It.IsAny<CancellationToken>()), Times.Once);
-        multiSource.Verify(service => service.FindVerifiedSourcesAsync("Artist - Track Two.flac", 0, null, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[] { FirstRecording, SecondRecording }, handler.Requests);
+        multiSource.Verify(service => service.FindVerifiedSourcesAsync("I Am the Architect - Silence, Silence.flac", 0, null, It.IsAny<CancellationToken>()), Times.Once);
+        multiSource.Verify(service => service.FindVerifiedSourcesAsync("Discharge - Silence, Silence.flac", 0, null, It.IsAny<CancellationToken>()), Times.Once);
         hashDb.Verify(service => service.GetLibraryIssuesByIdsAsync(
             It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "issue-1" })),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -273,12 +302,12 @@ public class LibraryHealthRemediationServiceTests
             await finished.Task.WaitAsync(TimeSpan.FromSeconds(5)));
         Assert.Contains(
             requests,
-            request => request.TargetMusicBrainzRecordingId == "rec-1" &&
-                request.OutputPath == Path.Combine(albumDirectory, "Artist - Track One.flac"));
+            request => request.TargetMusicBrainzRecordingId == FirstRecording &&
+                request.OutputPath == Path.Combine(albumDirectory, "I Am the Architect - Silence, Silence.flac"));
         Assert.Contains(
             requests,
-            request => request.TargetMusicBrainzRecordingId == "rec-2" &&
-                request.OutputPath == Path.Combine(albumDirectory, "Artist - Track Two.flac"));
+            request => request.TargetMusicBrainzRecordingId == SecondRecording &&
+                request.OutputPath == Path.Combine(albumDirectory, "Discharge - Silence, Silence.flac"));
     }
 
     [Fact]

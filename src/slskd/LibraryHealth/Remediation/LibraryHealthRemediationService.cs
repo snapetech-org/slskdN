@@ -256,9 +256,12 @@ namespace slskd.LibraryHealth.Remediation
                 // Get track metadata from MusicBrainz
                 var trackMetadata = await musicBrainzClient.GetRecordingAsync(recordingId, ct).ConfigureAwait(false);
 
-                if (trackMetadata == null)
+                if (trackMetadata == null
+                    || !string.Equals(trackMetadata.MusicBrainzRecordingId, recordingId, StringComparison.OrdinalIgnoreCase)
+                    || string.IsNullOrWhiteSpace(trackMetadata.Artist)
+                    || string.IsNullOrWhiteSpace(trackMetadata.Title))
                 {
-                    log.LogWarning("[LH-Remediation] Could not fetch metadata for recording {RecordingId}", recordingId);
+                    log.LogWarning("[LH-Remediation] Incomplete or mismatched metadata for recording {RecordingId}", recordingId);
                     throw new InvalidRemediationSelectionException("Every selected recording needs metadata and a verified source");
                 }
 
