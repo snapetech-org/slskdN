@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+## [2026123119-slskdn.363] — 2026-12-31
+
 - **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
 
 - **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. The `--password` option takes precedence over YAML.
@@ -39,6 +41,8 @@ publish the rolling unreleased notes.
 - **Package smoke tests.** Request specific stages with `--require-stage`. The `--require-install` check fails if the version, installation, first login or removal check is missing or unsuccessful.
 
 - **Arch Linux.** Both AUR recipes explain public discovery in the package description. The configuration template shows a loopback Web UI and how to skip public DHT before startup. Review any pacnew file before merging local changes.
+
+- **Homebrew.** The release workflow now uses the published `v` tag for formula URLs and includes the public DHT default, IP and port disclosure, LAN-only opt-out steps and restart guidance in the formula published to the tap.
 
 - **Release checks.** The readiness report flags missing registry platforms, duplicate archive targets and CI skips requiring review. Main-branch skip checks inspect package recipe changes and file permissions.
 

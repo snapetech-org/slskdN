@@ -6,6 +6,7 @@
 
 [Unreleased changes](../CHANGELOG.md#unreleased) · [Published downloads](https://github.com/snapetech-org/slskdN/releases)
 
+- [2026123119-slskdn.363](../CHANGELOG.md#2026123119-slskdn363--2026-12-31) — 2026-12-31
 - [2026121619-slskdn.362](../CHANGELOG.md#2026121619-slskdn362--2026-12-16) — 2026-12-16
 - [2026121618-slskdn.361](../CHANGELOG.md#2026121618-slskdn361--2026-12-16) — 2026-12-16
 - [2026121617-slskdn.360](../CHANGELOG.md#2026121617-slskdn360--2026-12-16) — 2026-12-16

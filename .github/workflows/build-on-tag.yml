@@ -2071,9 +2071,9 @@ jobs:
           SHA_MAC_ARM=$(sha256sum slskdn-main-osx-arm64.zip | cut -d' ' -f1)
           SHA_LINUX=$(sha256sum slskdn-main-linux-glibc-x64.zip | cut -d' ' -f1)
           VERSION="${{ needs.parse.outputs.version }}"
-          TAG="${{ needs.parse.outputs.version }}"
+          TAG="${{ needs.parse.outputs.release_tag }}"
           
-          git clone https://x-access-token:${GH_TOKEN}@github.com/snapetech/homebrew-slskdn.git tap
+          git clone https://x-access-token:${GH_TOKEN}@github.com/snapetech-org/homebrew-slskdn.git tap
           cd tap
           cat > Formula/slskdn.rb <<EOF
           class Slskdn < Formula
@@ -2096,6 +2096,14 @@ jobs:
             on_linux do
               url "https://github.com/${{ github.repository }}/releases/download/${TAG}/slskdn-main-linux-glibc-x64.zip"
               sha256 "${SHA_LINUX}"
+            end
+            def caveats
+              <<~EOS
+                Public DHT discovery is on by default. Peers can learn your IP address and port.
+                Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+                After launch, use System policies, select Save DHT and restart if prompted.
+                Known peers, mesh STUN and local advertising have separate settings.
+              EOS
             end
             def install
               libexec.install Dir["*"]

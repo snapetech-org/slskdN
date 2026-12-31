@@ -1,5 +1,6 @@
 """Keep fork identity and network choices together before install instructions."""
 import argparse
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,7 +66,29 @@ def check_prompts():
         for term in ("dht", "by default", "ip address", "port", "lan_only: true", "save dht", "restart"):
             if term not in copy:
                 raise SystemExit(f"Missing {term!r} in {name}")
-    print(f"Checked public discovery disclosures in {len(files)} package sources.")
+
+    workflow = (ROOT / ".github/workflows/build-on-tag.yml").read_text(encoding="utf-8")
+    if 'TAG="${{ needs.parse.outputs.release_tag }}"' not in workflow:
+        raise SystemExit("Homebrew tap must use the exact published release tag")
+    if "github.com/snapetech-org/homebrew-slskdn.git tap" not in workflow:
+        raise SystemExit("Homebrew publisher points at the wrong tap repository")
+    marker = "cat > Formula/slskdn.rb <<EOF\n"
+    if marker not in workflow:
+        raise SystemExit("Missing generated Homebrew formula in the release workflow")
+    formula_lines = workflow.split(marker, 1)[1].splitlines(keepends=True)
+    body = []
+    for line in formula_lines:
+        if line.strip() == "EOF":
+            break
+        body.append(line)
+    else:
+        raise SystemExit("Unterminated generated Homebrew formula in the release workflow")
+    generated_formula = " ".join(textwrap.dedent("".join(body)).lower().split())
+    for term in ("public dht discovery is on by default", "ip address and port",
+                 "lan_only: true", "save dht", "restart"):
+        if term not in generated_formula:
+            raise SystemExit(f"Missing {term!r} in generated Homebrew tap formula")
+    print(f"Checked public discovery disclosures in {len(files) + 1} package sources, including the generated Homebrew tap formula.")
 
 
 if __name__ == "__main__":
