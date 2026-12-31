@@ -20,6 +20,14 @@ Confirm the grant still covers this item, the source is available and the daemon
 
 ## Chromaprint Fingerprint Attempts Fail
 
+Library Health requires both Chromaprint and AcoustID for automatic repairs.
+Enable `integrations.acoustid.enabled` and set `integrations.acoustid.client_id`
+only if you agree to send fingerprints and track durations to AcoustID.
+With either integration disabled, automatic repairs stop before queuing any downloads.
+A verified repair can replace an existing file at the download destination.
+If AcoustID cannot confirm the requested MusicBrainz recording, the existing file stays in place.
+A failed album repair can leave individually verified tracks in place.
+
 **Symptoms:**
 - Metadata processing shows `chromaprint` as failed after a completed audio download
 - Logs contain `Fingerprint extraction failed`

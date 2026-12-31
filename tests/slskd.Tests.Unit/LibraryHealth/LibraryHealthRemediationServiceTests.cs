@@ -130,11 +130,16 @@ public class LibraryHealthRemediationServiceTests
     }
 
     [Theory]
+    [InlineData("no fingerprint")]
+    [InlineData("no provider")]
+    [InlineData("no client id")]
     [InlineData("wrong recording")]
     [InlineData("missing title")]
     [InlineData("missing artist")]
     [InlineData("success")]
     [InlineData("second failed")]
+    [InlineData("unverified result")]
+    [InlineData("wrong result")]
     [InlineData("second threw")]
     [InlineData("unavailable")]
     [InlineData("collision")]
@@ -251,17 +256,39 @@ public class LibraryHealthRemediationServiceTests
                     Id = request.Id,
                     Filename = request.Filename,
                     OutputPath = request.OutputPath,
-                    Success = !second || scenario == "success",
+                    Success = !second || scenario != "second failed",
+                    FingerprintVerified = !second || scenario != "unverified result",
+                    ResolvedRecordingId = second && scenario == "wrong result" ? FirstRecording : request.TargetMusicBrainzRecordingId,
                 };
             });
 
+        var settings = new slskd.Options
+        {
+            Integration = new()
+            {
+                Chromaprint = new() { Enabled = scenario != "no fingerprint" },
+                AcoustId = new() { Enabled = scenario != "no provider", ClientId = scenario == "no client id" ? " " : "fixture" },
+            },
+        };
         var service = new LibraryHealthRemediationService(
             Mock.Of<IServiceProvider>(),
-            Mock.Of<IOptionsMonitor<slskd.Options>>(o => o.CurrentValue == new slskd.Options()),
+            new TestOptionsMonitor<slskd.Options>(settings),
             hashDb.Object,
             multiSource.Object,
             musicBrainz,
             NullLogger<LibraryHealthRemediationService>.Instance);
+
+        if (scenario is "no fingerprint" or "no provider" or "no client id")
+        {
+            var error = await Assert.ThrowsAsync<InvalidRemediationSelectionException>(
+                () => service.CreateRemediationJobAsync(new List<string> { "issue-1" }));
+            Assert.Contains("Chromaprint", error.PublicMessage);
+            Assert.Empty(handler.Requests);
+            multiSource.VerifyNoOtherCalls();
+            hashDb.Verify(db => db.UpdateLibraryIssueStatusesAsync(
+                It.IsAny<IEnumerable<string>>(), It.IsAny<LibraryIssueStatus>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+            return;
+        }
 
         if (scenario is "unavailable" or "collision" or "stale" or "missing artist" or "missing title" or "wrong recording")
         {
@@ -295,6 +322,7 @@ public class LibraryHealthRemediationServiceTests
             It.IsAny<CancellationToken>()), Times.Never);
 
         await allDownloadsQueued.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.All(requests, request => Assert.True(request.RequireRecordingMatch));
         Assert.DoesNotContain(requests, request => request.Id.ToString() == jobId);
         Assert.False(finished.Task.IsCompleted);
         release.SetResult();

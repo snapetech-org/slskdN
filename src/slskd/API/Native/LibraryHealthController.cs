@@ -112,9 +112,9 @@ public class LibraryHealthController : ControllerBase
         {
             jobId = await healthService.CreateRemediationJobAsync(issueIds, cancellationToken);
         }
-        catch (InvalidRemediationSelectionException)
+        catch (InvalidRemediationSelectionException selection)
         {
-            return BadRequest(new { error = "Refresh the issue list and select only fixable issues." });
+            return BadRequest(new { error = selection.PublicMessage });
         }
 
         return Ok(new { job_id = jobId });

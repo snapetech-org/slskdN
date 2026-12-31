@@ -31,9 +31,17 @@ public sealed class RescueLifecycleTests
         worker.Setup(w => w.DownloadAsync(It.IsAny<MultiSourceDownloadRequest>(), It.IsAny<CancellationToken>()))
             .Returns(async (MultiSourceDownloadRequest request, CancellationToken ct) =>
             {
-                using var registration = ct.Register(() => cancelled.TrySetResult());
                 started.TrySetResult(request);
-                return await finish.Task.WaitAsync(ct);
+                try
+                {
+                    return await finish.Task.WaitAsync(ct);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    // A separate callback can be disposed when WaitAsync unwinds.
+                    cancelled.TrySetResult();
+                    throw;
+                }
             });
 
         var service = new RescueService(meshDirectory: directory.Object, multiSource: worker.Object);

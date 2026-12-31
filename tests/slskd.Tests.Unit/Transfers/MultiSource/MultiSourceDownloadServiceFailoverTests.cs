@@ -6,12 +6,15 @@ namespace slskd.Tests.Unit.Transfers.MultiSource;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using slskd;
+using slskd.Integrations.AcoustId;
+using slskd.Integrations.Chromaprint;
 using slskd.Tests.Unit;
 using slskd.Transfers.MultiSource;
 using Soulseek;
@@ -21,6 +24,103 @@ using File = System.IO.File;
 
 public class MultiSourceDownloadServiceFailoverTests
 {
+    private sealed class LookupHandler(string? recording) : HttpMessageHandler
+    {
+        internal string? Payload { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Payload = await request.Content!.ReadAsStringAsync(ct);
+            var recordings = recording is null ? "[]" : $"[{{\"id\":\"{recording}\"}}]";
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent($$"""{"status":"ok","results":[{"score":1,"recordings":{{recordings}}}]}"""),
+            };
+        }
+    }
+
+    [Theory]
+    [InlineData("match")]
+    [InlineData("different")]
+    [InlineData("missing")]
+    [InlineData("semantic only")]
+    public async Task StagedRecordingIsVerifiedIndependentlyOfPeerMetadata(string scenario)
+    {
+        const string expected = "550e8400-e29b-41d4-a716-446655440000";
+        var root = Directory.CreateTempSubdirectory("slskdn-recording-");
+        try
+        {
+            var path = Path.Combine(root.FullName, "track.flac");
+            var original = "previous library file"u8.ToArray();
+            await File.WriteAllBytesAsync(path, original);
+            var fixture = Environment.GetEnvironmentVariable("SLSKDN_TEST_REPAIR_FLAC");
+            var bytes = string.IsNullOrEmpty(fixture) ? "fLaCsynthetic"u8.ToArray() : await File.ReadAllBytesAsync(fixture);
+            var settings = new TestOptionsMonitor<Options>(new Options
+            {
+                Directories = new() { Downloads = root.FullName },
+                Integration = new()
+                {
+                    Chromaprint = new() { Enabled = true },
+                    AcoustId = new() { Enabled = true, ClientId = "fixture" },
+                },
+            });
+            var client = new Mock<ISoulseekClient>();
+            client.Setup(c => c.DownloadAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Func<Task<Stream>>>(),
+                It.IsAny<long>(), It.IsAny<long>(), It.IsAny<int?>(), It.IsAny<TransferOptions>(),
+                It.IsAny<CancellationToken>()))
+                .Returns(async (string peer, string filename, Func<Task<Stream>> open, long size,
+                    long offset, int? token, TransferOptions options, CancellationToken ct) =>
+                {
+                    var output = await open();
+                    await output.WriteAsync(bytes, ct);
+                    return new Transfer(TransferDirection.Download, peer, filename, token ?? 1,
+                        TransferStates.Completed | TransferStates.Succeeded, size, offset, bytes.Length);
+                });
+
+            using var lookup = new LookupHandler(scenario switch
+            {
+                "match" => expected.ToUpperInvariant(),
+                "different" => "550e8400-e29b-41d4-a716-446655440001",
+                _ => null,
+            });
+            var factory = new Mock<IHttpClientFactory>();
+            factory.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(() => new HttpClient(lookup, false));
+            var provider = new AcoustIdClient(factory.Object, settings, NullLogger<AcoustIdClient>.Instance);
+            var extraction = new Mock<IFingerprintExtractionService>();
+            extraction.Setup(f => f.ExtractFingerprintAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync("local-fingerprint");
+            IFingerprintExtractionService decoder = string.IsNullOrEmpty(fixture)
+                ? extraction.Object
+                : new FingerprintExtractionService(
+                    new ChromaprintService(settings, NullLogger<ChromaprintService>.Instance), settings,
+                    NullLogger<FingerprintExtractionService>.Instance);
+            var service = new MultiSourceDownloadService(
+                NullLogger<MultiSourceDownloadService>.Instance, client.Object,
+                Mock.Of<IContentVerificationService>(), fingerprintExtractionService: decoder,
+                acoustIdClient: provider, optionsMonitor: settings);
+            var result = await service.DownloadAsync(new MultiSourceDownloadRequest
+            {
+                Filename = "track.flac",
+                OutputPath = path,
+                FileSize = bytes.Length,
+                RequireRecordingMatch = scenario != "semantic only",
+                TargetMusicBrainzRecordingId = scenario == "semantic only" ? null : expected,
+                TargetSemanticKey = "peer-claim",
+                Sources = [new VerifiedSource { Username = "peer", FullPath = "track.flac" }],
+            });
+            Assert.Contains("fingerprint=", lookup.Payload);
+            Assert.Equal(scenario == "match", result.FingerprintVerified);
+            Assert.Equal(scenario is "match" or "semantic only", result.Success);
+            Assert.Equal(result.Success ? bytes : original, await File.ReadAllBytesAsync(path));
+            Assert.Single(root.GetFiles());
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("complete")]
     [InlineData("withdraw")]

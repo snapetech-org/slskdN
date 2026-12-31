@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Library Health.** Automatic repairs now require Chromaprint and a configured AcoustID client ID. Repairs send audio fingerprints to AcoustID and replace a destination file only when the recording matches. Neither integration is enabled automatically.
+
 - **Windows storage.** New private server state and temporary login files request permissions for the service account alone. If your storage cannot enforce them, move the application data to a private folder on an ACL-capable filesystem. Existing configuration access rules are preserved on save.
 
 - **Connection recovery.** A tab that wakes after automatic retries run out now reopens the connection. If the first connection fails, use **Refresh to reconnect** below the navigation bar to try again without leaving the page. Stale app caches are cleared even when the browser cannot unregister a retired service worker.

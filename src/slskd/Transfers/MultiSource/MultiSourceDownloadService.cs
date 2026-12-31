@@ -980,7 +980,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 : await VerifyFinalFileAsync(
                     stagingOutputPath,
                     request.TargetFingerprint,
-                    request.TargetSemanticKey,
                     request.TargetMusicBrainzRecordingId,
                     request.FileSize,
                     status,
@@ -994,7 +993,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
                 !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
             {
-                result.Error = "Rescue recording verification failed";
+                result.Error = "Target recording verification failed";
                 result.Success = false;
                 status.State = MultiSourceDownloadState.Failed;
                 return result;
@@ -1345,7 +1344,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             : await VerifyFinalFileAsync(
                 stagingOutputPath,
                 request.TargetFingerprint,
-                request.TargetSemanticKey,
                 request.TargetMusicBrainzRecordingId,
                 request.FileSize,
                 status,
@@ -1359,7 +1357,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
             !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
         {
-            result.Error = "Rescue recording verification failed";
+            result.Error = "Target recording verification failed";
             result.Success = false;
             status.State = MultiSourceDownloadState.Failed;
             return result;
@@ -2167,7 +2165,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private async Task<FingerprintVerificationResult> VerifyFinalFileAsync(
         string filePath,
         string? targetFingerprint,
-        string? targetSemanticKey,
         string? targetRecordingId,
         long fileSize,
         MultiSourceDownloadStatus status,
@@ -2182,43 +2179,28 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         {
             var fingerprint = await fingerprintExtractionService.ExtractFingerprintAsync(filePath, cancellationToken).ConfigureAwait(false);
 
-            if (!string.IsNullOrWhiteSpace(fingerprint) && _hashDb != null)
+            if (string.IsNullOrWhiteSpace(fingerprint))
             {
-                await _hashDb.UpdateHashFingerprintAsync(HashDbEntry.GenerateFlacKey(status.Filename ?? filePath, fileSize), fingerprint, cancellationToken).ConfigureAwait(false);
+                return new FingerprintVerificationResult(null, false, null);
             }
 
+            // A semantic key copied from the request is not evidence about
+            // the staged bytes. Only compare observations of the actual file.
             string? resolvedRecordingId = null;
-            var verified = false;
-
-            if (!string.IsNullOrWhiteSpace(fingerprint))
-            {
-                if (!string.IsNullOrWhiteSpace(targetFingerprint) && fingerprint.Equals(targetFingerprint, StringComparison.OrdinalIgnoreCase))
-                {
-                    verified = true;
-                }
-                else if (!string.IsNullOrWhiteSpace(targetSemanticKey) && !string.IsNullOrWhiteSpace(status.TargetSemanticKey) && targetSemanticKey.Equals(status.TargetSemanticKey, StringComparison.OrdinalIgnoreCase))
-                {
-                    verified = true;
-                }
-            }
-
-            if (acoustIdClient != null && optionsMonitor != null && !string.IsNullOrWhiteSpace(fingerprint))
+            if (acoustIdClient != null && optionsMonitor != null)
             {
                 var chromaOptions = optionsMonitor.CurrentValue.Integration.Chromaprint;
                 var result = await acoustIdClient.LookupAsync(fingerprint, chromaOptions.SampleRate, chromaOptions.DurationSeconds, cancellationToken).ConfigureAwait(false);
                 resolvedRecordingId = result?.Recordings?.FirstOrDefault()?.Id;
+            }
 
-                if (!verified && !string.IsNullOrWhiteSpace(resolvedRecordingId))
-                {
-                    if (!string.IsNullOrWhiteSpace(targetRecordingId) && targetRecordingId.Equals(resolvedRecordingId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        verified = true;
-                    }
-                    else if (!string.IsNullOrWhiteSpace(targetSemanticKey) && !string.IsNullOrWhiteSpace(status.TargetSemanticKey) && targetSemanticKey.Equals(status.TargetSemanticKey, StringComparison.OrdinalIgnoreCase))
-                    {
-                        verified = true;
-                    }
-                }
+            var verified = !string.IsNullOrWhiteSpace(targetRecordingId)
+                ? targetRecordingId.Equals(resolvedRecordingId, StringComparison.OrdinalIgnoreCase)
+                : !string.IsNullOrWhiteSpace(targetFingerprint) && fingerprint.Equals(targetFingerprint, StringComparison.Ordinal);
+
+            if (_hashDb != null && (verified || (string.IsNullOrWhiteSpace(targetRecordingId) && string.IsNullOrWhiteSpace(targetFingerprint))))
+            {
+                await _hashDb.UpdateHashFingerprintAsync(HashDbEntry.GenerateFlacKey(status.Filename ?? filePath, fileSize), fingerprint, cancellationToken).ConfigureAwait(false);
             }
 
             return new FingerprintVerificationResult(fingerprint, verified, resolvedRecordingId);

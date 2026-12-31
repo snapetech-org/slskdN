@@ -319,9 +319,9 @@ namespace slskd.LibraryHealth.API
             {
                 jobId = await libraryHealth.CreateRemediationJobAsync(request.IssueIds, ct);
             }
-            catch (InvalidRemediationSelectionException)
+            catch (InvalidRemediationSelectionException selection)
             {
-                return BadRequest(new { message = "Refresh the issue list and select only fixable issues." });
+                return BadRequest(new { message = selection.PublicMessage });
             }
 
             return Ok(new RemediationResponse

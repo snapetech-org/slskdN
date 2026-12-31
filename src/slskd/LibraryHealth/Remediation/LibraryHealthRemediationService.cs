@@ -90,6 +90,13 @@ namespace slskd.LibraryHealth.Remediation
                 throw new InvalidRemediationSelectionException("Choose one writable directory outside the shared collection");
             }
 
+            var integration = options.CurrentValue.Integration;
+            if (!integration.Chromaprint.Enabled || !integration.AcoustId.Enabled ||
+                string.IsNullOrWhiteSpace(integration.AcoustId.ClientId))
+            {
+                throw InvalidRemediationSelectionException.VerificationUnavailable();
+            }
+
             var requests = strategy switch
             {
                 RemediationStrategy.RedownloadTracks or RemediationStrategy.ReplaceWithCanonical =>
@@ -304,6 +311,7 @@ namespace slskd.LibraryHealth.Remediation
                     FileSize = verificationResult.FileSize,
                     Sources = sources,
                     OutputPath = Path.Combine(targetDir, constructedFilename),
+                    RequireRecordingMatch = true,
                     TargetMusicBrainzRecordingId = recordingId,
                     TargetSemanticKey = verificationResult.BestSemanticKey
                 };
@@ -361,7 +369,10 @@ namespace slskd.LibraryHealth.Remediation
                 try
                 {
                     var result = await multiSourceDownloads.DownloadAsync(request, CancellationToken.None).ConfigureAwait(false);
-                    return result.Success && result.Id == request.Id;
+                    return result.Success && result.Id == request.Id &&
+                        result.FingerprintVerified &&
+                        !string.IsNullOrWhiteSpace(result.ResolvedRecordingId) &&
+                        string.Equals(result.ResolvedRecordingId, request.TargetMusicBrainzRecordingId, StringComparison.OrdinalIgnoreCase);
                 }
                 catch (Exception ex)
                 {
