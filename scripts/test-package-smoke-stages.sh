@@ -25,20 +25,31 @@ exit 1
 STUB
 chmod +x "$work"/{kubectl,helm,curl}
 smoke() {
-  bash "$root/packaging/smoke/package-smoke" slskdn "$1" fixture
+  bash "$root/packaging/smoke/package-smoke" slskdn "$1" fixture "${@:2}"
 }
 evidence="$PACKAGE_SMOKE_ARTIFACT_DIR/evidence.json"
 if PACKAGE_SMOKE_FLATPAK_BUNDLE="$work/missing" smoke flatpak; then exit 1; fi
 jq -e '.status=="failed" and .stages.build=="not-run" and .stages.first_login=="not-run"' "$evidence"
 smoke proxmox-lxc
 jq -e '.stages.metadata=="passed" and .stages.install=="not-run" and .stages.first_login=="not-run"' "$evidence"
+if smoke proxmox-lxc --require-install; then exit 1; fi
+jq -e '.status=="failed" and .install_verified==false and .stages.metadata=="passed"
+  and (.failure | contains("install, first_login, uninstall, version"))' "$evidence"
+if smoke proxmox-lxc --require-stage transfer; then exit 1; fi
+jq -e '.status=="failed" and .stages.transfer=="not-run"' "$evidence"
+if smoke proxmox-lxc --require-stage unknown; then exit 1; fi
+smoke proxmox-lxc --require-stage metadata
+jq -e '.status=="passed" and .install_verified==false' "$evidence"
 if COLLISION=1 smoke helm; then exit 1; fi
 [[ "$(wc -l <"$CALLS")" -eq 1 ]]
 grep -Eq '^create namespace package-smoke-slskdn-[a-f0-9]{16}$' "$CALLS"
-smoke helm
+smoke helm --require-stage install --require-stage uninstall
 grep -q 'webUiPassword.secretName=smoke-web' "$CALLS"
 jq -e '.stages.install=="passed" and .stages.uninstall=="passed" and .stages.upgrade=="not-run"' "$evidence"
-if REMOVE_FAILED=1 smoke helm; then exit 1; fi
+if smoke helm --require-install; then exit 1; fi
+jq -e '.status=="failed" and .stages.install=="passed" and .stages.uninstall=="passed"
+  and .stages.first_login=="not-run" and .install_verified==false' "$evidence"
+if REMOVE_FAILED=1 smoke helm --require-stage uninstall; then exit 1; fi
 jq -e '.status=="failed" and .stages.uninstall=="failed"' "$evidence"
 if PACKAGE_SMOKE_ARCHIVE_SHA256=bad smoke github-archive; then exit 1; fi
 jq -e '.status=="failed" and .failure=="release archive digest mismatch" and .verification_depth=="not-run"' "$evidence"

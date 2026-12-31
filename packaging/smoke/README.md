@@ -22,6 +22,20 @@ run. Helm uses a newly created namespace and Secret and will not reuse an
 existing namespace. Run `bash scripts/test-package-smoke-stages.sh` for
 offline checks of metadata, namespace collisions, cleanup and bad pins.
 
+Use `--require-install` when assessing installation support. The command
+fails unless the version matches, installation and first login succeed,
+and cleanup confirms removal. Only this mode sets `install_verified` to
+true. For other claims, repeat `--require-stage` with each required stage.
+An unattempted stage fails the request and remains `not-run` in the receipt.
+For example, use `--require-stage first_login --require-stage transfer`
+when checking a pinned archive transfer. Running a metadata check without
+a requirement only verifies the metadata.
+
+[Both .362 registry checks](../../docs/dev/container-install-362.json)
+passed `--require-install` on Linux amd64 using anonymous pulls by digest.
+The container is the installed unit in this check. Transfer and upgrade
+have [separate evidence](#container-transfers-and-upgrades).
+
 Other channels in the driver still need a dedicated runner and post-install
 acceptance path. A metadata parse or successful `--version` command does not
 count as a full install or service smoke test.

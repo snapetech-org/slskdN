@@ -3,7 +3,8 @@ set -Eeuo pipefail
 
 usage() {
   cat >&2 <<'USAGE'
-usage: package-smoke <project> <channel> <version> [--arch <arch>] [--registry-tag <tag>]
+usage: package-smoke <project> <channel> <version> [--arch <arch>] [--registry-tag <tag>] [--require-stage <stage>]...
+Use --require-install for version, installation, first login and removal checks.
 
 Installs from the requested public release/package channel and writes evidence to
 artifacts/package-smoke/<project>/<channel>/<arch>/.
@@ -32,7 +33,6 @@ strip_v() { local v="$1"; printf '%s' "${v#v}"; }
 normalized_version() { strip_v "$1" | sed 's/-/./g'; }
 assert_version_reported() {
   local out="$1"
-  [[ "${PACKAGE_SMOKE_ALLOW_VERSION_MISMATCH:-0}" == "1" ]] && return 0
   local normalized
   normalized="$(normalized_version "$version")"
   if ! matches_release_version "$version" "$out"; then
@@ -45,8 +45,20 @@ project="${1:-}"; channel="${2:-}"; version="${3:-}"
 shift 3
 arch="$(uname -m)"
 registry_tag="$version"
+required_stages=()
+require_install=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --require-install)
+      required_stages+=(install first_login uninstall)
+      require_install=true
+      shift ;;
+    --require-stage)
+      case "${2:-}" in
+        metadata|build|install|first_login|transfer|upgrade|uninstall) required_stages+=("$2") ;;
+        *) die "invalid required stage" ;;
+      esac
+      shift 2 ;;
     --arch) arch="${2:?missing arch}"; shift 2 ;;
     --registry-tag) registry_tag="${2:?missing tag}"; shift 2 ;;
     *) die "unknown argument: $1" ;;
@@ -68,7 +80,6 @@ json_file="$evidence_root/evidence.json"
 tmp_dir="$(mktemp -d)"
 cleanup_cmds=()
 started_container=""
-started_process=""
 status="failed"
 failure=""
 resolved_version=""
@@ -107,7 +118,6 @@ cleanup() {
   local rc=$?
   trap - ERR
   set +e
-  [[ -n "$started_process" ]] && kill "$started_process" >/dev/null 2>&1
   if [[ -n "$started_container" ]]; then
     cleanup_cmds=("docker rm -fv '$started_container'" "${cleanup_cmds[@]}")
   fi
@@ -125,6 +135,28 @@ cleanup() {
   elif [[ "$uninstall_stage" == passed ]]; then
     uninstall_status="cleanup commands completed"
   fi
+  # Removal is known only after cleanup. Do not overwrite a specific test failure.
+  local stage field missing="" install_verified=false
+  if [[ "$status" == passed ]]; then
+    for stage in "${required_stages[@]}"; do
+      field="${stage}_stage"
+      [[ "$stage" == first_login ]] && field=login_stage
+      if [[ "${!field}" != passed ]]; then
+        missing="${missing:+$missing, }$stage"
+      fi
+    done
+    if [[ "$require_install" == true && -z "$resolved_version" ]]; then
+      missing="${missing:+$missing, }version"
+    fi
+    if [[ -n "$missing" ]]; then
+      status=failed
+      rc=1
+      failure="Required checks did not pass: $missing"
+      echo "$failure" >&2
+    elif [[ "$require_install" == true ]]; then
+      install_verified=true
+    fi
+  fi
   rm -rf "$tmp_dir"
   local end_time; end_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   local escaped_failure; escaped_failure="$(json_escape "$failure")"
@@ -137,6 +169,8 @@ cleanup() {
   "arch": "$arch",
   "registry_tag": "$registry_tag",
   "status": "$status",
+  "install_verified": $install_verified,
+  "required_stages": "${required_stages[*]}",
   "failure": "$escaped_failure",
   "resolved_version": "$(json_escape "$resolved_version")",
   "binary_path": "$(json_escape "$binary_path")",
@@ -226,23 +260,6 @@ smoke_binary() {
   resolved_version="$out"
   verification_depth="installed-binary-version"
   assert_version_reported "$out"
-}
-
-smoke_http_process() {
-  local bin="$1"
-  local port="${PACKAGE_SMOKE_PORT:-$DEFAULT_PORT}"
-  set +e
-  "$bin" --help >/dev/null 2>&1
-  set -e
-  if [[ "${PACKAGE_SMOKE_START_SERVICE:-0}" != "1" ]]; then
-    endpoint_status="skipped: PACKAGE_SMOKE_START_SERVICE not set"
-    return 0
-  fi
-  "$bin" --url "http://127.0.0.1:$port" >/tmp/package-smoke-process.log 2>&1 &
-  started_process="$!"
-  sleep 5
-  endpoint_status="$(curl -fsS -o "$tmp_dir/endpoint" -w "%{http_code}" "http://127.0.0.1:$port$HEALTH_PATH" || true)"
-  [[ "$endpoint_status" =~ ^2|3 ]] || die "HTTP smoke failed with status $endpoint_status"
 }
 
 install_github_archive() {
@@ -342,6 +359,7 @@ install_container() {
   [[ "$channel" == "container-dockerhub" ]] && image="$DOCKERHUB_IMAGE"
   local cpu platform
   cpu="$(archive_cpu "$arch")" || die "no container for $arch"
+  [[ "$(archive_cpu "$(uname -m)")" == "$cpu" ]] || die "use a native $arch host for container checks"
   platform="linux/${cpu/x64/amd64}"
   local reference="$image:$registry_tag"
   if [[ "$registry_tag" =~ ^sha256:[0-9a-f]{64}$ ]]; then
@@ -349,6 +367,8 @@ install_container() {
   fi
   run docker pull --platform "$platform" "$reference"
   container_digest="$(docker image inspect "$reference" --format '{{.Id}}')"
+  [[ "$(docker image inspect "$container_digest" --format '{{.Os}}/{{.Architecture}}')" == "$platform" ]] ||
+    die "pulled container platform differs from requested platform"
   set +e
   local version_out
   version_out="$(docker run --rm --network none --platform "$platform" "$container_digest" "./$BINARY" "$VERSION_ARGS" 2>&1)"
