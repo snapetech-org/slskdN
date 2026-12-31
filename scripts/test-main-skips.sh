@@ -27,13 +27,22 @@ reject() {
     rm failure
     base="$(git rev-parse HEAD)"
 }
-commit_change initial flake.nix
+commit_change 'version = "2026121618-slskdn.361";' flake.nix
 base="$(git rev-parse HEAD)"
 subject='chore(release): update stable metadata to 2026121619-slskdn.362 [skip ci]'
-commit_change "$subject" flake.nix
+sed -i 's/2026121618-slskdn.361/2026121619-slskdn.362/' flake.nix
+git commit -qam "$subject"
 commit_change regular app.txt
 check_push
 base="$(git rev-parse HEAD)"
+commit_change "$subject" flake.nix
+reject
+sed -i 's/2026121619-slskdn.362/2026121620-slskdn.363/' flake.nix
+git commit -qam "$subject"
+reject
+git update-index --chmod=+x flake.nix
+git commit -qm "$subject"
+reject
 commit_change 'feature [CI SKIP]' app.txt
 commit_change 'later change' app.txt
 reject

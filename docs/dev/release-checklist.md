@@ -57,8 +57,9 @@ actual tag, maintainer, commit URL and artifact names and SHA-256 values.
 The report rejects cross-version, cross-commit, duplicate, unpinned and
 metadata-only evidence. A [sample Linux receipt](archive-linux-x64-362.json) shows the observed host target and requested architecture. The collector requires both to match the ZIP. Replace older receipts that lack the host field. Inspect
 the origin of the supplied files and review other channels separately.
-Repeat `--container-receipt PATH` for each registry and platform in the
-manifest. [Container transfer runs](../../packaging/smoke/README.md#container-transfers-and-upgrades)
+Repeat `--container-receipt PATH` for both linux/amd64 and linux/arm64
+on GHCR and Docker Hub. A partial manifest leaves the omitted targets
+unverified. The report also requires six distinct native ZIP targets. [Container transfer runs](../../packaging/smoke/README.md#container-transfers-and-upgrades)
 must match the repository, candidate SHA, platform and both image pins.
 The report records missing declared container checks separately. A
 version-only ZIP receipt cannot supply login, transfer or upgrade evidence.
@@ -78,7 +79,12 @@ record the reason and the checks that covered it before promotion.
 
 The repository pre-push hook checks every commit being added to an existing
 main branch. It permits the stable metadata subject only with modifications
-to known paths. Confirm the diff is mechanical even when the paths match.
+to known paths. The hook compares the committed file contents and modes.
+It accepts substitutions of the announced version and supported digest fields
+with at least one version change. Changes to commands, filenames, line
+structure or permissions require normal validation. Check the new digests
+against the published assets separately. The report lists historical
+exceptions in `skip_exceptions` and includes them in the readiness gaps.
 Full CI checks main history after the last validated baseline at
 `f9857f317`, including commits pushed by clients without hooks. Use
 `python3 -B scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"` with full

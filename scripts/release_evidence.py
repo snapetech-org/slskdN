@@ -50,19 +50,54 @@ def skip_reason(message, paths):
     return "**review skip**"
 
 
+# Check the actual blobs. Some metadata files are executable package recipes.
+VERSION_TOKEN = re.compile(rb"(?<![0-9])([0-9]{10})(-slskdn\.|\.slskdn\.|\.)([0-9]+)(?![0-9])")
+HASH_FIELD = re.compile(
+    rb"""^(?:sha256[ :=]+|source-checksum: sha256/|InstallerSha256: |\$checksum\s*= |sha256sums=\()"""
+    rb"""["']?([a-fA-F0-9]{64}|sha256-[A-Za-z0-9+/]{43}=)(?![a-zA-Z0-9])""")
+
+
+def mechanical_update(before, after, target):
+    """Require matching line structure, including line endings, and the announced version."""
+    old, new = before.splitlines(keepends=True), after.splitlines(keepends=True)
+    if len(old) != len(new) or b"\0" in before + after:
+        return False
+    stamp, build = target.split(b"-slskdn.")
+    for left, right in zip(old, new):
+        if left == right:
+            continue
+        if VERSION_TOKEN.sub(lambda m: stamp + m[2] + build, left) == right:
+            continue
+        a, b = (HASH_FIELD.match(line.lstrip()) for line in (left, right))
+        if not a or not b or len(a[1]) != len(b[1]) or left.replace(a[1], b[1], 1) != right:
+            return False
+    return True
+
+
 def classify_commit(sha, message):
     """Apply the same metadata exception in the range report, hooks and full CI."""
     if not SKIP.search(message):
         return "—"
     parents = output("git", "show", "-s", "--format=%P", sha).split()
-    paths = []
-    if len(parents) == 1:
-        # Reject added, removed or renamed paths, including renames onto an allowed name.
-        diff = output("git", "diff", "--no-renames", "--name-status", parents[0], sha)
-        entries = [line.partition("\t") for line in diff.splitlines()]
-        if entries and all(status == "M" for status, _, _ in entries):
-            paths = [path for _, _, path in entries]
-    return skip_reason(message, paths)
+    if len(parents) != 1:
+        return "**review skip**"
+    raw = subprocess.check_output(["git", "diff", "--raw", "--no-abbrev", "--no-renames", "-z", parents[0], sha])
+    fields = raw.split(b"\0")[:-1]
+    paths = [os.fsdecode(name) for name in fields[1::2]]
+    reason = skip_reason(message, paths)
+    if reason != "metadata paths":
+        return reason
+    target = message.split()[-3].encode()
+    version_changed = False
+    for header in fields[::2]:
+        mode, new_mode, old_id, new_id, status = header[1:].split()
+        if mode != new_mode or mode not in (b"100644", b"100755") or status != b"M":
+            return "**review skip**"
+        old, new = (subprocess.check_output(["git", "cat-file", "blob", oid]) for oid in (old_id, new_id))
+        if not mechanical_update(old, new, target):
+            return "**review skip**"
+        version_changed |= VERSION_TOKEN.findall(old) != VERSION_TOKEN.findall(new)
+    return reason if version_changed else "**review skip**"
 
 
 def skip_impact(sha, head):
@@ -285,8 +320,10 @@ def table_text(value):
     return re.sub(r"([^\w\s])", r"\\\1", " ".join(value.split()))
 
 
-def readiness(lanes, verified, notes, version, archives, unreviewed=(), containers=(), package=None):
+def readiness(lanes, verified, notes, version, archives, unreviewed=(), containers=(), package=None, skipped=()):
     gaps = []
+    if skipped:
+        gaps.append(f"independent review of {len(skipped)} non-metadata CI skips")
     if unreviewed:
         gaps.append(f"change review for {len(unreviewed)} commits")
     for name in LANES:
@@ -298,13 +335,18 @@ def readiness(lanes, verified, notes, version, archives, unreviewed=(), containe
         gaps.append("exact CI gate")
     if not version or notes != f"validated for {version}":
         gaps.append("versioned notes")
-    if len(archives) != 6 or not all(a["version_checked"] for a in archives):
+    expected = {f"slskdn-main-{target}.zip" for target in ARCHIVE_TARGETS}
+    if len(archives) != len(expected) or {a["name"] for a in archives if a["version_checked"]} != expected:
         gaps.append("six pinned native archive version checks")
+    # The release workflow publishes both platforms to both registries. A
+    # partial manifest must never narrow the checks needed for a release.
     covered = {(row["channel"], row["platform"]) for row in containers}
     for channel, repo in IMAGES.items():
-        for item in (package or {}).get("artifacts", []):
-            if item["name"] == f"{repo}:{version}" and (channel, item.get("platform")) not in covered:
-                gaps.append(f"{channel} {item.get('platform', 'unknown platform')} transfer and upgrade")
+        for platform in ("linux/amd64", "linux/arm64"):
+            matches = [item for item in (package or {}).get("artifacts", [])
+                       if item["name"] == f"{repo}:{version}" and item.get("platform") == platform]
+            if len(matches) != 1 or (channel, platform) not in covered:
+                gaps.append(f"{channel} {platform} transfer and upgrade")
     return {"status": "incomplete" if gaps else "manual review required", "missing_or_unsuccessful": gaps}
 
 
@@ -366,7 +408,9 @@ def main():
     messages = {sha: output("git", "show", "-s", "--format=%B", sha) for sha in commits}
     mapped = change_reviews(index, base, messages)
     unreviewed = [sha for sha in commits if not mapped[sha]]
-    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed, containers, package)
+    skips = {sha: classify_commit(sha, messages[sha]) for sha in commits}
+    exceptions = [sha for sha in commits if skips[sha] == "**review skip**"]
+    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed, containers, package, exceptions)
     print(f"- **Release readiness — {verdict['status']}**")
     for gap in verdict["missing_or_unsuccessful"]:
         print(f"  - Missing or unsuccessful — {gap}")
@@ -392,7 +436,7 @@ def main():
     print("| --- | --- | --- | --- | --- | --- |")
     for sha in commits:
         message = messages[sha]
-        skip = classify_commit(sha, message)
+        skip = skips[sha]
         subject = message.partition("\n")[0]
         row = {"sha": sha, "subject": subject, "concerns": mapped[sha], "skip": skip}
         if skip == "**review skip**":
@@ -423,7 +467,7 @@ def main():
             "schema": 1, "repository": REPO, "base": base, "source": head,
             "version": args.version, "notes": notes, "exact_ci_verified": verified,
             "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives, "containers": containers,
-            "concerns": index["concerns"], "unreviewed": unreviewed,
+            "concerns": index["concerns"], "unreviewed": unreviewed, "skip_exceptions": exceptions,
             "package_digests_verified": False, "rollback_verified": False,
             "limitations": [
                 "Package smoke identifies the workflow revision. Verify each tested artifact digest separately.",

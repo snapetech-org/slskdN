@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Release checks.** The readiness report flags missing registry platforms, duplicate archive targets and CI skips requiring review. Main-branch skip checks inspect package recipe changes and file permissions.
+
 - **First login.** Fresh Linux service configurations include a Web UI password example. Native installers, Docker startup and the Flatpak launcher explain which account to use. The Flatpak smoke test can now check a local bundle’s version, readiness and first login.
 
 - **Web UI.** Arrow keys, Home and End move through navigation groups. Escape returns to the opener. Dismissing setup moves focus to the overview heading. The connection button keeps focus while waiting for fresh status. Incompatible cached translations fall back to English for the affected labels.

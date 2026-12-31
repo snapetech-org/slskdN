@@ -3,7 +3,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from release_evidence import LANES, REPO, URL, container_receipts, expected_stages, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
+from release_evidence import ARCHIVE_TARGETS, IMAGES, mechanical_update, LANES, REPO, URL, container_receipts, expected_stages, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
+
+
+def checked_archives():
+    return [dict(name=f"slskdn-main-{host}.zip", version_checked=True) for host in ARCHIVE_TARGETS]
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -31,9 +35,17 @@ class ReleaseEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             change_reviews(index, "base", messages)
 
+    def test_metadata_changes_preserve_recipe_structure(self):
+        old, new = b"2026121618-slskdn.361", b"2026121619-slskdn.362"
+        self.assertTrue(mechanical_update(old, new, new))
+        self.assertTrue(mechanical_update(b'sha256 "' + b'a'*64 + b'"', b'sha256 "' + b'b'*64 + b'"', new))
+        for value in [new + b"\n", new + b"; command", new + b"\x00", new + b"0", b"2026121619.362"]:
+            self.assertFalse(mechanical_update(old, value, new))
+        self.assertFalse(mechanical_update(b"echo " + b"a"*64, b"echo " + b"b"*64, new))
+
     def test_review_gaps_block_readiness(self):
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
-        verdict = readiness(lanes, True, "validated for v", "v", [dict(version_checked=True)] * 6, ["abc"])
+        verdict = readiness(lanes, True, "validated for v", "v", checked_archives(), ["abc"])
         self.assertEqual(verdict["status"], "incomplete")
         self.assertEqual(table_text("fix | [link](url)"), r"fix \| \[link\]\(url\)")
 
@@ -123,19 +135,30 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 container_receipts(package, [dict(row, **change)], head, version)
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
         for count in (0, 1, 2):
-            verdict = readiness(lanes, True, f"validated for {version}", version, [dict(version_checked=True)] * 6,
+            verdict = readiness(lanes, True, f"validated for {version}", version, checked_archives(),
                                 containers=result[:count], package=package)
-            self.assertEqual(len(verdict["missing_or_unsuccessful"]), 2 - count)
+            self.assertEqual(len(verdict["missing_or_unsuccessful"]), 4 - count)
 
     def test_workflow_success_never_qualifies_the_candidate(self):
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
-        checks = [dict(version_checked=True)] * 6
-        self.assertEqual("manual review required", readiness(lanes, True, "validated for v", "v", checks)["status"])
+        checks = checked_archives()
+        rows = [dict(channel=channel, platform=platform)
+                for channel in IMAGES for platform in ("linux/amd64", "linux/arm64")]
+        package = dict(artifacts=[dict(name=IMAGES[row["channel"]] + ":v", platform=row["platform"])
+                                  for row in rows])
+
+        def report(archives=checks, manifest=package, **kwargs):
+            return readiness(lanes, True, "validated for v", "v", archives, containers=rows, package=manifest, **kwargs)
+
+        self.assertEqual("manual review required", report()["status"])
+        self.assertEqual("incomplete", report(checks[:1] * 6)["status"])
+        self.assertEqual("incomplete", report(manifest={"artifacts": []})["status"])
+        self.assertEqual("incomplete", report(skipped=["abc"])["status"])
         for jobs in [[], [dict(status="skipped")], [dict(status="cancelled")]]:
             lanes["Package smoke"]["jobs"] = jobs
             result = readiness(lanes, False, "missing", "v", checks[:5])
             self.assertEqual("incomplete", result["status"])
-            self.assertEqual(4, len(result["missing_or_unsuccessful"]))
+            self.assertEqual(8, len(result["missing_or_unsuccessful"]))
 
     def test_codeql_transition_preserves_old_receipts(self):
         from release_evidence import checks, REPO
