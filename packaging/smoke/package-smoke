@@ -33,10 +33,9 @@ normalized_version() { strip_v "$1" | sed 's/-/./g'; }
 assert_version_reported() {
   local out="$1"
   [[ "${PACKAGE_SMOKE_ALLOW_VERSION_MISMATCH:-0}" == "1" ]] && return 0
-  local bare normalized
-  bare="$(strip_v "$version")"
+  local normalized
   normalized="$(normalized_version "$version")"
-  if [[ "$out" != *"$version"* && "$out" != *"$bare"* && "$out" != *"$normalized"* ]]; then
+  if ! matches_release_version "$version" "$out"; then
     die "version output did not include requested version '$version' or normalized '$normalized'"
   fi
 }
@@ -58,6 +57,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/../.." && pwd)"
 # shellcheck disable=SC1091
 source "$script_dir/project.env"
+source "$script_dir/version-match.sh"
 [[ "$PROJECT" == "$project" ]] || die "manifest PROJECT=$PROJECT does not match requested project=$project"
 
 evidence_root="${PACKAGE_SMOKE_ARTIFACT_DIR:-$repo_root/artifacts/package-smoke/$project/$channel/$arch}"

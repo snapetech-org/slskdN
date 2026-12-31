@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Release checks.** The verifier now requires a checksum for every ZIP and checks that the Linux launcher exits successfully with the requested version. A separate report pairs each archive with its software inventory, launcher architectures, notice files and source links.
+
 - **Library repairs.** Repairs now check all recordings and destination names before starting a batch. An unknown track size is accepted only when matching peers agree on a positive size. A batch is resolved only after every download succeeds. If a track fails, check the completed files before retrying.
 - **Concurrent downloads.** Transfers can create the same staging directory without treating another writer as an error. Cleanup waits for path checks and file creation to finish before removing empty staging directories.
 

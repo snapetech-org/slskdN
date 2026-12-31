@@ -39,6 +39,38 @@ Two trusted-owner PR jobs and the changelog discipline step were skipped.
 The counts cover the five test summaries only. See the [tagged gate](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/packaging/scripts/run-release-gate.sh)
 for suite selection.
 
+## Archive and provenance replay
+
+The December 30 [archive report](archive-evidence-362.json) pairs six
+[Syft CycloneDX inventories](sbom-362/) with the ZIP digests above.
+Both launchers matched each advertised architecture. Both source links
+from the tagged footer appeared in each compiled UI. All six ZIPs failed
+the notice check. The [local comparison](archive-evidence-256c062ae.json)
+at `256c062ae` passed both link checks and all 30 notice comparisons.
+Those archives were cross-published on Linux with a local version. Only
+the glibc x64 daemon was launched in that comparison. Its version was
+`0.0.0-local.256c062ae`.
+The [local amd64 Dockerfile build](image-attribution-256c062ae.json) reported
+the same version, reached readiness and accepted first login with networking
+disabled. It contained both links and all five notices.
+
+The Linux [amd64](sbom-362/linux-amd64.cdx.json.gz) and
+[arm64](sbom-362/linux-arm64.cdx.json.gz) CycloneDX inventories came from
+separate scans of the immutable GHCR child manifests. Their subject digests
+match the [two registry indexes](image-attribution-362.json) at the platform
+level. Syft identified 448 library entries on amd64 and 441 on arm64. These
+are independent scans, distinct from publisher attestations.
+
+Neither Windows launcher had an embedded certificate table. All four
+macOS launchers had a signature load command. Signer trust and notarization
+remain unverified. The [GitHub provenance check](provenance-362.json)
+matched all 13 local files to recorded digests, then received HTTP 404
+for every attestation lookup. The tagged workflow had no attestation step.
+The lookup result alone cannot distinguish missing evidence from restricted
+access. The [repeat instructions](release-checklist.md#archive-inventories-and-provenance)
+include native signature checks. These scans may miss dependencies inside
+bundled JavaScript and single-file applications.
+
 ## Verify the record
 
 Run these commands from the checkout containing this report. The first

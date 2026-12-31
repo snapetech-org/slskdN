@@ -212,6 +212,47 @@ the notes again from the tagged source and validates them immediately before
 the GitHub release write. Both paths fail closed on missing titles/dates,
 missing or short highlights, and placeholder wording.
 
+### Archive inventories and provenance
+
+Use an independently reviewed [release record](verification-362.json) with
+the tag, source SHA and expected digests. Put the complete GitHub asset set
+in a fresh directory named by `assets`. Install Python 3.11 or newer, LLVM
+with `llvm-readobj` and `llvm-objdump`, GitHub CLI and Syft. The December 30
+replay used Syft 1.58.0. Keep reports outside the asset directory.
+
+```bash
+set -euo pipefail
+mkdir "$evidence/sbom"
+for file in "$assets"/*.zip; do
+  syft scan "file:$file" -o "cyclonedx-json=$evidence/sbom/$(basename "$file").cdx.json"
+done
+python3 -B scripts/archive_evidence.py "$record" "$assets" "$evidence/sbom" > "$evidence/archives.json"
+python3 -B scripts/release_provenance.py "$record" "$assets" > "$evidence/provenance.json"
+```
+
+Run the two Python commands independently for historical audits when a
+failure is expected. The archive checker verifies the six filenames, SHA-256,
+runtime IDs and both launcher headers per target. It checks both repository
+links in compiled JavaScript and all five notices. A different ZIP or
+CycloneDX subject invalidates the comparison. Keep each original SBOM
+alongside its recorded digest. Regenerating a scan may change timestamps
+and serial numbers.
+
+The provenance checker verifies every supplied file against the recorded
+digest before asking GitHub CLI to check the release workflow and exact
+source commit. A missing attestation or failed lookup fails this check.
+Investigate every failure. A checksum identifies the file. Verify its publisher separately.
+
+Check both launchers on their native hosts. On Windows use
+`Get-AuthenticodeSignature -FilePath .\slskd.exe` and repeat for
+`.\vpn-agent\slskdN-vpn-agent.exe`. On macOS run
+`codesign --verify --strict --verbose=2 ./slskd` and
+`spctl --assess --type execute --verbose=4 ./slskd` and repeat for
+`./vpn-agent/slskdN-vpn-agent`. Record the identity, trust result and
+notarization outcome. A Mach-O load command alone cannot establish those
+facts. Check Linux package signatures through the relevant package channel.
+Preserve native version and login receipts separately.
+
 ### Container attribution and provenance
 
 Use a fresh evidence directory and a trusted index digest. Fetch the exact
@@ -227,6 +268,9 @@ docker buildx imagetools inspect --raw "$other@$digest" > "$evidence/ghcr.json"
 docker buildx imagetools inspect "$ref" --format '{{json .Provenance}}' > "$evidence/provenance.json"
 for arch in amd64 arm64; do
   child=$(jq -er --arg arch "$arch" '[.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch)] | select(length==1) | .[0].digest' "$evidence/docker.json")
+  syft scan "registry:$other@$child" --platform "linux/$arch" \
+    -o "cyclonedx-json=$evidence/linux-$arch.cdx.json"
+  jq -e --arg child "$child" '.metadata.component.version == $child' "$evidence/linux-$arch.cdx.json"
   (
     cid=$(docker create --network none --platform "linux/$arch" "$repo@$child")
     trap 'docker rm -v "$cid" >/dev/null' EXIT
