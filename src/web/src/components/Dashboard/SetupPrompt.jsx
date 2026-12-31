@@ -7,7 +7,7 @@ import SetupHealthCheckModal from '../System/Info/SetupHealthCheckModal';
 
 const dismissedKey = 'slskdn:setup-prompt-dismissed:v1';
 
-const SetupPrompt = ({ options, state }) => {
+const SetupPrompt = ({ onDismiss, options, state }) => {
   const [dismissed, setDismissed] = useState(() => getLocalStorageItem(dismissedKey) === 'true');
   if (dismissed) return null;
 
@@ -31,6 +31,7 @@ const SetupPrompt = ({ options, state }) => {
           basic
           onClick={() => {
             setLocalStorageItem(dismissedKey, 'true');
+            onDismiss?.();
             setDismissed(true);
           }}
           type="button"

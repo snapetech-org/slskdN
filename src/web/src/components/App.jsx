@@ -679,6 +679,7 @@ class App extends Component {
           <Segment
             color="red"
             inverted
+            role="status"
             style={{
               borderRadius: 0,
               margin: 0,

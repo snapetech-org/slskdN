@@ -142,17 +142,22 @@ describe('App', () => {
   it('waits for a new login snapshot after the application socket reopens', async () => {
     const { container } = render(<MemoryRouter><App /></MemoryRouter>);
     await screen.findByText('Dashboard');
+    const search = screen.getByTestId('nav-search').closest('a');
+    search.focus();
+    expect(search).toHaveFocus();
     const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
     expect(phase()).toBe('authenticated');
     act(() => hubHandlers.reconnecting());
     expect(phase()).toBe('stale');
     act(() => hubHandlers.reconnected());
+    expect(search).toHaveFocus();
     expect(phase()).toBe('stale');
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: false } }));
     expect(phase()).toBe('authenticating');
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
     expect(phase()).toBe('authenticated');
+    expect(search).toHaveFocus();
     act(() => hubHandlers.close());
     expect(phase()).toBe('stale');
   });

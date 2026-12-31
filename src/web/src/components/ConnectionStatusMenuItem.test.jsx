@@ -39,6 +39,25 @@ describe('ConnectionStatusMenuItem', () => {
     vi.clearAllMocks();
   });
 
+  it('keeps focus on the same button without allowing stale actions during recovery', () => {
+    const view = renderMenuItem({ mode: 'Server', server: { isConnected: true } });
+    const action = screen.getByRole('button', { name: 'Disconnect from the Soulseek server.' });
+    expect(action).toHaveAttribute('type', 'button');
+    action.focus();
+    view.rerender(<Menu><ConnectionStatusMenuItem mode="Server" server={{ snapshotStale: true }} /></Menu>);
+    expect(action).toHaveFocus();
+    expect(action).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting for status');
+    fireEvent.click(action);
+    expect(serverAPI.connect).not.toHaveBeenCalled();
+    expect(serverAPI.disconnect).not.toHaveBeenCalled();
+    view.rerender(<Menu><ConnectionStatusMenuItem mode="Server" server={{ isConnected: false }} /></Menu>);
+    expect(action).toHaveFocus();
+    expect(action).toHaveAttribute('aria-disabled', 'false');
+    fireEvent.click(action);
+    expect(serverAPI.connect).toHaveBeenCalledOnce();
+  });
+
   it('explains and connects an idle relay controller', () => {
     renderMenuItem({
       controller: { state: 'Disconnected' },

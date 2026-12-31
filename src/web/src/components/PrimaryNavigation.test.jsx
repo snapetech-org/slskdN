@@ -40,6 +40,37 @@ describe('PrimaryNavigation', () => {
     );
   });
 
+  it('returns focus after pointer activation and supports keyboard traversal of the link group', async () => {
+    render(
+      <MemoryRouter>
+        <PrimaryNavigation isAgent={false} navActivity={{}} version={{ isCanary: false }} />
+      </MemoryRouter>,
+    );
+    const trigger = screen.getByTestId('nav-group-discover');
+    fireEvent.click(trigger);
+    const group = await screen.findByRole('group', { name: 'Discover' });
+    expect(trigger).toHaveAttribute('aria-controls', group.id);
+    const first = screen.getByTestId('nav-discovery-graph').closest('a');
+    first.focus();
+    fireEvent.keyDown(first, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
+    const last = (await screen.findByTestId('nav-lidarr')).closest('a');
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: 'ArrowDown' });
+    const start = screen.getByTestId('nav-discovery-graph').closest('a');
+    expect(start).toHaveFocus();
+    fireEvent.keyDown(start, { key: 'End' });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: 'Home' });
+    expect(start).toHaveFocus();
+    fireEvent.keyDown(start, { key: 'Tab', shiftKey: true });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   afterEach(() => {
     localStorage.removeItem(EXPERIENCE_PREFERENCES_STORAGE_KEY);
     setExperiencePreferencesSnapshot({});

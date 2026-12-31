@@ -1,6 +1,6 @@
 import { soulseekStatus } from '../lib/soulseekStatus';
 import LocalizedText from "./Shared/LocalizedText";
-import { interfaceText, interfaceTextProps } from "../lib/interfaceLocale";
+import { interfaceText } from "../lib/interfaceLocale";
 import * as relayAPI from '../lib/relay';
 import { connect, disconnect } from '../lib/server';
 import React from 'react';
@@ -31,7 +31,9 @@ const ConnectionStatusMenuItem = ({
         content={description}
         trigger={(
           <Menu.Item
-            aria-label={description}
+            as="button"
+          type="button"
+          aria-label={description}
             onClick={() =>
               isConnected ? relayAPI.disconnect() : relayAPI.connect()
             }
@@ -75,9 +77,12 @@ const ConnectionStatusMenuItem = ({
       content={description}
       trigger={(
         <Menu.Item
+          as="button"
+          type="button"
+          aria-disabled={!canAct}
           aria-label={description}
           data-connection-phase={status.phase}
-          disabled={!canAct}
+          className={canAct ? undefined : 'disabled'}
           onClick={canAct ? () => status.ready ? disconnect() : connect() : undefined}
           title={description}
         >
@@ -98,7 +103,7 @@ const ConnectionStatusMenuItem = ({
               />
             )}
           </Icon.Group>
-          <LocalizedText source={status.label} />
+          <span role="status"><LocalizedText source={status.label} /></span>
         </Menu.Item>
       )}
     />

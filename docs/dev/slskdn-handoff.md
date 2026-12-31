@@ -206,7 +206,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F78](slskdn-remediation-register.md#f78) | W08 | Operator | Measure first-download completion with new users in compact navigation and verify reversal. |
 | [F79](slskdn-remediation-register.md#f79) | W08 | Operator | Have a new operator configure credentials, skip setup and return to the checklist. |
 | [F80](slskdn-remediation-register.md#f80) | W08 | Operator | Record new-user task success against the versioned synthetic desktop and mobile tour. |
-| [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Test keyboard, zoom, high contrast, RTL and screen-reader navigation across all core tasks. |
+| [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Check Discover with arrows and Escape, setup dismissal and reconnect focus in a browser. Verify zoom, high contrast, RTL and screen-reader output across core tasks. |
 | [F55](slskdn-remediation-register.md#f55) | W09 | Review | Verify live triage, identify external automation and check that public replies omit private data. |
 | [F57](slskdn-remediation-register.md#f57) | W10 | Candidate | Repeat the [offline rehearsal](release-checklist.md#release-note-rehearsal) with the actual version heading and confirm published notes and announcements. |
 | [F01](slskdn-remediation-register.md#f01) | W10 | Publication | Qualify the corrected upgrade, integration and loopback binding per channel and record rollout. |

@@ -61,7 +61,11 @@ describe('AppRoutes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open setup health check' }));
     expect(await screen.findByRole('button', { name: 'Storage Review' })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape', keyCode: 27 });
-    fireEvent.click(screen.getByText('Dismiss'));
+    const dismiss = screen.getByRole('button', { name: 'Dismiss' });
+    dismiss.focus();
+    expect(dismiss).toHaveFocus();
+    fireEvent.click(dismiss);
+    expect(screen.getByRole('heading', { name: 'Transfer overview' })).toHaveFocus();
     expect(screen.queryByTestId('dashboard-setup')).not.toBeInTheDocument();
     unmount();
     renderRoutes('/');
