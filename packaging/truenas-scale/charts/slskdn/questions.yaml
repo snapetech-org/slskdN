@@ -140,7 +140,8 @@ questions:
             type: dict
             attrs:
               - variable: enabled
-                label: "Expose public DHT rendezvous"
+                label: "Publish the inbound UDP port"
+                description: "Public DHT discovery is on by default. Peers can learn your IP address and port. Hiding this service leaves outbound discovery enabled. Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery. After launch, use System policies, select Save DHT and restart if prompted."
                 schema:
                   type: boolean
                   default: true

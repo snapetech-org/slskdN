@@ -14,6 +14,7 @@ SOULSEEK_PORT="${SLSKDN_SOULSEEK_PORT:-50300}"
 BUNDLED_RUNTIME=0
 ISOLATED_TRIAL=0
 INSTALL_PREVIEW=0
+SKIP_PUBLIC_DHT=0
 
 configure_isolated_trial() {
   DEST="/opt/slskdn-trial"
@@ -42,6 +43,17 @@ validate_install_options() {
   done
 }
 
+print_discovery_notice() {
+  echo "Public BitTorrent DHT discovery is on by default. Peers can learn your IP address and port."
+  if [[ "$SKIP_PUBLIC_DHT" == 1 ]]; then
+    echo "New configuration will skip public DHT discovery (dht.lan_only=true)."
+  else
+    echo "For a fresh install, add --skip-public-dht. For an existing configuration, set lan_only: true under dht before starting."
+  fi
+  echo "Known peers can still connect. Mesh STUN and local advertising have separate switches."
+  echo "After startup, use System > Security & Trust > Policies, select Save DHT and restart if prompted."
+}
+
 print_install_plan() {
   local install_mode="standard install"
   if [[ "$ISOLATED_TRIAL" == 1 ]]; then install_mode="isolated trial"; fi
@@ -64,6 +76,7 @@ print_install_plan() {
     echo "The optional VPN agent installs system-wide helper files and units when included in the release."
   fi
   echo ""
+  print_discovery_notice
   echo "Preview complete. Re-run without --preview to install."
 }
 
@@ -436,7 +449,20 @@ install_dotnet_runtime() {
   apt-get install -y -qq aspnetcore-runtime-11.0 yt-dlp
 }
 
+check_discovery_target() {
+  if [[ "$SKIP_PUBLIC_DHT" == 1 && ( -e "$CONFIG_FILE" || -L "$CONFIG_FILE" ) ]]; then
+    echo "--skip-public-dht requires a new configuration. Set lan_only: true under dht in $CONFIG_FILE before startup." >&2
+    return 1
+  fi
+}
+
 write_default_config() {
+  check_discovery_target || return 1
+  local dht_prefix="# " lan_only=false
+  if [[ "$SKIP_PUBLIC_DHT" == 1 ]]; then
+    dht_prefix=""
+    lan_only=true
+  fi
   if [ -f "$CONFIG_FILE" ]; then
     echo "Config already exists: $CONFIG_FILE"
     return
@@ -463,7 +489,7 @@ web:
     disabled: true
 
 # Public BitTorrent DHT rendezvous is enabled by default. Peers can learn
-# your public IP and port. Use LAN-only DHT in System > Security & Trust >
+# your public IP and port. Skip public DHT discovery in System > Security & Trust >
 # Policies and select Save DHT, or set lan_only: true below to skip public
 # discovery. Set enabled: false under dht to stop rendezvous. When changing
 # YAML manually, restart the daemon; in the UI, restart when it reports pending.
@@ -471,9 +497,9 @@ web:
 # If a VPN rewrites public ports, set
 # advertised_overlay_port manually or use vpn_port_sync after enabling the VPN
 # integration.
-# dht:
+${dht_prefix}dht:
 #   enabled: true
-#   lan_only: false
+${dht_prefix}  lan_only: ${lan_only}
 #   advertised_overlay_port: 0
 #   vpn_port_sync: disabled
 #   dht_port: ${SOULSEEK_PORT}
@@ -585,10 +611,12 @@ main() {
     case "$arg" in
       --isolated-trial) isolated_requested=1 ;;
       --preview) INSTALL_PREVIEW=1 ;;
+      --skip-public-dht) SKIP_PUBLIC_DHT=1 ;;
       --help|-h)
         cat <<'USAGE'
-Usage: install-linux-release.sh [--preview] [--isolated-trial]
+Usage: install-linux-release.sh [--preview] [--isolated-trial] [--skip-public-dht]
 
+  --skip-public-dht  Skip public DHT discovery in a new configuration only.
   --preview          Print the exact selected service, account, paths and ports.
   --isolated-trial   Use slskdn-trial service/account/config/data and separate ports.
 
@@ -596,6 +624,7 @@ The isolated trial does not replace or stop slskd.service, reuse its config or
 data, or install the optional system-wide VPN agent. Preview does not require
 root, access the network, or modify files.
 USAGE
+        print_discovery_notice
         return 0 ;;
       *) echo "Unknown argument: $arg" >&2; return 2 ;;
     esac
@@ -604,7 +633,6 @@ USAGE
   if ! validate_install_options; then return 2; fi
   if [[ "$INSTALL_PREVIEW" == 1 ]]; then
     print_install_plan
-    echo "Public DHT discovery can expose your IP address and port. Review discovery settings before starting."
     return 0
   fi
 
@@ -613,8 +641,9 @@ USAGE
     exit 1
   fi
 
+  check_discovery_target || return 2
+  print_discovery_notice
   preflight_install
-  echo "Public DHT discovery can expose your IP address and port. Review discovery settings before starting."
   echo "[1/7] Installing .NET runtime 11.0 and prerequisites..."
   install_dotnet_runtime
 

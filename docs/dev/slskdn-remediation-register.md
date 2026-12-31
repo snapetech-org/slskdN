@@ -365,7 +365,7 @@ Getting Started says ./slskdn and slskdn.exe. The project, Linux archive and pac
 
 **Evidence** — [`docs/getting-started.md#L119`](https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#L119) · [`packaging/smoke/project.env`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/project.env) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`src/slskd/slskd.csproj`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/slskd.csproj)
 
-- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; all six public .362 root launchers were inspected. Linux musl x64 also reported the expected version in an isolated Alpine container. Linux arm64, macOS and Windows ZIP execution remain · F14
+- [ ] In progress — the release matrix now verifies each of six archives contains its exact-case `slskd`/`slskd.exe` launcher and that the executable reports the expected version before upload; all six public .362 root launchers were inspected. Linux musl x64 also reported the expected version in an isolated Alpine container. Both YunoHost glibc archive checksums matched .362. The arm64 launcher reported 2026121619-slskdn.362 under QEMU 11.2 with the pinned arm64 runtime-deps sysroot. Native arm64, macOS and Windows ZIP execution remain · F14
 
 ### F23
 
@@ -401,7 +401,7 @@ Homebrew, Synology and TrueNAS copy advertises anonymous transports or enhanced 
 
 **Evidence** — [`packaging/homebrew/README.md#L57`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/homebrew/README.md#L57) · [`packaging/synology-spk/scripts/postinst#L183`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/synology-spk/scripts/postinst#L183) · [`packaging/truenas-scale/charts/slskdn/README.md#L63`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/README.md#L63) · [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md)
 
-- [ ] In progress — obsolete Tor, I2P, privacy-layer and obfuscated-transport setup pages were withdrawn. The remaining 2025 Phase 12 and April hardening documents are labeled historical; package descriptions now identify the SnapeTech fork, and Synology translations no longer claim a private decentralized network. Installer prompts and external store listings still need review · F25
+- [ ] In progress — obsolete Tor, I2P, privacy-layer and obfuscated-transport setup pages were withdrawn. The remaining 2025 Phase 12 and April hardening documents are labeled historical; package descriptions now identify the SnapeTech fork, and Synology translations no longer claim a private decentralized network. [Installation checks](../../scripts/check_install_notices.py) cover package instructions and compare discovery scope. The public Homebrew tap still lacks the caveat and the YunoHost catalog has no entry. Other external store listings need review · F25
 
 ### F34
 
@@ -764,7 +764,7 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 **Evidence** — [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md)
 
-- [ ] In progress — the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure. README, Docker, package guides and first-party metadata disclose the default and opt-out; the packaging validator checks the identity/disclosure markers, and the changelog announces the Save DHT restart notice. Installer prompts and externally published listing verification remain · F73
+- [ ] In progress — the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure. README, Docker, package guides and first-party metadata disclose the default and opt-out; the packaging validator checks the identity/disclosure markers, and the changelog announces the Save DHT restart notice. The [guarded installer](../../packaging/linux/install-from-release.sh) supports --skip-public-dht before startup. The [packet replay](../../scripts/test-dht-egress.py) observed zero public DHT dictionaries with its generated configuration and positive controls of 1,072 and 1,208. Both [YunoHost choices](../../scripts/test-yunohost-discovery.py) matched the running .362 policy. External listings remain unverified · F73
 
 
 ## W06

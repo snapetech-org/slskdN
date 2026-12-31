@@ -8,9 +8,9 @@ It shall NOT be edited by hand.
   slskdN, packaged for YunoHost
 </h1>
 
-Self-hosted Soulseek client and server with a web interface.
+SnapeTech's unofficial fork of slskd for Soulseek. Public DHT discovery is enabled by default and can reveal your IP address and port.
 
-[![Version: 2026.09.25.17.325~ynh1](https://img.shields.io/badge/Version-2026.09.25.17.325~ynh1-rgb(18,138,11)?style=for-the-badge)](https://ci-apps.yunohost.org/ci/apps/slskdn/)
+[![Version: 2026.12.16.19.362~ynh1](https://img.shields.io/badge/Version-2026.12.16.19.362~ynh1-rgb(18,138,11)?style=for-the-badge)](https://ci-apps.yunohost.org/ci/apps/slskdn/)
 
 <div align="center">
 <a href="https://apps.yunohost.org/app/slskdn"><img height="100px" src="https://github.com/YunoHost/yunohost-artwork/raw/refs/heads/main/badges/neopossum-badges/badge_more_info_on_the_appstore.svg"/></a>

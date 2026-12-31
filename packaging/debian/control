@@ -17,7 +17,9 @@ Description: slskdN, an unofficial slskd fork for Soulseek
  slskdN is an unofficial fork of slskd for searching Soulseek, browsing shared
  folders and managing transfers through a web UI or API. Mesh discovery and
  multi-source transfers are experimental. Public BitTorrent DHT discovery is
- on by default and can reveal your IP address and port. Select LAN-only DHT
- or disable rendezvous in System settings and restart to stop public discovery.
+ on by default and can reveal your IP address and port.
+ Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+ After launch, use System policies, select Save DHT and restart if prompted.
+ Known peers, mesh STUN and local advertising have separate settings.
  .
  This package uses the slskd service name. Back up existing slskd data first.

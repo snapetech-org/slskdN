@@ -5,6 +5,10 @@ post_install() {
     systemctl daemon-reload >/dev/null 2>&1 || true
     cat <<'EOF'
 slskdN: configuration lives at /etc/slskd/slskd.yml.
+Public DHT discovery is on by default. Peers can learn your IP address and port.
+Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+After launch, use System policies, select Save DHT and restart if prompted.
+Known peers, mesh STUN and local advertising have separate settings.
 slskdN: if pacman created /etc/slskd/slskd.yml.pacnew, merge any wanted new
 slskdN: defaults manually; pacman preserved your existing configuration.
 EOF

@@ -10,9 +10,10 @@
       "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b",
       "checks": [
         "checksum",
-        "root-launcher"
+        "root-launcher",
+        "version via qemu-aarch64 11.2.0 on Linux x64"
       ],
-      "command": "./slskd --version"
+      "command": "qemu-aarch64 -L $ARM64_SYSROOT ./slskd --version"
     },
     {
       "name": "slskdn-main-linux-glibc-x64.zip",
@@ -126,7 +127,7 @@
   "limitations": [
     "No workflow attestation for this release",
     "Linux amd64 container snapshot rollback from .362 to .359 passed in the isolated replay. No cross-platform upgrade or transfer qualification.",
-    "Only Linux glibc and musl x64 archives and amd64 containers executed",
+    "Linux x64 archives and amd64 containers executed natively. Linux arm64 version checked under emulation only",
     "No standalone DEB or RPM on the release"
   ]
 }

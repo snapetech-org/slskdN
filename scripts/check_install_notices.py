@@ -37,7 +37,27 @@ def with_notice(name, text):
     return text[:pos] + ("\n" if marker else "") + NOTICE + "\n\n" + text[pos:].lstrip("\n")
 
 
+def check_prompts():
+    files = (
+        "Formula/slskdn.rb", "packaging/homebrew/Formula/slskdn.rb",
+        "packaging/scripts/update-stable-release-metadata.sh", "packaging/aur/slskd.install",
+        "packaging/chocolatey/slskdn.nuspec", "packaging/chocolatey/tools/chocolateyinstall.ps1",
+        "packaging/debian/control", "packaging/rpm/slskdn.spec", "packaging/snap/snapcraft.yaml",
+        "packaging/flatpak/slskdn.metainfo.xml.in", "packaging/synology-spk/scripts/postinst",
+        "packaging/truenas-scale/charts/slskdn/questions.yaml", "packaging/unraid/slskdn.xml",
+        "packaging/winget/snapetech.slskdn.locale.en-US.yaml", "packaging/scripts/update-winget-manifests.sh",
+        "packaging/yunohost/slskdn_ynh/doc/PRE_INSTALL.md",
+    )
+    for name in files:
+        copy = " ".join((ROOT / name).read_text(encoding="utf-8").lower().split())
+        for term in ("dht", "by default", "ip address", "port", "lan_only: true", "save dht", "restart"):
+            if term not in copy:
+                raise SystemExit(f"Missing {term!r} in {name}")
+    print(f"Checked public discovery disclosures in {len(files)} package sources.")
+
+
 if __name__ == "__main__":
+    check_prompts()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--insert", action="store_true", help="Insert notices in new guides")
     args = parser.parse_args()

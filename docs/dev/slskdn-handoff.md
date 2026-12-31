@@ -129,6 +129,12 @@ Each sweep expires 3,000 successes, prunes 3,000 previous tombstones and deletes
 
 All storage and memory columns are in bytes. Cache includes the live and backup share databases and sidecars. Linux process I/O counts are cumulative and exclude the fixture writer. The receiver peaked at 470,933,504 bytes RSS over 180 samples. The slowest server status request took 16.31 ms. This short run measures turnover and growth over three cleanup intervals. It cannot bound memory over days.
 
+### Installer and listing review
+
+The [installation notice checker](../../scripts/check_install_notices.py) checked 26 guides and 16 package sources. The Linux preview test preserved existing configurations. The generated opt-out configuration sent zero DHT dictionaries during 45 seconds in the offline lab. The Chocolatey script printed the warning before a simulated extraction. Both .362 Linux glibc archives matched the release digests. The x64 daemon accepted both [YunoHost template choices](../../packaging/yunohost/README.md#package-status) with authenticated login under a URL prefix. The arm64 version check used QEMU 11.2 with the arm64 filesystem from the Dockerfile runtime-deps image. It did not exercise a native arm64 host.
+
+The [public tap formula](https://github.com/snapetech/homebrew-slskdn/blob/19accb26b701d85c9c4cc5b6f53965c2128352e7/Formula/slskdn.rb) still references the unprefixed .362 release path and omits the discovery notice. The tagged release uses a leading `v`. The dedicated external tap publishing step has a separate embedded formula. Review it before the next publication. YunoHost lint passed the manifest and package scripts but failed catalog checks because the application is absent. Neither external channel is qualified.
+
 ## Release evidence
 
 The [208-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...17816932085a2034053fd51278d8fbe842222a3f) from .362 through 178169320 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.

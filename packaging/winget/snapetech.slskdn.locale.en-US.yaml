@@ -16,9 +16,10 @@ Description: |-
   folders and managing transfers through a web UI or API. SongID, Discovery Graph,
   mesh discovery and
   multi-source transfers are experimental. Public BitTorrent DHT discovery is
-  on by default and can reveal your IP address and port. Select LAN-only DHT
-  or disable rendezvous in System settings, then Save DHT and restart when the
-  app reports a pending restart to stop public discovery.
+  on by default and can reveal your IP address and port.
+  Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+  After launch, use System policies, select Save DHT and restart if prompted.
+  Known peers, mesh STUN and local advertising have separate settings.
 Moniker: slskdn
 Tags:
   - soulseek

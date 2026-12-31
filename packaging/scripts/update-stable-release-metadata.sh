@@ -53,6 +53,15 @@ class Slskdn < Formula
     url "https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/slskdn-main-linux-glibc-x64.zip"
     sha256 "$LINUX_X64_HEX"
   end
+  def caveats
+    <<~EOS
+      Public DHT discovery is on by default. Peers can learn your IP address and port.
+      Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+      After launch, use System policies, select Save DHT and restart if prompted.
+      Known peers, mesh STUN and local advertising have separate settings.
+    EOS
+  end
+
   def install
     libexec.install Dir["*"]
     (bin/"slskd").write_exec_script libexec/"slskd"
@@ -85,6 +94,15 @@ class Slskdn < Formula
   on_linux do
     url "https://github.com/snapetech-org/slskdN/releases/download/${RELEASE_TAG}/slskdn-main-linux-glibc-x64.zip"
     sha256 "$LINUX_X64_HEX"
+  end
+
+  def caveats
+    <<~EOS
+      Public DHT discovery is on by default. Peers can learn your IP address and port.
+      Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+      After launch, use System policies, select Save DHT and restart if prompted.
+      Known peers, mesh STUN and local advertising have separate settings.
+    EOS
   end
 
   def install

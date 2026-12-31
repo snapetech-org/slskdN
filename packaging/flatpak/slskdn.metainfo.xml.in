@@ -10,8 +10,7 @@
     <p>Search Soulseek, browse shared folders and manage transfers in a browser.
        slskdN is maintained separately from upstream slskd.</p>
     <p>Public BitTorrent DHT discovery is enabled by default for the experimental mesh.
-       Other peers can learn your IP address and port. Use LAN-only DHT or disable
-       rendezvous in System settings and restart.</p>
+       Other peers can learn your IP address and port. Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery. After launch, use System policies, select Save DHT and restart if prompted. Known peers, mesh STUN and local advertising have separate settings.</p>
   </description>
   <launchable type="desktop-id">tech.snape.slskdN.desktop</launchable>
 

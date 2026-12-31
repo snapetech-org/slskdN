@@ -54,6 +54,10 @@ grep -Fxq "$INSTALLER_SHA256  install-linux-release.sh" SHA256SUMS.txt
 SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --preview --isolated-trial
 ```
 
+### Skip public discovery before the first launch
+
+When the verified installer lists `--skip-public-dht` in its help, append that flag to both the preview and installation commands for a new configuration. This writes `lan_only: true` under `dht`. It refuses to overwrite an existing file. For an older installer or an existing installation, edit the active configuration before starting the service. Known peers, STUN and local advertising have [independent settings](../networking/privacy.md).
+
 ## Isolated trial
 
 Check the paths printed above. For a separate trial, install that same profile

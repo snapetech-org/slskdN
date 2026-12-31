@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Discovery before installation.** The Linux installer supports `--skip-public-dht` on new configurations. YunoHost offers a first-start choice and pins both .362 Linux archives. Package prompts now explain endpoint exposure and how to change discovery settings.
+
 - **Installer verification.** The Linux guide pins the release and checks an independent digest before elevation. The offline verifier also compares the archived installer with its exact Git source.
 
 - **Retention testing.** The live queue replay now checks three scheduled cleanup cycles, selected history and downloaded file integrity while measuring SQLite growth and process I/O.
