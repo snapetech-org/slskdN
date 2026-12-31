@@ -1,6 +1,6 @@
 # Changelog
 
-[Browse by release](project/versions.md) · [Manual](README.md)
+[Browse by release](project/versions.md) · [Manual](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/README.md)
 
 All notable changes to slskdN are documented here. GitHub release pages use
 [`scripts/generate-release-notes.sh`](../scripts/generate-release-notes.sh),
@@ -9,6 +9,9 @@ the commit delta since the previous release tag. Tagged releases must never
 publish the rolling unreleased notes.
 
 ## [Unreleased]
+
+- **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
+- **Release notes.** Publication checks now require a single dated changelog entry and verify that its highlights appear in the generated notes. A preview before tagging compares the previous release with the candidate commit.
 
 - **Release checks.** The verifier now requires a checksum for every ZIP and checks that the Linux launcher exits successfully with the requested version. A separate report pairs each archive with its software inventory, launcher architectures, notice files and source links.
 
@@ -19,7 +22,7 @@ publish the rolling unreleased notes.
 
 - **Peer networking.** Helm and TrueNAS now send custom DHT traffic to the configured UDP port. The Helm ingress policy follows the same setting. Match `service.dht.port` to `dht.dht_port` in the mounted configuration.
 
-- **Release evidence.** The [.362 verification report](dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.
+- **Release evidence.** The [.362 verification report](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.
 
 - **Release review.** The release report links each commit to its purpose, checks, upgrade impact and recovery instructions. It flags changes without a review entry.
 
@@ -101,18 +104,15 @@ publish the rolling unreleased notes.
 
 - **Admin policies.** Saving a policy now preserves leading zeros, large numeric identifiers and numeric-looking passwords in unrelated YAML settings.
 
-- **Documentation.** Start with the [task index](README.md) or [visual tour](user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
+- **Documentation.** Start with the [task index](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/README.md) or [visual tour](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
 
-- **Breaking change — Web UI password.** If you still use the default, choose a unique password before upgrading. Set the `SLSKD_PASSWORD` environment variable or edit `web.authentication.password` in `slskd.yml`. Existing custom passwords keep working. Update any integrations that sign in with the old password. Your Soulseek account password is unchanged.
-  - **Already upgraded?** If the Web UI password is missing, blank or `slskd`, the daemon generates a new password on every start. Read `data/security/initial-web-password.txt` under the application directory (`/app/data/security/initial-web-password.txt` in Docker). Set a persistent password before restarting.
-  - **Using Docker?** Recreate the container after changing its environment. A nonempty password in `slskd.yml` overrides `SLSKD_PASSWORD`, including the legacy value `slskd` that triggers a temporary password. Update or remove the old YAML value first.
 - **Flatpak.** Fresh profiles get a unique persistent Web UI password in the private YAML file. The wrapper restricts administration to local HTTP, including on migrated profiles. The builder verifies the bundled runtime and Web UI, and stops if the bundle export fails.
 - **Network access.** HTTPS follows the HTTP bind address. Invalid addresses stop startup.
 - **Wishlist.** Set `wishlist.item_cooldown_seconds` to skip recent searches in background cycles. The default of zero preserves the existing schedule. Manual searches still run. Thanks to [Antonzlo](https://github.com/snapetech-org/slskdN/pull/464) for the implementation.
 - **Shared folders.** Peer listings wait for an active browse cache rebuild and use the byte length of the file actually opened.
 - **Dependency security.** Updated the Web lint tools to minimatch 11.0.25 for [CVE-2026-162207](https://github.com/advisories/GHSA-p9q2-3w37-w9wr).
 - **Dependency security.** Use the core RDF package for WebID parsing, dropping the unused full-text engine affected by [GHSA-m739-f9cm-66x2](https://github.com/advisories/GHSA-m739-f9cm-66x2).
-- **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](../packaging/flatpak/README.md) covers the new app ID and read-only media folders.
+- **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/packaging/flatpak/README.md) covers the new app ID and read-only media folders.
 - **Linux trial installs.** The release installer can preview the exact service, account, paths and ports before making changes, or install an isolated `slskdn-trial` service with separate config/data paths and ports without stopping the existing `slskd.service`. The trial skips system-wide VPN helper installation.
 - **First login help.** The login form and native Linux installer completion output link to secret-free password setup and recovery guidance. The guide now covers Docker, native installs and Flatpak.
 - **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. YAML overrides `SLSKD_PASSWORD`; `--password` overrides YAML.

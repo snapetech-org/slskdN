@@ -160,5 +160,18 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(notes_status("base", "head", version), "invalid date")
 
 
+    @patch("release_evidence.subprocess.run")
+    @patch("release_evidence.output")
+    def test_notes_use_candidate_range_and_tracked_changelog(self, output, run):
+        version = "2026121619-slskdn.362"
+        output.side_effect = [f"## [{version}] — 2026-12-16", "", ""]
+        run.return_value.returncode = 0
+        self.assertEqual(notes_status("a" * 40, "b" * 40, version), f"validated for {version}")
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.kwargs["env"]["RELEASE_NOTES_BASE_COMMIT"], "a" * 40)
+            self.assertEqual(call.kwargs["env"]["CHANGELOG_PATH"], "docs/CHANGELOG.md")
+
+
 if __name__ == "__main__":
     unittest.main()

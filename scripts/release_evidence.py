@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -134,9 +135,11 @@ def notes_status(base, head, version):
         return "unverified (tracked changes in checkout)"
     with tempfile.TemporaryDirectory() as directory:
         notes = str(Path(directory) / "notes.md")
+        env = dict(os.environ, RELEASE_NOTES_BASE_COMMIT=base, CHANGELOG_PATH="docs/CHANGELOG.md",
+                   RELEASE_NOTES_PRODUCT_NAME="slskdN")
         for cmd in (["bash", "scripts/generate-release-notes.sh", version, notes, head],
                     ["bash", "scripts/validate-release-notes.sh", version, notes]):
-            if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode:
+            if subprocess.run(cmd, stdout=subprocess.DEVNULL, env=env).returncode:
                 return "validation failed"
     return f"validated for {version}"
 

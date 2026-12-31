@@ -18,10 +18,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 RELEASE_NOTE_DIRECTORY = "release-notes"
 CATEGORIES = {
+    "security": "Security",
     "added": "Added",
     "changed": "Changed",
     "fixed": "Fixed",
-    "security": "Security",
     "removed": "Removed",
     "deprecated": "Deprecated",
 }

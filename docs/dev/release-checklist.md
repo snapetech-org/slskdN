@@ -212,6 +212,25 @@ the notes again from the tagged source and validates them immediately before
 the GitHub release write. Both paths fail closed on missing titles/dates,
 missing or short highlights, and placeholder wording.
 
+### Release note rehearsal
+
+The December 30 rehearsal used a temporary dated copy of Unreleased and
+the .362 base. Generation initially stopped because the DHT fragment exceeded
+400 characters. The corrected preview contained 19 fragments. The first of
+six Discord pages contained the password action and recovery path. The
+Matrix text and HTML linked to the same proposed tag. This was an offline
+preview with no tag, publication or delivery.
+
+For the actual candidate, run the generator and validator above from the
+clean candidate checkout. Set `RELEASE_NOTES_BASE_COMMIT` to the full SHA of
+the previous stable tag to reproduce the range without a release lookup.
+The evidence report supplies that SHA automatically. Before tagging, the
+compare link ends at the candidate SHA. After tagging, verify it resolves
+to the same commit. Check the generated GitHub highlights, the first page
+from `discord_release_route.pages` and the release URL in both Matrix
+formats. Confirm delivery from the original announcement job before any
+recovery attempt.
+
 ### Archive inventories and provenance
 
 Use an independently reviewed [release record](verification-362.json) with

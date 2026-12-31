@@ -1221,7 +1221,7 @@ The warning is in Unreleased and a new append-only fragment. The validator requi
 
 **Evidence** — [`docs/CHANGELOG.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/CHANGELOG.md) · [`scripts/validate-release-notes.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/validate-release-notes.sh) · [`scripts/release_notes.py`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/release_notes.py) · [`.github/workflows/build-on-tag.yml#L551`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L551)
 
-- [ ] In progress — the password change is announced in Unreleased; versioned release notes and external announcement are release-time work · F57
+- [ ] In progress — the [offline rehearsal](release-checklist.md#release-note-rehearsal) assembled 19 fragments after shortening the DHT note and consolidating the password action. The first of six Discord preview pages carried password recovery instructions. Both Matrix link formats matched. The [validator](../../scripts/versioned_notes.py) rejects duplicate, empty and mismatched sections. The actual version, published notes and delivery remain unverified · F57
 
 ### F01
 
