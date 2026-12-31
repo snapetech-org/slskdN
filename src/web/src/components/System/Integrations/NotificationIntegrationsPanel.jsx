@@ -1,3 +1,4 @@
+import { providerOptions } from './providerOptions';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { getApiErrorMessage } from '../../../lib/apiErrorMessages';
@@ -31,19 +32,6 @@ const getOption = (source, ...keys) => {
 };
 
 
-const getIntegrationsOptions = (options = {}) =>
-  getOption(options, 'integration', 'Integration', 'integrations', 'Integrations') ||
-  {};
-
-const getPushbulletOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'pushbullet', 'Pushbullet') || {};
-
-const getNtfyOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'ntfy', 'Ntfy') || {};
-
-const getPushoverOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'pushover', 'Pushover') || {};
-
 const boolLabel = (value, trueText = 'Enabled', falseText = 'Disabled') => (
   <Label>
     <Label.Detail>
@@ -65,9 +53,10 @@ const toNumber = (value, fallback) => {
 };
 
 const buildNotificationForm = (options = {}) => {
-  const pushbullet = getPushbulletOptions(options);
-  const ntfy = getNtfyOptions(options);
-  const pushover = getPushoverOptions(options);
+  const sections = providerOptions(options);
+  const pushbullet = sections.get('pushbullet');
+  const ntfy = sections.get('ntfy');
+  const pushover = sections.get('pushover');
 
   return {
     ntfyAccessToken: '',
@@ -144,19 +133,22 @@ const NotificationIntegrationsPanel = ({ options }) => {
     setMessage(null);
   };
 
+  const providers = providerOptions(options);
+  if (!['pushbullet', 'ntfy', 'pushover'].some(providers.supports)) return null;
+
   const missingRequiredSettings = [
-    form.pushbulletEnabled &&
+    providers.supports('pushbullet') && form.pushbulletEnabled &&
       !form.pushbulletAccessTokenConfigured &&
       !form.pushbulletAccessToken.trim() &&
       'Pushbullet needs an access token before notifications can be sent.',
-    form.ntfyEnabled &&
+    providers.supports('ntfy') && form.ntfyEnabled &&
       !form.ntfyUrl.trim() &&
       'Ntfy needs a topic URL before notifications can be sent.',
-    form.pushoverEnabled &&
+    providers.supports('pushover') && form.pushoverEnabled &&
       !form.pushoverUserKeyConfigured &&
       !form.pushoverUserKey.trim() &&
       'Pushover needs a user key before notifications can be sent.',
-    form.pushoverEnabled &&
+    providers.supports('pushover') && form.pushoverEnabled &&
       !form.pushoverTokenConfigured &&
       !form.pushoverToken.trim() &&
       'Pushover needs an API token before notifications can be sent.',
@@ -241,7 +233,7 @@ const NotificationIntegrationsPanel = ({ options }) => {
     const overlay = buildOverlay();
 
     try {
-      await optionsApi.applyOverlay(overlay);
+      await optionsApi.applyOverlay({ integration: providers.filter(overlay.integration) });
       markSecretsConfigured(overlay);
       setMessage({
         positive: true,
@@ -265,7 +257,7 @@ const NotificationIntegrationsPanel = ({ options }) => {
     try {
       const yaml = await optionsApi.getYaml();
       const document = YAML.parseDocument(yaml || '{}');
-      const set = (path, value) => document.setIn(path, value);
+      const set = providers.yamlSetter(document);
       const pushbulletPatch = overlay.integration.pushbullet;
       const ntfyPatch = overlay.integration.ntfy;
       const pushoverPatch = overlay.integration.pushover;
@@ -364,33 +356,45 @@ const NotificationIntegrationsPanel = ({ options }) => {
       </Card.Content>
       <Card.Content>
         <div className="integration-status-row">
-          {boolLabel(form.pushbulletEnabled, 'Pushbullet On', 'Pushbullet Off')}
-          <Label>
-            <Icon
-              name={form.pushbulletAccessTokenConfigured ? 'key' : 'warning sign'}
-            />
-            <LocalizedText source={"Pushbullet Token"} />{' '}
-            {form.pushbulletAccessTokenConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
-          {boolLabel(form.ntfyEnabled, 'Ntfy On', 'Ntfy Off')}
-          <Label>
-            <Icon name={form.ntfyUrl ? 'linkify' : 'warning sign'} />
-            <LocalizedText source={"Ntfy URL"} />{" "}{form.ntfyUrl ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
-          {boolLabel(form.pushoverEnabled, 'Pushover On', 'Pushover Off')}
-          <Label>
-            <Icon
-              name={
-                form.pushoverUserKeyConfigured && form.pushoverTokenConfigured
-                  ? 'key'
-                  : 'warning sign'
-              }
-            />
-            <LocalizedText source={"Pushover Secrets"} />{' '}
-            {form.pushoverUserKeyConfigured && form.pushoverTokenConfigured
-              ? <LocalizedText source={"Configured"} />
-              : <LocalizedText source={"Missing"} />}
-          </Label>
+          {providers.supports('pushbullet') && (
+            <>
+              {boolLabel(form.pushbulletEnabled, 'Pushbullet On', 'Pushbullet Off')}
+              <Label>
+                <Icon
+                  name={form.pushbulletAccessTokenConfigured ? 'key' : 'warning sign'}
+                />
+                <LocalizedText source={"Pushbullet Token"} />{' '}
+                {form.pushbulletAccessTokenConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
+          {providers.supports('ntfy') && (
+            <>
+              {boolLabel(form.ntfyEnabled, 'Ntfy On', 'Ntfy Off')}
+              <Label>
+                <Icon name={form.ntfyUrl ? 'linkify' : 'warning sign'} />
+                <LocalizedText source={"Ntfy URL"} />{" "}{form.ntfyUrl ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
+          {providers.supports('pushover') && (
+            <>
+              {boolLabel(form.pushoverEnabled, 'Pushover On', 'Pushover Off')}
+              <Label>
+                <Icon
+                  name={
+                    form.pushoverUserKeyConfigured && form.pushoverTokenConfigured
+                      ? 'key'
+                      : 'warning sign'
+                  }
+                />
+                <LocalizedText source={"Pushover Secrets"} />{' '}
+                {form.pushoverUserKeyConfigured && form.pushoverTokenConfigured
+                  ? <LocalizedText source={"Configured"} />
+                  : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
         </div>
 
         {!remoteConfiguration && (
@@ -420,262 +424,268 @@ const NotificationIntegrationsPanel = ({ options }) => {
         )}
 
         <Form className="notification-settings-form">
-          <Segment>
-            <Header as="h4">
-              <Icon name="paper plane" />
-              <LocalizedText source={"Pushbullet"} /></Header>
-            <Popup
-              content={interfaceText("Turn on Pushbullet delivery for enabled notification triggers.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Pushbullet notifications")}
-                  checked={form.pushbulletEnabled}
+          {providers.supports('pushbullet') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="paper plane" />
+                <LocalizedText source={"Pushbullet"} /></Header>
+              <Popup
+                content={interfaceText("Turn on Pushbullet delivery for enabled notification triggers.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Pushbullet notifications")}
+                    checked={form.pushbulletEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Pushbullet")}
+                    onChange={(_, { checked }) =>
+                      update('pushbulletEnabled', checked)
+                    }
+                    toggle
+                   {...interfaceTextProps("Enable Pushbullet notifications")}/>
+                }
+               {...interfaceTextProps("Turn on Pushbullet delivery for enabled notification triggers.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Pushbullet access token")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Pushbullet")}
-                  onChange={(_, { checked }) =>
-                    update('pushbulletEnabled', checked)
+                  label={interfaceText("Access Token")}
+                  onChange={(_, { value }) => update('pushbulletAccessToken', value)}
+                  placeholder={interfaceText(
+                    form.pushbulletAccessTokenConfigured
+                      ? 'Configured'
+                      : 'Pushbullet access token',
+                  )}
+                  type="password"
+                  value={form.pushbulletAccessToken}
+                 {...interfaceTextProps("Pushbullet access token")}/>
+                <Form.Input
+                  aria-label={interfaceText("Pushbullet notification prefix")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Title Prefix")}
+                  onChange={(_, { value }) => update('pushbulletPrefix', value)}
+                  value={form.pushbulletPrefix}
+                 {...interfaceTextProps("Pushbullet notification prefix")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Pushbullet retry attempts")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Retry Attempts")}
+                  max={5}
+                  min={0}
+                  onChange={(_, { value }) =>
+                    update('pushbulletRetryAttempts', value)
                   }
-                  toggle
-                 {...interfaceTextProps("Enable Pushbullet notifications")}/>
-              }
-             {...interfaceTextProps("Turn on Pushbullet delivery for enabled notification triggers.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Pushbullet access token")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Access Token")}
-                onChange={(_, { value }) => update('pushbulletAccessToken', value)}
-                placeholder={interfaceText(
-                  form.pushbulletAccessTokenConfigured
+                  type="number"
+                  value={form.pushbulletRetryAttempts}
+                 {...interfaceTextProps("Pushbullet retry attempts")}/>
+                <Form.Input
+                  aria-label={interfaceText("Pushbullet cooldown milliseconds")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Cooldown Milliseconds")}
+                  min={0}
+                  onChange={(_, { value }) =>
+                    update('pushbulletCooldownTime', value)
+                  }
+                  type="number"
+                  value={form.pushbulletCooldownTime}
+                 {...interfaceTextProps("Pushbullet cooldown milliseconds")}/>
+              </Form.Group>
+              <Form.Group grouped>
+                <Popup
+                  content={interfaceText("Send Pushbullet notifications when a private message arrives.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Pushbullet private message notifications")}
+                      checked={form.pushbulletNotifyOnPrivateMessage}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Private messages")}
+                      onChange={(_, { checked }) =>
+                        update('pushbulletNotifyOnPrivateMessage', checked)
+                      }
+                     {...interfaceTextProps("Pushbullet private message notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Pushbullet notifications when a private message arrives.")}/>
+                <Popup
+                  content={interfaceText("Send Pushbullet notifications when your username is mentioned in a joined room.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Pushbullet room mention notifications")}
+                      checked={form.pushbulletNotifyOnRoomMention}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Room mentions")}
+                      onChange={(_, { checked }) =>
+                        update('pushbulletNotifyOnRoomMention', checked)
+                      }
+                     {...interfaceTextProps("Pushbullet room mention notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Pushbullet notifications when your username is mentioned in a joined room.")}/>
+              </Form.Group>
+            </Segment>
+          )}
+
+          {providers.supports('ntfy') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="rss" />
+                <LocalizedText source={"ntfy"} /></Header>
+              <Popup
+                content={interfaceText("Turn on Ntfy delivery for enabled notification triggers.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Ntfy notifications")}
+                    checked={form.ntfyEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Ntfy")}
+                    onChange={(_, { checked }) => update('ntfyEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable Ntfy notifications")}/>
+                }
+               {...interfaceTextProps("Turn on Ntfy delivery for enabled notification triggers.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Ntfy topic URL")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Topic URL")}
+                  onChange={(_, { value }) => update('ntfyUrl', value)}
+                  placeholder="https://ntfy.sh/mytopic"
+                  value={form.ntfyUrl}
+                 {...interfaceTextProps("Ntfy topic URL")}/>
+                <Form.Input
+                  aria-label={interfaceText("Ntfy access token")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Access Token")}
+                  onChange={(_, { value }) => update('ntfyAccessToken', value)}
+                  placeholder={interfaceText(form.ntfyAccessTokenConfigured
                     ? 'Configured'
-                    : 'Pushbullet access token',
-                )}
-                type="password"
-                value={form.pushbulletAccessToken}
-               {...interfaceTextProps("Pushbullet access token")}/>
+                    : 'Optional Ntfy token')}
+                  type="password"
+                  value={form.ntfyAccessToken}
+                 {...interfaceTextProps("Ntfy access token")}/>
+              </Form.Group>
               <Form.Input
-                aria-label={interfaceText("Pushbullet notification prefix")}
+                aria-label={interfaceText("Ntfy notification prefix")}
                 disabled={!remoteConfiguration || saving}
                 label={interfaceText("Title Prefix")}
-                onChange={(_, { value }) => update('pushbulletPrefix', value)}
-                value={form.pushbulletPrefix}
-               {...interfaceTextProps("Pushbullet notification prefix")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Pushbullet retry attempts")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Retry Attempts")}
-                max={5}
-                min={0}
-                onChange={(_, { value }) =>
-                  update('pushbulletRetryAttempts', value)
-                }
-                type="number"
-                value={form.pushbulletRetryAttempts}
-               {...interfaceTextProps("Pushbullet retry attempts")}/>
-              <Form.Input
-                aria-label={interfaceText("Pushbullet cooldown milliseconds")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Cooldown Milliseconds")}
-                min={0}
-                onChange={(_, { value }) =>
-                  update('pushbulletCooldownTime', value)
-                }
-                type="number"
-                value={form.pushbulletCooldownTime}
-               {...interfaceTextProps("Pushbullet cooldown milliseconds")}/>
-            </Form.Group>
-            <Form.Group grouped>
-              <Popup
-                content={interfaceText("Send Pushbullet notifications when a private message arrives.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Pushbullet private message notifications")}
-                    checked={form.pushbulletNotifyOnPrivateMessage}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Private messages")}
-                    onChange={(_, { checked }) =>
-                      update('pushbulletNotifyOnPrivateMessage', checked)
-                    }
-                   {...interfaceTextProps("Pushbullet private message notifications")}/>
-                }
-               {...interfaceTextProps("Send Pushbullet notifications when a private message arrives.")}/>
-              <Popup
-                content={interfaceText("Send Pushbullet notifications when your username is mentioned in a joined room.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Pushbullet room mention notifications")}
-                    checked={form.pushbulletNotifyOnRoomMention}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Room mentions")}
-                    onChange={(_, { checked }) =>
-                      update('pushbulletNotifyOnRoomMention', checked)
-                    }
-                   {...interfaceTextProps("Pushbullet room mention notifications")}/>
-                }
-               {...interfaceTextProps("Send Pushbullet notifications when your username is mentioned in a joined room.")}/>
-            </Form.Group>
-          </Segment>
+                onChange={(_, { value }) => update('ntfyPrefix', value)}
+                value={form.ntfyPrefix}
+               {...interfaceTextProps("Ntfy notification prefix")}/>
+              <Form.Group grouped>
+                <Popup
+                  content={interfaceText("Send Ntfy notifications when a private message arrives.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Ntfy private message notifications")}
+                      checked={form.ntfyNotifyOnPrivateMessage}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Private messages")}
+                      onChange={(_, { checked }) =>
+                        update('ntfyNotifyOnPrivateMessage', checked)
+                      }
+                     {...interfaceTextProps("Ntfy private message notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Ntfy notifications when a private message arrives.")}/>
+                <Popup
+                  content={interfaceText("Send Ntfy notifications when your username is mentioned in a joined room.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Ntfy room mention notifications")}
+                      checked={form.ntfyNotifyOnRoomMention}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Room mentions")}
+                      onChange={(_, { checked }) =>
+                        update('ntfyNotifyOnRoomMention', checked)
+                      }
+                     {...interfaceTextProps("Ntfy room mention notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Ntfy notifications when your username is mentioned in a joined room.")}/>
+              </Form.Group>
+            </Segment>
+          )}
 
-          <Segment>
-            <Header as="h4">
-              <Icon name="rss" />
-              <LocalizedText source={"ntfy"} /></Header>
-            <Popup
-              content={interfaceText("Turn on Ntfy delivery for enabled notification triggers.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Ntfy notifications")}
-                  checked={form.ntfyEnabled}
-                  disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Ntfy")}
-                  onChange={(_, { checked }) => update('ntfyEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable Ntfy notifications")}/>
-              }
-             {...interfaceTextProps("Turn on Ntfy delivery for enabled notification triggers.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Ntfy topic URL")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Topic URL")}
-                onChange={(_, { value }) => update('ntfyUrl', value)}
-                placeholder="https://ntfy.sh/mytopic"
-                value={form.ntfyUrl}
-               {...interfaceTextProps("Ntfy topic URL")}/>
-              <Form.Input
-                aria-label={interfaceText("Ntfy access token")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Access Token")}
-                onChange={(_, { value }) => update('ntfyAccessToken', value)}
-                placeholder={interfaceText(form.ntfyAccessTokenConfigured
-                  ? 'Configured'
-                  : 'Optional Ntfy token')}
-                type="password"
-                value={form.ntfyAccessToken}
-               {...interfaceTextProps("Ntfy access token")}/>
-            </Form.Group>
-            <Form.Input
-              aria-label={interfaceText("Ntfy notification prefix")}
-              disabled={!remoteConfiguration || saving}
-              label={interfaceText("Title Prefix")}
-              onChange={(_, { value }) => update('ntfyPrefix', value)}
-              value={form.ntfyPrefix}
-             {...interfaceTextProps("Ntfy notification prefix")}/>
-            <Form.Group grouped>
+          {providers.supports('pushover') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="mobile alternate" />
+                <LocalizedText source={"Pushover"} /></Header>
               <Popup
-                content={interfaceText("Send Ntfy notifications when a private message arrives.")}
+                content={interfaceText("Turn on Pushover delivery for enabled notification triggers.")}
                 trigger={
                   <Checkbox
-                    aria-label={interfaceText("Ntfy private message notifications")}
-                    checked={form.ntfyNotifyOnPrivateMessage}
+                    aria-label={interfaceText("Enable Pushover notifications")}
+                    checked={form.pushoverEnabled}
                     disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Private messages")}
-                    onChange={(_, { checked }) =>
-                      update('ntfyNotifyOnPrivateMessage', checked)
-                    }
-                   {...interfaceTextProps("Ntfy private message notifications")}/>
+                    label={interfaceText("Enable Pushover")}
+                    onChange={(_, { checked }) => update('pushoverEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable Pushover notifications")}/>
                 }
-               {...interfaceTextProps("Send Ntfy notifications when a private message arrives.")}/>
-              <Popup
-                content={interfaceText("Send Ntfy notifications when your username is mentioned in a joined room.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Ntfy room mention notifications")}
-                    checked={form.ntfyNotifyOnRoomMention}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Room mentions")}
-                    onChange={(_, { checked }) =>
-                      update('ntfyNotifyOnRoomMention', checked)
-                    }
-                   {...interfaceTextProps("Ntfy room mention notifications")}/>
-                }
-               {...interfaceTextProps("Send Ntfy notifications when your username is mentioned in a joined room.")}/>
-            </Form.Group>
-          </Segment>
-
-          <Segment>
-            <Header as="h4">
-              <Icon name="mobile alternate" />
-              <LocalizedText source={"Pushover"} /></Header>
-            <Popup
-              content={interfaceText("Turn on Pushover delivery for enabled notification triggers.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Pushover notifications")}
-                  checked={form.pushoverEnabled}
+               {...interfaceTextProps("Turn on Pushover delivery for enabled notification triggers.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Pushover user key")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Pushover")}
-                  onChange={(_, { checked }) => update('pushoverEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable Pushover notifications")}/>
-              }
-             {...interfaceTextProps("Turn on Pushover delivery for enabled notification triggers.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Pushover user key")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("User Key")}
-                onChange={(_, { value }) => update('pushoverUserKey', value)}
-                placeholder={interfaceText(
-                  form.pushoverUserKeyConfigured
+                  label={interfaceText("User Key")}
+                  onChange={(_, { value }) => update('pushoverUserKey', value)}
+                  placeholder={interfaceText(
+                    form.pushoverUserKeyConfigured
+                      ? 'Configured'
+                      : 'Pushover user key',
+                  )}
+                  type="password"
+                  value={form.pushoverUserKey}
+                 {...interfaceTextProps("Pushover user key")}/>
+                <Form.Input
+                  aria-label={interfaceText("Pushover API token")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("API Token")}
+                  onChange={(_, { value }) => update('pushoverToken', value)}
+                  placeholder={interfaceText(form.pushoverTokenConfigured
                     ? 'Configured'
-                    : 'Pushover user key',
-                )}
-                type="password"
-                value={form.pushoverUserKey}
-               {...interfaceTextProps("Pushover user key")}/>
+                    : 'Pushover application token')}
+                  type="password"
+                  value={form.pushoverToken}
+                 {...interfaceTextProps("Pushover API token")}/>
+              </Form.Group>
               <Form.Input
-                aria-label={interfaceText("Pushover API token")}
+                aria-label={interfaceText("Pushover notification prefix")}
                 disabled={!remoteConfiguration || saving}
-                label={interfaceText("API Token")}
-                onChange={(_, { value }) => update('pushoverToken', value)}
-                placeholder={interfaceText(form.pushoverTokenConfigured
-                  ? 'Configured'
-                  : 'Pushover application token')}
-                type="password"
-                value={form.pushoverToken}
-               {...interfaceTextProps("Pushover API token")}/>
-            </Form.Group>
-            <Form.Input
-              aria-label={interfaceText("Pushover notification prefix")}
-              disabled={!remoteConfiguration || saving}
-              label={interfaceText("Title Prefix")}
-              onChange={(_, { value }) => update('pushoverPrefix', value)}
-              value={form.pushoverPrefix}
-             {...interfaceTextProps("Pushover notification prefix")}/>
-            <Form.Group grouped>
-              <Popup
-                content={interfaceText("Send Pushover notifications when a private message arrives.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Pushover private message notifications")}
-                    checked={form.pushoverNotifyOnPrivateMessage}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Private messages")}
-                    onChange={(_, { checked }) =>
-                      update('pushoverNotifyOnPrivateMessage', checked)
-                    }
-                   {...interfaceTextProps("Pushover private message notifications")}/>
-                }
-               {...interfaceTextProps("Send Pushover notifications when a private message arrives.")}/>
-              <Popup
-                content={interfaceText("Send Pushover notifications when your username is mentioned in a joined room.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Pushover room mention notifications")}
-                    checked={form.pushoverNotifyOnRoomMention}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Room mentions")}
-                    onChange={(_, { checked }) =>
-                      update('pushoverNotifyOnRoomMention', checked)
-                    }
-                   {...interfaceTextProps("Pushover room mention notifications")}/>
-                }
-               {...interfaceTextProps("Send Pushover notifications when your username is mentioned in a joined room.")}/>
-            </Form.Group>
-          </Segment>
+                label={interfaceText("Title Prefix")}
+                onChange={(_, { value }) => update('pushoverPrefix', value)}
+                value={form.pushoverPrefix}
+               {...interfaceTextProps("Pushover notification prefix")}/>
+              <Form.Group grouped>
+                <Popup
+                  content={interfaceText("Send Pushover notifications when a private message arrives.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Pushover private message notifications")}
+                      checked={form.pushoverNotifyOnPrivateMessage}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Private messages")}
+                      onChange={(_, { checked }) =>
+                        update('pushoverNotifyOnPrivateMessage', checked)
+                      }
+                     {...interfaceTextProps("Pushover private message notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Pushover notifications when a private message arrives.")}/>
+                <Popup
+                  content={interfaceText("Send Pushover notifications when your username is mentioned in a joined room.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Pushover room mention notifications")}
+                      checked={form.pushoverNotifyOnRoomMention}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Room mentions")}
+                      onChange={(_, { checked }) =>
+                        update('pushoverNotifyOnRoomMention', checked)
+                      }
+                     {...interfaceTextProps("Pushover room mention notifications")}/>
+                  }
+                 {...interfaceTextProps("Send Pushover notifications when your username is mentioned in a joined room.")}/>
+              </Form.Group>
+            </Segment>
+          )}
         </Form>
 
         <div className="integration-actions">

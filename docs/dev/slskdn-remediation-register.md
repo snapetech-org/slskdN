@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**48 verified, 36 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**49 verified, 35 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -1192,7 +1192,7 @@ The inventory describes a separate Rust handoff, one broken capability and six d
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/status.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/status.md)
 
-- [ ] In progress — [Accelerated mode](../../src/slskd/Transfers/Downloads/AcceleratedDownloadService.cs) now reports whether the worker was registered at startup. [Downloads](../../src/web/src/components/Transfers/TransferManager.jsx) hides unavailable acceleration and keeps Auto-Replace independent. [Inventory checks](../../scripts/check-feature-inventory.py) require evidence for the stable baseline. The [maintenance policy](../../FEATURE_INVENTORY.md#maintenance-responsibility) maps each decision to its responsible role, evidence and exit criteria. A [negative test](../../scripts/test_feature_inventory.py) rejects missing or incompatible policies. [Four isolated starts](../../scripts/test-network-profile.py) verified the native API with all seven runtime switches enabled, the reduction profile, all seven disabled and restoration. The Web UI now reads the native switches instead of the peer advertisement. Request failure suspends actions until refresh. Provider-specific controls outside these switches still need host checks · F83
+- [x] Verified — The [maintenance policy](../../FEATURE_INVENTORY.md#maintenance-responsibility) assigns responsible roles, exit criteria and baseline evidence. [Four isolated daemon starts](../../scripts/test-network-profile.py) verified seven runtime switches and twelve provider sections. [UI tests](../../src/web/src/components/System/Integrations/index.test.jsx) cover absent, disabled and available providers, canonical host names and preserving unrelated settings on save. The [inventory test](../../scripts/test_feature_inventory.py) rejects missing policies. This verifies capability handling, not external service availability · F83
 
 ### F84
 

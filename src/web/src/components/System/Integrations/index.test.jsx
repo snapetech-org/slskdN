@@ -160,7 +160,13 @@ describe('Integrations', () => {
       skippedCount: 3,
     });
 
-    render(<Integrations />);
+    const view = render(<Integrations />);
+    expect(screen.queryByText('Check Status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sync Wanted')).not.toBeInTheDocument();
+    expect(screen.queryByText('VPN')).not.toBeInTheDocument();
+    view.rerender(<Integrations options={{ integration: { lidarr: { enabled: false } } }} />);
+    expect(screen.queryByText('Check Status')).not.toBeInTheDocument();
+    view.rerender(<Integrations options={{ integration: { lidarr: { enabled: true } } }} />);
 
     fireEvent.click(screen.getByText('Check Status'));
     expect(await screen.findByText(/Lidarr responded: Lidarr 2.0.0/)).toBeInTheDocument();
@@ -327,7 +333,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('Lidarr import path to setting'), {
       target: { value: '/library' },
     });
-    fireEvent.click(screen.getAllByText('Save YAML')[0]);
+    fireEvent.click(screen.getByText('Save YAML'));
 
     await waitFor(() => {
       expect(optionsApi.updateYaml).toHaveBeenCalled();
@@ -365,7 +371,7 @@ describe('Integrations', () => {
       />,
     );
 
-    fireEvent.click(screen.getAllByText('Save YAML')[0]);
+    fireEvent.click(screen.getByText('Save YAML'));
 
     await waitFor(() => {
       expect(optionsApi.updateYaml).toHaveBeenCalled();
@@ -423,7 +429,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('Last.fm API key'), {
       target: { value: 'lastfm-key' },
     });
-    fireEvent.click(screen.getAllByText('Apply Runtime')[1]);
+    fireEvent.click(screen.getByText('Apply Runtime'));
 
     await waitFor(() => {
       expect(optionsApi.applyOverlay).toHaveBeenCalledWith({
@@ -473,7 +479,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('YouTube Data API key'), {
       target: { value: 'youtube-key' },
     });
-    fireEvent.click(screen.getAllByText('Save YAML')[2]);
+    fireEvent.click(screen.getByText('Save YAML'));
 
     await waitFor(() => {
       expect(optionsApi.updateYaml).toHaveBeenCalled();
@@ -483,6 +489,51 @@ describe('Integrations', () => {
     expect(
       screen.getByText('Source-feed integration settings saved to YAML.'),
     ).toBeInTheDocument();
+  });
+
+  it('only edits provider sections the host exposes', async () => {
+    optionsApi.applyOverlay.mockResolvedValue({});
+    optionsApi.getYaml.mockResolvedValue('integrations: { pushover: { enabled: true } }\n');
+    optionsApi.updateYaml.mockResolvedValue({});
+    const view = render(<Integrations options={{ remoteConfiguration: true }} />);
+    expect(screen.queryByText('Notifications')).not.toBeInTheDocument();
+    expect(screen.queryByText('Apply Runtime')).not.toBeInTheDocument();
+
+    view.rerender(<Integrations options={{
+      integration: { ntfy: { enabled: false }, pushover: null, pushbullet: [] },
+      remoteConfiguration: true,
+    }} />);
+    expect(screen.queryByLabelText('Enable Pushover notifications')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Enable Pushbullet notifications')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Enable Ntfy notifications'));
+    fireEvent.change(screen.getByLabelText('Ntfy topic URL'), {
+      target: { value: 'https://example.invalid/topic' },
+    });
+    fireEvent.click(screen.getByText('Apply Runtime'));
+    await waitFor(() => expect(optionsApi.applyOverlay).toHaveBeenCalledTimes(1));
+    const patch = optionsApi.applyOverlay.mock.calls[0][0].integration;
+    expect(Object.keys(patch)).toEqual(['ntfy']);
+    expect(patch.ntfy.enabled).toBe(true);
+
+    fireEvent.click(screen.getByText('Save YAML'));
+    await waitFor(() => expect(optionsApi.updateYaml).toHaveBeenCalledTimes(1));
+    const { yaml } = optionsApi.updateYaml.mock.calls[0][0];
+    expect(yaml).toContain('pushover: { enabled: true }');
+    expect(yaml).not.toContain('pushbullet');
+    expect(yaml).not.toContain('user_key');
+  });
+
+  it('reads native provider names without replacing configured values with defaults', () => {
+    render(<Integrations options={{ integration: {
+      musicBrainz: { baseUrl: 'https://metadata.invalid/' },
+      youTube: { apiKey: '*****' },
+      lastFm: { apiKey: '*****' },
+    } }} />);
+    expect(screen.getByLabelText('MusicBrainz base URL')).toHaveValue('https://metadata.invalid/');
+    expect(screen.getByText('YouTube API Key Configured')).toBeInTheDocument();
+    expect(screen.getByText('Last.fm API Key Configured')).toBeInTheDocument();
+    expect(screen.queryByText('Spotify Client ID Missing')).not.toBeInTheDocument();
+    expect(screen.queryByText('AcoustID Client Missing')).not.toBeInTheDocument();
   });
 
   it('applies notification integration settings without exposing secrets', async () => {
@@ -523,7 +574,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('Ntfy topic URL'), {
       target: { value: 'https://ntfy.sh/slskdn' },
     });
-    fireEvent.click(screen.getAllByText('Apply Runtime')[0]);
+    fireEvent.click(screen.getByText('Apply Runtime'));
 
     await waitFor(() => {
       expect(optionsApi.applyOverlay).toHaveBeenCalledWith({
@@ -583,7 +634,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('Pushover API token'), {
       target: { value: 'pushover-token' },
     });
-    fireEvent.click(screen.getAllByText('Save YAML')[1]);
+    fireEvent.click(screen.getByText('Save YAML'));
 
     await waitFor(() => {
       expect(optionsApi.updateYaml).toHaveBeenCalled();
@@ -637,7 +688,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('FTP remote upload path'), {
       target: { value: '/incoming' },
     });
-    fireEvent.click(screen.getAllByText('Apply Runtime')[2]);
+    fireEvent.click(screen.getByText('Apply Runtime'));
 
     await waitFor(() => {
       expect(optionsApi.applyOverlay).toHaveBeenCalledWith({
@@ -685,7 +736,7 @@ describe('Integrations', () => {
     fireEvent.change(screen.getByLabelText('FTP password'), {
       target: { value: 'ftp-secret' },
     });
-    fireEvent.click(screen.getAllByText('Save YAML')[3]);
+    fireEvent.click(screen.getByText('Save YAML'));
 
     await waitFor(() => {
       expect(optionsApi.updateYaml).toHaveBeenCalled();

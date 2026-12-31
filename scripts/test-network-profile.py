@@ -64,6 +64,12 @@ def observe(app, config, expected):
         actual = {key: gate["enabled"] for key, gate in gates.items()}
         if not GATES <= actual.keys() or {key for key in GATES if actual[key]} != expected:
             raise RuntimeError(f"Unexpected effective gates {actual}")
+        providers = api("options/startup")["integration"]
+        expected_sections = {"acoustId", "chromaprint", "ftp", "lastFm", "lidarr", "musicBrainz", "ntfy",
+                             "pushbullet", "pushover", "spotify", "vpn", "youTube"}
+        if any(not isinstance(providers.get(key), dict) for key in expected_sections):
+            raise RuntimeError("Missing provider settings in the full host")
+        print("PASS provider settings", sorted(expected_sections), flush=True)
         stats = api("network/stats")
         if not isinstance(stats.get("activity"), dict):
             raise RuntimeError("Missing activity snapshot")

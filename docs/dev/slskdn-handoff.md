@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **48 verified, 36 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **49 verified, 35 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -12,9 +12,9 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 
 ### What the counts mean
 
-- **Verified** covers the 48 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 36 in progress.
-- **Still under development** includes experimental capability handling and sustained workload checks. These also stay in progress.
+- **Verified** covers the 49 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 35 in progress.
+- **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
 
@@ -162,7 +162,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F80](slskdn-remediation-register.md#f80) | W08 | Operator | Record new-user task success against the versioned synthetic desktop and mobile tour. |
 | [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Test keyboard, zoom, high contrast, RTL and screen-reader navigation across all core tasks. |
 | [F55](slskdn-remediation-register.md#f55) | W09 | Review | Verify live triage, identify external automation and check that public replies omit private data. |
-| [F83](slskdn-remediation-register.md#f83) | W09 | Runtime | Check optional providers outside the seven tested runtime switches, including notification services, media integrations and VPN tooling. |
 | [F84](slskdn-remediation-register.md#f84) | W09 | Review | Collect confirmed resolutions, regression escapes, repeats and upgrade attempts with denominators. |
 | [F57](slskdn-remediation-register.md#f57) | W10 | Candidate | Prepare and validate the actual version heading and inspect release notes before publication. |
 | [F01](slskdn-remediation-register.md#f01) | W10 | Publication | Qualify the corrected upgrade, integration and loopback binding per channel and record rollout. |
