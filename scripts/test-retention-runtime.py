@@ -37,13 +37,15 @@ def stamp(minutes):
     return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=minutes)).strftime("%Y-%m-%d %H:%M:%S.%f")
 
 
-def seed(data):
+def seed(data, *, repeat=False):
     with closing(sqlite3.connect(data / "transfers.db", timeout=10)) as db, db:
         for label, count, state, minutes in [
             ("active", 200, ACTIVE, 0), ("expire", 3000, SUCCESS, 240),
             ("recent", 3000, SUCCESS, 10), ("failed", 3000, FAILURE, 240),
             ("removed", 3000, SUCCESS, 4320),
         ]:
+            if repeat and label != "expire":
+                continue
             at = stamp(minutes)
             db.executemany(
                 """INSERT INTO Transfers
@@ -54,7 +56,7 @@ def seed(data):
                   None if state == ACTIVE else at, 20000 if state == SUCCESS else 0, label == "removed")
                  for i in range(count)))
     with closing(sqlite3.connect(data / "search.db", timeout=10)) as db, db:
-        for i in range(3200):
+        for i in range(3000 if repeat else 3200):
             at = stamp(240 if i < 3000 else 10)
             db.execute(
                 """INSERT INTO Searches

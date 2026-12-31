@@ -1,8 +1,8 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...17816932085a2034053fd51278d8fbe842222a3f)
 
-As of 2026-12-30, **50 verified, 34 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **51 verified, 33 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -12,8 +12,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 
 ### What the counts mean
 
-- **Verified** covers the 50 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 34 in progress.
+- **Verified** covers the 51 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 33 in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -114,9 +114,24 @@ Use a disposable disk-backed `TMPDIR` with the Release daemon built, OpenSSL and
 DOTNET_PROCESSOR_COUNT=4 unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 -B scripts/test-retention-runtime.py --churn'
 ```
 
+### Live retention across three sweeps
+
+The [two-peer replay](../../scripts/test-retention-live.py) uses the isolated Soulfind fixture described above, four logical processors, Btrfs and a disk-backed share cache with 2,000 extra files. Queue 180 one-MiB downloads from a peer capped at 128 KiB/s. The first attempt detected automatic retry replacing one failed record. The measured run explicitly disables retries and checks that setting at startup so the retention policy can be tested independently.
+
+Each sweep expires 3,000 successes, prunes 3,000 previous tombstones and deletes 3,000 old searches. Between sweeps the fixture ages the new tombstones and adds fresh batches. All three sweeps preserved the same IDs and names for 200 active records, 3,000 recent successes, 3,000 retained failures and 200 recent searches. The replay compares each completed download to the source and checks both SQLite databases at the end.
+
+| Seconds since enqueue | Files verified | Transfer and search DB | Their WAL | Share cache | Receiver RSS | Receiver reads | Receiver writes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.0 | 0 | 7,843,840 | 9,002,264 | 1,224,760 | 394,715,136 | 0 | 69,681,152 |
+| 285.71 | 35 | 9,261,056 | 11,915,104 | 1,191,992 | 406,433,792 | 8,380,416 | 428,900,352 |
+| 586.62 | 73 | 9,408,512 | 10,716,184 | 1,191,992 | 449,691,648 | 12,451,840 | 769,142,784 |
+| 887.32 | 111 | 9,441,280 | 12,154,064 | 1,191,992 | 470,933,504 | 21,196,800 | 1,114,394,624 |
+
+All storage and memory columns are in bytes. Cache includes the live and backup share databases and sidecars. Linux process I/O counts are cumulative and exclude the fixture writer. The receiver peaked at 470,933,504 bytes RSS over 180 samples. The slowest server status request took 16.31 ms. This short run measures turnover and growth over three cleanup intervals. It cannot bound memory over days.
+
 ## Release evidence
 
-The [201-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...d6adcedf5e0d75c027ab3d46eb83f3f3059bfacf) from .362 through d6adcedf5 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
+The [208-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...17816932085a2034053fd51278d8fbe842222a3f) from .362 through 178169320 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
 
 - Workflow changes at `8520c939a`, `d27531cef`, `8c3d4e268`, `c8d206e62` and `0600ec94e`.
 - Documentation at `b4a0ddaa2` and `31e23a3f9`.
@@ -147,7 +162,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
 | [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
-| [F50](slskdn-remediation-register.md#f50) | W06 | Duration | Measure steady-state growth across multiple cleanup cycles with live queue turnover and populated caches. |
 | [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Publish stage receipts for install, login, transfer, upgrade and uninstall on each supported package. |

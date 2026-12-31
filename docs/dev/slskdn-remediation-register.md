@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**50 verified, 34 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**51 verified, 33 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -853,7 +853,7 @@ Issues 120 and 352 raise database size and transfer retention. Existing indexes 
 
 **Evidence** — [Issue 120](https://github.com/snapetech-org/slskdN/issues/120) · [Issue 352](https://github.com/snapetech-org/slskdN/issues/352) · [`docs/transfer-operations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/transfer-operations.md)
 
-- [ ] In progress — [offline retention replay](../../scripts/test-retention-runtime.py) on c92c5083b, Linux x64 tmpfs, .NET 11.0.1 and four logical processors. The 304.68-second run inserted 12,200 synthetic downloads and 3,200 searches into fresh daemon databases. Scheduled cleanup preserved 200 active records, 3,000 recent successes, 3,000 older failures and 200 recent searches. It marked 3,000 successes removed, deleted 3,000 older tombstones and expired 3,000 searches. Both SQLite checks passed. Across 59 samples the two database files totaled 7,647,232 bytes, combined WAL grew from 8,985,784 to 11,886,264 bytes and sampled RSS peaked at 353,878,016 bytes. The process wrote 162,245,949 logical bytes. This measures one retention cycle with synthetic rows. [Two Btrfs replays](slskdn-handoff.md#retention-under-repeated-writes) updated 400 rows per sample, measured process storage I/O separately and confirmed protected identities after cleanup. Multi-cycle steady-state growth with live queues and populated caches remains · F50
+- [x] Verified — The [three-cycle Btrfs replay](slskdn-handoff.md#live-retention-across-three-sweeps) verified 111 live downloads byte for byte. Each sweep preserved 6,200 selected transfer identities and 200 recent searches while pruning old tombstones and searches. Both SQLite checks passed. The report includes DB, WAL, populated cache, RSS and receiver I/O across 180 samples. [Single-cycle churn](../../scripts/test-retention-runtime.py) separately exercised simultaneous history updates · F50
 
 ### F51
 

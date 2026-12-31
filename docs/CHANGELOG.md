@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Retention testing.** The live queue replay now checks three scheduled cleanup cycles, selected history and downloaded file integrity while measuring SQLite growth and process I/O.
+
 - **Audio profiles.** Building a codec key now uses the same formatting buffer as matching it. Long codec names still round-trip in full.
 
 - **Release review.** The range report identifies paths affected by non-metadata skips and shows which checks are missing or unsuccessful.
