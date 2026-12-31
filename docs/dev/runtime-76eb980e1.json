@@ -11,7 +11,9 @@
         "custom",
         "legacy",
         "blank"
-      ]
+      ],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": "./slskd --version"
     },
     "linux-musl-x64": {
       "environment": "Alpine container",
@@ -20,7 +22,9 @@
         "custom",
         "legacy",
         "blank"
-      ]
+      ],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": "./slskd --version"
     },
     "linux-glibc-arm64": {
       "environment": "QEMU user emulation",
@@ -29,7 +33,9 @@
         "custom",
         "legacy",
         "blank"
-      ]
+      ],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": "./slskd --version"
     },
     "osx-arm64": {
       "environment": "native",
@@ -38,7 +44,9 @@
         "custom",
         "legacy",
         "blank"
-      ]
+      ],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": "./slskd --version"
     },
     "osx-x64": {
       "environment": "Rosetta",
@@ -47,12 +55,16 @@
         "custom",
         "legacy",
         "blank"
-      ]
+      ],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": "./slskd --version"
     },
     "win-x64": {
       "environment": "Wine",
       "launcher": "2026123119-slskdn.363",
-      "upgradeAndRestore": []
+      "upgradeAndRestore": [],
+      "stdout": "2026123119-slskdn.363 (2026123119-slskdn.363)",
+      "command": ".\\slskd.exe --version"
     }
   },
   "ubuntu": {

@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...96bd7ac5d5fc278a82ecea97ae38133de5dbc6ab)
 
-As of 2026-12-31, **61 verified, 23 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **62 verified, 22 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -215,11 +215,10 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 
 | Finding | Area | Condition | Next check |
 | --- | --- | --- | --- |
-| [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and package receipts to one candidate SHA. |
+| [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and all six native package receipts to one candidate SHA. Windows x64 and Intel macOS still require native smoke tests. |
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Verify [independent review](release-checklist.md#historical-skips-after-362) for ten historical skips and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
-| [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run native package smoke on Windows x64 and Intel macOS. All six .362 launchers reported the expected version, including Windows under Wine and Intel macOS under Rosetta. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Recheck the [public descriptions](package-listings.md) after publication and compare each transport disclosure with the installer. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Observe a first-time user on native, Docker and Flatpak builds using only installer output. Compare with the [bundle login](../../packaging/smoke/README.md#flatpak-bundle-login) and automated native and Docker checks. |
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Verify [private state](../getting-started/login.md#windows-permissions-in-source-builds) with separate Windows accounts on NTFS and NAS-specific ACLs. Docker bind, anonymous volume and NAS NFSv4.2 mode checks passed. |

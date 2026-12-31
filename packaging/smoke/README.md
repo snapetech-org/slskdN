@@ -48,7 +48,13 @@ On 2026-12-30 all 11 files matched the release checksum list. The
 [verification manifest](../../docs/dev/verification-362.json) records source,
 digests, commands and test depth. The six ZIPs contain the expected launcher
 at the root. Use `./slskd --version` on Linux and macOS or
-`.\slskd.exe --version` in Windows PowerShell. Both Linux x64 archives passed the version check. Both amd64 container pulls reported the same digest
+`.\slskd.exe --version` in Windows PowerShell. All six [.362 launchers](../../docs/dev/verification-362.md#native-checks-on-december-31)
+reported the expected version. Windows x64 ran under Wine and macOS x64
+under Rosetta. The [local rehearsal](../../docs/dev/slskdn-handoff.md#six-archive-rehearsal)
+repeated all six checks. These results verify launcher names and versions.
+Release promotion still requires native receipts for every target.
+
+Both amd64 container pulls reported the same digest
 and passed readiness. This release predates the new installer checks.
 The published Jammy package has missing native libraries. The Docker Hub [catalog check](../catalogs/README.md#catalog-isolation-check-on-2026-12-30)
 verified login with explicit credentials.

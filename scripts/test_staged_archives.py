@@ -24,6 +24,23 @@ class StagedArchives(unittest.TestCase):
             raw = (docs / "sbom-76eb980e1" / (name + ".cdx.json")).read_bytes()
             self.assertEqual(item["sbom"], sbom_summary(raw, name, item["sha256"]))
 
+    def test_documented_launchers_match_public_and_rehearsal_archives(self):
+        docs = Path(__file__).resolve().parents[1] / "docs/dev"
+        runtime = json.loads((docs / "runtime-76eb980e1.json").read_text())
+        guide = (docs.parents[1] / "packaging/smoke/README.md").read_text()
+        self.assertCountEqual(runtime["targets"], ARCHIVE_TARGETS)
+        for name in ("archive-evidence-362.json", "staged-76eb980e1.json"):
+            report = json.loads((docs / name).read_text())
+            for target, result in runtime["targets"].items():
+                archive, = (item for item in report["artifacts"]
+                            if item["name"] == f"slskdn-main-{target}.zip")
+                root = "slskd.exe" if target == "win-x64" else "slskd"
+                self.assertIn(root, archive["launchers"])
+                command = (".\\" if target == "win-x64" else "./") + root + " --version"
+                self.assertEqual(result["command"], command)
+                self.assertIn(f"`{command}`", guide)
+                self.assertEqual(result["stdout"].split()[0], runtime["version"])
+
     def test_exactly_six_distinct_pins(self):
         lines = ["a" * 64 + f"  slskdn-main-{target}.zip" for target in ARCHIVE_TARGETS]
         self.assertEqual(len(pins("\n".join(lines))), 6)
