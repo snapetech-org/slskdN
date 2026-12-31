@@ -27,6 +27,7 @@ namespace slskd
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Net.Http.Headers;
 
     /// <summary>
     ///     Adds the <see cref="HTMLInjectionMiddleware"/>.
@@ -96,7 +97,10 @@ namespace slskd
 
                 await Next.Invoke(context);
 
-                if (context.Response.StatusCode == 200)
+                // SPA fallbacks include a charset. Compare the media type without its parameters.
+                if (context.Response.StatusCode == 200
+                    && MediaTypeHeaderValue.TryParse(context.Response.ContentType, out var contentType)
+                    && injectableTypes.Contains(contentType.MediaType.Value, StringComparer.OrdinalIgnoreCase))
                 {
                     // something downstream responded with a 200, meaning there's data in the body
                     // we need to read it, so we can reset then play it back with the modified HTML
@@ -115,17 +119,7 @@ namespace slskd
                         context.Response.Headers.Add(header);
                     }
 
-                    // check the response content type to make sure it's still injectable. the server might return something other
-                    // than what was requested. if it's no longer injectable, don't inject.
-                    var isInjectableResponseType = injectableTypes.Any(injectableType => context.Response.Headers.ContentType.Contains(injectableType));
-                    if (!isInjectableResponseType)
-                    {
-                        await context.Response.WriteAsync(body);
-                    }
-                    else
-                    {
-                        await context.Response.WriteAsync(body + HTML);
-                    }
+                    await context.Response.WriteAsync(body + HTML);
                 }
 
                 // rewind the stream we injected to the beginning, then replay the data to the

@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Web UI behind a proxy.** Direct links and reloads now retain the configured URL prefix when the server sends HTML with a charset. Navigation and API calls stay under that prefix.
+
 - **Keyboard navigation.** Escape returns focus to the navigation group that opened a menu. Transfer headers now support sorting with Enter or Space. Use the Left and Right arrows on a column separator to move it, including in right-to-left layouts. Home sets the minimum width.
 
 - **Upgrade checks.** A Linux fixture verifies Web UI login, read-only integration access, loopback binding and restoration of the previous profile across blank, legacy and custom passwords.
