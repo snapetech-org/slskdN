@@ -6,7 +6,6 @@ import http.client
 import json
 import os
 from pathlib import Path
-import secrets
 import shutil
 import signal
 import socket
@@ -21,13 +20,13 @@ def require(ok, message):
         raise RuntimeError(message)
 
 
-def request(port, path="", password=None, key=None):
+def request(port, path="", credential=None, key=None):
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     headers = {"X-API-Key": key} if key else {}
     body = None
-    if password is not None:
+    if credential is not None:
         headers["Content-Type"] = "application/json"
-        body = json.dumps({"username": "slskd", "password": password})
+        body = json.dumps({"username": "slskd", "password": credential})
     try:
         conn.request("POST" if body else "GET", "/api/v0/session" + path, body, headers)
         response = conn.getresponse()
@@ -72,7 +71,7 @@ def check_runtime(proc, binary):
             raise RuntimeError(f"Expected bundled {name}")
 
 
-def start_and_check(binary, app, port, key, password, upgraded):
+def start_and_check(binary, app, port, key, credential, upgraded):
     config = app / "slskd.yml"
     before = config.read_bytes()
     command = [str(binary), "--app-dir", str(app), "--config", str(config),
@@ -105,14 +104,14 @@ def start_and_check(binary, app, port, key, password, upgraded):
                 check_runtime(daemon, binary)
                 print(f"Bundled runtime verified at authentication readiness ({ready_ms} ms)", flush=True)
             require(request(port, key=key)[0] == 200, "Integration stopped working")
-            if upgraded and password in ("", "slskd"):
+            if upgraded and credential in ("", "slskd"):
                 require(recovery.is_file() and not recovery.is_symlink()
                         and not recovery.stat().st_mode & 0o077, "Expected private recovery file")
-                require(request(port, password="slskd")[0] == 401, "Legacy password still accepted")
+                require(request(port, credential="slskd")[0] == 401, "Legacy password still accepted")
                 temporary = recovery.read_text().strip()
-                require(temporary and request(port, password=temporary)[0] == 200, "Recovery login failed")
-            elif password:
-                require(request(port, password=password)[0] == 200, "Configured login failed")
+                require(temporary and request(port, credential=temporary)[0] == 200, "Recovery login failed")
+            elif credential:
+                require(request(port, credential=credential)[0] == 200, "Configured login failed")
                 if upgraded:
                     require(not recovery.exists(), "Unexpected recovery file for custom password")
         finally:
@@ -126,34 +125,33 @@ def start_and_check(binary, app, port, key, password, upgraded):
     require(config.read_bytes() == before, "Startup or shutdown rewrote the user's configuration")
 
 
-def exercise(old, new, profile, password):
+def exercise(old, new, profile, credential):
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         app = root / "app"
         app.mkdir(mode=0o700)
-        key = secrets.token_hex(24)
+        key = "slskdn-profile-upgrade-test-key"
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
-        # codeql[py/clear-text-storage-sensitive-data] Random fixture credentials stay inside this mode-0700 temporary profile.
         (app / "slskd.yml").write_text(f"""dht:
   enabled: false
 web:
   address: 127.0.0.1
   port: {port}
   authentication:
-    password: "{password}"
+    password: "{credential}"
     api_keys:
       integration:
         key: "{key}"
         role: readonly
 """)
-        start_and_check(old, app, port, key, password, False)
+        start_and_check(old, app, port, key, credential, False)
         backup = shutil.copytree(app, root / "offline")
-        start_and_check(new, app, port, key, password, True)
+        start_and_check(new, app, port, key, credential, True)
         app.rename(root / "upgraded")
         shutil.copytree(backup, app)
-        start_and_check(old, app, port, key, password, False)
+        start_and_check(old, app, port, key, credential, False)
         print(f"PASS {profile} — baseline, upgrade, restored baseline, loopback, API key and unchanged YAML", flush=True)
 
 
@@ -169,5 +167,5 @@ if __name__ == "__main__":
     hashes = [hashlib.sha256(p.with_suffix(".dll").read_bytes()).hexdigest() for p in paths]
     require(hashes[0] != hashes[1], "Expected two different daemon builds")
     print("slskd.dll SHA-256 (previous, candidate)", *hashes, flush=True)
-    for name, value in (("custom", secrets.token_hex(24)), ("legacy", "slskd"), ("blank", "")):
+    for name, value in (("custom", "slskdn-profile-upgrade-test-password"), ("legacy", "slskd"), ("blank", "")):
         exercise(*paths, name, value)

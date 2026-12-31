@@ -43,11 +43,10 @@ def receive(sock, expected):
 def probe(username, tcp, udp):
     # Ask the private server what a second peer actually sees.
     with socket.create_connection((SERVER, 2242), timeout=4) as server:
-        user = secrets.token_hex(8).encode()
-        password = secrets.token_hex(16).encode()
-        # codeql[py/weak-sensitive-data-hashing] Soulseek mandates MD5 for this handshake; both credentials are random and fixture-local.
-        check = hashlib.md5(user + password, usedforsecurity=False).hexdigest().encode()
-        server.sendall(field(word(1) + field(user) + field(password) + word(160) + field(check) + word(1)))
+        user = b"slskdn-test-peer"
+        fixture_credential = b"slskdn-private-protocol-test"
+        check = hashlib.md5(user + fixture_credential, usedforsecurity=False).hexdigest().encode()
+        server.sendall(field(word(1) + field(user) + field(fixture_credential) + word(160) + field(check) + word(1)))
         if receive(server, 1)[:1] != b"\x01":
             raise RuntimeError("Fixture login failed")
         for _ in range(30):

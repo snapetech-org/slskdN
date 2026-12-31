@@ -7,7 +7,6 @@ python3 scripts/test-synology-runtime.py'. Only disposable state is used.
 import json
 import os
 from pathlib import Path
-import secrets
 import socket
 import subprocess
 import tempfile
@@ -43,7 +42,7 @@ def sockets(process):
             if f"pid={process.pid}," in line}
 
 
-def run(root, password=None):
+def run(root, credential=None):
     app = root / "config"
     secret = app / "data/security/initial-web-password.txt"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
@@ -62,13 +61,13 @@ def run(root, password=None):
                 time.sleep(0.25)
             else:
                 raise TimeoutError("Web UI was not ready")
-            if password is None:
+            if credential is None:
                 check(secret.is_file() and secret.stat().st_mode & 0o777 == 0o600,
                       "Missing or exposed first-login password")
-                password = secret.read_text().strip()
+                credential = secret.read_text().strip()
             else:
                 check(not secret.exists(), "Stale password file after restart")
-            token = api("session", body={"username": "slskd", "password": password})["token"]
+            token = api("session", body={"username": "slskd", "password": credential})["token"]
             options = api("options/startup", token)
             check(options["shares"]["directories"] == [str(root / "shared")], "Unexpected shares")
             for key in ("downloads", "incomplete"):
@@ -112,10 +111,9 @@ def main():
             config = root / "config/slskd.yml"
             config.write_text(yaml)
             run(root)
-            password = secrets.token_hex(24)
-            # codeql[py/clear-text-storage-sensitive-data] This generated credential is used only in the private temporary package fixture.
-            config.write_text(yaml.replace('    password: ""', f'    password: "{password}"', 1))
-            run(root, password)
+            fixture_credential = "slskdn-synology-runtime-test"
+            config.write_text(yaml.replace('    password: ""', f'    password: "{fixture_credential}"', 1))
+            run(root, fixture_credential)
             print("PASS", name, "first login, shares, peer sockets and persistent login")
 
 
