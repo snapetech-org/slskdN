@@ -77,6 +77,19 @@ describe('useFeatureGates', () => {
     await waitFor(() => expect(screen.getByText('enabled')).toBeInTheDocument());
   });
 
+  it('suspends previously enabled controls on failure and recovers on refresh', async () => {
+    slskdn.getCapabilities
+      .mockResolvedValueOnce({ featureGates: { pods: { enabled: true } } })
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ featureGates: { pods: { enabled: false } } });
+    render(<FeatureGateProbe />);
+    expect(await screen.findByText('enabled')).toBeInTheDocument();
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(await screen.findByText('loading')).toBeInTheDocument();
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(await screen.findByText('disabled')).toBeInTheDocument();
+  });
+
   it('shares one capabilities request between active consumers', async () => {
     slskdn.getCapabilities.mockResolvedValue({
       featureGates: { pods: { enabled: false } },

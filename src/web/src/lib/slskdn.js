@@ -19,7 +19,19 @@ const safeGet = async (endpoint, fallback = null) => {
 
 // Capabilities API
 export const getCapabilities = async () => {
-  return safeGet('/capabilities', { features: [], featureGates: {} });
+  try {
+    const { data } = await api.get('/slskdn/capabilities');
+    if (!isRecord(data)) return null;
+    if (data.featureGates === undefined) return Array.isArray(data.features) ? data : null;
+    if (!isRecord(data.featureGates)) return null;
+    return Object.values(data.featureGates).every((gate) => typeof gate?.enabled === 'boolean')
+      ? data
+      : null;
+  } catch (error) {
+    // Older servers did not expose the endpoint. A failed lookup on a modern
+    // daemon must not turn every experimental control back on.
+    return error?.response?.status === 404 ? { features: [], featureGates: {} } : null;
+  }
 };
 
 export const getDiscoveredPeers = async () => {

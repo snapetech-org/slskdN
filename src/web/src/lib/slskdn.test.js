@@ -28,7 +28,7 @@ describe('slskdn', () => {
     api.get.mockResolvedValue({ data: capabilities });
 
     await expect(slskdn.getCapabilities()).resolves.toEqual(capabilities);
-    expect(api.get).toHaveBeenCalledWith('/capabilities');
+    expect(api.get).toHaveBeenCalledWith('/slskdn/capabilities');
   });
 
   it('keeps capabilities available when the endpoint is missing', async () => {
@@ -38,6 +38,20 @@ describe('slskdn', () => {
       featureGates: {},
       features: [],
     });
+  });
+
+  it.each([401, 403, 500, 503])('distinguishes HTTP %i from legacy servers', async (status) => {
+    api.get.mockRejectedValueOnce({ response: { status } });
+    await expect(slskdn.getCapabilities()).resolves.toBeNull();
+  });
+
+  it('rejects missing or invalid capability responses', async () => {
+    api.get.mockRejectedValueOnce(new Error('offline'));
+    await expect(slskdn.getCapabilities()).resolves.toBeNull();
+    for (const data of [null, '', {}, { featureGates: [] }, { featureGates: { pods: { enabled: 'false' } } }]) {
+      api.get.mockResolvedValueOnce({ data });
+      await expect(slskdn.getCapabilities()).resolves.toBeNull();
+    }
   });
 
   it('encodes dynamic route segments', async () => {

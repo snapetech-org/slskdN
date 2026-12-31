@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Feature availability.** The Web UI reads the daemon’s native feature switches and suspends gated controls during lookup failures. Soulseek messaging stays available when Pods cannot be checked.
+
 - **Network Configuration.** The dashboard shows recent pod, signal, federation and Virtual Soulfind activity and the last multi-source transfer activity. Missing observations remain unknown.
 
 - **Download rescue.** Duplicate peers and rescue jobs are suppressed. Cancelled and failed attempts release their slots. Automatic rescue requires a matching recording before publishing its candidate. Parallel workers count each completed range once.

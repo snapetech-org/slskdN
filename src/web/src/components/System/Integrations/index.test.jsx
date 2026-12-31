@@ -2,10 +2,16 @@ import '@testing-library/jest-dom';
 import * as federationDiagnostics from '../../../lib/federationDiagnostics';
 import * as lidarr from '../../../lib/lidarr';
 import * as optionsApi from '../../../lib/options';
+import * as slskdn from '../../../lib/slskdn';
 import Integrations from './index';
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../lib/slskdn', () => ({
+  getCapabilities: vi.fn(),
+  getMetadataProcessingStatus: vi.fn().mockResolvedValue({ active: [], history: [] }),
+}));
 
 vi.mock('../../../lib/lidarr', () => ({
   getStatus: vi.fn(),
@@ -26,6 +32,7 @@ vi.mock('../../../lib/options', () => ({
 describe('Integrations', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    slskdn.getCapabilities.mockResolvedValue({ featureGates: { socialFederation: { enabled: true } } });
     Object.assign(navigator, {
       clipboard: {
         writeText: vi.fn().mockResolvedValue(undefined),
@@ -117,6 +124,14 @@ describe('Integrations', () => {
     expect(screen.getByText('http://lidarr.local:8686')).toBeInTheDocument();
     expect(screen.getByText('API Key Configured')).toBeInTheDocument();
     expect(screen.queryByText('secret-key')).not.toBeInTheDocument();
+  });
+
+  it('skips federation diagnostics when the daemon cannot report capabilities', async () => {
+    slskdn.getCapabilities.mockResolvedValue(null);
+    render(<Integrations />);
+    await waitFor(() => expect(slskdn.getCapabilities).toHaveBeenCalled());
+    expect(screen.getByText('Checking feature availability…')).toBeInTheDocument();
+    expect(federationDiagnostics.getDiagnostics).not.toHaveBeenCalled();
   });
 
   it('shows read-only federation and pod diagnostics', async () => {

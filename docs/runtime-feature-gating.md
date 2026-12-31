@@ -18,7 +18,11 @@ effective `status`, `enabled` value, and operator-facing message under
 controllers, including dependent service settings such as mesh overlay and
 DHT enablement. The Web UI reads this status before opening gated surfaces,
 refreshes it when a page returns to the foreground and once per minute, and
-keeps older servers compatible when they omit feature-gate metadata. Messaging
+keeps older servers compatible when they omit feature-gate metadata. The
+separate `/api/v0/capabilities` response describes the peer advertisement.
+It cannot determine which local features are available. A failed or malformed
+native response suspends gated controls until refresh. A missing endpoint
+(HTTP 404) retains the legacy behavior. Messaging
 and MediaCore hide disabled Pods controls and avoid PodCore requests; Search
 does the same for SongID and federated recommendations; System does the same
 for Mesh, DHT rendezvous, VirtualSoulfind, and multi-source downloads. The

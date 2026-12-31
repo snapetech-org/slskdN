@@ -271,7 +271,7 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
   const podHydrationInFlight = useRef(null);
   const podHydrationInterval = useRef(null);
   const currentUser = state?.user?.username;
-  const podsFeatureEnabled = featureGates?.pods?.enabled !== false;
+  const podsFeatureEnabled = featureGates !== null && featureGates.pods?.enabled !== false;
 
   const reportActionFailure = useCallback((action, error) => {
     setActionError(interfaceText('{action}: {message}', {
@@ -442,7 +442,7 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
 
   const refreshFeatureGates = useCallback(async () => {
     const capabilities = await slskdn.getCapabilities();
-    const nextFeatureGates = capabilities?.featureGates || {};
+    const nextFeatureGates = capabilities ? capabilities.featureGates ?? {} : null;
     if (mountedRef.current) setFeatureGates(nextFeatureGates);
     return nextFeatureGates;
   }, []);
@@ -450,7 +450,7 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
   const hydrate = useCallback(async () => {
     const gates = await refreshFeatureGates();
     await hydrateMessaging();
-    if (gates.pods?.enabled !== false) await hydratePods();
+    if (gates && gates.pods?.enabled !== false) await hydratePods();
   }, [hydrateMessaging, hydratePods, refreshFeatureGates]);
 
   const loadAvailableRooms = useCallback(async () => {
@@ -516,7 +516,7 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
         podHydrationInterval.current = window.setInterval(async () => {
           const gates = await refreshFeatureGates();
           if (!mountedRef.current) return;
-          if (gates.pods?.enabled !== false) await hydratePods();
+          if (gates && gates.pods?.enabled !== false) await hydratePods();
         }, POD_HYDRATION_INTERVAL_MS);
       }
     };
@@ -1338,7 +1338,7 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
           <span className="msgv2-tree-meta">{NETWORKS.includes(networkFilter) && networkFilter !== 'all' ? interfaceText(networkFilter === 'mesh' ? 'Mesh' : 'Soulseek') : ''}</span>
         </div>
 
-        {!podsFeatureEnabled && (
+        {featureGates && !podsFeatureEnabled && (
           <div className="msgv2-feature-notice" role="status">
             <LocalizedText source={"Mesh Pods are disabled by server configuration."} /></div>
         )}
@@ -1700,7 +1700,11 @@ const MessagingV2 = ({ initialKind = 'mixed', state }) => {
         )}
 
         <section className="msgv2-stage">
-          {initialKind === 'pod' && !podsFeatureEnabled ? (
+          {initialKind === 'pod' && !featureGates ? (
+            <div className="msgv2-empty" role="status">
+              <LocalizedText source="Checking feature availability…" />
+            </div>
+          ) : initialKind === 'pod' && !podsFeatureEnabled ? (
             <div className="msgv2-empty" role="status">
               <div className="msgv2-empty-glyph">⌬</div>
               <div className="msgv2-empty-title"><LocalizedText source={"Mesh Pods are disabled"} /></div>

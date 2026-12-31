@@ -22,7 +22,9 @@ Use `python3 scripts/check_handoff.py --json` for one record per ID with its acc
 
 ## Local verification
 
-The December 30 Linux x64 check passed 565 selected backend tests without skips and 1,451 Web UI tests across 215 files. The backend selection included transfers, migrations, hosted service lifecycle, YAML profile, network controller, pod, signal, federation delivery and resolver tests. ESLint passed on the four modified Web files. [Network activity semantics](../runtime-feature-gating.md#explicit-reduction-profile) describe the operations observed and their expiry.
+The [network profile test](../../scripts/test-network-profile.py) uses the Web editor transformation and a private loopback namespace. Start with all seven native switches enabled. Applying the reduction profile leaves SongID independent. Disabling SongID separately leaves no enabled switches. Restoring the original profile returns all seven. This requires a Release daemon build and installed Web dependencies.
+
+The December 30 Linux x64 check passed 565 selected backend tests without skips and 1,459 Web UI tests across 215 files. The backend selection included transfers, migrations, hosted service lifecycle, YAML profile, network controller, pod, signal, federation delivery and resolver tests. ESLint passed on the modified Web files. [Network activity semantics](../runtime-feature-gating.md#explicit-reduction-profile) describe the operations observed and their expiry.
 
 [Active migration checks](../../packaging/linux/qualification-20261230.md#active-transfer-migration) verified four upgrade and rollback pairs, including two interrupted upstream restores.
 
@@ -50,6 +52,7 @@ unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 sc
 unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 scripts/test-security-guide.py'
 unshare -Urnm sh -c 'ip link set lo up && python3 scripts/test-storage-review.py'
 unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && ip route add 224.0.0.0/4 dev lo src 127.0.0.1 && python3 -B scripts/test-lan-activity.py'
+python3 -B scripts/test-network-profile.py
 bash scripts/test-package-smoke-stages.sh
 python3 -B scripts/test_release_evidence.py
 python3 scripts/check_install_notices.py
@@ -62,7 +65,7 @@ For an intentional environment binding change, run
 `UPDATE_SLSKDN_BINDINGS=1 dotnet test tests/slskd.Tests.Unit -c Release --filter FullyQualifiedName~DeploymentBindingTests`.
 Review the [schema diff](../../config/environment-bindings.json) before accepting it. Seven names bind multiple paths. The provider records no configuration values in the schema. The launcher applies the umask separately.
 
-No database, package identity, service name or credential migration is required for this work. Revert the UI with its catalogs and the provider with its schema and tests. Recheck the previous configuration on a copy before reverting a deployed binary. See [restore guidance](../migration/backup.md).
+The settings and UI changes require no credential or package identity conversion. For a database upgrade, save the entire stopped profile and follow [migration recovery](../migrations.md). Keep a pending marker with its matching backup set. Revert the UI with its catalogs and the provider with its schema and tests. Recheck the previous configuration on a copy before reverting a deployed binary. See [restore guidance](../migration/backup.md).
 
 ### Offline checks on December 30
 
@@ -111,7 +114,7 @@ DOTNET_PROCESSOR_COUNT=4 unshare --map-current-user --keep-caps -n sh -c 'ip lin
 
 ## Release evidence
 
-The [193-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f) from .362 through b20c994e2 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
+The [201-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...d6adcedf5e0d75c027ab3d46eb83f3f3059bfacf) from .362 through d6adcedf5 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
 
 - Workflow changes at `8520c939a`, `d27531cef`, `8c3d4e268`, `c8d206e62` and `0600ec94e`.
 - Documentation at `b4a0ddaa2` and `31e23a3f9`.
@@ -159,7 +162,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F80](slskdn-remediation-register.md#f80) | W08 | Operator | Record new-user task success against the versioned synthetic desktop and mobile tour. |
 | [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Test keyboard, zoom, high contrast, RTL and screen-reader navigation across all core tasks. |
 | [F55](slskdn-remediation-register.md#f55) | W09 | Review | Verify live triage, identify external automation and check that public replies omit private data. |
-| [F83](slskdn-remediation-register.md#f83) | W09 | Runtime | Exercise each remaining experimental control with its provider absent and present. |
+| [F83](slskdn-remediation-register.md#f83) | W09 | Runtime | Check optional providers outside the seven tested runtime switches, including notification services, media integrations and VPN tooling. |
 | [F84](slskdn-remediation-register.md#f84) | W09 | Review | Collect confirmed resolutions, regression escapes, repeats and upgrade attempts with denominators. |
 | [F57](slskdn-remediation-register.md#f57) | W10 | Candidate | Prepare and validate the actual version heading and inspect release notes before publication. |
 | [F01](slskdn-remediation-register.md#f01) | W10 | Publication | Qualify the corrected upgrade, integration and loopback binding per channel and record rollout. |
