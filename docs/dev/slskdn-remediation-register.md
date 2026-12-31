@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**46 verified, 38 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**47 verified, 37 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -752,7 +752,7 @@ VPN agent installation and activation are different steps. The network inventory
 
 **Evidence** — [`src/slskdN.VpnAgent/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskdN.VpnAgent/README.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md) · [`tests/slskd.Tests.Unit/Integrations/VPN/VPNServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Integrations/VPN/VPNServiceTests.cs)
 
-- [ ] In progress — The [routing matrix](../../src/slskdN.VpnAgent/README.md#which-connections-use-the-tunnel) distinguishes proxy, port mapping, host enforcement and relay paths, including Linux resolver exceptions. Dual-stack lab results and degraded-state verification remain outstanding · F33
+- [x] Verified — The [routing matrix and measured results](../../src/slskdN.VpnAgent/README.md#check-linux-routes-locally) document each mode. The [isolated Linux lab](../../scripts/test-vpn-routes.py) passed eight IPv4, IPv6 and DNS checks across startup, route overrides, tunnel loss and recovery. The local diagnostic detected bypass and warned about resolver exceptions. This scope excludes provider and native firewall certification · F33
 
 ### F73
 
