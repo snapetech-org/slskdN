@@ -40,3 +40,9 @@ if REMOVE_FAILED=1 smoke helm; then exit 1; fi
 jq -e '.status=="failed" and .stages.uninstall=="failed"' "$evidence"
 if PACKAGE_SMOKE_ARCHIVE_SHA256=bad smoke github-archive; then exit 1; fi
 jq -e '.status=="failed" and .failure=="release archive digest mismatch" and .verification_depth=="not-run"' "$evidence"
+if PACKAGE_SMOKE_ARCHIVE_TRANSFER=1 smoke github-archive; then exit 1; fi
+jq -e '.failure == "archive transfer requires Linux, a non-root user and a pinned SHA-256"
+       and .stages.transfer == "not-run"' "$evidence"
+if PACKAGE_SMOKE_PREVIOUS_TAG=v2026121618-slskdn.361 smoke github-archive; then exit 1; fi
+jq -e '.failure == "upgrade requires transfer mode and a distinct pinned previous release"
+       and .stages.upgrade == "not-run"' "$evidence"

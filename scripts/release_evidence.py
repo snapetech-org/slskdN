@@ -164,12 +164,34 @@ def archive_receipts(manifest, receipts, head, version):
         digest = receipt.get("archive_sha256")
         reported = receipt.get("resolved_version", "")
         host = receipt.get("archive_host")
+        depth = receipt.get("verification_depth")
+        if depth == "archive-first-login-transfer":
+            stages = receipt.get("stages")
+            runtime = receipt.get("bundled_runtime")
+            if (not isinstance(host, str) or not host.startswith("linux-")
+                    or not isinstance(stages, dict) or not isinstance(runtime, dict)
+                    or any(stages.get(key) != "passed" for key in ("first_login", "transfer"))
+                    or runtime.get("bytes") != 2097152
+                    or any(not isinstance(runtime.get(key), str) or not runtime[key].strip()
+                           for key in ("coreclr", "aspnet"))):
+                raise ValueError("Incomplete Linux archive transfer evidence")
+            source = receipt.get("upgrade_source")
+            if stages.get("upgrade") == "passed":
+                if (not isinstance(source, dict) or not isinstance(source.get("tag"), str)
+                        or not re.fullmatch(r"v[0-9]{10}-slskdn\.[0-9]+", source["tag"])
+                        or not isinstance(source.get("sha256"), str)
+                        or not re.fullmatch("[a-f0-9]{64}", source["sha256"]) or source["sha256"] == digest
+                        or tuple(map(int, re.findall("[0-9]+", source["tag"]))) >=
+                           tuple(map(int, re.findall("[0-9]+", version)))):
+                    raise ValueError("Invalid previous archive identity")
+            elif source is not None or stages.get("upgrade") != "not-run":
+                raise ValueError("Inconsistent archive upgrade stage")
         if (host not in ARCHIVE_TARGETS or name != f"slskdn-main-{host}.zip" or name in seen
                 or ARCHIVE_CPUS.get(receipt.get("arch")) != host.rsplit("-", 1)[1]
                 or not re.fullmatch(r"[a-f0-9]{64}", digest or "") or expected.get(name) != digest
                 or receipt.get("archive_pin_checked") is not True or receipt.get("channel") != "github-archive"
                 or receipt.get("status") != "passed" or receipt.get("project") != "slskdn"
-                or receipt.get("verification_depth") != "installed-binary-version"
+                or depth not in ("installed-binary-version", "archive-first-login-transfer")
                 or receipt.get("requested_version") != f"v{version}"
                 or not re.search(r"(?<![\w.])v?" + re.escape(version) + r"(?![\w.-])", reported)):
             raise ValueError("Unmatched, duplicate or insufficient archive receipt")

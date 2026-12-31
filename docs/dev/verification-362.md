@@ -17,7 +17,7 @@ matched. No complete SBOM or independent signature verification is claimed.
 
 | Platform | Evidence |
 | --- | --- |
-| Linux x64, glibc and musl | Root launcher and native version output, including a [pinned glibc receipt](archive-linux-x64-362.json) |
+| Linux x64, glibc and musl | Root launcher and native version output, including a [pinned glibc receipt](archive-linux-x64-362.json) and a separate [glibc login, transfer and profile upgrade](archive-transfer-linux-x64-362.json) |
 | Linux arm64, glibc | Root launcher and version via QEMU only |
 | macOS x64 and arm64, Windows x64 | Archive and root launcher inspection only |
 | Linux amd64 containers | Version, readiness, configured login and default rejection, [network isolation](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) |

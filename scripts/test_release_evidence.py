@@ -73,6 +73,23 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(len(fixtures), 6)
         self.assertTrue(all(a["version_checked"] for a in archive_receipts(manifest, fixtures, head, version)))
 
+    def test_linux_transfer_requires_both_stages_runtime_and_upgrade_identity(self):
+        docs = Path(__file__).resolve().parents[1] / "docs/dev"
+        manifest = json.loads((docs / "verification-362.json").read_text())
+        receipt = json.loads((docs / "archive-transfer-linux-x64-362.json").read_text())
+        head = manifest["source"].split("/")[-1]
+        version = manifest["tag"][1:]
+        results = archive_receipts(manifest, [receipt], head, version)
+        self.assertEqual(sum(row["version_checked"] for row in results), 1)
+        for change in (dict(stages=dict(receipt["stages"], transfer="not-run")),
+                       dict(stages=dict(receipt["stages"], first_login="failed")),
+                       dict(stages=dict(receipt["stages"], upgrade="not-run")),
+                       dict(bundled_runtime=None), dict(upgrade_source=None),
+                       dict(upgrade_source=dict(receipt["upgrade_source"], tag=manifest["tag"])),
+                       dict(upgrade_source=dict(receipt["upgrade_source"], sha256=receipt["archive_sha256"]))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                archive_receipts(manifest, [dict(receipt, **change)], head, version)
+
     def test_workflow_success_never_qualifies_the_candidate(self):
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
         checks = [dict(version_checked=True)] * 6

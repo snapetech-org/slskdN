@@ -43,6 +43,10 @@ The first three images used Microsoft's native dependency packages from `mcr.mic
 
 Flatpak uses the bundled runtime. To ship a runtime fix, the release maintainer must rebuild the archive with patched runtime files, update the manifest pin and publish a new bundle. Operators must install the updated build. A host .NET package update leaves the files inside that bundle unchanged.
 
+The [pinned glibc x64 transfer](../../docs/dev/archive-transfer-linux-x64-362.json) matched the paths, device numbers and inodes of mapped libcoreclr.so and libhostpolicy.so to the extracted archives. The .362 runtime configuration declares .NET and ASP.NET Core 11.0.1. These checks identify the runtime files used during the transfer. They do not establish whether a version has current security fixes.
+
+For self-contained Linux archives, the release maintainer must rebuild and republish after runtime fixes. Operators must replace the archive and restart the application. Keep the previous release with an offline copy of its matching profile for recovery. Continue to patch native dependencies and the system host through the distribution package manager.
+
 The [Linux installer](install-from-release.sh) still provisions ASP.NET Core and invokes the system `dotnet` host. This run left its package sources intact. Before removing that dependency, verify upgrades and rollback of existing services, confirm which runtime the installed service loads, repeat on Mint and the other shipped architectures, and document who will deliver runtime patches for each supported release.
 
 ## Installer upgrades and recovery

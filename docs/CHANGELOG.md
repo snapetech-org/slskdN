@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Linux archive checks.** The optional smoke test verifies first login, a byte-checked download and the runtime loaded by both peers. Supply a pinned earlier release to check whether the new version retains completed downloads.
+
 - **Peer networking.** Helm and TrueNAS now send custom DHT traffic to the configured UDP port. The Helm ingress policy follows the same setting. Match `service.dht.port` to `dht.dht_port` in the mounted configuration.
 
 - **Release evidence.** The [.362 verification report](dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.

@@ -37,8 +37,33 @@ at the root. Use `./slskd --version` on Linux and macOS or
 `.\slskd.exe --version` in Windows PowerShell. Both Linux x64 archives passed the version check. Both amd64 container pulls reported the same digest
 and passed readiness. This release predates the new installer checks.
 The published Jammy package has missing native libraries. The Docker Hub [catalog check](../catalogs/README.md#catalog-isolation-check-on-2026-12-30)
-verified login with explicit credentials. Other logins, transfers, upgrades
-and rollback are unqualified.
+verified login with explicit credentials.
+
+### Linux archive transfer and profile upgrade
+
+The [glibc x64 receipt](../../docs/dev/archive-transfer-linux-x64-362.json)
+covers two fresh .362 peers, login, browsing, a random 2 MiB download and
+byte comparison. A second pair ran .361. After that download the .362
+launcher reopened the receiver profile. Login, the completed transfer ID,
+status and contents all survived. Only the extracted application was
+replaced. Package installation, removal and downgrades have separate tests.
+
+Run from the checkout on a disposable native Linux host as a non-root user
+with user namespaces, mount support, iproute2, util-linux, jq, Helm, Python
+and PyYAML. Put the Soulfind binary from the [pinned fixture](../../scripts/test-core-soulseek-journeys.sh)
+on PATH. Use trusted pins for both versions. The harness downloads the
+archives before running peers in a loopback-only namespace. Omit both
+previous release settings for a fresh-profile check only.
+
+```bash
+PACKAGE_SMOKE_ARCHIVE_TRANSFER=1 \
+PACKAGE_SMOKE_ARCHIVE_SHA256=6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a \
+PACKAGE_SMOKE_PREVIOUS_TAG=v2026121618-slskdn.361 \
+PACKAGE_SMOKE_PREVIOUS_SHA256=27d893b123faa74e42f207488b490deefac05e5474b18934a2eda440d531b6f9 \
+packaging/smoke/package-smoke slskdn github-archive v2026121619-slskdn.362 --arch amd64
+```
+
+### Version and container checks
 
 To repeat from a disposable native Linux x64 host, run
 

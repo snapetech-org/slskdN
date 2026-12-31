@@ -33,7 +33,7 @@ def stop(process):
         raise
 
 
-def peer(stack, chart, sender, speed, *, slot=None, files=None, prepare=None):
+def peer(stack, chart, sender, speed, *, slot=None, files=None, prepare=None, binary=None):
     root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
     direction = "UPLOAD" if sender else "DOWNLOAD"
     username = "fixture" + secrets.token_hex(6)
@@ -60,13 +60,15 @@ def peer(stack, chart, sender, speed, *, slot=None, files=None, prepare=None):
         "dht:\n  enabled: false\nfeature:\n  dht: false\n  mesh: false\n" + limits)
     if prepare:
         prepare(root, env)
-    return root, username, env, launch(stack, env), direction, speed
+    return root, username, env, launch(stack, env, binary), direction, speed
 
 
-def launch(stack, env):
+def launch(stack, env, binary=None):
     command = ["bash", "packaging/docker/slskdn-container-start", "dotnet",
                "src/slskd/bin/Release/net11.0/slskd.dll", "--no-version-check"]
-    proc = subprocess.Popen(command, cwd=helm["ROOT"], env=env, stdout=subprocess.DEVNULL,
+    if binary:
+        command = [str(binary), "--no-version-check"]
+    proc = subprocess.Popen(command, cwd=binary.parent if binary else helm["ROOT"], env=env, stdout=subprocess.DEVNULL,
                             stderr=subprocess.STDOUT)
     stack.callback(stop, proc)
     return proc
@@ -104,12 +106,28 @@ def client(node):
     return api
 
 
-def transfer(chart, upload, download):
+def check_runtime(proc, binary):
+    # Compare mapped device and inode as well as path. Reject a host fallback.
+    maps = Path(f"/proc/{proc.pid}/maps").read_text().splitlines()
+    for name in ("libcoreclr.so", "libhostpolicy.so"):
+        target = binary.with_name(name)
+        stat = target.stat()
+        device = (os.major(stat.st_dev), os.minor(stat.st_dev))
+        rows = [line.split(maxsplit=5) for line in maps if "/" + name in line]
+        if not rows or any(row[5] != str(target) or int(row[4]) != stat.st_ino or
+                           tuple(int(v, 16) for v in row[3].split(":")) != device for row in rows):
+            raise RuntimeError(f"Expected bundled {name}")
+
+
+def transfer(chart, upload, download, *, binary=None, upgrade_to=None):
     with ExitStack() as stack:
-        sender = peer(stack, chart, True, upload)
-        receiver = peer(stack, chart, False, download)
+        sender = peer(stack, chart, True, upload, binary=binary)
+        receiver = peer(stack, chart, False, download, binary=binary)
         client(sender)
         api = client(receiver)
+        if binary:
+            for node in (sender, receiver):
+                check_runtime(node[3], binary)
         for _ in range(20):
             listing = api("users/" + sender[1] + "/browse")
             if any(d["name"] == "shared" and any(
@@ -134,11 +152,27 @@ def transfer(chart, upload, download):
         elapsed = time.monotonic() - started
         if len(matches) != 1 or matches[0].read_bytes() != (sender[0] / "volume-SHARED_DIR/fixture.bin").read_bytes():
             raise RuntimeError("Wrong or duplicate output")
+        if upgrade_to:
+            stop(receiver[3])
+            restarted = launch(stack, receiver[2], upgrade_to)
+            restored = client((*receiver[:3], restarted, *receiver[4:]))
+            check_runtime(restarted, upgrade_to)
+
+            def restored_files():
+                return [f for user in restored("transfers/downloads") for folder in user["directories"]
+                        for f in folder["files"] if f["filename"] == filename]
+
+            history = wait_for(restored_files, "upgraded download history")
+            if (len(history) != 1 or "Succeeded" not in history[0]["state"]
+                    or history[0]["id"] != result["enqueued"][0]["id"]
+                    or matches[0].read_bytes() != (sender[0] / "volume-SHARED_DIR/fixture.bin").read_bytes()):
+                raise RuntimeError("Upgrade changed completed transfer or bytes")
+            print("Upgrade retained login, download ID, status and contents", flush=True)
         rate = SIZE / 1024 / elapsed
         limit = min(upload, download)
         print(f"{chart} upload={upload} download={download} observed={rate:.1f} KiB/s", flush=True)
         # Include queue setup, file moves and the token bucket's initial burst.
-        if not 0.65 * limit <= rate <= 1.15 * limit:
+        if not binary and not 0.65 * limit <= rate <= 1.15 * limit:
             raise AssertionError("Observed rate outside the loopback test window")
         return rate
 

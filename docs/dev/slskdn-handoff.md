@@ -71,7 +71,9 @@ The settings and UI changes require no credential or package identity conversion
 
 ### Offline checks on December 30
 
-The [catalog test](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) used the published .362 amd64 image in separate host and client network namespaces. A second smoke run used the pinned Docker Hub image on an internal network with no published ports. It passed version, readiness, first login and cleanup. Archive smoke ran the pinned Linux glibc x64 ZIP and rejected a deliberately wrong digest before extraction. No upgrade or external router was involved.
+The [catalog test](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) used the published .362 amd64 image in separate host and client network namespaces. A second smoke run used the pinned Docker Hub image on an internal network with no published ports. It passed version, readiness, first login and cleanup. Archive smoke ran the pinned Linux glibc x64 ZIP and rejected a deliberately wrong digest before extraction. Those checks used no upgrade or external router.
+
+A separate [Linux glibc x64 run](archive-transfer-linux-x64-362.json) used checksum-pinned public .361 and .362 archives. Both transferred 2 MiB with matching bytes. The .362 receiver reopened the .361 profile and retained the completed transfer ID, status and contents. See the [repeat instructions](../../packaging/smoke/README.md#linux-archive-transfer-and-profile-upgrade).
 
 The two charts each passed four login checks on a retained profile. First login used the configured Secret, restart retained it, rotation rejected the old password, and restoring the original reference rejected the rotated password. The peer credential never granted Web access. These checks resolve rendered Secret references locally. They cover the chart and daemon contract without a Kubernetes control plane.
 

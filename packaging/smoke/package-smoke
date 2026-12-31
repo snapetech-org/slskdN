@@ -79,6 +79,10 @@ archive_name=""
 archive_host=""
 archive_sha256=""
 archive_pin_checked=false
+transfer_stage=not-run
+upgrade_stage=not-run
+upgrade_source=null
+runtime_proof=null
 uninstall_status="not-run"
 metadata_stage=not-run
 build_stage=not-run
@@ -140,11 +144,13 @@ cleanup() {
   "archive_name": "$archive_name",
   "archive_host": "$archive_host",
   "archive_sha256": "$archive_sha256",
+  "upgrade_source": $upgrade_source,
+  "bundled_runtime": $runtime_proof,
   "archive_pin_checked": $archive_pin_checked,
   "container_digest": "$container_digest",
   "stages": {
     "metadata": "$metadata_stage", "build": "$build_stage", "install": "$install_stage",
-    "first_login": "$login_stage", "upgrade": "not-run", "transfer": "not-run",
+    "first_login": "$login_stage", "upgrade": "$upgrade_stage", "transfer": "$transfer_stage",
     "uninstall": "$uninstall_stage"
   },
   "verification_depth": "$(json_escape "$verification_depth")",
@@ -275,12 +281,58 @@ install_github_archive() {
     [[ "$PACKAGE_SMOKE_ARCHIVE_SHA256" == "$archive_sha256" ]] || die "release archive digest mismatch"
     archive_pin_checked=true
   fi
+  local previous="${PACKAGE_SMOKE_PREVIOUS_TAG:-}" pin="${PACKAGE_SMOKE_PREVIOUS_SHA256:-}"
+  local -a upgrade_args=()
+  if [[ -n "$previous$pin" ]]; then
+    [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 && "$pin" =~ ^[0-9a-f]{64}$ &&
+       "$previous" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ && "$version" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ &&
+       "$pin" != "$archive_sha256" && "$previous" != "$version" ]] ||
+      die "upgrade requires transfer mode and a distinct pinned previous release"
+    [[ "$(printf '%s\n' "$previous" "$version" | sort -V | head -1)" == "$previous" ]] ||
+      die "upgrade needs an earlier release"
+  fi
+  if [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 ]]; then
+    [[ "$os" == Linux && "$archive_pin_checked" == true && "$EUID" != 0 ]] ||
+      die "archive transfer requires Linux, a non-root user and a pinned SHA-256"
+  fi
   mkdir -p "$tmp_dir/archive"
   run unzip -q "$archive" -d "$tmp_dir/archive"
   local bin="$tmp_dir/archive/$BINARY"
   if [[ "$target" == win-* ]]; then bin+=".exe"; fi
   [[ -x "$bin" ]] || die "archive lacks the executable root launcher for $target"
   smoke_binary "$bin"
+  if [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 ]]; then
+    if [[ -n "$previous" ]]; then
+      wait_for_url "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset" 3 5 ||
+        die "previous release unavailable"
+      [[ "$(sha256sum < "$tmp_dir/download" | awk '{print $1}')" == "$pin" ]] ||
+        die "previous archive digest mismatch"
+      run unzip -q "$tmp_dir/download" -d "$tmp_dir/previous"
+      chmod +x "$tmp_dir/previous/$BINARY"
+      upgrade_args=("$tmp_dir/previous/$BINARY" "$previous")
+      upgrade_source="$(jq -cn --arg tag "$previous" --arg sha "$pin" '{tag:$tag,sha256:$sha}')"
+    fi
+    transfer_stage=failed
+    mkdir "$tmp_dir/peer"
+    env -i PATH="$PATH" HOME="$tmp_dir/peer" TMPDIR="$tmp_dir/peer" DOTNET_PROCESSOR_COUNT=3 \
+      unshare -Urnmpf --mount-proc python3 -B "$script_dir/archive-transfer.py" "$bin" "${upgrade_args[@]}" || {
+        if [[ -f "$tmp_dir/peer/upgrading" ]]; then
+          transfer_stage=passed
+          login_stage=passed
+          upgrade_stage=failed
+          die "isolated archive upgrade failed"
+        fi
+        die "isolated archive transfer failed"
+      }
+    local proof
+    proof="$(jq -ce 'select(.bytes == 2097152 and .coreclr and .aspnet)' "$tmp_dir/peer/runtime.json")" ||
+      die "missing archive runtime proof"
+    if [[ -n "$previous" ]]; then upgrade_stage=passed; fi
+    runtime_proof="$proof"
+    login_stage=passed
+    transfer_stage=passed
+    verification_depth=archive-first-login-transfer
+  fi
   uninstall_status="removed extracted archive"
 }
 
