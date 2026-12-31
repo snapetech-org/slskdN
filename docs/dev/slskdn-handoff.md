@@ -1,6 +1,6 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...4b168e4a82bf00eb1a3abcf1243ff80d4ab0a438)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...bc5877bcae94a0f4d4bace2f174cb7ff4de2fbca)
 
 As of 2026-12-31, **60 verified, 24 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
@@ -14,7 +14,7 @@ The [December 31 platform checks](verification-362.md#native-checks-on-december-
 
 Run `python3 -B scripts/check_handoff.py --since 2d3430444` with full history to compare the [original 51 unfinished findings](https://github.com/snapetech-org/slskdN/tree/2d3430444568a0afaf7a0444a582fa85a0e59a79) by ID. The report separates newly verified items, outstanding checks, reopened work and changed acceptance criteria. Add `--json` to retain the comparison and all 84 records.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,497 samples from December 30 at 15:24:47 to December 31 at 16:21:14 UTC all reported DHT running. They included 299 distinct announcement timestamps, 697 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,626 samples from December 30 at 15:24:47 to December 31 at 18:30:15 UTC all reported DHT running. They included 325 distinct announcement timestamps, 758 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. It also covers the README link removal on main at `54b16f10d`. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,475 tests across 217 files. The Linux startup and options selection passed 54 tests.
 
@@ -86,6 +86,8 @@ A separate [Linux glibc x64 run](archive-transfer-linux-x64-362.json) used check
 The two charts each passed four login checks on a retained profile. First login used the configured Secret, restart retained it, rotation rejected the old password, and restoring the original reference rejected the rotated password. The peer credential never granted Web access. These checks resolve rendered Secret references locally. They cover the chart and daemon contract without a Kubernetes control plane.
 
 ### Read-only collections and repairs
+
+The December 31 repair revision passed 6,069 backend tests, 1,484 Web UI tests and the production Web build. The [staging tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/MultiSourceDownloadServiceFailoverTests.cs) also ran with a synthetic 20-second FLAC supplied via `SLSKDN_TEST_REPAIR_FLAC`. FFmpeg and Chromaprint processed the staged bytes. The AcoustID client received simulated HTTP responses. A matching recording replaced the destination. A missing or different recording left the previous bytes intact. Request metadata alone could not verify the file. The album tests rejected unverified or mismatched success responses. Native Windows and a complete repair with live providers remain outstanding.
 
 The Release suite passed 6,047 tests with no skips. The December 30 replay used an offline x86-64 KVM guest with Linux 7.3.11, four virtual CPUs and a fresh disk snapshot for each boot. Ext4, XFS, Btrfs, NTFS3, exFAT and tmpfs all passed. NTFS3 here is the Linux driver. Windows ACLs, macOS filesystems and NAS mounts need separate checks.
 
