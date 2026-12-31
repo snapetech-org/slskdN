@@ -29,6 +29,16 @@ public sealed class CodecProfileTests
     }
 
     [Fact]
+    public void OversizedCodecNameRoundTripsWithoutTruncation()
+    {
+        var variant = new AudioVariant { Codec = new string('x', 300), SampleRateHz = 44100, Channels = 2 };
+        var expected = CodecProfile.FromVariant(variant).ToKey();
+        Assert.Equal(expected, CodecProfile.BuildKey(variant));
+        Assert.True(CodecProfile.MatchesKey(variant, expected));
+        Assert.False(CodecProfile.MatchesKey(variant, expected[..256]));
+    }
+
+    [Fact]
     public void BuildAndMatchKey_PreserveCurrentCultureNumberFormatting()
     {
         var originalCulture = System.Globalization.CultureInfo.CurrentCulture;

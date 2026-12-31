@@ -8,7 +8,7 @@ As of 2026-12-30, **50 verified, 34 in progress, 0 open**. All 84 findings have 
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [package manifest](verification-362.json) applies to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 553 samples from December 30 at 15:24:47 to December 31 at 00:37:05 UTC all reported DHT running. They included 111 distinct announcement timestamps, 257 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 616 samples from December 30 at 15:24:47 to December 31 at 01:40:06 UTC all reported DHT running. They included 124 distinct announcement timestamps, 287 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 ### What the counts mean
 
@@ -24,7 +24,7 @@ Use `python3 scripts/check_handoff.py --json` for one record per ID with its acc
 
 The [network profile test](../../scripts/test-network-profile.py) uses the Web editor transformation and a private loopback namespace. Start with all seven native switches enabled. Applying the reduction profile leaves SongID independent. Disabling SongID separately leaves no enabled switches. Restoring the original profile returns all seven. This requires a Release daemon build and installed Web dependencies.
 
-The December 30 Linux x64 check passed 565 selected backend tests without skips and 1,459 Web UI tests across 215 files. The backend selection included transfers, migrations, hosted service lifecycle, YAML profile, network controller, pod, signal, federation delivery and resolver tests. ESLint passed on the modified Web files. [Network activity semantics](../runtime-feature-gating.md#explicit-reduction-profile) describe the operations observed and their expiry.
+The December 30 Linux x64 check passed 940 selected backend tests without skips and 1,461 Web UI tests across 215 files. The backend selection included transfers, migrations, profiles, network controller, DHT, integration, configuration and feature gate tests. ESLint passed on the modified Web files. [Network activity semantics](../runtime-feature-gating.md#explicit-reduction-profile) describe the operations observed and their expiry.
 
 [Active migration checks](../../packaging/linux/qualification-20261230.md#active-transfer-migration) verified four upgrade and rollback pairs, including two interrupted upstream restores.
 

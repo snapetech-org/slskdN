@@ -77,12 +77,10 @@ namespace slskd.Audio
                 throw new ArgumentNullException(nameof(variant));
             }
 
-            if (IsLosslessCodec(variant.Codec) && variant.BitDepth.HasValue)
-            {
-                return $"{variant.Codec}-{variant.BitDepth.Value}bit-{variant.SampleRateHz}Hz-{variant.Channels}ch";
-            }
-
-            return $"{variant.Codec}-lossy-{variant.SampleRateHz}Hz-{variant.Channels}ch";
+            Span<char> buffer = stackalloc char[256];
+            return TryFormatKey(variant.Codec, variant.SampleRateHz, variant.BitDepth, variant.Channels, buffer, out var length)
+                ? new string(buffer[..length])
+                : BuildKey(variant.Codec, variant.SampleRateHz, variant.BitDepth, variant.Channels);
         }
 
         internal static bool MatchesKey(AudioVariant variant, string key)
@@ -108,8 +106,16 @@ namespace slskd.Audio
             string key)
         {
             Span<char> buffer = stackalloc char[256];
-            var charsWritten = 0;
-            var formatted = TryAppendText(codec.AsSpan(), buffer, ref charsWritten)
+            return TryFormatKey(codec, sampleRateHz, bitDepth, channels, buffer, out var charsWritten)
+                ? buffer[..charsWritten].SequenceEqual(key)
+                : string.Equals(BuildKey(codec, sampleRateHz, bitDepth, channels), key, StringComparison.Ordinal);
+        }
+
+        private static bool TryFormatKey(
+            string codec, int sampleRateHz, int? bitDepth, int channels, Span<char> buffer, out int charsWritten)
+        {
+            charsWritten = 0;
+            return TryAppendText(codec.AsSpan(), buffer, ref charsWritten)
                 && TryAppendText("-", buffer, ref charsWritten)
                 && (IsLosslessCodec(codec) && bitDepth.HasValue
                     ? TryAppendNumber(bitDepth.Value, buffer, ref charsWritten)
@@ -119,9 +125,6 @@ namespace slskd.Audio
                 && TryAppendText("Hz-", buffer, ref charsWritten)
                 && TryAppendNumber(channels, buffer, ref charsWritten)
                 && TryAppendText("ch", buffer, ref charsWritten);
-            return formatted
-                ? buffer[..charsWritten].SequenceEqual(key)
-                : string.Equals(BuildKey(codec, sampleRateHz, bitDepth, channels), key, StringComparison.Ordinal);
         }
 
         private static bool TryAppendText(ReadOnlySpan<char> value, Span<char> buffer, ref int charsWritten)

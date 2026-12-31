@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Audio profiles.** Building a codec key now uses the same formatting buffer as matching it. Long codec names still round-trip in full.
+
 - **Release review.** The range report identifies paths affected by non-metadata skips and shows which checks are missing or unsuccessful.
 
 - **Container channels.** Cloudron, Co-op Cloud, Unraid and optional media builds now default to the verified .362 image. The channel manifest records both registry digests and the recovery guide covers snapshot restoration.
