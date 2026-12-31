@@ -22,7 +22,6 @@
 </p>
 <p align="center">
   <a href="https://github.com/snapetech/slskdn/releases">Releases</a> •
-  <a href="https://github.com/snapetech/slskr">Rust Rewrite Preview</a> •
   <a href="https://github.com/snapetech/slskdn/issues">Issues</a> •
   <a href="#features">Features</a> •
   <a href="#quick-start">Quick Start</a> •
