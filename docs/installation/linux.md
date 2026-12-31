@@ -87,3 +87,22 @@ will fail the verification command. Do not run those installer assets based
 only on a checksum file downloaded from the same release.
 
 After installation, [configure the Web UI and Soulseek accounts](../getting-started.md#first-run). If you deliberately want to replace an existing service, follow the [migration checklist](../migration/README.md) before opting in.
+
+### APT sources during an upgrade
+
+The Linux installer verifies the primary signing fingerprint before writing a
+dedicated keyring under `/etc/apt/keyrings`. Debian 12 and 13 use different
+Microsoft keys. Ubuntu and supported Mint bases use the Ubuntu backports key
+when that feed is needed. Each managed entry names its keyring with
+`signed-by`.
+
+An older `microsoft.list` containing only the matching installer-created
+entry is upgraded in place. If it also contains operator settings, the
+installer stops. Back up the file and keep unrelated entries intact. Review
+any duplicate entries for the same feed before continuing. On Mint, disable
+only the obsolete Microsoft Linux Mint entry if it is present.
+
+The installer leaves existing global keys in place because another repository
+may depend on them. Scope those repositories individually before retiring a
+legacy global key. Reverting the application does not require restoring global
+trust. The isolated trial shares the host package manager.

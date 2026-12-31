@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **APT upgrades.** The Linux installer migrates a matching standalone Microsoft feed in place. It stops before changing mixed source files or redirected keyrings and preserves administrator trust settings.
+
 - **Retention testing.** Disk-backed replay now tracks protected record identities, repeated writes, cache files and process storage I/O across cleanup.
 
 - **Local discovery.** Network Configuration shows recent mDNS send activity separately from the advertising switch. The timestamp records a local send and does not confirm receipt by a peer.

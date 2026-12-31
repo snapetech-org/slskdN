@@ -252,14 +252,60 @@ resolve_dotnet_apt_source() {
   fi
 }
 
+# Only migrate the exact single-source file emitted by the old installer.
+# Never alter global trust or silently truncate administrator additions.
+write_scoped_feed() (
+  set -euo pipefail
+  local key="$1" expected="$2" name="$3" repo="$4" suite="$5" arch="$6"
+  local root="$7" line legacy old list keyring staged fingerprint
+  keyring="$root/keyrings/$name.gpg"
+  list="$root/sources.list.d/$name.list"
+  legacy="$root/sources.list.d/microsoft.list"
+  line="deb [${arch:+arch=$arch }signed-by=$keyring] $repo $suite main"
+  if [[ "$name" == slskdn-microsoft && -f "$legacy" ]] && grep -Fq -- "$repo" "$legacy"; then
+    old="deb [arch=$arch] $repo $suite main"
+    if [[ -L "$legacy" || -e "$list" || -L "$list" ]] ||
+       ! { cmp -s "$legacy" <(printf '%s\n' "$old") || cmp -s "$legacy" <(printf '%s\n' "$line"); }; then
+      echo "Review $legacy before upgrading. Keep only one scoped entry for $repo." >&2
+      exit 1
+    fi
+    list="$legacy"
+  fi
+  if [[ -L "$keyring" || -L "$list" || -L "$root/keyrings" || -L "$root/sources.list.d" ]]; then
+    echo "Refusing redirected APT files." >&2
+    exit 1
+  fi
+  if [[ "$list" != "$legacy" && -e "$list" ]] && ! cmp -s "$list" <(printf '%s\n' "$line"); then
+    echo "Review existing $list before upgrading. Its contents were not changed." >&2
+    exit 1
+  fi
+  fingerprint="$(printf '%s\n' "$key" | gpg --batch --show-keys --with-colons |
+    awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')"
+  if [[ "$fingerprint" != "$expected" ]]; then
+    echo "Unable to verify the $name package signing key." >&2
+    exit 1
+  fi
+  if [[ ! -d "$root/keyrings" ]]; then mkdir -m 0755 "$root/keyrings"; fi
+  staged="$(mktemp -d "$root/.slskdn-apt.XXXXXXXX")"
+  trap 'rm -rf -- "$staged"' EXIT
+  printf '%s\n' "$key" | gpg --batch --dearmor -o "$staged/key.gpg"
+  printf '%s\n' "$line" >"$staged/feed.list"
+  chmod 0644 "$staged/key.gpg" "$staged/feed.list"
+  mv -T -- "$staged/key.gpg" "$keyring"
+  mv -T -- "$staged/feed.list" "$list"
+)
+
+check_mint_source() {
+  if [[ -f "$1" ]] && grep -E '^[[:space:]]*deb(-src)?[[:space:]]' "$1" | grep -F 'packages.microsoft.com/linuxmint/' >/dev/null; then
+    echo "Review the obsolete Linux Mint entry in $1. Disable only that entry before continuing." >&2
+    return 1
+  fi
+}
+
 install_dotnet_runtime() {
   . /etc/os-release
-
-  local legacy_mint_source="/etc/apt/sources.list.d/microsoft.list"
-  if [ "$ID" = "linuxmint" ] &&
-    [ -f "$legacy_mint_source" ] &&
-    grep -q 'packages.microsoft.com/linuxmint/' "$legacy_mint_source"; then
-    rm -f "$legacy_mint_source"
+  if [[ "$ID" == linuxmint ]]; then
+    check_mint_source /etc/apt/sources.list.d/microsoft.list
   fi
 
   local package_source
@@ -271,7 +317,7 @@ install_dotnet_runtime() {
   apt-get install -y -qq wget ca-certificates unzip gpg
 
   if [ "$feed" = "microsoft" ]; then
-    local signing_key_url expected_fingerprint keyring signing_key fingerprint
+    local signing_key_url expected_fingerprint signing_key
     signing_key_url="https://packages.microsoft.com/keys/microsoft.asc"
     expected_fingerprint="BC528686B50D79E339D3721CEB3E94ADBE1229CF"
     if [ "$repo_id" = "debian" ] && dpkg --compare-versions "$repo_version" ge "13"; then
@@ -279,31 +325,15 @@ install_dotnet_runtime() {
       expected_fingerprint="AA86F75E427A19DD33346403EE4D7792F748182B"
     fi
     signing_key="$(wget -qO- "$signing_key_url")"
-    fingerprint="$(printf '%s\n' "$signing_key" | gpg --batch --show-keys --with-colons | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')"
-    if [ "$fingerprint" != "$expected_fingerprint" ]; then
-      echo "Unable to verify the Microsoft package signing key." >&2
-      return 1
-    fi
-    keyring=/etc/apt/keyrings/slskdn-microsoft.gpg
-    install -d -m 0755 /etc/apt/keyrings
-    printf '%s\n' "$signing_key" | gpg --batch --yes --dearmor -o "$keyring"
-    chmod 0644 "$keyring"
-    local repo="https://packages.microsoft.com/${repo_id}/${repo_version}/prod"
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] ${repo} ${codename} main" > /etc/apt/sources.list.d/slskdn-microsoft.list
+    write_scoped_feed "$signing_key" "$expected_fingerprint" slskdn-microsoft \
+      "https://packages.microsoft.com/${repo_id}/${repo_version}/prod" "$codename" "$(dpkg --print-architecture)" /etc/apt
     apt-get update -qq
-  elif ! apt-cache show aspnetcore-runtime-11.0 >/dev/null 2>&1; then
+  elif [[ -e /etc/apt/sources.list.d/slskdn-dotnet-backports.list ]] || ! apt-cache show aspnetcore-runtime-11.0 >/dev/null 2>&1; then
     local ppa_key=45A3F127159BE9E5017811C62125B164E8E5D3FA
-    local keyring=/etc/apt/keyrings/slskdn-dotnet-backports.gpg
     local signing_key
     signing_key="$(wget -qO- "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x${ppa_key}")"
-    if [ "$(printf '%s\n' "$signing_key" | gpg --batch --show-keys --with-colons | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')" != "$ppa_key" ]; then
-      echo "Unable to verify the Ubuntu .NET backports signing key." >&2
-      return 1
-    fi
-    install -d -m 0755 /etc/apt/keyrings
-    printf '%s\n' "$signing_key" | gpg --batch --yes --dearmor -o "$keyring"
-    chmod 0644 "$keyring"
-    echo "deb [signed-by=$keyring] https://ppa.launchpadcontent.net/dotnet/backports/ubuntu $codename main" > /etc/apt/sources.list.d/slskdn-dotnet-backports.list
+    write_scoped_feed "$signing_key" "$ppa_key" slskdn-dotnet-backports \
+      https://ppa.launchpadcontent.net/dotnet/backports/ubuntu "$codename" "" /etc/apt
     apt-get update -qq
   fi
 
@@ -469,9 +499,8 @@ USAGE
   SLSKDN_VERSION="$(resolve_release_tag "$SLSKDN_VERSION")"
 
   echo "[2/7] Downloading slskdn ${SLSKDN_VERSION}..."
-  local work_dir
   work_dir="$(mktemp -d)"
-  trap "rm -rf '$work_dir'" EXIT
+  trap 'rm -rf -- "$work_dir"' EXIT
   cd "$work_dir"
 
   local zip=""
