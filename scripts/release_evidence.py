@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from container_transfer import IMAGES, SERVER, SIZE
+
 REPO = "snapetech-org/slskdN"
 URL = f"https://github.com/{REPO}"
 LANES = {
@@ -148,6 +150,53 @@ ARCHIVE_CPUS = {"x86_64": "x64", "x64": "x64", "amd64": "x64", "arm64": "arm64",
 ARCHIVE_TARGETS = {"linux-glibc-x64", "linux-glibc-arm64", "linux-musl-x64", "osx-x64", "osx-arm64", "win-x64"}
 
 
+STAGES = ("metadata", "build", "install", "first_login", "transfer", "upgrade", "uninstall")
+
+
+def expected_stages(*passed):
+    return {key: "passed" if key in passed else "not-run" for key in STAGES}
+
+
+def container_receipts(manifest, receipts, head, version):
+    """Accept completed two-peer tests only for the named public registry and platform."""
+    if not receipts:
+        return []
+    if (not version or not manifest or manifest.get("source") != f"{URL}/commit/{head}"
+            or manifest.get("tag") != "v" + version or manifest.get("maintainer") != REPO):
+        raise ValueError("Supply the matching version and package manifest for container receipts")
+    results = {}
+    for row in receipts:
+        channel = row["channel"]
+        repo = IMAGES[channel]
+        platform = row["platform"]
+        key = (channel, platform)
+        artifact, = [a for a in manifest["artifacts"]
+                     if a["name"] == f"{repo}:{version}" and a.get("platform") == platform]
+        digest = artifact["pullDigest"]
+        old = row["previous_version"]
+        start = dt.datetime.fromisoformat(row["started_at"])
+        finish = dt.datetime.fromisoformat(row["finished_at"])
+        if (key in results or platform not in ("linux/amd64", "linux/arm64")
+                or row["source"] != manifest["source"] or row["requested_version"] != version
+                or row["project"] != "slskdn" or row["status"] != "passed" or row.get("failure")
+                or row["verification_depth"] != "container-transfer-upgrade"
+                or row["image"] != f"{repo}@{digest}" or not re.fullmatch("sha256:[a-f0-9]{64}", digest)
+                or old != artifact["upgradeFrom"]["version"]
+                or row["previous_image"] != repo + "@" + artifact["upgradeFrom"]["pullDigest"]
+                or row["previous_image"] == row["image"]
+                or not re.fullmatch(re.escape(repo) + "@sha256:[a-f0-9]{64}", row["previous_image"])
+                or not re.fullmatch(r"[0-9]{10}-slskdn\.[0-9]+", old)
+                or tuple(map(int, re.findall("[0-9]+", old))) >= tuple(map(int, re.findall("[0-9]+", version)))
+                or row["stages"] != expected_stages("install", "first_login", "transfer", "upgrade", "uninstall")
+                or not start.tzinfo or not finish.tzinfo or start >= finish or row["server"] != SERVER
+                or row["bytes_each"] != SIZE or row["mounted_files_preserved"] is not True
+                or row["fresh_sha256"] == row["upgraded_sha256"]
+                or not all(re.fullmatch("[0-9a-f]{64}", row[k]) for k in ("fresh_sha256", "upgraded_sha256"))):
+            raise ValueError("Inconsistent or duplicate container transfer receipt")
+        results[key] = row
+    return [results[k] for k in sorted(results)]
+
+
 def archive_receipts(manifest, receipts, head, version):
     """Match supplied smoke evidence to the operator's independent release manifest."""
     if manifest is None and not receipts:
@@ -168,12 +217,18 @@ def archive_receipts(manifest, receipts, head, version):
         reported = receipt.get("resolved_version", "")
         host = receipt.get("archive_host")
         depth = receipt.get("verification_depth")
+        stages = receipt.get("stages")
+        if receipt.get("failure"):
+            raise ValueError("Contradictory success and failure")
+        if depth == "installed-binary-version" and (stages != expected_stages()
+                or receipt.get("upgrade_source") is not None or receipt.get("bundled_runtime") is not None):
+            raise ValueError("Version check cannot claim other stages")
         if depth == "archive-first-login-transfer":
-            stages = receipt.get("stages")
             runtime = receipt.get("bundled_runtime")
             if (not isinstance(host, str) or not host.startswith("linux-")
                     or not isinstance(stages, dict) or not isinstance(runtime, dict)
-                    or any(stages.get(key) != "passed" for key in ("first_login", "transfer"))
+                    or stages not in (expected_stages("first_login", "transfer"),
+                                      expected_stages("first_login", "transfer", "upgrade"))
                     or runtime.get("bytes") != 2097152
                     or any(not isinstance(runtime.get(key), str) or not runtime[key].strip()
                            for key in ("coreclr", "aspnet"))):
@@ -196,11 +251,12 @@ def archive_receipts(manifest, receipts, head, version):
                 or receipt.get("status") != "passed" or receipt.get("project") != "slskdn"
                 or depth not in ("installed-binary-version", "archive-first-login-transfer")
                 or receipt.get("requested_version") != f"v{version}"
-                or not re.search(r"(?<![\w.])v?" + re.escape(version) + r"(?![\w.-])", reported)):
+                or not re.search(r"(?<![\w.+-])v?" + re.escape(version) + r"(?![\w.+-])", reported)):
             raise ValueError("Unmatched, duplicate or insufficient archive receipt")
-        seen[name] = host
+        seen[name] = dict(archive_host=host, stages=stages, verification_depth=depth,
+                          upgrade_source=receipt.get("upgrade_source"), bundled_runtime=receipt.get("bundled_runtime"))
     return [{"name": name, "sha256": expected[name], "version_checked": name in seen,
-             "archive_host": seen.get(name)} for name in sorted(expected)]
+             **seen.get(name, {"archive_host": None, "stages": expected_stages()})} for name in sorted(expected)]
 
 
 def change_reviews(index, base, messages):
@@ -229,7 +285,7 @@ def table_text(value):
     return re.sub(r"([^\w\s])", r"\\\1", " ".join(value.split()))
 
 
-def readiness(lanes, verified, notes, version, archives, unreviewed=()):
+def readiness(lanes, verified, notes, version, archives, unreviewed=(), containers=(), package=None):
     gaps = []
     if unreviewed:
         gaps.append(f"change review for {len(unreviewed)} commits")
@@ -244,6 +300,11 @@ def readiness(lanes, verified, notes, version, archives, unreviewed=()):
         gaps.append("versioned notes")
     if len(archives) != 6 or not all(a["version_checked"] for a in archives):
         gaps.append("six pinned native archive version checks")
+    covered = {(row["channel"], row["platform"]) for row in containers}
+    for channel, repo in IMAGES.items():
+        for item in (package or {}).get("artifacts", []):
+            if item["name"] == f"{repo}:{version}" and (channel, item.get("platform")) not in covered:
+                gaps.append(f"{channel} {item.get('platform', 'unknown platform')} transfer and upgrade")
     return {"status": "incomplete" if gaps else "manual review required", "missing_or_unsuccessful": gaps}
 
 
@@ -253,6 +314,7 @@ def main():
     parser.add_argument("--version", help="logical stable version without the v prefix")
     parser.add_argument("--json-out", type=Path, help="Write the same candidate evidence for automation")
     parser.add_argument("--package-manifest", type=Path, help="Independent version and source digest manifest")
+    parser.add_argument("--container-receipt", type=Path, action="append", default=[], help="Pinned image transfer receipt")
     parser.add_argument("--archive-receipt", type=Path, action="append", default=[], help="Pinned archive smoke evidence.json")
     args = parser.parse_args()
     if args.version and not re.fullmatch(r"\d{10}-slskdn\.\d+", args.version):
@@ -260,9 +322,11 @@ def main():
     base = output("git", "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}")
     head = output("git", "rev-parse", "HEAD")
     try:
-        archives = archive_receipts(
-            json.loads(args.package_manifest.read_text()) if args.package_manifest else None,
-            [json.loads(path.read_text()) for path in args.archive_receipt], head, args.version)
+        package = json.loads(args.package_manifest.read_text()) if args.package_manifest else None
+        containers = container_receipts(package, [json.loads(p.read_text()) for p in args.container_receipt],
+                                       head, args.version)
+        archives = archive_receipts(package, [json.loads(p.read_text()) for p in args.archive_receipt],
+                                    head, args.version) if args.archive_receipt or not containers else []
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.error(f"Invalid package evidence: {error}")
     subprocess.run(["git", "merge-base", "--is-ancestor", base, head], check=True)
@@ -302,13 +366,18 @@ def main():
     messages = {sha: output("git", "show", "-s", "--format=%B", sha) for sha in commits}
     mapped = change_reviews(index, base, messages)
     unreviewed = [sha for sha in commits if not mapped[sha]]
-    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed)
+    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed, containers, package)
     print(f"- **Release readiness — {verdict['status']}**")
     for gap in verdict["missing_or_unsuccessful"]:
         print(f"  - Missing or unsuccessful — {gap}")
     for archive in archives:
         state = "matched version receipt" if archive["version_checked"] else "unverified"
-        print(f"  - `{archive['name']}` — {state}")
+        completed = [stage for stage, result in archive["stages"].items() if result == "passed"]
+        detail = " · " + ", ".join(completed) if completed else ""
+        print(f"  - `{archive['name']}` — {state}{detail}")
+    for container in containers:
+        print(f"  - `{container['image']}` ({container['platform']}) — install, first login, transfer, "
+              f"upgrade from {container['previous_version']} and removal passed")
     rows = []
     print("- Channel coverage — match each tested digest to its version and source before promotion\n")
     print("## Change review")
@@ -353,7 +422,7 @@ def main():
         manifest = {
             "schema": 1, "repository": REPO, "base": base, "source": head,
             "version": args.version, "notes": notes, "exact_ci_verified": verified,
-            "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives,
+            "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives, "containers": containers,
             "concerns": index["concerns"], "unreviewed": unreviewed,
             "package_digests_verified": False, "rollback_verified": False,
             "limitations": [

@@ -102,6 +102,11 @@
       "name": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
       "platform": "linux/amd64",
       "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "upgradeFrom": {
+        "version": "2026121415-slskdn.359",
+        "pullDigest": "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98"
+      },
+      "transferReceipt": "container-ghcr-362.json",
       "checks": [
         "version",
         "HTTP 200 /health/ready"
@@ -112,6 +117,11 @@
       "name": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
       "platform": "linux/amd64",
       "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "upgradeFrom": {
+        "version": "2026121415-slskdn.359",
+        "pullDigest": "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98"
+      },
+      "transferReceipt": "container-dockerhub-362.json",
       "checks": [
         "version",
         "HTTP 200 /health/ready",

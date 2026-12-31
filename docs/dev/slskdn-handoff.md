@@ -198,7 +198,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
 | [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
-| [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Publish stage receipts for install, login, transfer, upgrade and uninstall on each supported package. |
+| [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Repeat the [container checks](../../packaging/smoke/README.md#container-transfers-and-upgrades) for the final images and collect equivalent stage receipts for the remaining supported packages. |
 | [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
 | [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images and inspect rendered source links. Both .362 image architectures lacked three notices. |

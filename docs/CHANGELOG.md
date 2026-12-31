@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Container upgrade checks.** Maintainers can verify a transfer before and after replacing the receiver image. The release report now checks both image digests, records completed stages for each archive and flags missing container receipts.
+
 - **Ubuntu packaging.** New Debian packages preserve the bundled runtime and leave the daemon and optional VPN units disabled on first install. Review the Web UI password and discovery settings before starting. After an upgrade, run `sudo systemctl try-restart slskd` to update an already running daemon. Existing service choices are preserved.
 - **Package checks.** Ubuntu smoke tests verify the Launchpad archive key and reject packages missing the runtime before installation. Debian and RPM installation prompts explain public DHT discovery and how to opt out before launch.
 

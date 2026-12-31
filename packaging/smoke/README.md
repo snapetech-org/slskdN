@@ -110,3 +110,43 @@ upgrade from an older DEB. Supply verified inputs. Installation and first
 login run without external networking. The test compares enabled service
 links, the running runtime path and the configuration digest across reinstall
 and removal. It does not exercise a running systemd manager.
+
+## Container transfers and upgrades
+
+The [GHCR](../../docs/dev/container-ghcr-362.json) and
+[Docker Hub](../../docs/dev/container-dockerhub-362.json) receipts cover
+the published Linux amd64 images. Each test uses a new internal Docker network
+and a private Soulfind service. No host ports are published. Both Web APIs
+listen on container loopback. Peers use random credentials, temporary profiles
+and read-only share mounts.
+
+The first pair transfers a random 2 MiB file on .362. A separate pair
+transfers another file on .359. A .362 receiver then opens the .359 profile.
+The test checks login, download ID, completed status, number of files and
+exact contents. After removing the containers it compares the mounted
+configuration and file contents again. Only then does it write the receipt.
+Removal covers the test containers, their anonymous volumes and the network.
+It does not remove the pre-pulled images or test an external catalog.
+
+Use a non-root Linux account and a local Docker daemon. Verify the current
+and older registry digests independently and record both in the manifest.
+Each image entry needs a platform, a pullDigest and an upgradeFrom object
+with version and pullDigest. To repeat the published amd64 check, run the
+following commands from the repository root with a fresh output directory.
+
+```bash
+set -euo pipefail
+manifest=docs/dev/verification-362.json
+out=$(mktemp -d)
+echo "Receipts in $out"
+docker pull ghcr.io/soulfind-dev/soulfind@sha256:82e3a88bd4c48ddf149bd2c3485c1586af5044e28a67969b934a29e34aca6228
+for channel in ghcr dockerhub; do
+  repo=ghcr.io/snapetech-org/slskdn
+  if [[ $channel == dockerhub ]]; then repo=docker.io/snapetech/slskdn; fi
+  for field in pullDigest upgradeFrom.pullDigest; do
+    digest=$(jq -er --arg repo "$repo" '.artifacts[] | select(.platform == "linux/amd64" and (.name | startswith($repo + ":"))) | .'"$field" "$manifest")
+    docker pull --platform linux/amd64 "$repo@$digest"
+  done
+  python3 -B scripts/container_transfer.py "$manifest" "container-$channel" "$out/$channel.json"
+done
+```

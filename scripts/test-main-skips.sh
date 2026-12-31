@@ -9,7 +9,7 @@ cd "$work"
 git config user.name Fixture
 git config user.email tests@example.invalid
 mkdir scripts
-cp "$root"/scripts/{check-main-skips,release_evidence}.py scripts/
+cp "$root"/scripts/{check-main-skips,release_evidence,container_transfer}.py scripts/
 commit_change() {
     echo "$1" >>"$2"
     git add -A

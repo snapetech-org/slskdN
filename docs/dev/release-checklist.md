@@ -57,6 +57,11 @@ actual tag, maintainer, commit URL and artifact names and SHA-256 values.
 The report rejects cross-version, cross-commit, duplicate, unpinned and
 metadata-only evidence. A [sample Linux receipt](archive-linux-x64-362.json) shows the observed host target and requested architecture. The collector requires both to match the ZIP. Replace older receipts that lack the host field. Inspect
 the origin of the supplied files and review other channels separately.
+Repeat `--container-receipt PATH` for each registry and platform in the
+manifest. [Container transfer runs](../../packaging/smoke/README.md#container-transfers-and-upgrades)
+must match the repository, candidate SHA, platform and both image pins.
+The report records missing declared container checks separately. A
+version-only ZIP receipt cannot supply login, transfer or upgrade evidence.
 A prepublication report can still show missing public smoke evidence.
 The report never creates a tag or grants promotion.
 

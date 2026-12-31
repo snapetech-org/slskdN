@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from release_evidence import LANES, REPO, URL, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
+from release_evidence import LANES, REPO, URL, container_receipts, expected_stages, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -45,11 +45,13 @@ class ReleaseEvidenceTests(unittest.TestCase):
         receipt = dict(project="slskdn", channel="github-archive", archive_name=asset, archive_sha256="a" * 64,
                        arch="amd64", archive_host="linux-glibc-x64",
                        status="passed", verification_depth="installed-binary-version", archive_pin_checked=True,
-                       requested_version="v" + version, resolved_version=version)
+                       requested_version="v" + version, resolved_version=version, stages=expected_stages())
         self.assertTrue(archive_receipts(manifest, [receipt], "current", version)[0]["version_checked"])
         for change in [dict(arch="arm64"), dict(archive_host=None), dict(archive_host="osx-x64"),
                        dict(archive_host="linux-musl-x64"), dict(archive_sha256="b" * 64), dict(archive_pin_checked=False), dict(status="failed"),
-                       dict(resolved_version=version + "0"), dict(verification_depth="metadata-only")]:
+                       dict(resolved_version=version + "0"), dict(resolved_version=version + "+other"),
+                       dict(stages=expected_stages("first_login")), dict(stages=None), dict(failure="bad"),
+                       dict(verification_depth="metadata-only")]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 archive_receipts(manifest, [dict(receipt, **change)], "current", version)
         for head, inputs in [("other", [receipt]), ("current", [receipt, receipt])]:
@@ -81,7 +83,12 @@ class ReleaseEvidenceTests(unittest.TestCase):
         version = manifest["tag"][1:]
         results = archive_receipts(manifest, [receipt], head, version)
         self.assertEqual(sum(row["version_checked"] for row in results), 1)
+        row, = [r for r in results if r["version_checked"]]
+        self.assertEqual(row["stages"], receipt["stages"])
+        self.assertEqual(row["upgrade_source"], receipt["upgrade_source"])
         for change in (dict(stages=dict(receipt["stages"], transfer="not-run")),
+                       dict(stages=dict(receipt["stages"], install="passed")),
+                       dict(stages=dict(receipt["stages"], uninstall="failed")),
                        dict(stages=dict(receipt["stages"], first_login="failed")),
                        dict(stages=dict(receipt["stages"], upgrade="not-run")),
                        dict(bundled_runtime=None), dict(upgrade_source=None),
@@ -89,6 +96,36 @@ class ReleaseEvidenceTests(unittest.TestCase):
                        dict(upgrade_source=dict(receipt["upgrade_source"], sha256=receipt["archive_sha256"]))):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 archive_receipts(manifest, [dict(receipt, **change)], head, version)
+
+    def test_container_receipts_require_both_digest_pins_and_matching_registry(self):
+        docs = Path(__file__).resolve().parents[1] / "docs/dev"
+        package = json.loads((docs / "verification-362.json").read_text())
+        head = package["source"].split("/")[-1]
+        version = package["tag"][1:]
+        rows = [json.loads((docs / a["transferReceipt"]).read_text())
+                for a in package["artifacts"] if a.get("transferReceipt")]
+        self.assertEqual(len(rows), 2)
+        result = container_receipts(package, rows, head, version)
+        self.assertEqual({r["channel"] for r in result}, {"container-ghcr", "container-dockerhub"})
+        with self.assertRaises(ValueError):
+            container_receipts(package, rows, "wrong", version)
+        with self.assertRaises(ValueError):
+            container_receipts(package, rows * 2, head, version)
+        row = rows[0]
+        for change in [dict(previous_image=row["image"]), dict(previous_version=version),
+                       dict(image=rows[1]["image"]), dict(platform="linux/arm64"),
+                       dict(previous_image=row["previous_image"].split("@")[0] + "@sha256:" + "a"*64),
+                       dict(bytes_each=1), dict(fresh_sha256=row["upgraded_sha256"]),
+                       dict(mounted_files_preserved=False), dict(status="failed"),
+                       dict(verification_depth="metadata-only"), dict(started_at=row["finished_at"]),
+                       *[dict(stages=dict(row["stages"], **{stage: "failed"})) for stage in row["stages"]]]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                container_receipts(package, [dict(row, **change)], head, version)
+        lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
+        for count in (0, 1, 2):
+            verdict = readiness(lanes, True, f"validated for {version}", version, [dict(version_checked=True)] * 6,
+                                containers=result[:count], package=package)
+            self.assertEqual(len(verdict["missing_or_unsuccessful"]), 2 - count)
 
     def test_workflow_success_never_qualifies_the_candidate(self):
         lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}

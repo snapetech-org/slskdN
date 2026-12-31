@@ -1,0 +1,28 @@
+{
+  "project": "slskdn",
+  "status": "passed",
+  "source": "https://github.com/snapetech-org/slskdN/commit/c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "verification_depth": "container-transfer-upgrade",
+  "mounted_files_preserved": true,
+  "channel": "container-ghcr",
+  "platform": "linux/amd64",
+  "requested_version": "2026121619-slskdn.362",
+  "image": "ghcr.io/snapetech-org/slskdn@sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+  "previous_image": "ghcr.io/snapetech-org/slskdn@sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98",
+  "previous_version": "2026121415-slskdn.359",
+  "server": "ghcr.io/soulfind-dev/soulfind@sha256:82e3a88bd4c48ddf149bd2c3485c1586af5044e28a67969b934a29e34aca6228",
+  "started_at": "2026-12-31T04:05:27.344203+00:00",
+  "finished_at": "2026-12-31T04:05:46.159538+00:00",
+  "bytes_each": 2097152,
+  "fresh_sha256": "1eaa5ac05cfe1c727e9ed1659ecc7d476a63a3afedd9c0bafa77f0761ae6b9d9",
+  "upgraded_sha256": "9611cc4ae2abd92352ffbf2aaced954009084fb83b0abb25931f4df50d42ccee",
+  "stages": {
+    "metadata": "not-run",
+    "build": "not-run",
+    "install": "passed",
+    "first_login": "passed",
+    "transfer": "passed",
+    "upgrade": "passed",
+    "uninstall": "passed"
+  }
+}
