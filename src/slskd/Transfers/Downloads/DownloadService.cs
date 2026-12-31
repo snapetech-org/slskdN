@@ -1685,10 +1685,18 @@ namespace slskd.Transfers.Downloads
                             {
                                 try
                                 {
+                                    // The state callback can replace the captured transfer while a sample
+                                    // waits for the lock. Never mutate the new terminal record.
+                                    var progress = transfer;
+                                    if (progress.State != TransferStates.InProgress || args.Transfer.BytesTransferred < progress.BytesTransferred)
+                                    {
+                                        return;
+                                    }
+
                                     // update only the properties that we expect to change between progress updates
                                     // this helps prevent this update from 'stepping' on other updates
-                                    transfer.BytesTransferred = args.Transfer.BytesTransferred;
-                                    transfer.AverageSpeed = args.Transfer.AverageSpeed;
+                                    progress.BytesTransferred = args.Transfer.BytesTransferred;
+                                    progress.AverageSpeed = args.Transfer.AverageSpeed;
 
                                     // Record throughput sample for peer metrics (Phase 2C - T-409)
                                     if (PeerMetrics != null)
@@ -1701,11 +1709,11 @@ namespace slskd.Transfers.Downloads
                                         {
                                             _ = ObserveBackgroundTaskAsync(
                                                 PeerMetrics.RecordThroughputSampleAsync(
-                                                    transfer.Username,
+                                                    progress.Username,
                                                     bytesThisUpdate,
                                                     duration,
                                                     cancellationToken),
-                                                $"Failed to record throughput sample for {transfer.Username}");
+                                                $"Failed to record throughput sample for {progress.Username}");
 
                                             lastBytesTransferred = args.Transfer.BytesTransferred;
                                             lastProgressUpdate = now;
@@ -1714,9 +1722,9 @@ namespace slskd.Transfers.Downloads
 
                                     using var context = ContextFactory.CreateDbContext();
 
-                                    context.Transfers.Where(t => t.Id == transfer.Id).ExecuteUpdate(setter => setter
-                                        .SetProperty(t => t.BytesTransferred, transfer.BytesTransferred)
-                                        .SetProperty(t => t.AverageSpeed, transfer.AverageSpeed));
+                                    context.Transfers.Where(t => t.Id == progress.Id && t.State == TransferStates.InProgress).ExecuteUpdate(setter => setter
+                                        .SetProperty(t => t.BytesTransferred, progress.BytesTransferred)
+                                        .SetProperty(t => t.AverageSpeed, progress.AverageSpeed));
                                 }
                                 finally
                                 {
@@ -1745,7 +1753,7 @@ namespace slskd.Transfers.Downloads
                 var retryOptions = OptionsMonitor.CurrentValue.Global.Download.Retry;
                 var maxRetryDelay = Math.Max(30_000, retryOptions.MaxDelay);
                 var incompleteStrategy = (retryOptions.Partial ?? retryOptions.Incomplete).ToEnum<RetryIncompleteStrategy>();
-                var incompleteFilename = GetIncompleteRetryFilename(transfer);
+                var incompleteFilename = GetIncompleteRetryFilename(transfer, OptionsMonitor.CurrentValue.Directories.Incomplete, incompleteStrategy);
 
                 Log.Debug("Invoking Soulseek DownloadAsync() for {Filename} from {Username}",
                     LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeExternalIdentifier(transfer.Username));
@@ -1838,18 +1846,6 @@ namespace slskd.Transfers.Downloads
                     baseDelayInMilliseconds: retryOptions.Delay,
                     maxDelayInMilliseconds: maxRetryDelay,
                     cancellationToken: cancellationToken);
-
-                string GetIncompleteRetryFilename(Transfer pendingTransfer)
-                {
-                    var incompleteRoot = OptionsMonitor.CurrentValue.Directories.Incomplete;
-                    var retryDirectory = pendingTransfer.BatchId is Guid batchId
-                        ? System.IO.Path.Combine(incompleteRoot, batchId.ToString())
-                        : incompleteRoot;
-
-                    var localFilename = pendingTransfer.Filename.ToLocalFilename(baseDirectory: retryDirectory);
-                    return PathGuard.NormalizeAbsolutePathWithinRoots(localFilename, new[] { incompleteRoot })
-                        ?? throw new System.IO.IOException("Incomplete download path resolves outside its configured directory");
-                }
 
                 void EnsureDirectoryReady(
                     string? directory,
@@ -2032,6 +2028,8 @@ namespace slskd.Transfers.Downloads
                 Log.Debug("Moved file {Filename} to {Destination}",
                     LoggingSanitizer.SanitizeFilePath(transfer.Filename), LoggingSanitizer.SanitizeFilePath(finalFilename));
                 transfer.LocalFilename = finalFilename;
+                // The last throttled sample can lag behind a successful file move.
+                transfer.BytesTransferred = Files.ResolveFileInfo(finalFilename).Length;
 
                 // Enrich transfer record with audio metadata from the downloaded file
                 EnrichTransferMetadata(transfer, finalFilename);
@@ -2550,6 +2548,38 @@ namespace slskd.Transfers.Downloads
         private static bool IsTimeoutMessage(string message)
             => message.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
                 message.Contains("timeout", StringComparison.OrdinalIgnoreCase);
+
+        internal static string GetIncompleteRetryFilename(Transfer transfer, string root, RetryIncompleteStrategy strategy)
+        {
+            var directory = transfer.BatchId is Guid batchId
+                ? System.IO.Path.Combine(root, batchId.ToString())
+                : root;
+            var current = PathGuard.NormalizeAbsolutePathWithinRoots(transfer.Filename.ToLocalFilename(directory), [root])
+                ?? throw new System.IO.IOException("Incomplete download path resolves outside its configured directory");
+
+            // Upstream 0.26 stores partials below a peer-specific directory.
+            // Never redirect overwrite requests, batches or existing fork partials.
+            var peer = transfer.Username;
+            if (strategy != RetryIncompleteStrategy.Resume || transfer.BatchId != null || System.IO.File.Exists(current) ||
+                string.IsNullOrWhiteSpace(peer) || peer is "." or ".." || peer != peer.Trim() ||
+                peer.IndexOfAny(['/', '\\', ':']) >= 0 || peer.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
+            {
+                return current;
+            }
+
+            var candidate = transfer.Filename.ToLocalFilename(System.IO.Path.Combine(root, peer));
+            if (System.IO.File.Exists(candidate) &&
+                string.Equals(candidate, PathGuard.NormalizeAbsolutePathWithinRoots(candidate, [root]), StringComparison.Ordinal))
+            {
+                var length = new System.IO.FileInfo(candidate).Length;
+                if (length > 0 && length < transfer.Size)
+                {
+                    return candidate;
+                }
+            }
+
+            return current;
+        }
 
         private static bool IsDirectDownloadRetryable(Exception exception)
             => exception is not OperationCanceledException
