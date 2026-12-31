@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Arch Linux.** Both AUR recipes explain public discovery in the package description. The configuration template shows a loopback Web UI and how to skip public DHT before startup. Review any pacnew file before merging local changes.
+
 - **Release checks.** The readiness report flags missing registry platforms, duplicate archive targets and CI skips requiring review. Main-branch skip checks inspect package recipe changes and file permissions.
 
 - **First login.** Fresh Linux service configurations include a Web UI password example. Native installers, Docker startup and the Flatpak launcher explain which account to use. The Flatpak smoke test can now check a local bundle’s version, readiness and first login.

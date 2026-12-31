@@ -11,13 +11,17 @@ directories:
   incomplete: /var/lib/slskd/incomplete
 
 web:
+  address: 127.0.0.1
   port: 5030
   https:
     disabled: true
-  # Uncomment to set authentication
+  # Uncomment the following two lines and set a unique Web UI password.
   # authentication:
-  #   username: admin
-  #   password: ""  # choose a unique Web UI password
+  #   password: ""
+
+# Public DHT is on by default. Uncomment both lines to skip public discovery.
+# dht:
+#   lan_only: true
 
 # shares:
 #   directories:

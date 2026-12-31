@@ -187,13 +187,13 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
 | [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run each remaining Linux arm64, macOS and Windows archive launcher and record its version. |
-| [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
+| [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Recheck the [public descriptions](package-listings.md) after publication and compare each transport disclosure with the installer. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Observe a first-time user on native, Docker and Flatpak builds using only installer output. Compare with the [bundle login](../../packaging/smoke/README.md#flatpak-bundle-login) and automated native and Docker checks. |
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Repeat the non-owner matrix on Windows and NAS ACLs. Linux Docker bind and anonymous volume checks passed. |
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat the [Linux collection checks](#read-only-collections-and-repairs) on native Windows, macOS and NAS storage. Check a complete repair against the metadata provider. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
-| [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
+| [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Verify the [listed gaps](package-listings.md) are fixed in published listings and real installation prompts. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
 | [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
 | [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |

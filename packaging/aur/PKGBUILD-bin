@@ -4,8 +4,8 @@ pkgname=slskdn-bin
 _pkgname=slskd
 pkgver=2026121619.slskdn.362
 _release_tag=v2026121619-slskdn.362
-pkgrel=5
-pkgdesc="slskdN, an unofficial batteries-included fork of slskd with SongID, Discovery Graph, multi-source downloads, DHT mesh networking, auto-replace, wishlist, and security hardening."
+pkgrel=6
+pkgdesc="Unofficial slskd fork. Public DHT on by default exposes your IP address and port. See slskd.yml to opt out."
 arch=('x86_64')
 url="https://github.com/snapetech-org/slskdN"
 license=('AGPL-3.0-or-later')
@@ -31,7 +31,7 @@ source=(
 )
 noextract=("slskdn-${pkgver}-main-linux-glibc-x64.zip")
 # Pin the release archive as well as every local packaging file.
-sha256sums=('6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a' '4762d43552e68bd8eee67f39b06bbddd1a927ac0c62a32bf8ce8037c2a48abc7' 'd3a40acd609890a94e4a913d93345799f33701fd9a6a31d8c6bec73540f8710c' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '54078d5ecdfab507616a7b0367da733f1cbb5c2649ed5f43f35382fd14e47b6d')
+sha256sums=('6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a' '4762d43552e68bd8eee67f39b06bbddd1a927ac0c62a32bf8ce8037c2a48abc7' '69e093f05093e5a2fb4c9ddea3795a6c5af39a8005ef584e8f12ce5109b3500c' '28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056' '54078d5ecdfab507616a7b0367da733f1cbb5c2649ed5f43f35382fd14e47b6d')
 
 package() {
     local app_root="${pkgdir}/usr/lib/${_pkgname}"

@@ -38,7 +38,13 @@ def with_notice(name, text):
 
 
 def check_prompts():
+    for recipe in ("PKGBUILD", "PKGBUILD-bin"):
+        text = (ROOT / "packaging/aur" / recipe).read_text()
+        description, = [line.lower() for line in text.splitlines() if line.startswith("pkgdesc=")]
+        if not all(term in description for term in ("unofficial", "dht", "by default", "ip address", "port", "opt out")):
+            raise SystemExit(f"Incomplete AUR listing in {recipe}")
     files = (
+        "packaging/docker/overview.md",
         "Formula/slskdn.rb", "packaging/homebrew/Formula/slskdn.rb",
         "packaging/scripts/update-stable-release-metadata.sh", "packaging/aur/slskd.install",
         "packaging/chocolatey/slskdn.nuspec", "packaging/chocolatey/tools/chocolateyinstall.ps1",
@@ -52,7 +58,7 @@ def check_prompts():
         copy = " ".join((ROOT / name).read_text(encoding="utf-8").lower().split())
         if name == "packaging/rpm/slskdn.spec":
             copy = copy.split("%post ", 1)[-1].split("%preun", 1)[0]
-        if name in {"packaging/rpm/slskdn.spec", "packaging/debian/postinst"}:
+        if name in {"packaging/rpm/slskdn.spec", "packaging/debian/postinst", "packaging/aur/slskd.install"}:
             for notice in ("lan_only: true", "web.authentication.password", "does not route traffic"):
                 if notice not in copy.split("sudo systemctl enable", 1)[0]:
                     raise SystemExit(f"Missing {notice!r} before service activation in {name}")

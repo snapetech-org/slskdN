@@ -101,7 +101,8 @@ Package upgrades restart `slskd.service` only when it is already running. Fresh 
 # Install
 yay -S slskdn-bin
 
-# Edit config
+# Set web.authentication.password before starting. To skip public DHT,
+# set lan_only: true under dht in the same file.
 sudo nano /etc/slskd/slskd.yml
 
 # Start service
@@ -154,6 +155,7 @@ directories:
   incomplete: /var/lib/slskd/incomplete
 
 web:
+  address: 127.0.0.1
   port: 5030
   https:
     disabled: true
