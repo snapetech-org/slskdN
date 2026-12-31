@@ -30,11 +30,7 @@ internal static class StorageReview
         outputs.AddRange(current.Destinations.Folders.Select((folder, i) =>
             InspectRoot($"destinations.folders[{i}]", folder.Path, mounts)));
 
-        var shares = current.Shares.Directories
-            .Select((value, i) => (Share: new Share(value), Index: i))
-            .Where(item => !item.Share.IsExcluded)
-            .Select(item => InspectRoot($"shares.directories[{item.Index}]", item.Share.LocalPath, mounts))
-            .ToArray();
+        var shares = InspectShares(current.Shares.Directories, mounts);
 
         Entry Compare(Root root, IEnumerable<Root> others) => new(
             root.Setting,
@@ -44,6 +40,29 @@ internal static class StorageReview
             Unresolved(root) || others.Any(Unresolved));
 
         return shares.Select(s => Compare(s, outputs)).Concat(outputs.Select(o => Compare(o, shares))).ToArray();
+    }
+
+    private static Root[] InspectShares(IEnumerable<string> directories, Mount[] mounts) =>
+        directories
+            .Select((value, i) => (Share: new Share(value), Index: i))
+            .Where(item => !item.Share.IsExcluded)
+            .Select(item => InspectRoot($"shares.directories[{item.Index}]", item.Share.LocalPath, mounts))
+            .ToArray();
+
+    internal static bool AllowsRepair(string directory, IEnumerable<string> shares)
+    {
+        var mounts = Mounts();
+        var target = InspectRoot("repair", directory, mounts);
+        if (string.IsNullOrEmpty(target.Path) || !Directory.Exists(target.Path) ||
+            (OperatingSystem.IsLinux() && (Unresolved(target) || target.Access != "readWrite")))
+        {
+            return false;
+        }
+
+        return InspectShares(shares, mounts).All(share =>
+            !string.IsNullOrEmpty(share.Path) &&
+            (!OperatingSystem.IsLinux() || share.Backing != null) &&
+            !Overlaps(target.Path, share.Path) && !Overlaps(target.Backing, share.Backing));
     }
 
     private static bool Unresolved(Root root) =>

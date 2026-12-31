@@ -436,7 +436,13 @@ public class MultiSourceDownloadServiceSanitizationTests
         using var cancellation = new CancellationTokenSource();
 
         var download = service.DownloadAsync(request, cancellation.Token);
-        await verificationStarted.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        var first = await Task.WhenAny(verificationStarted.Task, download).WaitAsync(TimeSpan.FromSeconds(30));
+        if (first == download)
+        {
+            var result = await download;
+            Assert.Fail($"Download finished before fingerprint verification. {result.Error}");
+        }
+
         cancellation.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => download.WaitAsync(TimeSpan.FromSeconds(30)));

@@ -478,8 +478,8 @@ namespace slskd.LibraryHealth
                     Severity = LibraryIssueSeverity.Critical,
                     FilePath = filePath,
                     Reason = "File scan failed",
-                    CanAutoFix = true,
-                    SuggestedAction = "Re-download from Soulseek or mesh overlay",
+                    CanAutoFix = false,
+                    SuggestedAction = "Check file access and metadata before rescanning",
                     Status = LibraryIssueStatus.Detected,
                     DetectedAt = DateTimeOffset.UtcNow,
                 }, scan, scanLock, ct);

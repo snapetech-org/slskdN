@@ -10,6 +10,8 @@ namespace slskd.LibraryHealth.Remediation
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using slskd.Core.API;
     using slskd.HashDb;
     using slskd.Integrations.MusicBrainz;
     using slskd.Transfers.MultiSource;
@@ -20,6 +22,7 @@ namespace slskd.LibraryHealth.Remediation
     public class LibraryHealthRemediationService : ILibraryHealthRemediationService
     {
         private readonly IServiceProvider serviceProvider;
+        private readonly IOptionsMonitor<slskd.Options> options;
         private readonly IHashDbService hashDb;
         private readonly IMultiSourceDownloadService multiSourceDownloads;
         private readonly IMusicBrainzClient musicBrainzClient;
@@ -31,12 +34,14 @@ namespace slskd.LibraryHealth.Remediation
         /// </summary>
         public LibraryHealthRemediationService(
             IServiceProvider serviceProvider,
+            IOptionsMonitor<slskd.Options> options,
             IHashDbService hashDb,
             IMultiSourceDownloadService multiSourceDownloads,
             IMusicBrainzClient musicBrainzClient,
             ILogger<LibraryHealthRemediationService> log)
         {
             this.serviceProvider = serviceProvider;
+            this.options = options;
             this.hashDb = hashDb;
             this.multiSourceDownloads = multiSourceDownloads;
             this.musicBrainzClient = musicBrainzClient;
@@ -49,18 +54,41 @@ namespace slskd.LibraryHealth.Remediation
         /// <inheritdoc/>
         public async Task<string> CreateRemediationJobAsync(List<string> issueIds, CancellationToken cancellationToken = default)
         {
-            // Fetch issues from database
-            var issues = (await hashDb.GetLibraryIssuesByIdsAsync(issueIds, cancellationToken).ConfigureAwait(false))
-                .Where(issue => issue.CanAutoFix && issue.Status != LibraryIssueStatus.Resolved)
-                .ToList();
-
-            if (issues.Count == 0)
+            if (issueIds == null || issueIds.Count == 0 || issueIds.Any(string.IsNullOrWhiteSpace))
             {
-                throw new InvalidOperationException("No fixable issues provided");
+                throw new InvalidRemediationSelectionException("Select at least one valid issue");
             }
 
-            // Determine remediation strategy
+            // Validate the whole selection before scheduling any work.
+            var issues = (await hashDb.GetLibraryIssuesByIdsAsync(issueIds, cancellationToken).ConfigureAwait(false))
+                .Where(issue => issue.CanAutoFix &&
+                    (issue.Status == LibraryIssueStatus.Detected ||
+                     issue.Status == LibraryIssueStatus.Acknowledged ||
+                     issue.Status == LibraryIssueStatus.Failed))
+                .ToList();
+
+            if (!issueIds.ToHashSet().SetEquals(issues.Select(issue => issue.IssueId)))
+            {
+                throw new InvalidRemediationSelectionException("Selection contains unavailable issues");
+            }
+
             var strategy = DetermineRemediationStrategy(issues);
+            var album = strategy == RemediationStrategy.CompleteAlbum;
+            if (issues.Any(issue => album
+                ? string.IsNullOrWhiteSpace(issue.MusicBrainzReleaseId) || !ExtractMissingRecordingIds(issue).Any(id => !string.IsNullOrWhiteSpace(id))
+                : issue.Type == LibraryIssueType.MissingTrackInRelease || string.IsNullOrWhiteSpace(issue.MusicBrainzRecordingId)))
+            {
+                throw new InvalidRemediationSelectionException("Selection lacks required recording metadata");
+            }
+
+            // Existing download code uses the first issue's directory for every track.
+            var targets = issues.Select(issue => album ? issue.FilePath : Path.GetDirectoryName(issue.FilePath))
+                .Distinct().ToList();
+            if (targets.Count != 1 || string.IsNullOrWhiteSpace(targets[0]) ||
+                !StorageReview.AllowsRepair(targets[0]!, options.CurrentValue.Shares.Directories))
+            {
+                throw new InvalidRemediationSelectionException("Choose one writable directory outside the shared collection");
+            }
 
             string? jobId = null;
 
@@ -202,7 +230,7 @@ namespace slskd.LibraryHealth.Remediation
 
             if (recordingIds.Count == 0)
             {
-                throw new InvalidOperationException("No MusicBrainz recording IDs found in issues");
+                throw new InvalidRemediationSelectionException("No MusicBrainz recording IDs found in issues");
             }
 
             // Determine target directory from first issue
@@ -330,7 +358,7 @@ namespace slskd.LibraryHealth.Remediation
 
             if (releaseIds.Count != 1)
             {
-                throw new InvalidOperationException("Album completion requires all issues to be from the same release");
+                throw new InvalidRemediationSelectionException("Album completion requires all issues to be from the same release");
             }
 
             string releaseId = releaseIds.First();
@@ -344,7 +372,7 @@ namespace slskd.LibraryHealth.Remediation
 
             if (missingRecordingIds.Count == 0)
             {
-                throw new InvalidOperationException("No missing track recording IDs found in issue metadata");
+                throw new InvalidRemediationSelectionException("No missing track recording IDs found in issue metadata");
             }
 
             // Determine target directory

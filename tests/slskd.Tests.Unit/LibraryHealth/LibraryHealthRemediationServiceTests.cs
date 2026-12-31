@@ -6,6 +6,7 @@ namespace slskd.Tests.Unit.LibraryHealth;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using slskd.HashDb;
 using slskd.Integrations.MusicBrainz;
@@ -17,10 +18,83 @@ using Xunit;
 
 public class LibraryHealthRemediationServiceTests
 {
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = Directory.CreateTempSubdirectory().FullName;
+
+        public void Dispose() => Directory.Delete(Path);
+    }
+
+    [Fact]
+    public void RejectsRepairViaWritableDirectoryLinkToSharedAlbum()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return; // Link creation requires additional Windows privileges.
+        }
+
+        using var album = new TemporaryDirectory();
+        using var separate = new TemporaryDirectory();
+        var link = Path.Combine(separate.Path, "album");
+        Directory.CreateSymbolicLink(link, album.Path);
+        try
+        {
+            var shares = new[] { "[Music]" + album.Path };
+            Assert.True(slskd.Core.API.StorageReview.AllowsRepair(separate.Path, shares));
+            Assert.False(slskd.Core.API.StorageReview.AllowsRepair(link, shares));
+        }
+        finally
+        {
+            Directory.Delete(link);
+        }
+    }
+
+    [Theory]
+    [InlineData("shared")]
+    [InlineData("missing")]
+    [InlineData("fixing")]
+    [InlineData("unidentified")]
+    public async Task RejectsUnsafeSelectionBeforeStartingAnyDownload(string reason)
+    {
+        using var folder = new TemporaryDirectory();
+        var issue = new LibraryIssue
+        {
+            IssueId = "one",
+            Status = reason == "fixing" ? LibraryIssueStatus.Fixing : LibraryIssueStatus.Detected,
+            CanAutoFix = true,
+            Type = LibraryIssueType.CorruptedFile,
+            MusicBrainzRecordingId = reason == "unidentified" ? "" : "rec-1",
+            FilePath = Path.Combine(folder.Path, "song.flac"),
+        };
+        var options = new slskd.Options
+        {
+            Shares = new() { Directories = reason == "shared" ? new[] { "[Alias]" + folder.Path } : Array.Empty<string>() },
+        };
+        var hashDb = new Mock<IHashDbService>(MockBehavior.Strict);
+        hashDb.Setup(db => db.GetLibraryIssuesByIdsAsync(It.IsAny<IEnumerable<string>>(), default))
+            .ReturnsAsync(new List<LibraryIssue> { issue });
+        var service = new LibraryHealthRemediationService(
+            Mock.Of<IServiceProvider>(),
+            Mock.Of<IOptionsMonitor<slskd.Options>>(o => o.CurrentValue == options),
+            hashDb.Object,
+            new Mock<IMultiSourceDownloadService>(MockBehavior.Strict).Object,
+            new Mock<IMusicBrainzClient>(MockBehavior.Strict).Object,
+            NullLogger<LibraryHealthRemediationService>.Instance);
+        var ids = new List<string> { "one" };
+        if (reason == "missing")
+        {
+            ids.Add("unavailable");
+        }
+
+        await Assert.ThrowsAsync<InvalidRemediationSelectionException>(() => service.CreateRemediationJobAsync(ids));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(folder.Path));
+    }
+
     [Fact]
     public async Task CreateRemediationJobAsync_AlbumCompletionStartsDownloadsForMissingRecordings()
     {
-        var albumDirectory = Path.Combine(Path.GetTempPath(), $"slskdn-library-health-{Guid.NewGuid():N}", "Artist", "Album");
+        using var folder = new TemporaryDirectory();
+        var albumDirectory = folder.Path;
         using var metadata = JsonDocument.Parse("""
             [
               { "recording_id": "rec-1" },
@@ -111,6 +185,7 @@ public class LibraryHealthRemediationServiceTests
 
         var service = new LibraryHealthRemediationService(
             Mock.Of<IServiceProvider>(),
+            Mock.Of<IOptionsMonitor<slskd.Options>>(o => o.CurrentValue == new slskd.Options()),
             hashDb.Object,
             multiSource.Object,
             musicBrainz.Object,
@@ -179,6 +254,7 @@ public class LibraryHealthRemediationServiceTests
             .Returns(new MultiSourceDownloadStatus { Id = jobId, State = MultiSourceDownloadState.Completed });
         var service = new LibraryHealthRemediationService(
             Mock.Of<IServiceProvider>(),
+            Mock.Of<IOptionsMonitor<slskd.Options>>(o => o.CurrentValue == new slskd.Options()),
             hashDb.Object,
             multiSource.Object,
             Mock.Of<IMusicBrainzClient>(),

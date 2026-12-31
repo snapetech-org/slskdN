@@ -160,7 +160,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Have a first-time user sign in from installer output alone on native, Docker and Flatpak builds. |
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Try reading credentials, backups and logs as a non-owner on Windows, NAS and container volumes. |
-| [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Compare library contents and metadata across optional remediation, cleanup and replacement on additional filesystems. |
+| [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat successful repair, replacement and cleanup on each remaining filesystem. Linux tmpfs and Btrfs passed rejected repair checks. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F16](slskdn-remediation-register.md#f16) | W04 | Network | Compare the advertised peer endpoint with TCP and UDP traffic through the deployed Service and NAT. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |

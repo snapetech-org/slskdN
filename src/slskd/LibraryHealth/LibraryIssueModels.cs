@@ -37,6 +37,15 @@ namespace slskd.LibraryHealth
         Failed,
     }
 
+    /// <summary>Indicates a selection that cannot start a repair job.</summary>
+    public sealed class InvalidRemediationSelectionException : System.InvalidOperationException
+    {
+        public InvalidRemediationSelectionException(string message)
+            : base(message)
+        {
+        }
+    }
+
     public class LibraryIssue
     {
         public string IssueId { get; set; } = string.Empty;

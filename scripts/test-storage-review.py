@@ -2,6 +2,7 @@
 """Build Release, then run under unshare -Urnm with only loopback enabled."""
 from contextlib import contextmanager
 from pathlib import Path
+import hashlib
 import json
 import os
 import secrets
@@ -30,6 +31,47 @@ def readonly(source, target):
         yield
     finally:
         subprocess.run(["umount", target], check=True)
+
+
+def snapshot(root):
+    def entry(path):
+        info = path.lstat()
+        digest = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else None
+        return (info.st_mode, info.st_uid, info.st_gid, info.st_mtime_ns, digest)
+    return {path.relative_to(root): entry(path) for path in [root, *root.rglob("*")]}
+
+
+def check_remediation(client, token, library):
+    def request(path, data=None):
+        headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+        payload = None if data is None else json.dumps(data).encode()
+        with client.open(Request(BASE + path, payload, headers), timeout=10) as response:
+            return json.load(response)
+
+    scan = request("library/health/scans", {"libraryPath": str(library)})
+    for _ in range(100):
+        status = request("library/health/scans/" + scan["scanId"])
+        if status["status"] not in ("Running", "Pending", "running", "pending"):
+            break
+        time.sleep(.2)
+    if status["status"] != "Completed" or status["filesScanned"] != 1:
+        raise RuntimeError("Expected one completed scan")
+    issues = request("library/health/issues?limit=10")["issues"]
+    if len(issues) != 1 or issues[0]["canAutoFix"]:
+        raise RuntimeError("Unidentified track incorrectly marked fixable")
+    ids = [issues[0]["issueId"]]
+    for route, field in [("library/health/issues/fix", "issueIds"),
+                         ("slskdn/library/remediate", "issue_ids")]:
+        try:
+            request(route, {field: ids})
+            raise RuntimeError("Remediation accepted an unfixable selection")
+        except HTTPError as error:
+            with error:
+                if error.code != 400 or b"select only fixable issues" not in error.read():
+                    raise
+    if request("library/health/issues?limit=10")["issues"] != issues:
+        raise RuntimeError("Rejected remediation changed issue state")
+    print("PASS library scan and both remediation endpoints")
 
 
 def exercise(app, library, incoming, stage, alias):
@@ -86,6 +128,7 @@ def exercise(app, library, incoming, stage, alias):
             "destinations.folders[0]": ("readWrite", ["shares.directories[0]"], False),
         }:
             raise RuntimeError("Wrong storage classifications")
+        check_remediation(client, token, library)
     finally:
         proc.terminate()
         try:
@@ -107,8 +150,9 @@ if __name__ == "__main__":
             path.mkdir()
         alias = source / "child"
         alias.mkdir()
-        marker = alias / "fixture.txt"
+        marker = alias / "fixture.mp3"
         marker.write_text("original")
+        before = snapshot(source)
         with readonly(source, library):
             command = [sys.executable, ROOT / "scripts/check-storage-layout.py",
                        "--downloads", incoming, "--incomplete", stage, "--share", library]
@@ -149,6 +193,6 @@ if __name__ == "__main__":
             if planned.read_bytes() != b"previous":
                 raise RuntimeError("Failed to recover original output")
             exercise(app, library, incoming, stage, alias)
-        if marker.read_text() != "original" or set(source.rglob("*")) != {marker, alias}:
+        if snapshot(source) != before:
             raise RuntimeError("Library changed")
         print("PASS read-only bind, writable destinations, overlap and access control")
