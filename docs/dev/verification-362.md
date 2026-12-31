@@ -47,9 +47,9 @@ Both launchers matched each advertised architecture. Both source links
 from the tagged footer appeared in each compiled UI. All six ZIPs failed
 the notice check. The [local comparison](archive-evidence-256c062ae.json)
 at `256c062ae` passed both link checks and all 30 notice comparisons.
-Those archives were cross-published on Linux with a local version. Only
-the glibc x64 daemon was launched in that comparison. Its version was
-`0.0.0-local.256c062ae`.
+Those archives were cross-published on Linux with a local version. After
+extraction, both Linux x64 daemons reported `0.0.0-local.256c062ae` on
+their respective platforms (glibc on the host and musl on Alpine 3.25.1).
 The [local amd64 Dockerfile build](image-attribution-256c062ae.json) reported
 the same version, reached readiness and accepted first login with networking
 disabled. It contained both links and all five notices.
