@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Connection recovery.** Invalid state messages no longer replace a pending reconnect check. Setup and the diagnostic preview now agree on whether the session is ready. When clipboard access fails the preview is selected for manual copying.
+
 - **Package smoke tests.** Request specific stages with `--require-stage`. The `--require-install` check fails if the version, installation, first login or removal check is missing or unsuccessful.
 
 - **Arch Linux.** Both AUR recipes explain public discovery in the package description. The configuration template shows a loopback Web UI and how to skip public DHT before startup. Review any pacnew file before merging local changes.

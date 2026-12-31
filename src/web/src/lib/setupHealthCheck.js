@@ -1,3 +1,5 @@
+import { snapshotStatus } from './soulseekStatus';
+
 const getPath = (value, paths) => {
   for (const path of paths) {
     const result = path.reduce((current, key) => {
@@ -102,17 +104,7 @@ export const buildSetupHealthChecks = ({ options = {}, state = {} } = {}) => {
     ['web', 'remoteConfiguration'],
     ['Web', 'RemoteConfiguration'],
   ]);
-  const soulseekConnected = getPath(state, [
-    ['server', 'isLoggedIn'],
-    ['server', 'IsLoggedIn'],
-    ['Server', 'IsLoggedIn'],
-    ['connected'],
-    ['isConnected'],
-    ['server', 'connected'],
-    ['server', 'isConnected'],
-    ['Server', 'Connected'],
-    ['Server', 'IsConnected'],
-  ]);
+  const soulseekConnected = snapshotStatus(state).ready;
   const pendingRestart = getPath(state, [
     ['pendingRestart'],
     ['PendingRestart'],

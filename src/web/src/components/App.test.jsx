@@ -197,6 +197,36 @@ describe('App', () => {
     expect(phase()).toBe('authenticated');
   });
 
+  it('ignores malformed frames and a delayed proxy response across repeated reconnects', async () => {
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    let resolveOld;
+    let resolveNew;
+    api.get.mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }));
+    api.get.mockReturnValueOnce(new Promise((resolve) => { resolveNew = resolve; }));
+    act(() => {
+      hubHandlers.reconnecting();
+      hubHandlers.reconnected();
+      hubHandlers.reconnecting();
+      hubHandlers.reconnected();
+      for (const invalid of [null, 'unavailable', [], { server: [] }, { server: null }]) {
+        hubHandlers.state(invalid);
+      }
+    });
+    await act(async () => resolveOld({ data: { server: { isConnected: true, isLoggedIn: true } } }));
+    expect(phase()).toBe('stale');
+    await act(async () => resolveNew({ data: { server: { isConnected: false } } }));
+    expect(phase()).toBe('disconnected');
+    api.get.mockResolvedValueOnce({ data: { server: 'offline' } });
+    fireEvent(document, new Event('visibilitychange'));
+    expect((await screen.findAllByText(/refresh to reconnect/i)).length).toBeGreaterThan(0);
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    expect(screen.queryByText(/refresh to reconnect/i)).not.toBeInTheDocument();
+  });
+
   it('keeps navigation after a failed wake and returns to login on confirmed expiry', async () => {
     render(<MemoryRouter><App /></MemoryRouter>);
     await screen.findByText('Dashboard');

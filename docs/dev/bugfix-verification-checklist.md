@@ -139,3 +139,13 @@ another test or closing the issue. Reopen the investigation if the symptom
 persists. Record the reviewer, date, tested build and observed outcome in
 the verification entry. A passing automated check or lack of response alone
 cannot establish reporter confirmation.
+
+### Connection reports
+
+Open the diagnostic bundle under System Info. Review the preview privately.
+For a public report, copy just the connection phase, readiness and relevant
+pass or fail results alongside the build and approximate elapsed time.
+A stale phase means the client is waiting for a new snapshot. It does
+not establish a server disconnect. If the browser denies clipboard access
+the preview is selected for manual copying. Never request raw state,
+credentials, account names or the entire configuration.

@@ -1,3 +1,4 @@
+import YAML from 'yaml';
 import {
   buildDiagnosticBundle,
   redactDiagnosticValue,
@@ -30,6 +31,26 @@ describe('diagnosticBundle', () => {
         'https://example.test/callback?token=abc123&safe=yes secret=bad',
       ),
     ).toBe('https://example.test/callback?token=[redacted]&safe=yes secret=[redacted]');
+  });
+
+  it.each([
+    [{ server: { isConnected: true, isLoggedIn: true } }, 'authenticated', true],
+    [{ server: { isConnected: false, isLoggedIn: true } }, 'disconnected', false],
+    [{ server: { snapshotStale: true, isLoggedIn: true }, connected: true }, 'stale', false],
+    [{ Server: { IsConnected: true, IsLoggedIn: false } }, 'authenticating', false],
+    [{ server: { isConnected: false }, connectionWatchdog: { isAttemptingConnection: true } }, 'retrying', false],
+    [{ connected: true }, 'authenticated', true],
+    [{}, 'stale', false],
+  ])('reports only the session phase and readiness for %j', (state, phase, connected) => {
+    const report = YAML.parse(buildDiagnosticBundle({ state: {
+      ...state,
+      error: 'private connection error',
+      server: state.server && { ...state.server, state: 'private peer address' },
+    } }));
+    expect(report.state).toEqual({ connected, phase });
+    expect(report.setupHealth.checks.find(({ area }) => area === 'Soulseek session').status)
+      .toBe(connected ? 'pass' : 'fail');
+    expect(JSON.stringify(report)).not.toContain('private');
   });
 
   it('builds a copyable diagnostic bundle without secrets', () => {

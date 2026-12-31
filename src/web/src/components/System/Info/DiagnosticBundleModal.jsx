@@ -1,7 +1,7 @@
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { buildDiagnosticBundle } from '../../../lib/diagnosticBundle';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
   Button,
@@ -10,13 +10,17 @@ import {
   Message,
   Modal,
   Popup,
-  TextArea,
 } from 'semantic-ui-react';
 
 const copyToClipboard = async (value) => {
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return true;
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // A browser can expose the clipboard API but deny access at copy time.
+      return false;
+    }
   }
 
   return false;
@@ -24,6 +28,7 @@ const copyToClipboard = async (value) => {
 
 const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
   useInterfaceLanguage();
+  const text = useRef(null);
   const [open, setOpen] = useState(false);
   const bundle = useMemo(
     () =>
@@ -42,6 +47,9 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
       return;
     }
 
+    if (!text.current) return;
+    text.current.focus();
+    text.current.select();
     toast.info(interfaceText("Select the diagnostic bundle text to copy it manually"));
   };
 
@@ -78,7 +86,8 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
               <LocalizedText source={"This bundle includes browser, route, setup-health summary, state, and option shape. It redacts secrets before display and does not contact the server."} /></p>
           </Message>
           <Header as="h4"><LocalizedText source={"Bundle"} /></Header>
-          <TextArea
+          <textarea
+            ref={text}
             aria-label={interfaceText("Redacted diagnostic bundle")}
             className="diagnostic-bundle-text"
             readOnly

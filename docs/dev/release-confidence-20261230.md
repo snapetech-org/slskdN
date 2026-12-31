@@ -30,6 +30,16 @@ Two of four tasks had a confirmed resolution. Median time from issue creation to
 
 The collector reconciled all 209 comments on the 100 closed issues. Both comments by accounts marked Bot were [sync](https://github.com/snapetech-org/slskdN/issues/48#issuecomment-3625144193) [notices](https://github.com/snapetech-org/slskdN/issues/48#issuecomment-3626595244) on #48. No Bot account replied to the four reviewed reports. Account type cannot reveal automation behind a user account. The [follow-up on #200](https://github.com/snapetech-org/slskdN/issues/200#issuecomment-4244829635) and [#201](https://github.com/snapetech-org/slskdN/issues/201#issuecomment-4244832433) predates the new [human review procedure](bugfix-verification-checklist.md). Its use in live triage remains unverified.
 
+A separate check of repository issue comments from December 16 through
+December 30 found four entries. Three were Dependabot pull request updates
+on [#459](https://github.com/snapetech-org/slskdN/pull/459#issuecomment-8150080020),
+[#460](https://github.com/snapetech-org/slskdN/pull/460#issuecomment-8150081668)
+and [#462](https://github.com/snapetech-org/slskdN/pull/462#issuecomment-8150251349).
+The remaining entry was a user comment on
+[#458](https://github.com/snapetech-org/slskdN/issues/458). No new comment
+followed the December 30 form change. This sample provides no live test
+of escalation after a failed retest.
+
 ## Release and upgrade evidence
 
 ### Regression escapes

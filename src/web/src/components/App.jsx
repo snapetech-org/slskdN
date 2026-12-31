@@ -233,7 +233,9 @@ class App extends Component {
     try {
       const { data } = await api.get('/application', { timeout: 10000 });
       if (!current()) return;
-      if (!data?.server) throw new Error('Missing server state');
+      if (!data?.server || typeof data.server !== 'object' || Array.isArray(data.server)) {
+        throw new Error('Missing server state');
+      }
       this.setState({ applicationState: data, error: false, retriesExhausted: false });
     } catch (error) {
       if (!current()) return;
@@ -361,7 +363,9 @@ class App extends Component {
       }));
     };
     appHub.on('state', (state) => {
-      if (this.applicationHub !== appHub) return;
+      // Invalid frames must not supersede a pending recovery request.
+      if (this.applicationHub !== appHub || !state || typeof state !== 'object' || Array.isArray(state)) return;
+      if ('server' in state && (!state.server || typeof state.server !== 'object' || Array.isArray(state.server))) return;
       this.snapshotRevision++;
       update({ applicationState: state, error: false, retriesExhausted: false });
     });

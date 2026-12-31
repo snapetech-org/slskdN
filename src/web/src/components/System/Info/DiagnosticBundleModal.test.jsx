@@ -58,6 +58,18 @@ describe('DiagnosticBundleModal', () => {
     expect(bundle.value).not.toContain('secret-token');
   });
 
+  it('selects the report for manual copying when clipboard access is denied', async () => {
+    navigator.clipboard.writeText.mockRejectedValueOnce(new Error('denied'));
+    render(<DiagnosticBundleModal state={{ server: { snapshotStale: true } }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open diagnostic bundle' }));
+    const text = screen.getByLabelText('Redacted diagnostic bundle');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy diagnostic bundle' }));
+    await waitFor(() => expect(text).toHaveFocus());
+    expect(text.selectionStart).toBe(0);
+    expect(text.selectionEnd).toBe(text.value.length);
+    expect(text.value).toContain('phase: stale');
+  });
+
   it('copies the redacted diagnostic bundle', async () => {
     render(
       <DiagnosticBundleModal
