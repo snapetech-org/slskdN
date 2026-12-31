@@ -106,3 +106,7 @@ The installer leaves existing global keys in place because another repository
 may depend on them. Scope those repositories individually before retiring a
 legacy global key. Reverting the application does not require restoring global
 trust. The isolated trial shares the host package manager.
+
+**If installation stops after the service shuts down**, check the final message. On a command failure or a caught HUP, INT or TERM signal, the guarded installer restores the previous application, configuration, unit, optional helper files and directory permissions. It requests a restart only if the service was running and restoration succeeded. If rollback fails, keep the reported staging and backup paths private. They can contain credentials. Compare the files with your backup before starting the service.
+
+The installer leaves installed dependencies and newly created accounts in place. Keep an independent backup of data and shares. A power loss, forced kill or database migration after the new application starts requires [manual recovery](../migrations.md).

@@ -11,6 +11,7 @@ SERVICE_NAME="${SLSKDN_SERVICE_NAME:-slskd}"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 WEB_PORT="${SLSKDN_WEB_PORT:-5030}"
 SOULSEEK_PORT="${SLSKDN_SOULSEEK_PORT:-50300}"
+BUNDLED_RUNTIME=0
 ISOLATED_TRIAL=0
 INSTALL_PREVIEW=0
 
@@ -91,7 +92,8 @@ preflight_install() {
     echo "Refusing to replace an unrelated directory: $DEST" >&2
     return 1
   fi
-  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" "$SERVICE_FILE" &&
+  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq -e "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" \
+      -e "ExecStart=$DEST/slskd --config $CONFIG_FILE" "$SERVICE_FILE" &&
       grep -Eq '^Documentation=https://github.com/(snapetech/slskdn|snapetech-org/slskdN)$' "$SERVICE_FILE"; then
     return 0
   fi
@@ -102,6 +104,51 @@ preflight_install() {
       return 1
     fi
   fi
+}
+
+# The daemon stays stopped while mutable installer-owned paths are changed.
+# No database or library contents are copied, deleted or migrated here.
+finish_release() {
+  local rc="$1" path index failed=0
+  trap - EXIT
+  trap '' HUP INT TERM
+  set +e
+  if (( rc != 0 )); then
+    if (( profile_started )); then
+      for path in "${files[@]}"; do
+        if [[ -e "$stage/before$path" || -L "$stage/before$path" ]]; then
+          mv -Tf -- "$stage/before$path" "$path" || failed=1
+        else
+          rm -f -- "$path" || failed=1
+        fi
+      done
+      for ((index=${#directories[@]}-1; index>=0; index--)); do
+        path="${directories[index]}"
+        if [[ -n "${owners[$path]:-}" ]]; then
+          chown -- "${owners[$path]}" "$path" && chmod -- "${modes[$path]}" "$path" || failed=1
+        elif [[ -d "$path" ]]; then
+          rmdir -- "$path" || echo "Keeping nonempty directory: $path" >&2
+        fi
+      done
+    fi
+    # Check the move results on disk, including signals between two renames.
+    if [[ ! -d "$payload" && -d "$DEST" ]]; then
+      mv -T -- "$DEST" "$stage/rejected" || failed=1
+    fi
+    if [[ -n "$backup" && -d "$backup/app" ]]; then
+      mv -T -- "$backup/app" "$DEST" || failed=1
+      rmdir -- "$backup" || failed=1
+    fi
+    if (( profile_started )); then systemctl daemon-reload || failed=1; fi
+    if (( restart_previous && !failed )); then systemctl start "${SERVICE_NAME}.service" || failed=1; fi
+    if (( failed )); then
+      echo "Rollback incomplete. Check $stage and ${backup:-$DEST} before starting the service." >&2
+      exit 1
+    fi
+    echo "Installation interrupted. Restored the prior application state." >&2
+  fi
+  rm -rf -- "$stage"
+  exit "$rc"
 }
 
 replace_release() (
@@ -126,15 +173,64 @@ replace_release() (
     exit 1
   fi
   chmod -R u+rwX,go+rX,go-w "$payload"
-  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then systemctl stop "${SERVICE_NAME}.service"; fi
+  if [[ "${BUNDLED_RUNTIME:-0}" == 1 ]]; then
+    if [[ ! -s "$payload/slskd" || ! -s "$payload/libhostfxr.so" || ! -s "$payload/libcoreclr.so" ]]; then
+      echo "Release is missing the self-contained launcher or runtime." >&2
+      exit 1
+    fi
+    chmod 0755 "$payload/slskd"
+  fi
+  local restart_previous=0 profile_started=0 path
+  local -a files=("$CONFIG_FILE" "$SERVICE_FILE") directories=("$CONFIG_DIR" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete")
+  local -A owners=() modes=()
+  backup=""
+  trap 'finish_release "$?"' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then
+    restart_previous=1
+    systemctl stop "${SERVICE_NAME}.service"
+  fi
+  if [[ -n "${2:-}" ]]; then
+    if [[ "${ISOLATED_TRIAL:-1}" == 0 && -x "$payload/vpn-agent/slskdN-vpn-agent" ]]; then
+      directories+=(/usr/local/lib/slskdN-vpn-agent /var/lib/slskdN-vpn)
+      files+=(/usr/local/lib/slskdN-vpn-agent/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent)
+      if [[ -d "$payload/vpn-agent/systemd" ]]; then
+        for path in "${vpn_units[@]}"; do files+=("/etc/systemd/system/$path"); done
+      fi
+    fi
+    for path in "${directories[@]}"; do
+      if [[ -L "$path" || ( -e "$path" && ! -d "$path" ) ]]; then
+        echo "Refusing redirected or invalid directory: $path" >&2
+        exit 1
+      fi
+      if [[ -d "$path" ]]; then
+        owners[$path]="$(stat -c %u:%g -- "$path")"
+        modes[$path]="$(stat -c %a -- "$path")"
+      fi
+    done
+    for path in "${files[@]}"; do
+      if [[ -L "$path" && "$path" != /usr/local/bin/slskdN-vpn-agent ]] ||
+          [[ -e "$path" && ! -f "$path" ]]; then
+        echo "Refusing redirected or invalid file: $path" >&2
+        exit 1
+      fi
+      if [[ -e "$path" || -L "$path" ]]; then
+        mkdir -p -- "$stage/before$(dirname "$path")"
+        cp -a -- "$path" "$stage/before$path"
+      fi
+    done
+  fi
   if [[ -d "$DEST" ]]; then
     backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
     mv -T -- "$DEST" "$backup/app"
     echo "Previous binaries kept at $backup/app"
   fi
-  if ! mv -T -- "$payload" "$DEST"; then
-    if [[ -n "${backup:-}" ]]; then mv -T -- "$backup/app" "$DEST"; fi
-    exit 1
+  mv -T -- "$payload" "$DEST" || exit 1
+  if [[ -n "${2:-}" ]]; then
+    profile_started=1
+    "$2"
   fi
 )
 # End standalone helpers.
@@ -426,6 +522,16 @@ SVC
   systemctl daemon-reload
 }
 
+vpn_units=(
+  slskdN-vpn-split.service
+  slskdN-vpn-ingress.service
+  slskdN-vpn-ingress-renew.service
+  slskdN-vpn-ingress-renew.timer
+  slskdN-vpn-gluetun-compat.service
+  slskdN-vpn-watchdog.service
+  slskdN-vpn-watchdog.timer
+)
+
 install_vpn_agent_payload() {
   local agent_root="${DEST}/vpn-agent"
   local agent_bin="${agent_root}/slskdN-vpn-agent"
@@ -441,14 +547,7 @@ install_vpn_agent_payload() {
   ln -sfn /usr/local/lib/slskdN-vpn-agent/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent
 
   if [ -d "${agent_root}/systemd" ]; then
-    for unit_name in \
-      slskdN-vpn-split.service \
-      slskdN-vpn-ingress.service \
-      slskdN-vpn-ingress-renew.service \
-      slskdN-vpn-ingress-renew.timer \
-      slskdN-vpn-gluetun-compat.service \
-      slskdN-vpn-watchdog.service \
-      slskdN-vpn-watchdog.timer; do
+    for unit_name in "${vpn_units[@]}"; do
       unit="/etc/systemd/system/${unit_name}"
       install -D -m 0644 "${agent_root}/systemd/${unit_name}" "$unit"
       sed -i "/^\\[Install\\]/,\$! s/slskdN\\.service/slskd.service/g" "$unit"
@@ -457,6 +556,27 @@ install_vpn_agent_payload() {
 
   install -d -m 0755 /var/lib/slskdN-vpn
   systemctl daemon-reload
+}
+
+configure_install() {
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
+    echo "[4/7] Skipping system-wide VPN agent installation for isolated trial..."
+  else
+    install_vpn_agent_payload
+  fi
+
+  echo "[4/7] Creating service account and directories..."
+  id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
+  mkdir -p "$CONFIG_DIR"
+  install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
+
+  echo "[5/7] Installing config..."
+  (umask 077; write_default_config)
+  chown "${USER}:${USER}" "$CONFIG_FILE"
+  chmod 600 "$CONFIG_FILE"
+
+  echo "[6/7] Installing systemd unit..."
+  write_systemd_unit
 }
 
 main() {
@@ -484,6 +604,7 @@ USAGE
   if ! validate_install_options; then return 2; fi
   if [[ "$INSTALL_PREVIEW" == 1 ]]; then
     print_install_plan
+    echo "Public DHT discovery can expose your IP address and port. Review discovery settings before starting."
     return 0
   fi
 
@@ -493,6 +614,7 @@ USAGE
   fi
 
   preflight_install
+  echo "Public DHT discovery can expose your IP address and port. Review discovery settings before starting."
   echo "[1/7] Installing .NET runtime 11.0 and prerequisites..."
   install_dotnet_runtime
 
@@ -526,25 +648,7 @@ USAGE
   verify_asset_checksum "$checksum_file" "$zip"
 
   echo "[3/7] Replacing installed tree at ${DEST}..."
-  replace_release "$zip"
-  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
-    echo "[4/7] Skipping system-wide VPN agent installation for isolated trial..."
-  else
-    install_vpn_agent_payload
-  fi
-
-  echo "[4/7] Creating service account and directories..."
-  id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
-  mkdir -p "$CONFIG_DIR"
-  install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
-
-  echo "[5/7] Installing config..."
-  (umask 077; write_default_config)
-  chown "${USER}:${USER}" "$CONFIG_FILE"
-  chmod 600 "$CONFIG_FILE"
-
-  echo "[6/7] Installing systemd unit..."
-  write_systemd_unit
+  replace_release "$zip" configure_install
 
   echo "[7/7] Done."
   echo
@@ -557,7 +661,7 @@ USAGE
   else
     echo "The optional Linux VPN agent is installed but not active; it is native Linux software and does not use Wine."
     echo "To set it up, first configure the VPN integration in ${CONFIG_FILE}, then follow ${DEST}/vpn-agent/GETTING_STARTED.md and run: sudo ${DEST}/vpn-agent/install.sh"
-    echo "The VPN routing service starts before slskd so Soulseek traffic is protected when the app starts."
+    echo "Verify how the VPN routes DNS, TCP and UDP before connecting. Installing the helper alone does not guarantee coverage."
   fi
   echo "Web UI: http://127.0.0.1:${WEB_PORT} (HTTPS is disabled unless you configure it)."
 }

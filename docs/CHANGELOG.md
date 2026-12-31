@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Linux recovery.** The standalone installers restore the previous application, configuration and service files on installation errors or trapped interruptions. Proxmox now starts the included runtime and binds new Web UIs to loopback.
+
 - **APT upgrades.** The Linux installer migrates a matching standalone Microsoft feed in place. It stops before changing mixed source files or redirected keyrings and preserves administrator trust settings.
 
 - **Retention testing.** Disk-backed replay now tracks protected record identities, repeated writes, cache files and process storage I/O across cleanup.

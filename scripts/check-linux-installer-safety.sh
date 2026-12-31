@@ -35,6 +35,7 @@ expect_literal docs/installation/linux.md './install-linux-release.sh --preview 
 expect_literal packaging/proxmox-lxc/README.md 'fresh, dedicated LXC'
 
 bash "$repo_root/scripts/test-linux-installer-safety.sh"
+bash "$repo_root/scripts/test-linux-installer-rollback.sh"
 bash "$repo_root/scripts/test-linux-installer-dotnet-source.sh"
 
 if [ "$failed" -ne 0 ]; then

@@ -20,7 +20,7 @@ Policies with **Save DHT**, then restart when the app reports a pending restart.
 3. **Run the setup script** inside the container: `setup-inside-ct.sh`.
 4. **Edit** `/etc/slskd/slskd.yml` (Soulseek username, shares, etc.).
 5. **Start**: `systemctl enable --now slskd`.
-6. **Web UI** at `http://<CT-IP>:5030`.
+6. **Web UI** at `http://127.0.0.1:5030` inside the container. For remote access, use an SSH tunnel to its loopback interface.
 
 ## 1. Create the LXC
 
@@ -88,7 +88,7 @@ does not install alongside an existing `slskd` service. You can pin a specific
 release tag with `SLSKDN_VERSION`:
 
 ```bash
-SLSKDN_VERSION=2026121619-slskdn.362 ./setup-inside-ct.sh
+SLSKDN_VERSION=v2026121619-slskdn.362 ./setup-inside-ct.sh
 ```
 
 If `SLSKDN_VERSION` is not set, the script resolves the latest release tag from GitHub automatically.
@@ -131,3 +131,5 @@ The `setup-inside-ct.sh` path (binary from GitHub) is for when no repo is availa
 
 - [slskdn](https://github.com/snapetech-org/slskdN)
 - [Proxmox LXC](https://pve.proxmox.com/pve-docs/chapter-pct.html)
+
+The service starts the bundled launcher at `/opt/slskdn/slskd`. Install an updated release for runtime patches. The [Linux recovery steps](../../docs/installation/linux.md) also apply to interrupted container installs.
