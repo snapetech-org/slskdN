@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using slskd.Backfill;
 using slskd.Capabilities;
 using slskd.Core.Security;
@@ -43,7 +44,10 @@ public class NetworkController : ControllerBase
         IDhtRendezvousService dht,
         IMeshStatsCollector meshStats,
         ILanDiscoveryService? lanDiscovery = null,
-        NetworkActivity? activity = null)
+        NetworkActivity? activity = null,
+        IOptions<MeshOptions>? mesh = null,
+        IOptions<MeshTransportOptions>? transport = null,
+        IOptions<slskd.Mesh.Overlay.OverlayOptions>? overlay = null)
     {
         Capabilities = capabilities;
         HashDb = hashDb;
@@ -54,8 +58,22 @@ public class NetworkController : ControllerBase
         MeshStats = meshStats;
         LanDiscovery = lanDiscovery;
         Activity = activity;
+        // Snapshot the same bound switches used by the detector and dialers.
+        // Never serialize server addresses, SOCKS endpoints or key paths.
+        if (mesh != null && transport != null && overlay != null)
+        {
+            MeshPolicy = new NetworkMeshPolicy(
+                mesh.Value.EnableStun && mesh.Value.StunServers.Count > 0,
+                mesh.Value.EnableOverlay && overlay.Value.Enable,
+                overlay.Value.EnableQuic,
+                transport.Value.EnableDirect,
+                transport.Value.Tor.Enabled,
+                transport.Value.I2P.Enabled,
+                QuicRuntime.IsAvailable());
+        }
     }
 
+    private NetworkMeshPolicy? MeshPolicy { get; }
     private NetworkActivity? Activity { get; }
     private IBackfillSchedulerService Backfill { get; }
     private ICapabilityService Capabilities { get; }
@@ -95,6 +113,7 @@ public class NetworkController : ControllerBase
             LanAdvertisement = LanDiscovery?.Advertisement,
             Mesh = MeshSync.Stats,
             MeshPeers = meshPeers,
+            MeshPolicy = MeshPolicy,
             SwarmJobs = MultiSource.ActiveDownloads.Select(download => new NetworkSwarmJobResponse
             {
                 ActiveSources = download.Value.ActiveWorkers,
@@ -114,6 +133,7 @@ public class NetworkController : ControllerBase
 /// </summary>
 public sealed class NetworkStatsResponse
 {
+    public NetworkMeshPolicy? MeshPolicy { get; init; }
     public IReadOnlyDictionary<string, NetworkObservation>? Activity { get; init; }
     public required BackfillStats Backfill { get; init; }
     public required string CapabilitiesJson { get; init; }
@@ -140,3 +160,13 @@ public sealed class NetworkSwarmJobResponse
     public double ProgressPercent { get; init; }
     public long TotalBytes { get; init; }
 }
+
+/// <summary>Configured mesh options and platform support, independent of traffic.</summary>
+public sealed record NetworkMeshPolicy(
+    bool Stun,
+    bool Overlay,
+    bool Quic,
+    bool Direct,
+    bool Tor,
+    bool I2P,
+    bool QuicSupported);

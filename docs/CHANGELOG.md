@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Public discovery.** Network Configuration now separates the public DHT opt-out from STUN, local advertising, QUIC support and mesh transport settings. Known peers can still connect.
+
 - **VPN diagnostics.** On Linux, `route-status` checks the service account’s effective routes and warns about resolver exceptions without contacting public endpoints.
 
 - **Feature availability.** The Web UI reads the daemon’s native feature switches and suspends gated controls during lookup failures. Soulseek messaging stays available when Pods cannot be checked.

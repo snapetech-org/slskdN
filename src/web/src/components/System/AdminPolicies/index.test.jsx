@@ -29,14 +29,14 @@ describe('AdminPolicies', () => {
   });
 
   it.each([
-    ['Use LAN-only DHT rendezvous', { enabled: true, lanOnly: true }],
+    ['Disable public DHT discovery', { enabled: true, lanOnly: true }],
     ['Enable DHT rendezvous', { enabled: false, lanOnly: false }],
   ])('writes only the requested DHT switch for %s', async (label, change) => {
     const user = userEvent.setup();
     optionsApi.updateDhtPolicy.mockResolvedValue({ restartRequired: true });
     renderPolicies();
     expect(screen.getByLabelText('Enable DHT rendezvous')).toBeChecked();
-    expect(screen.getByLabelText('Use LAN-only DHT rendezvous')).not.toBeChecked();
+    expect(screen.getByLabelText('Disable public DHT discovery')).not.toBeChecked();
     await user.click(screen.getByLabelText(label));
     await user.click(screen.getByRole('button', { name: 'Save YAML' }));
     await waitFor(() => expect(optionsApi.updateDhtPolicy).toHaveBeenCalledWith({ ...change, expectedEnabled: true, expectedLanOnly: false }));
@@ -64,7 +64,7 @@ describe('AdminPolicies', () => {
     });
     optionsApi.updateYaml.mockResolvedValueOnce({});
     renderPolicies();
-    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.click(screen.getByLabelText('Disable public DHT discovery'));
     await user.clear(screen.getByLabelText('Global upload slots'));
     await user.type(screen.getByLabelText('Global upload slots'), '22');
     await user.click(screen.getByRole('button', { name: 'Save YAML' }));
@@ -98,7 +98,7 @@ describe('AdminPolicies', () => {
     const user = userEvent.setup();
     optionsApi.getYaml.mockResolvedValueOnce({ yaml: 'dht:\n  enabled: false\n', version: '"newer"' });
     renderPolicies();
-    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.click(screen.getByLabelText('Disable public DHT discovery'));
     await user.clear(screen.getByLabelText('Global upload slots'));
     await user.type(screen.getByLabelText('Global upload slots'), '22');
     await user.click(screen.getByRole('button', { name: 'Save YAML' }));
@@ -281,7 +281,7 @@ describe('AdminPolicies', () => {
     await user.type(screen.getByLabelText('JWT replacement key'), 'new-jwt-secret');
     await user.click(screen.getByLabelText('Enforce web security hardening'));
     await user.click(screen.getByLabelText('Enable auto replace stuck downloads'));
-    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.click(screen.getByLabelText('Disable public DHT discovery'));
     await user.click(screen.getByLabelText('Probe share media attributes'));
     await user.type(
       screen.getByLabelText('Global download exclusions'),
@@ -585,7 +585,7 @@ web:
 
     expect(screen.getByRole('button', { name: 'Save YAML' })).toBeDisabled();
 
-    await user.click(screen.getByLabelText('Use LAN-only DHT rendezvous'));
+    await user.click(screen.getByLabelText('Disable public DHT discovery'));
     expect(screen.getByRole('button', { name: 'Save DHT' })).toBeEnabled();
   });
 

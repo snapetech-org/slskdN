@@ -1228,7 +1228,7 @@ const AdminPolicies = ({ options = {} }) => {
               <div id="dht">
                 {!remoteConfiguration && (
                   <Message info>
-                    <LocalizedText source={"LAN-only DHT"} />
+                    <LocalizedText source={"Skip public DHT discovery"} />
                     <pre>{'dht:\n  lan_only: true'}</pre>
                     <LocalizedText source={"Enable DHT rendezvous. Disable this when you want no DHT peer discovery."} />
                     <pre>{'dht:\n  enabled: false'}</pre>
@@ -1254,20 +1254,20 @@ const AdminPolicies = ({ options = {} }) => {
                  {...interfaceTextProps("Enable DHT rendezvous. Disable this when you want no DHT peer discovery.")}/>
                 <Popup
                   className="admin-policy-popup"
-                  content={interfaceText("Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.")}
+                  content={interfaceText("This setting skips public DHT discovery. Known peers can still connect. Mesh transports, STUN and local advertising have separate settings.")}
                   trigger={
                     <Checkbox
-                      aria-label={interfaceText("Use LAN-only DHT rendezvous")}
+                      aria-label={interfaceText("Disable public DHT discovery")}
                       checked={form.dhtLanOnly}
                       disabled={saving}
-                      label={interfaceText("LAN-only DHT")}
+                      label={interfaceText("Skip public DHT discovery")}
                       onChange={(_, { checked }) =>
                         update('dhtLanOnly', Boolean(checked))
                       }
                       toggle
-                     {...interfaceTextProps("Use LAN-only DHT rendezvous")}/>
+                     {...interfaceTextProps("Disable public DHT discovery")}/>
                   }
-                 {...interfaceTextProps("Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.")}/>
+                 {...interfaceTextProps("This setting skips public DHT discovery. Known peers can still connect. Mesh transports, STUN and local advertising have separate settings.")}/>
                 {dhtChanged && missing.length > 0 && (
                   <Button
                     disabled={saving}

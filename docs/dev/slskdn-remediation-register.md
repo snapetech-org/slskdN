@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**47 verified, 37 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**48 verified, 36 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -704,7 +704,7 @@ The UI says LAN-only DHT is isolated and refers to trusted local peers. Document
 
 **Evidence** — [`src/web/src/components/System/Network/index.jsx#L371`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L371) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — public DHT and LAN-only wording was narrowed to discovery scope; [three live mDNS cases](../../scripts/test-lan-activity.py) verified the independent local advertising switch with DHT off. Known peers, STUN and other transports still need behavioral evidence · F40
+- [x] Verified — The [network panel](../../src/web/src/components/System/Network/NetworkServices.jsx) reports discovery, transport settings, QUIC availability, STUN and local advertising separately. The [two-peer check](../../scripts/test-mesh-discovery.py) confirmed configured switches, a known-peer download and independent STUN traffic. [mDNS](../../scripts/test-lan-activity.py) passed three states. [DHT packet counts](../../scripts/test-dht-egress.py) were 1068, 0, 0 and 1308 for public, restricted, off and restored modes. Tor and I2P are reported only as configured · F40
 
 ### F41
 

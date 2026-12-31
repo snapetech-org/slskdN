@@ -250,6 +250,7 @@ const normalizeNetworkStats = (snapshot) => {
     })),
     activity: isRecord(snapshot.activity) ? snapshot.activity : undefined,
     lanAdvertisement: snapshot.lanAdvertisement,
+    meshPolicy: isRecord(snapshot.meshPolicy) ? snapshot.meshPolicy : undefined,
     swarmJobs: normalizeSwarmJobs(snapshot.swarmJobs),
     transport: {
       dht: rawTransport.dht ?? rawTransport.activeDhtSessions ?? 0,

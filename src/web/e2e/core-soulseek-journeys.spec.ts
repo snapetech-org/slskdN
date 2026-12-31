@@ -214,9 +214,9 @@ async function setDhtPolicyAndRestart(
     waitUntil: 'domcontentloaded',
   });
   const enabledControl = page.getByRole('checkbox', { name: 'Enable DHT rendezvous', exact: true });
-  const lanOnlyControl = page.getByRole('checkbox', { name: 'Use LAN-only DHT rendezvous', exact: true });
+  const lanOnlyControl = page.getByRole('checkbox', { name: 'Disable public DHT discovery', exact: true });
   const enabledLabel = page.getByText('Enable DHT rendezvous', { exact: true });
-  const lanOnlyLabel = page.getByText('LAN-only DHT', { exact: true });
+  const lanOnlyLabel = page.getByText('Skip public DHT discovery', { exact: true });
   await expect(enabledLabel).toBeVisible();
   await expect(lanOnlyLabel).toBeVisible();
   if (await enabledControl.isChecked() !== enabled) {

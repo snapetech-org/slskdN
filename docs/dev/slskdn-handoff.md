@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **47 verified, 37 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **48 verified, 36 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -12,8 +12,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 
 ### What the counts mean
 
-- **Verified** covers the 47 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 37 in progress.
+- **Verified** covers the 48 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 36 in progress.
 - **Still under development** includes experimental capability handling and sustained workload checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -82,6 +82,8 @@ The [transfer test](../../scripts/test-chart-transfers.py) used the Release daem
 
 For a repeat, use the Soulfind image pinned in the [journey script](../../scripts/test-core-soulseek-journeys.sh) on TCP 2242 in a disposable network namespace with only loopback. Set the namespace's default route to device `lo` with source `127.0.0.1` so Soulfind can resolve its own address without an external route. Run the Python test as the build user in that namespace with a private user and mount namespace and permission to bind-mount temporary paths. Run once without flags for rates and again with `--queue` for contention. Do not change the host route table.
 
+The [discovery check](../../scripts/test-mesh-discovery.py) uses the same two-peer harness. Both daemons skipped public DHT. A known Soulseek peer browsed and downloaded the 2 MiB file byte for byte. Only the peer with `mesh.enable_stun` enabled sent a binding request to the isolated STUN listener, even with the inverse `dht.enable_stun` values. The dashboard reported the configured direct, Tor and I2P switches on both peers and indicated that QUIC support was unavailable on this host. These settings describe configuration. No external Tor or I2P circuits were used. [Local advertisement](../../scripts/test-lan-activity.py) was observed only with both identity and advertising enabled.
+
 The four-peer queue case set two download slots, one per user and one additional remote queue request. A slow uploader had its single slot occupied. While its second request waited remotely, a different uploader with two slots could send only one file to the receiver. Cancelling the active download let the next file start. An immediate retry in the first trial was rejected during the expected peer cooldown. The repeat waited 32 seconds, sampled the remote queue throughout and retried successfully. Releasing the held upload allowed the slow file to finish. The receiver restarted with the same profile. Three success records and three matching files remained.
 
 The [load test](../../scripts/test-library-load.py) uses the same isolated setup with `DOTNET_PROCESSOR_COUNT=4`, once with `--features off` and once with `--features on`. Each read-only library includes a small marker and a 2 MiB silent WAV in addition to the background files. It compares the tree's names, modes and contents before and after the transfer. The table shows the sender's process high-water RSS, cumulative CPU, peak sampled internet sockets and 95th-percentile authenticated application API timings. The API timings exclude browser rendering. The local test budgets are 1,536 MiB, 90 CPU seconds, 256 sockets, 1,000 ms API p95 and 120 s to complete the scan.
@@ -141,7 +143,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Compare library contents and metadata across optional remediation, cleanup and replacement on additional filesystems. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F16](slskdn-remediation-register.md#f16) | W04 | Network | Compare the advertised peer endpoint with TCP and UDP traffic through the deployed Service and NAT. |
-| [F40](slskdn-remediation-register.md#f40) | W05 | Network | Observe known peers, STUN and remaining transports after disabling public rendezvous. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |

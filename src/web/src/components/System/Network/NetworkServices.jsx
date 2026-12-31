@@ -33,11 +33,18 @@ const NetworkServices = ({ gates, options, state, stats }) => {
   const dht = options.dht ?? options.dhtRendezvous;
   const meshCount = stats?.dht?.activeMeshConnections;
   const activity = stats?.activity;
+  const policy = stats?.meshPolicy;
   const rows = [
     ['dht.enabled', state.pendingDhtPolicy?.enabled ?? dht?.enabled ?? gates.dht?.enabled,
       stats?.dht?.isDhtRunning, stats?.dht?.lastSuccessfulDhtContactAt],
     ['feature.Mesh', feature.mesh ?? gates.mesh?.enabled,
       Number.isFinite(meshCount) ? meshCount > 0 : undefined, stats?.mesh?.lastSyncTime],
+    ['mesh.enable_stun', policy?.stun],
+    ['mesh.enable_overlay × overlay.enable', policy?.overlay],
+    ['overlay.enable_quic', policy?.quic],
+    ['mesh.transport.enable_direct', policy?.direct],
+    ['mesh.transport.tor.enabled', policy?.tor],
+    ['mesh.transport.i2p.enabled', policy?.i2P],
     ['feature.MultiSourceDownloads', feature.multiSourceDownloads ?? gates.multiSourceDownloads?.enabled,
       swarmActivity(stats?.swarmJobs).running, activity?.swarm?.at],
     ['feature.Pods', feature.pods ?? gates.pods?.enabled,
@@ -61,6 +68,9 @@ const NetworkServices = ({ gates, options, state, stats }) => {
         <>
           <p><LocalizedText source="Soulseek network profile" />{' · '}
             <a href={`${urlBase}/system/options`}><LocalizedText source="Edit Options" /></a>
+          </p>
+          <p>
+            <LocalizedText source="QUIC runtime available" />{' · '}{flag(policy?.quicSupported)}
           </p>
           <div className="network-service-scroll" tabIndex={0}>
             <table className="ui compact unstackable table">

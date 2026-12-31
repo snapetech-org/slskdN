@@ -87,6 +87,7 @@ describe('Network', () => {
         lastSuccessfulDhtContactAt: '2026-12-30T21:00:00Z',
         activeMeshConnections: 0,
       },
+      meshPolicy: { direct: true, i2P: false, overlay: true, quicSupported: false, stun: false, tor: true },
       lanAdvertisement: { active: false, lastSentAt: '2026-12-30T20:00:00Z' },
       swarmJobs: [],
     });
@@ -103,6 +104,12 @@ describe('Network', () => {
     const table = dht.closest('table');
     const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
     expect(row('feature.Mesh').cells[2]).toHaveTextContent('Off');
+    expect(row('mesh.enable_stun').cells[1]).toHaveTextContent('Off');
+    expect(row('mesh.transport.enable_direct').cells[1]).toHaveTextContent('On');
+    expect(row('mesh.transport.tor.enabled').cells[1]).toHaveTextContent('On');
+    expect(row('mesh.transport.i2p.enabled').cells[1]).toHaveTextContent('Off');
+    expect(row('overlay.enable_quic').cells[1]).toHaveTextContent('Unknown');
+    expect(row('mesh.transport.tor.enabled').cells[2]).toHaveTextContent('Unknown');
     const advertisement = row('lan_discovery.advertise');
     expect(advertisement.cells[1]).toHaveTextContent('On');
     expect(advertisement.cells[2]).toHaveTextContent('Off');
@@ -225,10 +232,10 @@ describe('Network', () => {
 
     expect(values).toHaveTextContent(/Active/);
     expect(values).toHaveTextContent('DHT: Enabled');
-    expect(values).toHaveTextContent('LAN-only DHT: Disabled');
+    expect(values).toHaveTextContent('Skip public DHT discovery: Disabled');
     expect(values).toHaveTextContent(/Configured/);
     expect(values).toHaveTextContent('DHT: Disabled');
-    expect(values).toHaveTextContent('LAN-only DHT: Enabled');
+    expect(values).toHaveTextContent('Skip public DHT discovery: Enabled');
   });
 
   it('copies a network health report', async () => {
@@ -291,7 +298,7 @@ describe('Network', () => {
     });
   });
 
-  it('explains LAN-only DHT state and links to the in-app policy controls', async () => {
+  it('explains the public discovery opt-out even with a connected peer and links to the in-app policy controls', async () => {
     slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
       backfill: {
         completedToday: 0,
@@ -304,6 +311,7 @@ describe('Network', () => {
         dhtNodeCount: 0,
         isEnabled: true,
         isLanOnly: true,
+        activeMeshConnections: 1,
         isDhtRunning: false,
       },
       hashDb: { currentSeqId: 0, totalEntries: 0 },
@@ -317,12 +325,12 @@ describe('Network', () => {
     render(<Network theme="light" />);
 
     await waitFor(() => {
-      expect(screen.getByText('LAN-only DHT')).toBeInTheDocument();
+      expect(screen.getByText('Public DHT discovery is off')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('Connectivity diagnostics')).not.toBeInTheDocument();
     expect(
-      screen.getByText('Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.'),
+      screen.getByText('This setting skips public DHT discovery. Known peers can still connect. Mesh transports, STUN and local advertising have separate settings.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Policies' })).toHaveAttribute('href', '/system/policies#dht');
   });
@@ -337,7 +345,7 @@ describe('Network', () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('link', { name: /LAN-only DHT.*Policies/ })).toHaveAttribute('href', '/system/policies#dht');
+    expect(screen.getByRole('link', { name: /Skip public DHT discovery.*Policies/ })).toHaveAttribute('href', '/system/policies#dht');
     const dismissButton = screen.getByRole('button', {
       name: 'Dismiss public DHT exposure notice',
     });
