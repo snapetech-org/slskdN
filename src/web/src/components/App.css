@@ -1288,15 +1288,30 @@ body {
     padding: 8px 12px 8px 12px !important;
 }
 
-:is(.navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
+:is(.connection-retry, .navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
     .dashboard-title, .dashboard-setup :is(a, button, summary)):focus-visible {
     outline: 2px solid currentColor !important;
     outline-offset: -3px;
 }
 
 @media (forced-colors: active) {
-    :is(.navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
+    :is(.connection-retry, .navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
         .dashboard-title, .dashboard-setup :is(a, button, summary)):focus-visible {
         outline-color: Highlight !important;
     }
+}
+
+.connection-retry {
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: .25rem;
+    padding: .4rem .65rem;
+    cursor: pointer;
+}
+
+.app-content > .connection-alert.ui.segment {
+    position: sticky;
+    top: 0;
+    z-index: 999;
 }

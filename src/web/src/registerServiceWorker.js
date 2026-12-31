@@ -31,20 +31,23 @@ const isAppServiceWorkerRegistration = (registration) => {
 export const cleanUpServiceWorker = () => {
   if (
     typeof window === 'undefined' ||
-    typeof navigator === 'undefined' ||
-    !('serviceWorker' in navigator)
+    typeof navigator === 'undefined'
   ) {
     return;
   }
 
   const cleanUp = async () => {
     try {
-      const registrations = await navigator.serviceWorker.getRegistrations?.();
+      const registrations = await navigator.serviceWorker?.getRegistrations?.();
       await Promise.all(
         (registrations || [])
           .filter(isAppServiceWorkerRegistration)
           .map((registration) => registration.unregister()),
       );
+    } catch (error) {
+      console.debug('Service worker cleanup failed:', error);
+    }
+    try {
       const cacheNames = await globalThis.caches?.keys?.();
       await Promise.all(
         (cacheNames || [])
@@ -52,7 +55,7 @@ export const cleanUpServiceWorker = () => {
           .map((name) => globalThis.caches.delete(name)),
       );
     } catch (error) {
-      console.debug('Service worker cleanup failed:', error);
+      console.debug('Shell cache cleanup failed:', error);
     }
   };
 

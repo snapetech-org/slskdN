@@ -215,8 +215,19 @@ class App extends Component {
       this.stopNavigationActivityPolling();
     } else {
       this.startNavigationActivityPolling();
-      void this.refreshSnapshot();
+      this.recoverConnection();
     }
+  };
+
+  recoverConnection = () => {
+    if (!this.isAuthenticated()) return;
+    // Automatic retries can run out while the tab is suspended.
+    if (this.applicationHub?.state === 'Disconnected') {
+      this.setState({ retriesExhausted: false });
+      this.startApplicationHub();
+      return;
+    }
+    void this.refreshSnapshot();
   };
 
   // The tab can miss state events during suspension or a daemon restart.
@@ -365,7 +376,14 @@ class App extends Component {
     appHub.on('state', (state) => {
       // Invalid frames must not supersede a pending recovery request.
       if (this.applicationHub !== appHub || !state || typeof state !== 'object' || Array.isArray(state)) return;
-      if ('server' in state && (!state.server || typeof state.server !== 'object' || Array.isArray(state.server))) return;
+      if (!('server' in state)) {
+        // An options or pending-action update cannot confirm a connection.
+        update(({ applicationState }) => ({
+          applicationState: { ...applicationState, ...state },
+        }));
+        return;
+      }
+      if (!state.server || typeof state.server !== 'object' || Array.isArray(state.server)) return;
       this.snapshotRevision++;
       update({ applicationState: state, error: false, retriesExhausted: false });
     });
@@ -404,14 +422,10 @@ class App extends Component {
         }
 
         if (error?.message === 'HubConnectionTimeout') {
-          console.warn(
-            'Hub connection timed out during background startup; allowing the UI to continue while SignalR retries.',
-          );
-          return;
+          // A stalled initial start does not enter SignalR's automatic retry loop.
+          void appHub.stop().catch(() => {});
         }
-
-        console.error(error);
-        this.setState({ error: true, retriesExhausted: false });
+        invalidate(true);
       })
       .finally(() => {
         if (hubTimeoutId) {
@@ -679,21 +693,6 @@ class App extends Component {
 
     return (
       <>
-        {error && (
-          <Segment
-            color="red"
-            inverted
-            role="status"
-            style={{
-              borderRadius: 0,
-              margin: 0,
-              padding: '0.75rem 1rem',
-            }}
-          >
-            <Icon name="attention" />
-            <LocalizedText source={"Lost connection to slskdN."} />{" "}{retriesExhausted ? <LocalizedText source={"Refresh to reconnect."} /> : <LocalizedText source={"Retrying..."} />}
-          </Segment>
-        )}
         <PlayerProvider>
           <Sidebar.Pushable
             as={Segment}
@@ -775,6 +774,31 @@ class App extends Component {
             </Menu>
             </Sidebar>
             <Sidebar.Pusher className="app-content">
+              {error && (
+                <Segment
+                  className="connection-alert"
+                  color="red"
+                  inverted
+                  role="status"
+                  style={{
+                    borderRadius: 0,
+                    margin: 0,
+                    padding: '0.75rem 1rem',
+                  }}
+                >
+                  <Icon name="attention" />
+                  <LocalizedText source={"Lost connection to slskdN."} />{" "}
+                  {retriesExhausted ? (
+                    <button
+                      className="connection-retry"
+                      onClick={this.recoverConnection}
+                      type="button"
+                    >
+                      <LocalizedText source={"Refresh to reconnect."} />
+                    </button>
+                  ) : <LocalizedText source={"Retrying..."} />}
+                </Segment>
+              )}
               {showVpnPortNotice && (
                 <NetworkEndpointNotice
                   onDismiss={() =>

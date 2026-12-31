@@ -197,6 +197,52 @@ describe('App', () => {
     expect(phase()).toBe('authenticated');
   });
 
+  it('reopens a closed hub on wake without stealing focus or starting a second connection', async () => {
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const search = screen.getByTestId('nav-search').closest('a');
+    search.focus();
+    const previous = hubHandlers.state;
+    hub.state = 'Disconnected';
+    act(() => hubHandlers.close());
+    const next = { ...hub, state: 'Connecting', start: vi.fn(() => new Promise(() => {})) };
+    createApplicationHubConnection.mockReturnValue(next);
+    fireEvent(document, new Event('visibilitychange'));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(next.start).toHaveBeenCalledOnce();
+    act(() => previous({ server: { isConnected: true, isLoggedIn: true } }));
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    expect(search).toHaveFocus();
+  });
+
+  it('offers an in-page retry when the first connection fails', async () => {
+    hub.state = 'Disconnected';
+    hub.start.mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><App /></MemoryRouter>);
+    const retry = await screen.findByRole('button', { name: /refresh to reconnect/i });
+    expect(retry.closest('.app-content')).not.toBeNull();
+    const next = { ...hub, state: 'Connecting', start: vi.fn(() => new Promise(() => {})) };
+    createApplicationHubConnection.mockReturnValue(next);
+    fireEvent.click(retry);
+    expect(next.start).toHaveBeenCalledOnce();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(screen.queryByText(/lost connection to slskdn/i)).not.toBeInTheDocument();
+  });
+
+  it('does not reconnect a signed-out tab on wake', async () => {
+    render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    hub.state = 'Disconnected';
+    act(() => hubHandlers.close());
+    isLoggedIn.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(createApplicationHubConnection).toHaveBeenCalledOnce();
+  });
+
   it('ignores malformed frames and a delayed proxy response across repeated reconnects', async () => {
     const { container } = render(<MemoryRouter><App /></MemoryRouter>);
     await screen.findByText('Dashboard');
@@ -210,6 +256,7 @@ describe('App', () => {
       hubHandlers.reconnected();
       hubHandlers.reconnecting();
       hubHandlers.reconnected();
+      hubHandlers.state({ pendingRestart: true });
       for (const invalid of [null, 'unavailable', [], { server: [] }, { server: null }]) {
         hubHandlers.state(invalid);
       }

@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Connection recovery.** A tab that wakes after automatic retries run out now reopens the connection. If the first connection fails, use **Refresh to reconnect** below the navigation bar to try again without leaving the page. Stale app caches are cleared even when the browser cannot unregister a retired service worker.
+
 - **Storage Review.** macOS and Windows now check directory permissions without creating files. Repairs stop if the server cannot confirm write access to the destination.
 
 - **Library repairs.** MusicBrainz lookups now retain artist credits. Repairs stop before downloading when a recording ID, title or artist is missing or does not match the selection.
