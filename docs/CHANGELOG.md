@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Peer connections.** An invalid optional port no longer discards a usable regular address. Invalid required ports still fail validation. The vendored Web API test dependency now uses Microsoft.Bcl.Cryptography 11.0.1.
+
 - **Discovery before installation.** The Linux installer supports `--skip-public-dht` on new configurations. YunoHost offers a first-start choice and pins both .362 Linux archives. Package prompts now explain endpoint exposure and how to change discovery settings.
 
 - **Installer verification.** The Linux guide pins the release and checks an independent digest before elevation. The offline verifier also compares the archived installer with its exact Git source.
