@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**40 verified, 44 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**43 verified, 41 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -317,7 +317,7 @@ The README fetches the latest published Linux installer. The .362 script stops s
 
 **Evidence** — [`README.md#L42`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L42) · [Released installer](https://github.com/snapetech-org/slskdN/blob/v2026121619-slskdn.362/packaging/linux/install-from-release.sh#L319) · [`packaging/linux/install-from-release.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh) · [`packaging/debian/control`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/debian/control) · [`packaging/rpm/slskdn.spec`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/rpm/slskdn.spec)
 
-- [ ] In progress — the Linux release installer now has a no-write `--preview` and `--isolated-trial` profile with a separate `slskdn-trial.service`, account, config/data paths, loopback Web UI on 5032 and Soulseek/shared DHT on 50310. Trial mode skips the system-wide VPN helper; README, Proxmox and AUR docs now state the replacement/conflict behavior beside install instructions. `bash scripts/check-linux-installer-safety.sh` passes, including invalid-name/port rejection, isolated config generation, a simulated upstream unit and an isolated replacement fixture that stops only the trial unit. runs #107 and #108 passed package-integrity checks after the AUR checksum correction. Full clean-host install, interrupted-install recovery and a release containing this installer remain · F09
+- [x] Verified — Clean installs, preview, refusal, isolated trial alongside an upstream fixture, explicit migration and upgrade passed on Debian and Ubuntu x64. Service commands ran under the selected accounts. The guarded installer awaits publication. [Linux qualification](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) · F09
 
 ### F11
 
@@ -341,7 +341,7 @@ One Linux path places a Microsoft key in trusted.gpg.d without a per-source sign
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L213`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L213)
 
-- [ ] In progress — both Microsoft key paths are fingerprint-checked and scoped to `signed-by`; installer safety tests cover source behavior, while fresh distro upgrade qualification remains · F12
+- [x] Verified — Debian 12 and 13 and Ubuntu 22.04 and 24.04 passed scoped feed upgrades with administrator files intact. Mint mapping and refusal of mixed files passed fixture tests. [Linux qualification](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) · F12
 
 ### F13
 
@@ -942,7 +942,7 @@ The Linux installer retains previous binaries, then handles VPN units, directori
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L391`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L391) · [`docs/migrations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/migrations.md) · [`scripts/test-linux-installer-safety.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-linux-installer-safety.sh)
 
-- [ ] In progress — all three offline .362 profile restores in F01 passed. Installer fault injection, service ownership and post-restore transfers remain · F10
+- [x] Verified — All 24 installer interruptions restored tracked files, credentials, databases, shares and permissions. The systemctl harness confirmed restart requests and real restored .361 processes transferred identical bytes on four distributions. This covers pre-start installer failures. [Linux qualification](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) · F10
 
 ### F18
 
@@ -978,7 +978,7 @@ The release includes .NET and ASP.NET Core. The script also provisions a system 
 
 **Evidence** — [`packaging/linux/install-from-release.sh#L195`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L195) · [`.github/workflows/build-on-tag.yml#L432`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L432) · [`packaging/flatpak/tech.snape.slskdN.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/flatpak/tech.snape.slskdN.yml)
 
-- [ ] In progress — [Self-contained .362 launch measurements](../../packaging/linux/qualification-20261230.md#self-contained-launch) passed on Ubuntu 22.04 and 24.04 and Debian 12 and 13 x86-64. Existing installer feeds remain until upgrades, rollback, remaining targets and runtime servicing are verified · F20
+- [ ] In progress — [Self-contained .362 launch measurements](../../packaging/linux/qualification-20261230.md#self-contained-launch) passed on Ubuntu 22.04 and 24.04 and Debian 12 and 13 x86-64. [Installer recovery and transfer checks](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) confirmed the bundled runtime on these systems. Other architectures, native Mint and servicing remain · F20
 
 ### F21
 

@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **40 verified, 44 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **43 verified, 41 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -12,8 +12,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 
 ### What the counts mean
 
-- **Verified** covers the 40 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 44 in progress.
+- **Verified** covers the 43 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 41 in progress.
 - **Still under development** includes missing service telemetry and experimental capability handling. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -21,6 +21,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 Use `python3 scripts/check_handoff.py --json` for one record per ID with its acceptance criteria, evidence and remaining task. The check rejects mismatched priorities, work packages and states.
 
 ## Local verification
+
+[Linux installer qualification](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) covers both APT paths, clean and migrated profiles, 24 interruption checks and eight local peer transfers. The harness simulated systemctl. The guarded installer has not shipped.
 
 The slskdN maintainer can repeat the checks below on Linux x64. Test results cover the code in [021d5f0a8](https://github.com/snapetech-org/slskdN/commit/021d5f0a847118368a8adaaea97891bef30ce199) and [0282aab9a](https://github.com/snapetech-org/slskdN/commit/0282aab9ade4724a3d3de16b13e55b33729c9a78). The latest backend and Web results include [advertising telemetry](https://github.com/snapetech-org/slskdN/commit/41e8cfcc3d538a43bb4b5ddcbb6c58f7335a67bb) and [snapshot recovery](https://github.com/snapetech-org/slskdN/commit/d7d506d8be1fa447fa94a68bd70cb46aeaa4dfc4). These are local results. The catalog and smoke checks separately identify the public artifacts they exercised.
 
@@ -123,9 +125,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F59](slskdn-remediation-register.md#f59) | W01 | Review | Audit the rationale, tests, upgrade impact and recovery instructions for each change in the release range. |
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
-| [F09](slskdn-remediation-register.md#f09) | W02 | Installation | Install beside upstream, migrate, interrupt and restore on clean systems. Compare accounts and paths. |
 | [F11](slskdn-remediation-register.md#f11) | W02 | Publication | Verify the signed installer before elevation using an independently obtained digest. |
-| [F12](slskdn-remediation-register.md#f12) | W02 | Platform | Upgrade both APT variants and preserve an unrelated administrator source and keyring. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Install the corrected public Ubuntu package on clean Jammy and Noble guests and verify its publisher. |
 | [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run each remaining Linux arm64, macOS and Windows archive launcher and record its version. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
@@ -148,7 +148,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Publish stage receipts for install, login, transfer, upgrade and uninstall on each supported package. |
 | [F08](slskdn-remediation-register.md#f08) | W07 | Publication | Extend the channel manifest and demonstrate rollback to a pinned, verified digest. |
-| [F10](slskdn-remediation-register.md#f10) | W07 | Installation | Interrupt each installation stage. Restore permissions, shares, database and a working transfer. |
 | [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
 | [F70](slskdn-remediation-register.md#f70) | W07 | Candidate | Publish the machine-readable manifest and summary with skipped tests and rollback proof. |

@@ -44,3 +44,21 @@ The first three images used Microsoft's native dependency packages from `mcr.mic
 Flatpak uses the bundled runtime. To ship a runtime fix, the release maintainer must rebuild the archive with patched runtime files, update the manifest pin and publish a new bundle. Operators must install the updated build. A host .NET package update leaves the files inside that bundle unchanged.
 
 The [Linux installer](install-from-release.sh) still provisions ASP.NET Core and invokes the system `dotnet` host. This run left its package sources intact. Before removing that dependency, verify upgrades and rollback of existing services, confirm which runtime the installed service loads, repeat on Mint and the other shipped architectures, and document who will deliver runtime patches for each supported release.
+
+## Installer upgrades and recovery
+
+On December 30, 2026 (Regina), four disposable x86-64 containers passed the following checks with the [APT changes](https://github.com/snapetech-org/slskdN/commit/48b6c64a0) and [standalone installer changes](https://github.com/snapetech-org/slskdN/commit/68a12309c).
+
+| Base | Initial profile | Image digest (SHA-256) |
+| --- | --- | --- |
+| debian:12 | Upstream fixture | `b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6` |
+| debian:13 | Clean | `db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c` |
+| ubuntu:22.04 | Upstream fixture | `f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f` |
+| ubuntu:24.04 | Clean | `541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09` |
+
+1. Apply the runtime installer before and after the change. Check the Debian Microsoft feed or Ubuntu backports source and verify the administrator source and keyring against their original checksums. All four reported ASP.NET Core 11.0.1 and unchanged administrator files. [APT upgrade script](../../scripts/test-apt-upgrade.sh) covers this sequence. Mint mapping and mixed files were checked separately with [fixtures](../../scripts/test-linux-installer-dotnet-source.sh).
+2. Disconnect external networking. Supply the published glibc x64 ZIP and checksum list from local storage. For the upstream fixture, preview and refuse replacement without opt-in. Verify the old unit, history and configuration hashes before and after an isolated trial. Run the trial command as its separate account, then explicitly migrate. On both profiles run the generated service command with the version flag as its service user after installing .361 and upgrading to .362.
+3. Reinstall .361, log in with generated credentials and create real application databases. Stop the process. Interrupt the .362 installation with TERM after service stop, binary replacement, VPN helper installation, directory setup, configuration permissions and unit replacement. Each of the 24 interruptions returned 143. Compare sorted file hashes, owners and modes including configuration, databases, unit files, helper, application and read-only share, and check the helper link target. All matched. The service harness recorded restoration of the previously active state.
+4. Run the restored .361 service command as its account, authenticate and browse a second peer. Download 262,144 random bytes and compare with the source. Repeat after installing .362 with the Proxmox script. All eight transfers matched. Both the system dotnet command on .361 and the direct launcher on .362 mapped `/opt/slskdn/libcoreclr.so`. Use a private loopback namespace for each pair with `ghcr.io/soulfind-dev/soulfind@sha256:82e3a88bd4c48ddf149bd2c3485c1586af5044e28a67969b934a29e34aca6228`.
+
+The service harness simulated systemctl, reused installed dependencies and substituted local downloads. The daemon and peer traffic were real. This does not exercise systemd as PID 1, native Proxmox, native Mint, power loss or recovery from a later schema migration. The guarded installer remains unreleased. Run `bash scripts/check-linux-installer-safety.sh` for the offline regression tests.
