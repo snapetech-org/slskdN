@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import LoginForm, { getHttpsHintUrl } from './LoginForm';
+import { expireToken, sessionEnded } from '../lib/token';
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -9,6 +10,16 @@ vi.mock('./Shared/Footer', () => ({ default: () => <div>Footer</div> }));
 describe('LoginForm', () => {
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('explains a rejected session only on the first login screen', () => {
+    expireToken();
+    const first = render(<LoginForm loading={false} onLoginAttempt={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Your session ended. Sign in again.');
+    expect(sessionEnded()).toBe(false);
+    first.unmount();
+    render(<LoginForm loading={false} onLoginAttempt={vi.fn()} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('builds an HTTPS hint when the page is loaded over HTTP', () => {

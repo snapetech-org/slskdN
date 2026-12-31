@@ -83,10 +83,13 @@ describe('session', () => {
     const { default: client } = await import('./api');
     client.get.mockRejectedValueOnce({ response: { status: 401 } });
     await expect(callback.check()).resolves.toBe(false);
+    const { sessionEnded } = await import('./token');
+    expect(sessionEnded()).toBe(true);
     expect(getToken()).toBeNull();
     client.post.mockResolvedValueOnce({ data: { token: 'replacement' } });
     await callback.login({ username: 'user', password: 'fixture' });
     expect(getToken()).toBe('replacement');
+    expect(sessionEnded()).toBe(false);
     window.history.replaceState({}, '', '/');
   });
 });

@@ -1,5 +1,5 @@
 import { apiBaseUrl } from '../config';
-import { clearToken, getToken, isPassthroughEnabled } from './token';
+import { expireToken, getToken, isPassthroughEnabled } from './token';
 import axios from 'axios';
 
 axios.defaults.baseURL = apiBaseUrl;
@@ -120,13 +120,14 @@ api.interceptors.response.use(
       // Handle 401 (authentication)
       if (
         status === 401 &&
+        getToken() &&
         authorization === `Bearer ${getToken()}` &&
         // A no-auth 401 is a rejected request, not an expired user session.
         !isPassthroughEnabled() &&
         !['/session', '/server', '/application'].includes(url)
       ) {
         console.debug('received 401 from api route, logging out');
-        clearToken();
+        expireToken();
         window.location.reload(true);
         return Promise.reject(error);
       }

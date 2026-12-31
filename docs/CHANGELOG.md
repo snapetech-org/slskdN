@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Session recovery.** When a server rejects the current login, the sign-in page now explains why you need to sign in again. The notice appears once in the affected tab.
+
 - **Web UI behind a proxy.** Direct links and reloads now retain the configured URL prefix when the server sends HTML with a charset. Navigation and API calls stay under that prefix.
 
 - **Keyboard navigation.** Escape returns focus to the navigation group that opened a menu. Transfer headers now support sorting with Enter or Space. Use the Left and Right arrows on a column separator to move it, including in right-to-left layouts. Home sets the minimum width.

@@ -4,7 +4,7 @@
 
 import api, { getCsrfTokenFromCookieString } from './api';
 import { tokenPassthroughValue } from '../config';
-import { getToken, setToken } from './token';
+import { getToken, sessionEnded, setToken } from './token';
 
 const getResponseErrorHandler = () =>
   api.interceptors.response.handlers.find(({ rejected }) => rejected)?.rejected;
@@ -109,6 +109,7 @@ describe('api csrf token selection', () => {
     await expect(getResponseErrorHandler()(error)).rejects.toBe(error);
 
     expect(getToken()).toBeNull();
+    expect(sessionEnded()).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });

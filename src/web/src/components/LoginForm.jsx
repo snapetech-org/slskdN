@@ -3,6 +3,7 @@ import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../lib/
 import { getApiErrorMessage } from '../lib/apiErrorMessages';
 import Footer from './Shared/Footer';
 import TooltipButton from './Shared/TooltipButton';
+import { acknowledgeSessionEnd, sessionEnded } from '../lib/token';
 import * as session from '../lib/session';
 import { getOidcProviderPresentation } from '../lib/oidcProvider';
 import brandLogo from '../assets/brand/slskdn-logo-lockup.png';
@@ -40,6 +41,10 @@ export const getHttpsHintUrl = (location) => {
 
 const LoginForm = ({ error, loading, onLoginAttempt }) => {
   useInterfaceLanguage();
+  const [ended] = useState(sessionEnded);
+  useEffect(() => {
+    if (ended) acknowledgeSessionEnd();
+  }, [ended]);
   const usernameInput = useRef();
   const [state, setState] = useState(initialState);
   const [ready, setReady] = useState(false);
@@ -115,6 +120,11 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
               src={brandLogo}
              {...interfaceTextProps("slskdN")}/>
           </Header>
+          {ended && !error && !oidcFailed && (
+            <Message role="status" warning>
+              <LocalizedText source="Your session ended. Sign in again." />
+            </Message>
+          )}
           <Form size="large">
             <Segment raised>
               <Input
