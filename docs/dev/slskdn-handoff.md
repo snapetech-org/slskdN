@@ -1,20 +1,20 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...739c5b2383401ae0f7de31b91df88712e0a60460)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **33 verified, 51 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **40 verified, 44 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [package manifest](verification-362.json) applies to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The 479 samples from 15:24:47 to 23:23:03 UTC on December 30 all reported DHT running. The largest sampling gap was 68.02 s. This snapshot establishes neither sustained announcement progress nor completion of the 120-hour case.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 516 samples from December 30 at 15:24:47 to December 31 at 00:00:05 UTC all reported DHT running. They included 104 distinct announcement timestamps, 241 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 ### What the counts mean
 
-- **Verified** covers the 33 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 51 in progress.
-- **Still under development** includes missing service telemetry, per-file mutation previews and experimental capability handling. These also stay in progress.
+- **Verified** covers the 40 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 44 in progress.
+- **Still under development** includes missing service telemetry and experimental capability handling. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
 
@@ -22,15 +22,15 @@ Use `python3 scripts/check_handoff.py --json` for one record per ID with its acc
 
 ## Local verification
 
-The slskdN maintainer can repeat the checks below on Linux x64. Test results cover the code in [021d5f0a8](https://github.com/snapetech-org/slskdN/commit/021d5f0a847118368a8adaaea97891bef30ce199) and [0282aab9a](https://github.com/snapetech-org/slskdN/commit/0282aab9ade4724a3d3de16b13e55b33729c9a78). The last Web run includes the [activity correction](https://github.com/snapetech-org/slskdN/commit/739c5b2383401ae0f7de31b91df88712e0a60460). These are local results without an Actions run or a published artifact.
+The slskdN maintainer can repeat the checks below on Linux x64. Test results cover the code in [021d5f0a8](https://github.com/snapetech-org/slskdN/commit/021d5f0a847118368a8adaaea97891bef30ce199) and [0282aab9a](https://github.com/snapetech-org/slskdN/commit/0282aab9ade4724a3d3de16b13e55b33729c9a78). The latest backend and Web results include [advertising telemetry](https://github.com/snapetech-org/slskdN/commit/41e8cfcc3d538a43bb4b5ddcbb6c58f7335a67bb) and [snapshot recovery](https://github.com/snapetech-org/slskdN/commit/d7d506d8be1fa447fa94a68bd70cb46aeaa4dfc4). These are local results. The catalog and smoke checks separately identify the public artifacts they exercised.
 
 | Check | Observed result |
 | --- | --- |
-| Web, Vitest, Node 26.15.0 | 1,446 passed across 215 files in 67.47 s. ESLint passed for the changed network files. Production build passed the size check for all 100 assets. |
-| Release unit tests, .NET SDK 11.0.101 | 6,011 passed in 82 s, zero failed or skipped. |
+| Web, Vitest, Node 26.15.0 | 1,450 passed across 215 files in 42.56 s. ESLint passed for the changed App, Search and Network files. Production build passed the size check for all 100 assets. |
+| Release unit tests, .NET SDK 11.0.101 | 6,016 passed in 80 s, zero failed or skipped. |
 | Regression selection | 825 passed in 32 s, zero failed or skipped. All nine required classes passed the [TRX check](../../scripts/summarize-dotnet-trx.py). This subset overlaps the full run. |
 | Clean build | [2,365 distinct warnings](build-warnings.md), zero new diagnostics. Six warning and result-check fixtures passed. |
-| Deployment | Four negative fixtures passed. Both charts rendered. All 48 starts passed in a loopback-only namespace using the launcher, twelve settings, two values each and two charts. No real cluster, mounted volume or NAT was involved. |
+| Deployment | Four negative fixtures passed. Both charts rendered. All 48 starts passed in a loopback-only namespace using the launcher, twelve settings, two values each and two charts. The daemon used real bind mounts. No cluster or external NAT was involved. |
 | Installation and maintenance | 26 install sources checked, including YunoHost generator inputs. Package metadata passed. The inventory covers 51 user features, six engineering controls, six designs and one separate handoff. |
 
 ```bash
@@ -39,7 +39,13 @@ pnpm --filter @slskdn/web exec vitest run --maxWorkers=6
 dotnet test tests/slskd.Tests.Unit -c Release
 python3 -B scripts/test_helm_bindings.py
 python3 scripts/check-helm-config-bindings.py
-unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 scripts/test-helm-runtime.py'
+unshare --map-current-user --keep-caps -nm sh -c 'ip link set lo up && python3 scripts/test-helm-runtime.py --mounted'
+unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 scripts/test-helm-runtime.py --secrets'
+unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 scripts/test-security-guide.py'
+unshare -Urnm sh -c 'ip link set lo up && python3 scripts/test-storage-review.py'
+unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && ip route add 224.0.0.0/4 dev lo src 127.0.0.1 && python3 -B scripts/test-lan-activity.py'
+bash scripts/test-package-smoke-stages.sh
+python3 -B scripts/test_release_evidence.py
 python3 scripts/check_install_notices.py
 python3 scripts/check-feature-inventory.py
 python3 scripts/check_handoff.py
@@ -52,9 +58,54 @@ Review the [schema diff](../../config/environment-bindings.json) before acceptin
 
 No database, package identity, service name or credential migration is required for this work. Revert the UI with its catalogs and the provider with its schema and tests. Recheck the previous configuration on a copy before reverting a deployed binary. See [restore guidance](../migration/backup.md).
 
+### Offline checks on December 30
+
+The [catalog test](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) used the published .362 amd64 image in separate host and client network namespaces. A second smoke run used the pinned Docker Hub image on an internal network with no published ports. It passed version, readiness, first login and cleanup. Archive smoke ran the pinned Linux glibc x64 ZIP and rejected a deliberately wrong digest before extraction. No upgrade or external router was involved.
+
+The two charts each passed four login checks on a retained profile. First login used the configured Secret, restart retained it, rotation rejected the old password, and restoring the original reference rejected the rotated password. The peer credential never granted Web access. These checks resolve rendered Secret references locally. They cover the chart and daemon contract without a Kubernetes control plane.
+
+The [transfer test](../../scripts/test-chart-transfers.py) used the Release daemon, actual chart environment values, read-only bind mounts and separate writable staging and download mounts. Each case browsed the read-only share, queued one random 2 MiB file and compared the final bytes. The opposite limit stayed at 2,048 KiB/s. Rates include queue setup and the final move. Each rate had to fall within 65–115% of its limit and increase by at least 50% on doubling the limit.
+
+| Rendered chart | Upload 256 | Upload 512 | Download 256 | Download 512 |
+| --- | ---: | ---: | ---: | ---: |
+| Helm, KiB/s | 239.8 | 456.0 | 241.6 | 450.3 |
+| TrueNAS, KiB/s | 241.5 | 466.8 | 244.3 | 452.4 |
+
+For a repeat, use the Soulfind image pinned in the [journey script](../../scripts/test-core-soulseek-journeys.sh) on TCP 2242 in a disposable network namespace with only loopback. Set the namespace's default route to device `lo` with source `127.0.0.1` so Soulfind can resolve its own address without an external route. Run the Python test as the build user in that namespace with a private user and mount namespace and permission to bind-mount temporary paths. Run once without flags for rates and again with `--queue` for contention. Do not change the host route table.
+
+The four-peer queue case set two download slots, one per user and one additional remote queue request. A slow uploader had its single slot occupied. While its second request waited remotely, a different uploader with two slots could send only one file to the receiver. Cancelling the active download let the next file start. An immediate retry in the first trial was rejected during the expected peer cooldown. The repeat waited 32 seconds, sampled the remote queue throughout and retried successfully. Releasing the held upload allowed the slow file to finish. The receiver restarted with the same profile. Three success records and three matching files remained.
+
+The [load test](../../scripts/test-library-load.py) uses the same isolated setup with `DOTNET_PROCESSOR_COUNT=4`, once with `--features off` and once with `--features on`. Each read-only library includes a small marker and a 2 MiB silent WAV in addition to the background files. It compares the tree's names, modes and contents before and after the transfer. The table shows the sender's process high-water RSS, cumulative CPU, peak sampled internet sockets and 95th-percentile authenticated application API timings. The API timings exclude browser rendering. The local test budgets are 1,536 MiB, 90 CPU seconds, 256 sockets, 1,000 ms API p95 and 120 s to complete the scan.
+
+| Background files | Optional features | Scan complete (s) | RSS (MiB) | CPU (s) | Sockets | Idle p95 (ms) | Transfer p95 (ms) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | off | 2.43 | 318.7 | 6.27 | 8 | 4.11 | 3.40 |
+| 2,000 | off | 2.90 | 309.7 | 6.77 | 8 | 3.60 | 3.20 |
+| 50,000 | off | 5.37 | 372.3 | 11.35 | 8 | 5.53 | 4.59 |
+| 0 | on | 2.42 | 314.0 | 6.17 | 12 | 6.08 | 3.30 |
+| 2,000 | on | 2.92 | 360.7 | 6.74 | 12 | 4.55 | 3.64 |
+| 50,000 | on | 5.78 | 367.1 | 12.74 | 9 | 5.94 | 5.66 |
+
+### Retention under repeated writes
+
+Both Linux x64 Btrfs runs used four logical processors and disposable profiles. The [replay](../../scripts/test-retention-runtime.py) seeded 12,200 transfer records and 3,200 searches. Every sample updated 200 active transfers and 200 recent searches. The scheduled sweep preserved their identities, 3,000 recent successes and 3,000 failures, marked 3,000 older successes removed, deleted 3,000 old tombstones and expired 3,000 old searches. Both databases passed SQLite integrity checks in each run.
+
+The table shows byte changes between first and last samples. The fixture writer ran outside the daemon. Linux process I/O counters measure storage charged to each process, excluding the initial seed here. No cache-named file grew in these profiles. That observation does not measure in-memory cache allocation. One sweep per profile cannot establish long-term growth.
+
+| Probe | Samples | Final second | DB | WAL | Disk cache | RSS | Daemon reads | Daemon writes | Fixture writes | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| HTTP | 66 | 341.09 | 1,384,448 | 1,924,040 | 0 | 59,318,272 | 13,111,296 | 8,626,176 | 29,204,480 | 326,828,032 |
+| HTTPS | 66 | 342.18 | 1,384,448 | 2,999,360 | 0 | 98,795,520 | 18,862,080 | 8,527,872 | 34,840,576 | 385,773,568 |
+
+Use a disposable disk-backed `TMPDIR` with the Release daemon built, OpenSSL and Python psutil installed. The current test uses HTTPS.
+
+```sh
+DOTNET_PROCESSOR_COUNT=4 unshare --map-current-user --keep-caps -n sh -c 'ip link set lo up && python3 -B scripts/test-retention-runtime.py --churn'
+```
+
 ## Release evidence
 
-The [178-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...ce85cffa6c5e2803393fec28069e5d3fef854e09) from .362 through ce85cffa6 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
+The [193-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f) from .362 through b20c994e2 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
 
 - Workflow changes at `8520c939a`, `d27531cef`, `8c3d4e268`, `c8d206e62` and `0600ec94e`.
 - Documentation at `b4a0ddaa2` and `31e23a3f9`.
@@ -72,34 +123,27 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F59](slskdn-remediation-register.md#f59) | W01 | Review | Audit the rationale, tests, upgrade impact and recovery instructions for each change in the release range. |
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
-| [F02](slskdn-remediation-register.md#f02) | W02 | Deployment | Test the deployed catalog from another host, including failed logins and permitted peer traffic. |
 | [F09](slskdn-remediation-register.md#f09) | W02 | Installation | Install beside upstream, migrate, interrupt and restore on clean systems. Compare accounts and paths. |
 | [F11](slskdn-remediation-register.md#f11) | W02 | Publication | Verify the signed installer before elevation using an independently obtained digest. |
 | [F12](slskdn-remediation-register.md#f12) | W02 | Platform | Upgrade both APT variants and preserve an unrelated administrator source and keyring. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Install the corrected public Ubuntu package on clean Jammy and Noble guests and verify its publisher. |
 | [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run each remaining Linux arm64, macOS and Windows archive launcher and record its version. |
-| [F24](slskdn-remediation-register.md#f24) | W02 | Runtime | Start the documented security configuration and exercise each promised control and its failure case. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Have a first-time user sign in from installer output alone on native, Docker and Flatpak builds. |
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Try reading credentials, backups and logs as a non-owner on Windows, NAS and container volumes. |
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Compare library contents and metadata across optional remediation, cleanup and replacement on additional filesystems. |
-| [F32](slskdn-remediation-register.md#f32) | W03 | Storage | Check native permission reporting, mutation previews and recovery with overlapping destinations. |
-| [F04](slskdn-remediation-register.md#f04) | W04 | Deployment | Measure rate limits during transfers and verify mounted paths on both deployed charts. |
-| [F05](slskdn-remediation-register.md#f05) | W04 | Installation | Test first login, credential rotation, upgrade and removal across package formats without exposing secrets. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F16](slskdn-remediation-register.md#f16) | W04 | Network | Compare the advertised peer endpoint with TCP and UDP traffic through the deployed Service and NAT. |
-| [F40](slskdn-remediation-register.md#f40) | W05 | Network | Observe known peers, STUN, discovery and advertising after disabling public rendezvous. |
+| [F40](slskdn-remediation-register.md#f40) | W05 | Network | Observe known peers, STUN and remaining transports after disabling public rendezvous. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F43](slskdn-remediation-register.md#f43) | W05 | Runtime | Add missing last-contact and active-state evidence per service and check profile restoration. |
 | [F33](slskdn-remediation-register.md#f33) | W05 | Network | Exercise IPv4, IPv6 and DNS during startup, tunnel loss, route changes and recovery in an isolated lab. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
-| [F45](slskdn-remediation-register.md#f45) | W06 | Runtime | Delay authentication and retry events. Confirm the UI never reports a usable session prematurely. |
-| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Combine background wake, daemon restart, expired login, URL prefix and dropped state updates. |
+| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
 | [F47](slskdn-remediation-register.md#f47) | W06 | Migration | Test packaged upgrade and interrupted restore with sanitized active histories, then migrate again. |
-| [F49](slskdn-remediation-register.md#f49) | W06 | Duration | Keep one peer queued and another active. Measure slot reuse and deduplication after restart. |
-| [F50](slskdn-remediation-register.md#f50) | W06 | Duration | Measure DB, WAL, cache and physical I/O under sustained churn. Verify active rows survive cleanup. |
-| [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Repeat the synthetic library runs with active transfers and browser latency. Establish regression thresholds. |
+| [F50](slskdn-remediation-register.md#f50) | W06 | Duration | Measure steady-state growth across multiple cleanup cycles with live queue turnover and populated caches. |
+| [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |
 | [F52](slskdn-remediation-register.md#f52) | W06 | Runtime | Withdraw or mismatch sources during rescue and parallel downloads. Verify the preserved partial and final bytes. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Publish stage receipts for install, login, transfer, upgrade and uninstall on each supported package. |

@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**33 verified, 51 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The new local results cover F63, F65, F68, F75 and F82. No candidate or package was promoted.
+**40 verified, 44 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -204,7 +204,7 @@ The latest push has Security audit and CodeQL success. The release checklist sep
 
 **Evidence** — [Security audit](https://github.com/snapetech-org/slskdN/actions/runs/52609186678) · [CodeQL](https://github.com/snapetech-org/slskdN/actions/runs/52609186068) · [`.github/workflows/ci.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/ci.yml) · [`docs/dev/release-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/release-checklist.md) · [`scripts/create-release-tag.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/create-release-tag.sh)
 
-- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. JSON and Markdown now list skipped jobs and reject incomplete or mismatched job inventories. Actual promotion and artifact checks remain · F56
+- [ ] In progress — the [candidate report](../../scripts/release_evidence.py) separates exact CI, Windows and package runs, and versioned notes. JSON and Markdown now list skipped jobs and reject incomplete or mismatched job inventories. Actual promotion and artifact checks remain. The candidate report now lists all missing lanes, unmatched archive receipts and versioned notes. Seven tests passed. One pinned .362 receipt matched and a bad pin failed before extraction. · F56
 
 ### F59
 
@@ -228,7 +228,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/) · [`.github/workflows/security-audit.yml#L15`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/security-audit.yml#L15)
 
-- [ ] In progress — the [range report](../../scripts/release_evidence.py) found ten skip markers outside the metadata pattern in 178 commits from .362 to ce85cffa6. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. The private full CI workflow now checks the same rules after f9857f317 even without hooks. Private execution remains pending · F60
+- [ ] In progress — the [range report](../../scripts/release_evidence.py) found ten skip markers outside the metadata pattern in 193 commits from .362 to b20c994e2. The [checklist](release-checklist.md) requires review before promotion. The [pre-push check](../../scripts/check-main-skips.py) now rejects skips on updates to main except stable metadata edits. [Fixture pushes](../../scripts/test-main-skips.sh) exercise mixed ranges, trailers and renamed files. The .362 metadata commit passes. The private full CI workflow now checks the same rules after f9857f317 even without hooks. Private execution remains pending · F60
 
 ### F61
 
@@ -305,7 +305,7 @@ The catalog calls .325 current, binds the daemon to all interfaces, publishes 50
 
 **Evidence** — [`packaging/catalogs/compose.yaml#L3`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/compose.yaml#L3) · [`packaging/catalogs/README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/catalogs/README.md) · [Issue 325](https://github.com/snapetech-org/slskdN/issues/325) · [Docker ports](https://docs.docker.com/engine/network/port-publishing/)
 
-- [ ] In progress — Compose now requires a unique `SLSKD_PASSWORD`, binds the Web UI to loopback and keeps TCP/UDP peer ports separate; the rendered mappings passed a two-namespace Docker proxy test with synthetic listeners. Remote TCP administration was refused while TCP and UDP peer traffic arrived. Full deployment exposure remains pending · F02
+- [x] Verified — The [published .362 catalog check](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) rejected missing and empty passwords. Default login returned 401 and configured login returned 200. From a separate client namespace the Web port refused connections, peer TCP connected and UDP returned a DHT reply. · F02
 
 ### F09
 
@@ -389,7 +389,7 @@ The security configuration guide directs operators to appsettings files and enab
 
 **Evidence** — [`docs/security-configuration.md#L7`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security-configuration.md#L7) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/config.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/config.md)
 
-- [ ] In progress — the security guide now describes implemented controls and non-goals; config drift validation passes, while runtime proof for every claimed control remains · F24
+- [x] Verified — The [guide](../security-configuration.md) labels both designs and replaces the obsolete quick start. The [offline HTTPS test](../../scripts/test-security-guide.py) loads the actual example, checks loopback listeners and successful and rejected logins for three provider combinations, and verifies conflict warnings without printing passwords. · F24
 
 ### F25
 
@@ -526,7 +526,7 @@ Share guards parse aliases and exclusions. The loopback test uses a fixture. Nei
 
 **Evidence** — [`src/slskd/Shares/SharePathGuard.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Shares/SharePathGuard.cs) · [`tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Shares/ShareServiceLifecycleTests.cs) · [`scripts/test-core-soulseek-journeys.sh`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/scripts/test-core-soulseek-journeys.sh)
 
-- [ ] In progress — the E2E journey exercises browse, search, download and sender upload with the complete synthetic collection tree read-only, checks source bytes and write bits, restores permissions and compares the full tree snapshot. All three browser journeys passed in run #108. Share scan, upload and cleanup assertions are covered; a separate Linux tmpfs test on c92c5083b used read-only bind mounts with private writable downloads and staging. Paths, contents and mode hashes matched before and after cold scans and concurrent rescans at 0, 2,000 and 50,000 files, with optional features disabled and enabled. Other filesystems and remediation paths remain · F31
+- [ ] In progress — the E2E journey exercises browse, search, download and sender upload with the complete synthetic collection tree read-only, checks source bytes and write bits, restores permissions and compares the full tree snapshot. All three browser journeys passed in run #108. Share scan, upload and cleanup assertions are covered; a separate Linux tmpfs test on c92c5083b used read-only bind mounts with private writable downloads and staging. Paths, contents and mode hashes matched before and after cold scans and concurrent rescans at 0, 2,000 and 50,000 files, with optional features disabled and enabled. Other filesystems and remediation paths remain. The [active load test](../../scripts/test-library-load.py) verified the read-only tree fingerprint again after six real WAV uploads. · F31
 
 ### F32
 
@@ -538,7 +538,7 @@ Remote file management defaults off, but the product also contains file deletion
 
 **Evidence** — [`src/slskd/Core/Options.cs#L227`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L227) · [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/docker-download-permissions.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/docker-download-permissions.md)
 
-- [ ] In progress — Setup Health reports folder access and overlaps. The [Linux preview and recovery guide](../docker-download-permissions.md#review-storage-before-changing-it) and [daemon fixture](../../scripts/test-storage-review.py) cover a read-only library, writable incoming and staging directories, and an overlapping bind alias. Native permission reporting outside Linux and previews of individual file mutations remain · F32
+- [x] Verified — Setup Health and the [Linux preview](../docker-download-permissions.md#review-storage-before-changing-it) expose access and overlap. The [mounted test](../../scripts/test-storage-review.py) passed read-only library, writable incoming and staging, bind aliases, file collisions, duplicates, missing and indirect paths, no-write preview and restoring an original file. Other platforms report unknown where access cannot be determined. · F32
 
 
 ## W04
@@ -567,7 +567,7 @@ Both chart values files list the same 32 SLSKD names. 23 have no matching litera
 
 **Evidence** — [`packaging/helm/slskdn/values.yaml#L39`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/values.yaml#L39) · [`packaging/truenas-scale/charts/slskdn/values.yaml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/values.yaml) · [`src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Common/Configuration/EnvironmentVariableConfigurationSource.cs#L101)
 
-- [ ] In progress — zero speed limits prevented daemon startup. Both charts now omit empty and legacy zero limits. The [runtime check](../../scripts/test-helm-runtime.py) passed 48 starts across two charts and 12 settings with two values each. Transfer throughput and real mounted storage remain untested · F04
+- [x] Verified — Both charts omit invalid zero limits. [Rendered values](../../scripts/test-helm-runtime.py) passed 48 daemon starts with real bind mounts. [Eight transfers](slskdn-handoff.md#offline-checks-on-december-30) exercised both speed limits independently, peer sockets, read-only shares and writable destinations. No unsupported privacy switch is offered. · F04
 
 ### F05
 
@@ -579,7 +579,7 @@ The Helm guide puts a Soulseek password in a command argument. Both deployment t
 
 **Evidence** — [`packaging/helm/slskdn/README.md#L20`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/README.md#L20) · [`packaging/helm/slskdn/templates/deployment.yaml#L37`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/helm/slskdn/templates/deployment.yaml#L37) · [`packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/truenas-scale/charts/slskdn/templates/deployment.yaml#L35)
 
-- [ ] In progress — Helm and TrueNAS render Web UI and Soulseek passwords as Secret references; package-wide credential lifecycle checks remain · F05
+- [x] Verified — Both charts [reject empty keys and literal overrides](../../scripts/check-helm-config-bindings.py). The [retained-profile checks](../../scripts/test-helm-runtime.py) verified first login, restart, rotation and recovery with two separate custom Secret keys per chart. [Helm](../../packaging/helm/slskdn/README.md#first-login-and-recovery) and [TrueNAS](../../packaging/truenas-scale/charts/slskdn/README.md#first-login-and-recovery) document recovery. Scope is the rendered chart and daemon, without a live cluster. · F05
 
 ### F15
 
@@ -704,7 +704,7 @@ The UI says LAN-only DHT is isolated and refers to trusted local peers. Document
 
 **Evidence** — [`src/web/src/components/System/Network/index.jsx#L371`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Network/index.jsx#L371) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — public DHT and LAN-only wording was narrowed to discovery scope; each other transport and known-peer display still needs behavior verification · F40
+- [ ] In progress — public DHT and LAN-only wording was narrowed to discovery scope; [three live mDNS cases](../../scripts/test-lan-activity.py) verified the independent local advertising switch with DHT off. Known peers, STUN and other transports still need behavioral evidence · F40
 
 ### F41
 
@@ -740,7 +740,7 @@ Multiple experimental feature gates default true. Individual services have addit
 
 **Evidence** — [`src/slskd/Core/Options.cs#L1918`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L1918) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). [Network health](../../src/web/src/lib/networkHealthScore.js) now counts live mesh connections separately from known peers. The [shared activity counter](../../src/web/src/lib/swarmActivity.js) distinguishes queued jobs, connected sources and missing observations. The [tests](../../src/web/src/lib/swarmActivity.test.js) cover missing, partial and invalid counts. Some services still lack last-contact and activity telemetry · F43
+- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). [Network health](../../src/web/src/lib/networkHealthScore.js) now counts live mesh connections separately from known peers. The [shared activity counter](../../src/web/src/lib/swarmActivity.js) distinguishes queued jobs, connected sources and missing observations. The [tests](../../src/web/src/lib/swarmActivity.test.js) cover missing, partial and invalid counts. [Local advertising](../runtime-feature-gating.md) now reports recent successful sends independently of configuration. Three daemon cases and tests at the expiry boundary cover that distinction. Pod, federation, signal and Virtual Soulfind telemetry remains incomplete · F43
 
 ### F33
 
@@ -793,7 +793,7 @@ SystemOverview selects Connected when isConnected is true, before testing isLogg
 
 **Evidence** — [`src/web/src/components/System/Info/SystemOverview.jsx#L6`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/components/System/Info/SystemOverview.jsx#L6) · [`src/web/src/lib/setupHealthCheck.js#L105`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/src/lib/setupHealthCheck.js#L105)
 
-- [ ] In progress — [Session readiness](../../src/web/src/lib/soulseekStatus.js) governs the status menu, overview, search and transfer retries. [Hub tests](../../src/web/src/components/App.test.jsx) keep old state stale after reconnect. [Search tests](../../src/web/src/components/Search/Searches.test.jsx) hold a URL query until login. The [two-tab journey](../../src/web/e2e/core-soulseek-journeys.spec.ts) checks Search against the overview after each disconnect and login. Delayed authentication and retry timing still need live coverage · F45
+- [x] Verified — The [overview and Search test](../../src/web/src/components/Search/Searches.test.jsx) verified eleven delayed updates spanning all six phases, including stale authenticated data, both retry conditions and repeated login. Only authenticated state enabled Search. The deferred URL submitted once. [Hub tests](../../src/web/src/components/App.test.jsx) cover reconnect and delayed snapshots. · F45
 
 ### F46
 
@@ -805,7 +805,7 @@ Issues 148, 200 and 223 describe browser or System failures. Current overview ha
 
 **Evidence** — [Issue 148](https://github.com/snapetech-org/slskdN/issues/148) · [Issue 200](https://github.com/snapetech-org/slskdN/issues/200) · [Issue 223](https://github.com/snapetech-org/slskdN/issues/223) · [Issue 348](https://github.com/snapetech-org/slskdN/issues/348) · [`src/web/e2e/ui-regressions.spec.ts`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/web/e2e/ui-regressions.spec.ts)
 
-- [ ] In progress — [route recovery](../../src/web/src/components/RouteRecovery.jsx) keeps navigation and manual refresh available after a failed lazy import. [Prefix and session tests](../../src/web/src/components/RouteRecovery.test.jsx) and app-scoped worker retirement tests passed locally. [Browser fixture](../../src/web/e2e/core-soulseek-journeys.spec.ts) serves a missing chunk then restores it. Long-idle restart, expired login and lost-event combinations remain · F46
+- [ ] In progress — [route recovery](../../src/web/src/components/RouteRecovery.jsx) keeps navigation and manual refresh available after a failed lazy import. [Prefix and session tests](../../src/web/src/components/RouteRecovery.test.jsx) and app-scoped worker retirement tests passed locally. [Browser fixture](../../src/web/e2e/core-soulseek-journeys.spec.ts) serves a missing chunk then restores it. [App tests](../../src/web/src/components/App.test.jsx) now exercise a missed first event, reconnect on a prefixed route, late wake responses, transport loss, recovery text and confirmed session expiry. A combined browser restart and idle-tab run remains. · F46
 
 ### F47
 
@@ -841,7 +841,7 @@ Issue 438 and earlier network reports concern remote queues. A single successful
 
 **Evidence** — [Issue 438](https://github.com/snapetech-org/slskdN/issues/438) · [Issue 194](https://github.com/snapetech-org/slskdN/issues/194) · [`tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs)
 
-- [ ] In progress — [Windows smoke #439](https://github.com/snapetech-org/slskdN/actions/runs/52828485970/job/163531869542) accepted a second cancellation after completion. A [delayed peer fixture](../../tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs) reproduced a late queued write on Linux. Serializing cancellation with attempt updates kept all observed terminal writes cancelled. All 54 download service tests passed locally. Sustained two-peer fairness, slot reuse and restart deduplication remain · F49
+- [x] Verified — The [four-peer test](../../scripts/test-chart-transfers.py) kept one download remotely queued while a second user sent data. A second file from that user stayed local until cancellation freed the slot. Retry succeeded after the 30-second cooldown. After receiver restart, three byte-identical outputs each had a single success record. [Download service tests](../../tests/slskd.Tests.Unit/Transfers/Downloads/DownloadServiceTests.cs) also cover late cancellation writes. · F49
 
 ### F50
 
@@ -853,7 +853,7 @@ Issues 120 and 352 raise database size and transfer retention. Existing indexes 
 
 **Evidence** — [Issue 120](https://github.com/snapetech-org/slskdN/issues/120) · [Issue 352](https://github.com/snapetech-org/slskdN/issues/352) · [`docs/transfer-operations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/transfer-operations.md)
 
-- [ ] In progress — [offline retention replay](../../scripts/test-retention-runtime.py) on c92c5083b, Linux x64 tmpfs, .NET 11.0.1 and four logical processors. The 304.68-second run inserted 12,200 synthetic downloads and 3,200 searches into fresh daemon databases. Scheduled cleanup preserved 200 active records, 3,000 recent successes, 3,000 older failures and 200 recent searches. It marked 3,000 successes removed, deleted 3,000 older tombstones and expired 3,000 searches. Both SQLite checks passed. Across 59 samples the two database files totaled 7,647,232 bytes, combined WAL grew from 8,985,784 to 11,886,264 bytes and sampled RSS peaked at 353,878,016 bytes. The process wrote 162,245,949 logical bytes. This measures one retention cycle with synthetic rows. Sustained live queue churn, cache growth, physical disk I/O and long-run limits remain · F50
+- [ ] In progress — [offline retention replay](../../scripts/test-retention-runtime.py) on c92c5083b, Linux x64 tmpfs, .NET 11.0.1 and four logical processors. The 304.68-second run inserted 12,200 synthetic downloads and 3,200 searches into fresh daemon databases. Scheduled cleanup preserved 200 active records, 3,000 recent successes, 3,000 older failures and 200 recent searches. It marked 3,000 successes removed, deleted 3,000 older tombstones and expired 3,000 searches. Both SQLite checks passed. Across 59 samples the two database files totaled 7,647,232 bytes, combined WAL grew from 8,985,784 to 11,886,264 bytes and sampled RSS peaked at 353,878,016 bytes. The process wrote 162,245,949 logical bytes. This measures one retention cycle with synthetic rows. [Two Btrfs replays](slskdn-handoff.md#retention-under-repeated-writes) updated 400 rows per sample, measured process storage I/O separately and confirmed protected identities after cleanup. Multi-cycle steady-state growth with live queues and populated caches remains · F50
 
 ### F51
 
@@ -865,7 +865,7 @@ Historical cases include scan loops, cache crashes, excessive connections and lo
 
 **Evidence** — [Issue 193](https://github.com/snapetech-org/slskdN/issues/193) · [Issue 199](https://github.com/snapetech-org/slskdN/issues/199) · [Issue 70](https://github.com/snapetech-org/slskdN/issues/70) · [Issue 35](https://github.com/snapetech-org/slskdN/issues/35) · [`src/slskd/HashDb/HashDbService.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/HashDb/HashDbService.cs)
 
-- [ ] In progress — Linux x64 on 5dc8ca13e, .NET 11.0.1, isolated loopback, tmpfs and 0, 2,000 and 50,000 synthetic text files. With eleven optional features off and on, the first 50,000-file runs were ready in 3.348 and 3.637 seconds. Four simultaneous rescan requests previously all reported success. With [the controller fix](../../src/slskd/Shares/API/Controllers/SharesController.cs) on c92c5083b, [five tests](../../tests/slskd.Tests.Unit/Shares/API/Controllers/SharesControllerTests.cs) passed. The [offline runtime check](../../scripts/test-health-runtime.py) with `--require-overlap` observed HTTP 409 during the initial 50,000-file scan, then verified the final count and clean shutdown. Active media transfers, browser latency and repeatable regression thresholds remain · F51
+- [ ] In progress — Linux x64 on 5dc8ca13e, .NET 11.0.1, isolated loopback, tmpfs and 0, 2,000 and 50,000 synthetic text files. With eleven optional features off and on, the first 50,000-file runs were ready in 3.348 and 3.637 seconds. Four simultaneous rescan requests previously all reported success. With [the controller fix](../../src/slskd/Shares/API/Controllers/SharesController.cs) on c92c5083b, [five tests](../../tests/slskd.Tests.Unit/Shares/API/Controllers/SharesControllerTests.cs) passed. The [offline runtime check](../../scripts/test-health-runtime.py) with `--require-overlap` observed HTTP 409 during the initial 50,000-file scan, then verified the final count and clean shutdown. The [active load test](../../scripts/test-library-load.py) passed all six cases with a 2 MiB WAV transfer and before/after directory, mode and content hashes. Peak RSS stayed below 373 MiB, CPU below 13 s, sampled sockets at or below 12 and authenticated API p95 below 6.1 ms. Browser rendering remains unmeasured. · F51
 
 ### F52
 
@@ -918,7 +918,7 @@ The package driver labels Synology, Proxmox and Unraid metadata-only, Flatpak bu
 
 **Evidence** — [`packaging/smoke/package-smoke#L188`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L188) · [`packaging/smoke/package-smoke#L353`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L353)
 
-- [ ] In progress — smoke output distinguishes metadata, build, container startup and readiness depth. The new FreeBSD 15.2 amd64 workflow built and smoke-started the .NET 11 managed app successfully in hosted run [#1](https://github.com/snapetech-org/slskdN/actions/runs/52677333173); its short-retention artifact is not a public release asset. Other public package receipts remain pending · F07
+- [ ] In progress — smoke output distinguishes metadata, build, container startup and readiness depth. The new FreeBSD 15.2 amd64 workflow built and smoke-started the .NET 11 managed app successfully in hosted run [#1](https://github.com/snapetech-org/slskdN/actions/runs/52677333173); its short-retention artifact is not a public release asset. Other public package receipts remain pending. The [driver](../../packaging/smoke/package-smoke) separates seven stages. The .362 Docker Hub digest passed first login and removal on an isolated network. [Fixtures](../../scripts/test-package-smoke-stages.sh) cover metadata-only results, namespace collisions and failed removal. · F07
 
 ### F08
 
