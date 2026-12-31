@@ -3,7 +3,7 @@
 <!-- manual-nav -->
 [Manual](../../README.md) · [Development and testing](../README.md) · [A–Z](../../index.md)
 
-[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session) · [Connection status with Web authentication disabled](#connection-status-with-web-authentication-disabled)
+[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session) · [Connection status with Web authentication disabled](#connection-status-with-web-authentication-disabled) · [Background wake and prefixed Search](#background-wake-and-prefixed-search)
 <!-- /manual-nav -->
 
 [Handoff](../slskdn-handoff.md) · [Register](../slskdn-remediation-register.md) · [Measurements](measurements.json)
@@ -115,3 +115,46 @@ passthrough, required authentication and a missing authentication setting.
 Opening a second tab in both browsers left the original document reporting
 visible. The hidden samples coincide with closing the Chrome sessions and
 do not verify background wake.
+
+## Background wake and prefixed Search
+
+A fresh graphical Chromium session on December 31 reported a real visibility
+change when Ctrl+T opened another tab. The [recorded events](background.csv)
+show the first tab staying hidden during each outage and after the proxy
+restored access. Ctrl+Shift+Tab returned to the dashboard. The browser sent
+a new hub negotiation and requested a snapshot without a page reload.
+The [trace test](../../../scripts/test_background_wake.py) checks event order,
+route, visibility, zoom and focus. It validates the recording only.
+
+| Revision | Browser zoom | Hidden (s) | Hub unavailable (s) | First fresh status after wake (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| b8877a86d | 100% | 56.01 | 45.98 | 162 |
+| b8877a86d | 200% | 49.69 | 42.16 | 141 |
+| 7287cabc4 | 200% | 53.71 | 43.88 | 162 |
+
+The browser observed visibility, route, active element and status every
+300 ms and on visibility changes. The CSV keeps transitions and periodic
+samples. Browser and proxy timestamps are Unix milliseconds. Wake latency
+uses the first visible sample and first subsequent fresh status. These are
+sampled observations. The proxy recorded connection attempts separately.
+The hidden event during a deliberate reload between trials is excluded from
+the durations.
+
+The Release daemon used a disposable profile with Web authentication off,
+Soulseek disconnected and the UI mounted under `/check/`. A loopback proxy
+served the production bundles and passed application hub traffic to the
+daemon. It returned a synthetic disconnected HTTP snapshot and empty lists
+for unrelated data, closed the hub and refused reconnects for longer than
+the automatic retry sequence. The observer ran only in the disposable HTML.
+The expected fresh status was “Disconnected”. Earlier trials on this page
+cover real transfers, expired sessions and stale caches.
+
+At 200% zoom the viewport was 636 CSS pixels wide. Tab focused the Search
+link. The same link held focus after recovery. On the first zoomed run,
+Enter navigated to `/check/searches` but the page showed its recovery alert.
+Vite tried to preload stylesheets and scripts from the site root. After
+7287cabc4, a direct reload and keyboard navigation after the third outage
+both rendered the Search form under the prefix. The disconnected fixture
+left the search input disabled. This does not test submitting a live query.
+The [build check](../../../src/web/scripts/verify-build-output.mjs) rejected
+the previous bundles and verified 672 relative references on the fixed build.
