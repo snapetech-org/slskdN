@@ -135,6 +135,7 @@ def exercise(old, new, profile, password):
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
+        # codeql[py/clear-text-storage-sensitive-data] Random fixture credentials stay inside this mode-0700 temporary profile.
         (app / "slskd.yml").write_text(f"""dht:
   enabled: false
 web:

@@ -178,7 +178,7 @@ The [public tap formula](https://github.com/snapetech-org/homebrew-slskdn/blob/7
 
 The [December 30 archive replay](verification-362.md#archive-and-provenance-replay) covers the published .362 assets and six local cross-publishes from `256c062ae`. All 12 local launchers had the expected architecture. All 30 local notice checks and both source links per ZIP passed. The shared footer passed eight tests on Node 26.15.0. GitHub provenance remains unverified for the 13 published files. The local archives were never promoted. The [local amd64 image](image-attribution-256c062ae.json) passed version, readiness and first login with all five notices and both links present.
 
-The [226-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...f8dfc6d6893929b9de1fccd58f2554480fcdbb6f) from .362 through f8dfc6d68 includes ten historical skip markers outside the stable metadata exception. Review these before promotion.
+The [226-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b7688ae046a7e4db75304dd93886d2c41d5db...f8dfc6d6893929b9de1fccd58f2554480fcdbb6f) from .362 through f8dfc6d68 includes ten historical skip markers outside the stable metadata exception. Review these before promotion. The current candidate report for `f2f9efe94dcc33572f5481645b06523046e88f33` counts 12 non-metadata skips: those ten plus `248eaff85b77aaece05726c49c19b07ae4793642` and `b5b1e7201be8e52533597e996fda878104f74939`, both from the latest main sync. Neither new workflow commit has independent review or exact-head execution evidence yet.
 
 - Workflow changes at `8520c939a`, `d27531cef`, `8c3d4e268`, `c8d206e62` and `0600ec94e`.
 - Documentation at `b4a0ddaa2` and `31e23a3f9`.
@@ -218,7 +218,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | Finding | Area | Condition | Next check |
 | --- | --- | --- | --- |
 | [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and all six native package receipts to one candidate SHA. Windows x64 and Intel macOS still require native smoke tests. |
-| [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Verify [independent review](release-checklist.md#historical-skips-after-362) for ten historical skips and attach the final candidate range report. |
+| [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Verify [independent review](release-checklist.md#historical-skips-after-362) for all 12 current candidate skip exceptions and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Recheck the [public descriptions](package-listings.md) after publication and compare each transport disclosure with the installer. |

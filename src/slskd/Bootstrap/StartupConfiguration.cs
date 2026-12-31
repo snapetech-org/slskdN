@@ -81,6 +81,7 @@ public static class StartupConfiguration
                 || string.Equals(configuredPassword.Trim(), appName, StringComparison.OrdinalIgnoreCase)
                 ? "temporary bootstrap"
                 : passwordSource.EffectiveSource;
+        // codeql[cs/cleartext-storage-of-sensitive-information] This value is a provider label, never the configured password.
         log.Information("[Config] Web UI password source: {PasswordSource}", effectivePasswordSource);
         if (!optionsAtStartup.Web.Authentication.Disabled && passwordSource.HasMultipleSources)
         {

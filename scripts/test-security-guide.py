@@ -35,6 +35,7 @@ def exercise(root, example, source):
     config = example.replace(PLACEHOLDER, passwords["YAML file"])
     if source == "environment variable":
         config = config.split("  authentication:")[0]
+    # codeql[py/clear-text-storage-sensitive-data] A generated fixture credential is required to test YAML configuration in this private temporary profile.
     (root / "slskd.yml").write_text(config)
     client, pfx = loopback_tls(root)
     command = ["dotnet", str(DLL), "--https-cert-pfx", pfx, "--no-connect", "--no-version-check", "--no-share-scan"]
@@ -90,6 +91,7 @@ if __name__ == "__main__":
     example = guide.split("```yaml\n", 1)[1].split("```", 1)[0]
     if example.count(PLACEHOLDER) != 1:
         raise ValueError("expected one Web password placeholder")
+    os.umask(0o077)
     for source in ("YAML file", "environment variable", "command line"):
         with tempfile.TemporaryDirectory() as directory:
             exercise(Path(directory), example, source)

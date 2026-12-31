@@ -97,16 +97,17 @@ any prior skips in the release report.
 
 ### Historical skips after .362
 
-The release report lists the paths introduced against the first parent of each skipped change and which of those paths differ at the candidate. It also lists missing or unsuccessful Audit and CodeQL runs. Neither a later edit nor a successful test of a descendant establishes independent checks on the original commit.
+The release report lists the paths introduced against the first parent of each skipped change and which of those paths differ at the candidate. It also lists missing or unsuccessful Audit and CodeQL runs. Neither a later edit nor a successful test of a descendant establishes independent checks on the original commit. The historical 226-commit comparison contains ten non-metadata skips. The current candidate report contains 12: those ten plus `248eaff85b77aaece05726c49c19b07ae4793642` and `b5b1e7201be8e52533597e996fda878104f74939` from the latest main sync.
 
 | Commits | Scope and current evidence | Remaining qualification |
 | --- | --- | --- |
 | `718fcffff`, `500afffab`, merge `1ef56c784` | Album comparison and blind mixtapes. [Tagged silence checks](../../scripts/test_album_tracks.py) cover FLAC, Ogg and Opus, mixed releases and invalid input. [Component tests](../../src/web/src/components/Search/LocalAlbumTools.test.jsx) cover explicit missing-track search, clearing stale results, listen-through, progression and invalid mix replacement. | Review playback on actual devices and include the tests in candidate validation. |
 | `31e23a3f9`, `b4a0ddaa2` | Localization review and README. The baseline checked Markdown links, manual structure and catalog counts. | Verify the current published destinations and obtain translation review. |
 | `0600ec94e`, `c8d206e62`, `8520c939a` | Workflow scheduling, concurrency and metadata checks. These commits changed workflows only. | Require corresponding execution evidence for the candidate. No workflow executions are inferred from local tests. |
+| `248eaff85b77aaece05726c49c19b07ae4793642`, `b5b1e7201be8e52533597e996fda878104f74939` | Isolated fork validation routing and immutable reusable-workflow pin. | Both commits are current candidate skip exceptions; independent review and exact-head execution evidence remain outstanding. |
 | `8c3d4e268`, `d27531cef` | Publication ordering, recovery and download retries. The three release downloader tests passed. | Confirm the package receipts and recovery path for the actual release. |
 
-The ten changes remain review exceptions. Their subjects describe the changes but do not establish who approved bypassing CI or why. Only `7bc5cfe1e` matched the stable metadata pattern. Retain all exceptions in the report and keep promotion blocked wherever required evidence is missing.
+All 12 changes remain review exceptions. Their subjects describe the changes but do not establish who approved bypassing CI or why. Only `7bc5cfe1e` matched the stable metadata pattern. Retain all exceptions in the report and keep promotion blocked wherever required evidence is missing.
 
 To attach independent review evidence, pass `--review-pr NUMBER` to
 `scripts/release_evidence.py`. Use a non-draft PR targeting main with the

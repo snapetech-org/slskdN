@@ -98,6 +98,7 @@ def run(root, password=None):
 
 
 def main():
+    os.umask(0o077)
     check(socket.if_nameindex() == [(1, "lo")], "Use a private loopback network namespace")
     check(DLL.exists(), "Build slskd in Release first")
     postinst = (SPK / "scripts/postinst").read_text()
@@ -112,6 +113,7 @@ def main():
             config.write_text(yaml)
             run(root)
             password = secrets.token_hex(24)
+            # codeql[py/clear-text-storage-sensitive-data] This generated credential is used only in the private temporary package fixture.
             config.write_text(yaml.replace('    password: ""', f'    password: "{password}"', 1))
             run(root, password)
             print("PASS", name, "first login, shares, peer sockets and persistent login")

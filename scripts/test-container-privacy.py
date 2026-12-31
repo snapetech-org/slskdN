@@ -85,7 +85,7 @@ if __name__ == "__main__":
     if os.getuid() in (0, 54321) or os.getgid() == 54322:
         raise SystemExit("Use an unprivileged account distinct from the test identities")
     publish = Path(sys.argv[1]).resolve(strict=True)
-    image = re.search(r"^FROM (mcr.microsoft.com/dotnet/runtime-deps:\S+@sha256:[a-f0-9]{64}) ",
+    image = re.search(r"^FROM (mcr\.microsoft\.com/dotnet/runtime-deps:\S+@sha256:[a-f0-9]{64}) ",
                       (ROOT / "Dockerfile").read_text(), re.M)[1]
     with tempfile.TemporaryDirectory() as folder:
         state = Path(folder) / "state"
