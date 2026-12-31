@@ -334,6 +334,57 @@ def table_text(value):
     return re.sub(r"([^\w\s])", r"\\\1", " ".join(value.split()))
 
 
+def skip_reviews(number, head, exceptions):
+    """Read explicit skip decisions from independent reviews of this candidate."""
+    if not number:
+        return {}
+    if number < 1:
+        raise ValueError("Expected a positive pull request number")
+
+    def api(path):
+        return json.loads(output("gh", "api", f"repos/{REPO}/{path}"))
+
+    pr = api(f"pulls/{number}")
+    if (pr["base"]["repo"]["full_name"].lower() != REPO.lower() or pr["base"]["ref"] != "main"
+            or pr["head"]["sha"] != head or pr["draft"] or (pr["state"] != "open" and not pr["merged"])):
+        raise ValueError("Review PR must target main and match the exact candidate")
+    pages = json.loads(output("gh", "api", "--paginate", "--slurp",
+                              f"repos/{REPO}/pulls/{number}/reviews?per_page=100"))
+    # GitHub returns reviews in chronological order. A comment is not a new
+    # decision. Never revive an older approval after dismissal or rejection.
+    decisions = {}
+    for page in pages:
+        for review in page:
+            user = review.get("user")
+            if user and review["state"] not in ("COMMENTED", "PENDING"):
+                decisions[user["id"]] = review
+
+    approved = {}
+    owners = {}
+    for uid, review in decisions.items():
+        user = review["user"]
+        if (review["state"] != "APPROVED" or review["commit_id"] != head or user["type"] != "User"
+                or uid == pr["user"]["id"] or not review.get("submitted_at")):
+            continue
+        lines = (review.get("body") or "").splitlines()
+        covered = [sha for sha in exceptions if f"Reviewed-CI-Skip: {sha}" in lines]
+        if not covered:
+            continue
+        role = api(f"collaborators/{user['login']}/permission")
+        if role["user"]["id"] != uid or role["permission"] not in ("admin", "maintain", "write"):
+            continue
+        for sha in covered:
+            if sha not in owners:
+                commit = api(f"commits/{sha}")
+                owners[sha] = {(commit[key] or {}).get("id") for key in ("author", "committer")}
+            if None in owners[sha] or uid in owners[sha]:
+                continue
+            approved[sha] = {"reviewer": user["login"], "candidate": head,
+                             "submitted_at": review["submitted_at"],
+                             "url": f"{URL}/pull/{number}#pullrequestreview-{review['id']}"}
+    return approved
+
+
 def readiness(lanes, verified, notes, version, archives, unreviewed=(), containers=(), package=None, skipped=()):
     gaps = []
     if skipped:
@@ -372,6 +423,7 @@ def main():
     parser.add_argument("--package-manifest", type=Path, help="Independent version and source digest manifest")
     parser.add_argument("--container-receipt", type=Path, action="append", default=[], help="Pinned image transfer receipt")
     parser.add_argument("--archive-receipt", type=Path, action="append", default=[], help="Pinned archive smoke evidence.json")
+    parser.add_argument("--review-pr", type=int, help="Verify independent CI skip reviews on a candidate PR")
     args = parser.parse_args()
     if args.version and not re.fullmatch(r"\d{10}-slskdn\.\d+", args.version):
         parser.error("expected YYYYMMDDHH-slskdn.N")
@@ -426,7 +478,12 @@ def main():
     unreviewed = [sha for sha in commits if not mapped[sha]]
     skips = {sha: classify_commit(sha, messages[sha]) for sha in commits}
     exceptions = [sha for sha in commits if skips[sha] == "**review skip**"]
-    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed, containers, package, exceptions)
+    try:
+        approvals = skip_reviews(args.review_pr, head, exceptions)
+    except (ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        parser.error(f"Cannot verify CI skip reviews: {error}")
+    outstanding = [sha for sha in exceptions if sha not in approvals]
+    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed, containers, package, outstanding)
     print(f"- **Release readiness — {verdict['status']}**")
     for gap in verdict["missing_or_unsuccessful"]:
         print(f"  - Missing or unsuccessful — {gap}")
@@ -467,16 +524,18 @@ def main():
 
     reviews = [row for row in rows if "review" in row]
     if reviews:
-        print("\n## Non-metadata skips requiring review\n")
+        print("\n## Non-metadata CI skips\n")
         print("Scope compares each commit with its first parent. Later changes do not establish test coverage.\n")
-        print("| Commit | Paths | Different at candidate | Missing or unsuccessful checks |")
-        print("| --- | ---: | ---: | --- |")
+        print("| Commit | Paths | Different at candidate | Missing or unsuccessful checks | Independent review |")
+        print("| --- | ---: | ---: | --- | --- |")
         for row in reviews:
             sha = row["sha"]
             missing = [lane for lane in ("Audit", "CodeQL") if (row[lane] or {}).get("status") != "success"]
             scope = row["review"]
+            approval = approvals.get(sha)
+            decision = f"[{approval['reviewer']}]({approval['url']})" if approval else "missing"
             print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {len(scope['first_parent_paths'])} | "
-                  f"{len(scope['different_at_head'])} | {', '.join(missing) or '—'} |")
+                  f"{len(scope['different_at_head'])} | {', '.join(missing) or '—'} | {decision} |")
 
     if args.json_out:
         manifest = {
@@ -484,6 +543,7 @@ def main():
             "version": args.version, "notes": notes, "exact_ci_verified": verified,
             "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives, "containers": containers,
             "concerns": index["concerns"], "unreviewed": unreviewed, "skip_exceptions": exceptions,
+            "skip_reviews": approvals, "outstanding_skips": outstanding,
             "package_digests_verified": False, "rollback_verified": False,
             "limitations": [
                 "Package smoke identifies the workflow revision. Verify each tested artifact digest separately.",

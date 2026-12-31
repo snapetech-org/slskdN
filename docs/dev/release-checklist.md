@@ -108,6 +108,22 @@ The release report lists the paths introduced against the first parent of each s
 
 The ten changes remain review exceptions. Their subjects describe the changes but do not establish who approved bypassing CI or why. Only `7bc5cfe1e` matched the stable metadata pattern. Retain all exceptions in the report and keep promotion blocked wherever required evidence is missing.
 
+To attach independent review evidence, pass `--review-pr NUMBER` to
+`scripts/release_evidence.py`. Use a non-draft PR targeting main with the
+exact candidate as its head. After checking the diff, the reason for the
+skip and the evidence above, an independent reviewer can include a separate
+`Reviewed-CI-Skip: FULL_COMMIT_SHA` line for each reviewed exception in an
+approving GitHub review. Record the checks and their results in that review.
+A generic approval leaves the exceptions outstanding.
+
+The report checks the latest decision per reviewer, current repository write
+access, and the identities of the PR creator, skipped commit author and
+committer. Missing identity evidence leaves the skip outstanding. The JSON
+keeps all `skip_exceptions`, links the matching `skip_reviews` and lists
+`outstanding_skips`. An approval only records the independent review. It
+does not supply missing CI results, change the metadata exception or
+authorize a release. Regenerate the report after any candidate change.
+
 ## Release validation bar
 
 Run the `CI` workflow from `main` with `action=ci` and `runner_pool=private`.

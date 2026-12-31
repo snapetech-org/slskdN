@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from release_evidence import ARCHIVE_TARGETS, IMAGES, mechanical_update, LANES, REPO, URL, container_receipts, expected_stages, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
+from release_evidence import ARCHIVE_TARGETS, IMAGES, mechanical_update, LANES, REPO, URL, container_receipts, expected_stages, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason, skip_reviews
 
 
 def checked_archives():
@@ -17,6 +17,44 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(skip_impact("merge", "candidate"), {
             "first_parent_paths": ["one", "two\nwords"], "different_at_head": ["two\nwords"]})
         self.assertEqual(output.call_args_list[1].args[0][-2:], ["first", "merge"])
+
+    @patch("release_evidence.output")
+    def test_only_exact_independent_skip_decisions_count(self, output):
+        sha, other, head = "a" * 40, "b" * 40, "c" * 40
+        pr = dict(base=dict(repo=dict(full_name=REPO), ref="main"), head=dict(sha=head),
+                  user=dict(id=1), draft=False, state="open")
+        review = dict(user=dict(id=2, login="reviewer", type="User"), id=123, state="APPROVED",
+                      submitted_at="2026-12-31T18:00:00Z", commit_id=head,
+                      body=f"Reviewed-CI-Skip: {sha}\r\nTests replayed.\n> Reviewed-CI-Skip: {other}")
+        role = dict(user=dict(id=2), permission="write")
+        commit = dict(author=dict(id=3), committer=dict(id=4))
+
+        def check(pages, source=pr, permission=role, change=commit):
+            output.side_effect = [json.dumps(x) for x in (source, pages, permission, change)]
+            return skip_reviews(7, head, [sha, other])
+
+        result = check([[review], [dict(review, state="COMMENTED")]])
+        self.assertEqual(list(result), [sha])
+        self.assertEqual(result[sha]["url"], f"{URL}/pull/7#pullrequestreview-123")
+        self.assertEqual(result[sha]["candidate"], head)
+        for state in ("DISMISSED", "CHANGES_REQUESTED"):
+            self.assertFalse(check([[review], [dict(review, state=state)]]))
+        for stale in (dict(review, commit_id=other), dict(review, body="Looks good"),
+                      dict(review, user=dict(review["user"], type="Bot")), dict(review, user=None)):
+            self.assertFalse(check([[stale]]))
+        for invalid in (dict(pr, draft=True), dict(pr, head=dict(sha=other)),
+                        dict(pr, base=dict(pr["base"], ref="test")), dict(pr, state="closed", merged=False)):
+            with self.assertRaises(ValueError):
+                check([[review]], source=invalid)
+        self.assertFalse(check([[review]], source=dict(pr, user=dict(id=2))))
+        self.assertFalse(check([[review]], permission=dict(role, permission="read")))
+        self.assertFalse(check([[review]], permission=dict(role, user=dict(id=99))))
+        for field in ("author", "committer"):
+            for identity in (None, dict(id=2)):
+                self.assertFalse(check([[review]], change={**commit, field: identity}))
+        output.reset_mock()
+        self.assertEqual(skip_reviews(None, head, [sha]), {})
+        output.assert_not_called()
 
     def test_review_requires_exact_revision_or_explicit_trailer(self):
         group = dict(rationale="intent", checks="test", upgrade="impact", recovery="restore")
