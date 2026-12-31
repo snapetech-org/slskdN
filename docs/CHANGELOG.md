@@ -10,6 +10,9 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Library repairs.** Repairs now check all recordings and destination names before starting a batch. An unknown track size is accepted only when matching peers agree on a positive size. A batch is resolved only after every download succeeds. If a track fails, check the completed files before retrying.
+- **Concurrent downloads.** Transfers can create the same staging directory without treating another writer as an error. Cleanup waits for path checks and file creation to finish before removing empty staging directories.
+
 - **Linux archive checks.** The optional smoke test verifies first login, a byte-checked download and the runtime loaded by both peers. Supply a pinned earlier release to check whether the new version retains completed downloads.
 
 - **Peer networking.** Helm and TrueNAS now send custom DHT traffic to the configured UDP port. The Helm ingress policy follows the same setting. Match `service.dht.port` to `dht.dht_port` in the mounted configuration.

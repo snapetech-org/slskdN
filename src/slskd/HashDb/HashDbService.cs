@@ -2698,6 +2698,9 @@ namespace slskd.HashDb
             }
 
             var normalizedJobId = remediationJobId?.Trim();
+            var claiming = status == LibraryHealth.LibraryIssueStatus.Fixing && !string.IsNullOrWhiteSpace(normalizedJobId);
+            var finishing = (status == LibraryHealth.LibraryIssueStatus.Resolved || status == LibraryHealth.LibraryIssueStatus.Failed)
+                && !string.IsNullOrWhiteSpace(normalizedJobId);
             var affected = 0;
             using var conn = GetConnection();
             using var transaction = conn.BeginTransaction();
@@ -2714,7 +2717,11 @@ namespace slskd.HashDb
                         remediation_job_id = CASE WHEN @set_job_id = 1 THEN @job_id ELSE remediation_job_id END,
                         resolved_at = CASE WHEN @status IN ('resolved', 'ignored') THEN strftime('%s','now') ELSE resolved_at END
                     WHERE issue_id IN ({string.Join(", ", parameters)})
+                      AND (@claiming = 0 OR status IN ('detected', 'acknowledged', 'failed'))
+                      AND (@finishing = 0 OR (status = 'fixing' AND remediation_job_id = @job_id))
                     """;
+                cmd.Parameters.AddWithValue("@claiming", claiming ? 1 : 0);
+                cmd.Parameters.AddWithValue("@finishing", finishing ? 1 : 0);
                 cmd.Parameters.AddWithValue("@status", status.ToString().ToLowerInvariant());
                 cmd.Parameters.AddWithValue("@set_job_id", string.IsNullOrWhiteSpace(normalizedJobId) ? 0 : 1);
                 cmd.Parameters.AddWithValue("@job_id", (object?)normalizedJobId ?? DBNull.Value);
@@ -2724,6 +2731,12 @@ namespace slskd.HashDb
                 }
 
                 affected += await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            if (claiming && affected != normalized.Length)
+            {
+                transaction.Rollback();
+                return 0;
             }
 
             transaction.Commit();

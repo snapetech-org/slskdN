@@ -77,6 +77,21 @@ A separate [Linux glibc x64 run](archive-transfer-linux-x64-362.json) used check
 
 The two charts each passed four login checks on a retained profile. First login used the configured Secret, restart retained it, rotation rejected the old password, and restoring the original reference rejected the rotated password. The peer credential never granted Web access. These checks resolve rendered Secret references locally. They cover the chart and daemon contract without a Kubernetes control plane.
 
+### Read-only collections and repairs
+
+The Release suite passed 6,047 tests with no skips. The December 30 replay used an offline x86-64 KVM guest with Linux 7.3.11, four virtual CPUs and a fresh disk snapshot for each boot. Ext4, XFS, Btrfs, NTFS3, exFAT and tmpfs all passed. NTFS3 here is the Linux driver. Windows ACLs, macOS filesystems and NAS mounts need separate checks.
+
+- The [peer test](../../scripts/test-storage-peer.py) ran two Release daemons and private Soulfind on loopback. The sender scanned a read-only bind mount. The receiver browsed it and downloaded one synthetic WAV with 2 MiB of samples. The test compared the bytes and checked the source tree again after daemon shutdown. Relative paths, SHA-256, modes, ownership and modification times matched on every filesystem.
+- The [replacement tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/MultiSourceDownloadServiceFailoverTests.cs) supplied synthetic peer streams to the real transfer service. A valid file replaced the old copy. A mismatched hash left the old bytes intact. The [concurrency test](../../tests/slskd.Tests.Unit/Common/Security/ContentSafetyTests.cs) published 64 replacements and discarded 64 partial files under one root. Before the fix, concurrent writers could fail to create the parent, or cleanup could remove it during path validation on ext4 and NTFS3. Three consecutive boots passed all six filesystems after the fix. A fourth boot added the live peer test above.
+- The [repair tests](../../tests/slskd.Tests.Unit/LibraryHealth/LibraryHealthRemediationServiceTests.cs) used simulated metadata, search and download results. Success required both tracks. Failed or throwing downloads failed the batch. A missing recording, duplicate destination or competing claim prevented any download from starting. The guest also checked both the read-only path and its writable backing alias against the repair guard. A separate SQLite test checked rollback of a competing claim and rejection of another job's completion. This does not exercise public metadata providers or prove that partially downloaded albums roll back as one transaction.
+
+To repeat the live check, put Soulfind from the [pinned fixture](../../scripts/test-core-soulseek-journeys.sh) on PATH. Build the daemon in Release mode. Use a disposable mount with space for a library, staging and downloads. The script creates and removes only its own temporary directories. The guest used a separate tmpfs for profiles. A Linux host with user namespaces, Python, PyYAML, iproute2 and util-linux can run the same check with a mounted volume as the first argument.
+
+```bash
+unshare -Urnm sh -c 'ip link set lo up && ip route add default dev lo src 127.0.0.1 &&
+  python3 -B scripts/test-storage-peer.py src/slskd/bin/Release/net11.0/slskd "$1"' sh "$volume"
+```
+
 ### Peer forwarding
 
 The [isolated peer test](../../scripts/test-peer-service.sh) applied each rendered Service to K3s v1.34.4+k3s1 with kube-proxy v1.34.4. A fixture supplied the EndpointSlice from the Deployment's named ports and checked the selector. The Release daemon, router and external peer ran in separate Linux network namespaces. No packets left the fixture. This checks Service routing independently of pod scheduling, CNI policy enforcement and a native TrueNAS install.
@@ -173,7 +188,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Have a first-time user sign in from installer output alone on native, Docker and Flatpak builds. |
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Repeat the non-owner matrix on Windows and NAS ACLs. Linux Docker bind and anonymous volume checks passed. |
-| [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat successful repair, replacement and cleanup on each remaining filesystem. Linux tmpfs and Btrfs passed rejected repair checks. |
+| [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat the [Linux collection checks](#read-only-collections-and-repairs) on native Windows, macOS and NAS storage. Check a complete repair against the metadata provider. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |

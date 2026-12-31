@@ -81,7 +81,7 @@ namespace slskd.LibraryHealth.Remediation
                 throw new InvalidRemediationSelectionException("Selection lacks required recording metadata");
             }
 
-            // Existing download code uses the first issue's directory for every track.
+            // The batch shares a single output directory.
             var targets = issues.Select(issue => album ? issue.FilePath : Path.GetDirectoryName(issue.FilePath))
                 .Distinct().ToList();
             if (targets.Count != 1 || string.IsNullOrWhiteSpace(targets[0]) ||
@@ -90,33 +90,27 @@ namespace slskd.LibraryHealth.Remediation
                 throw new InvalidRemediationSelectionException("Choose one writable directory outside the shared collection");
             }
 
-            string? jobId = null;
-
-            switch (strategy)
+            var requests = strategy switch
             {
-                case RemediationStrategy.RedownloadTracks:
-                    jobId = await CreateTrackRedownloadJobAsync(issues, cancellationToken).ConfigureAwait(false);
-                    break;
+                RemediationStrategy.RedownloadTracks or RemediationStrategy.ReplaceWithCanonical =>
+                    await CreateTrackRedownloadJobAsync(issues, cancellationToken).ConfigureAwait(false),
+                RemediationStrategy.CompleteAlbum =>
+                    await CreateAlbumCompletionJobAsync(issues, cancellationToken).ConfigureAwait(false),
+                _ => throw new NotSupportedException($"Remediation strategy {strategy} not supported"),
+            };
 
-                case RemediationStrategy.CompleteAlbum:
-                    jobId = await CreateAlbumCompletionJobAsync(issues, cancellationToken).ConfigureAwait(false);
-                    break;
-
-                case RemediationStrategy.ReplaceWithCanonical:
-                    jobId = await CreateCanonicalReplacementJobAsync(issues, cancellationToken).ConfigureAwait(false);
-                    break;
-
-                default:
-                    throw new NotSupportedException($"Remediation strategy {strategy} not supported");
+            // A multi-track job must never inherit a single child's terminal state.
+            var jobId = (requests.Count == 1 ? requests[0].Id : Guid.NewGuid()).ToString();
+            var ids = issues.Select(issue => issue.IssueId).ToArray();
+            var claimed = await hashDb.UpdateLibraryIssueStatusesAsync(
+                ids, LibraryIssueStatus.Fixing, jobId, cancellationToken).ConfigureAwait(false);
+            if (claimed != ids.Length)
+            {
+                throw new InvalidRemediationSelectionException("Selection changed while preparing repairs");
             }
 
-            // Link job to issues
-            await hashDb.UpdateLibraryIssueStatusesAsync(
-                issues.Select(issue => issue.IssueId),
-                LibraryIssueStatus.Fixing,
-                jobId,
-                cancellationToken).ConfigureAwait(false);
-
+            // A disconnected HTTP client must not abandon an already claimed job.
+            _ = RunRepairAsync(requests, ids, jobId);
             return jobId;
         }
 
@@ -174,7 +168,7 @@ namespace slskd.LibraryHealth.Remediation
                 await hashDb.UpdateLibraryIssueStatusesAsync(
                     linkedIssues.Select(issue => issue.IssueId),
                     LibraryIssueStatus.Resolved,
-                    cancellationToken: cancellationToken).ConfigureAwait(false);
+                    jobId, cancellationToken).ConfigureAwait(false);
                 foreach (var issue in linkedIssues)
                 {
                     log.LogInformation("[LH-Remediation] Resolved issue {IssueId} - download completed", issue.IssueId);
@@ -185,7 +179,7 @@ namespace slskd.LibraryHealth.Remediation
                 await hashDb.UpdateLibraryIssueStatusesAsync(
                     linkedIssues.Select(issue => issue.IssueId),
                     LibraryIssueStatus.Failed,
-                    cancellationToken: cancellationToken).ConfigureAwait(false);
+                    jobId, cancellationToken).ConfigureAwait(false);
                 foreach (var issue in linkedIssues)
                 {
                     log.LogWarning("[LH-Remediation] Failed to fix issue {IssueId} - download failed", issue.IssueId);
@@ -219,7 +213,7 @@ namespace slskd.LibraryHealth.Remediation
             return RemediationStrategy.RedownloadTracks;
         }
 
-        private async Task<string> CreateTrackRedownloadJobAsync(List<LibraryIssue> issues, CancellationToken ct)
+        private async Task<List<MultiSourceDownloadRequest>> CreateTrackRedownloadJobAsync(List<LibraryIssue> issues, CancellationToken ct)
         {
             // Extract unique recording IDs from issues
             var recordingIds = issues
@@ -243,7 +237,7 @@ namespace slskd.LibraryHealth.Remediation
             return await CreateRecordingDownloadJobsAsync(recordingIds, targetDir ?? string.Empty, ct).ConfigureAwait(false);
         }
 
-        private async Task<string> CreateRecordingDownloadJobsAsync(
+        private async Task<List<MultiSourceDownloadRequest>> CreateRecordingDownloadJobsAsync(
             IReadOnlyCollection<string> recordingIds,
             string targetDir,
             CancellationToken ct)
@@ -254,100 +248,70 @@ namespace slskd.LibraryHealth.Remediation
                 targetDir);
 
             // Create download jobs for each recording
-            var downloadJobs = new List<Guid>();
+            var requests = new List<MultiSourceDownloadRequest>();
+            var outputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var recordingId in recordingIds)
             {
-                try
+                // Get track metadata from MusicBrainz
+                var trackMetadata = await musicBrainzClient.GetRecordingAsync(recordingId, ct).ConfigureAwait(false);
+
+                if (trackMetadata == null)
                 {
-                    // Get track metadata from MusicBrainz
-                    var trackMetadata = await musicBrainzClient.GetRecordingAsync(recordingId, ct).ConfigureAwait(false);
-
-                    if (trackMetadata == null)
-                    {
-                        log.LogWarning("[LH-Remediation] Could not fetch metadata for recording {RecordingId}", recordingId);
-                        continue;
-                    }
-
-                    // Construct search query from track metadata
-                    var searchQuery = $"{trackMetadata.Artist} {trackMetadata.Title}";
-
-                    // Find verified sources using multi-source download service
-                    // Note: We need a filename - use a constructed one based on metadata
-                    var constructedFilename = SanitizeFileName($"{trackMetadata.Artist} - {trackMetadata.Title}.flac");
-
-                    // Try to find sources - this will search and verify
-                    var verificationResult = await multiSourceDownloads.FindVerifiedSourcesAsync(
-                        constructedFilename,
-                        fileSize: 0, // Unknown size, will be determined during search
-                        excludeUsername: null,
-                        ct).ConfigureAwait(false);
-
-                    if (verificationResult.BestSources.Count == 0)
-                    {
-                        log.LogWarning("[LH-Remediation] No verified sources found for recording {RecordingId}", recordingId);
-                        continue;
-                    }
-
-                    // Select canonical sources if available
-                    var sources = await multiSourceDownloads.SelectCanonicalSourcesAsync(verificationResult, ct).ConfigureAwait(false);
-
-                    if (sources.Count == 0)
-                    {
-                        log.LogWarning("[LH-Remediation] No suitable sources selected for recording {RecordingId}", recordingId);
-                        continue;
-                    }
-
-                    // Get file size from verification result
-                    var fileSize = verificationResult.FileSize > 0 ? verificationResult.FileSize : 0;
-
-                    // Create download request
-                    var downloadRequest = new MultiSourceDownloadRequest
-                    {
-                        Id = Guid.NewGuid(),
-                        Filename = constructedFilename,
-                        FileSize = fileSize,
-                        Sources = sources,
-                        OutputPath = Path.Combine(targetDir ?? string.Empty, constructedFilename),
-                        TargetMusicBrainzRecordingId = recordingId,
-                        TargetSemanticKey = verificationResult.BestSemanticKey
-                    };
-
-                    // Start download asynchronously (fire and forget for now)
-                    _ = ObserveBackgroundTaskAsync(
-                        Task.Run(() => multiSourceDownloads.DownloadAsync(downloadRequest, CancellationToken.None), CancellationToken.None),
-                        recordingId);
-
-                    downloadJobs.Add(downloadRequest.Id);
-                    log.LogInformation(
-                        "[LH-Remediation] Created download job {DownloadId} for recording {RecordingId}",
-                        downloadRequest.Id,
-                        recordingId);
+                    log.LogWarning("[LH-Remediation] Could not fetch metadata for recording {RecordingId}", recordingId);
+                    throw new InvalidRemediationSelectionException("Every selected recording needs metadata and a verified source");
                 }
-                catch (Exception ex)
+
+                // Find verified sources using multi-source download service
+                // Note: We need a filename - use a constructed one based on metadata
+                var constructedFilename = SanitizeFileName($"{trackMetadata.Artist} - {trackMetadata.Title}.flac");
+
+                if (!outputs.Add(constructedFilename))
                 {
-                    log.LogError(ex, "[LH-Remediation] Failed to create download job for recording {RecordingId}", recordingId);
+                    throw new InvalidRemediationSelectionException("Multiple recordings have the same destination");
                 }
+
+                // Try to find sources - this will search and verify
+                var verificationResult = await multiSourceDownloads.FindVerifiedSourcesAsync(
+                    constructedFilename,
+                    fileSize: 0, // Unknown size, will be determined during search
+                    excludeUsername: null,
+                    ct).ConfigureAwait(false);
+
+                if (verificationResult.FileSize <= 0 || verificationResult.BestSources.Count == 0)
+                {
+                    log.LogWarning("[LH-Remediation] No verified sources found for recording {RecordingId}", recordingId);
+                    throw new InvalidRemediationSelectionException("Every selected recording needs metadata and a verified source");
+                }
+
+                // Select canonical sources if available
+                var sources = await multiSourceDownloads.SelectCanonicalSourcesAsync(verificationResult, ct).ConfigureAwait(false);
+
+                if (sources.Count == 0)
+                {
+                    log.LogWarning("[LH-Remediation] No suitable sources selected for recording {RecordingId}", recordingId);
+                    throw new InvalidRemediationSelectionException("Every selected recording needs metadata and a verified source");
+                }
+
+                // Create download request
+                var downloadRequest = new MultiSourceDownloadRequest
+                {
+                    Id = Guid.NewGuid(),
+                    Filename = constructedFilename,
+                    FileSize = verificationResult.FileSize,
+                    Sources = sources,
+                    OutputPath = Path.Combine(targetDir, constructedFilename),
+                    TargetMusicBrainzRecordingId = recordingId,
+                    TargetSemanticKey = verificationResult.BestSemanticKey
+                };
+
+                requests.Add(downloadRequest);
             }
 
-            if (downloadJobs.Count == 0)
-            {
-                throw new InvalidOperationException("Failed to create any download jobs");
-            }
-
-            // Return the first job ID as the main job ID
-            // All jobs are tracked individually via multi-source download service
-            var jobId = downloadJobs[0].ToString();
-
-            log.LogInformation(
-                "[LH-Remediation] Created {Count} download jobs, main job ID: {JobId}",
-                downloadJobs.Count,
-                jobId);
-
-            return jobId;
+            return requests;
         }
 
-        private async Task<string> CreateAlbumCompletionJobAsync(List<LibraryIssue> issues, CancellationToken ct)
+        private async Task<List<MultiSourceDownloadRequest>> CreateAlbumCompletionJobAsync(List<LibraryIssue> issues, CancellationToken ct)
         {
             // Extract unique release ID
             var releaseIds = issues
@@ -384,33 +348,37 @@ namespace slskd.LibraryHealth.Remediation
                 missingRecordingIds.Count,
                 targetDir);
 
-            var jobId = await CreateRecordingDownloadJobsAsync(missingRecordingIds, targetDir, ct).ConfigureAwait(false);
-
-            log.LogInformation(
-                "[LH-Remediation] Created album completion remediation job {JobId}",
-                jobId);
-
-            return jobId;
+            return await CreateRecordingDownloadJobsAsync(missingRecordingIds, targetDir, ct).ConfigureAwait(false);
         }
 
-        private async Task<string> CreateCanonicalReplacementJobAsync(List<LibraryIssue> issues, CancellationToken ct)
+        private async Task RunRepairAsync(List<MultiSourceDownloadRequest> requests, string[] ids, string jobId)
         {
-            // For canonical replacement, use the same logic as track redownload
-            // but ensure canonical sources are strongly preferred
-            log.LogInformation("[LH-Remediation] Creating canonical replacement job for {Count} files", issues.Count);
+            async Task<bool> DownloadAsync(MultiSourceDownloadRequest request)
+            {
+                try
+                {
+                    var result = await multiSourceDownloads.DownloadAsync(request, CancellationToken.None).ConfigureAwait(false);
+                    return result.Success && result.Id == request.Id;
+                }
+                catch (Exception ex)
+                {
+                    log.LogError(ex, "[LH-Remediation] Download failed for job {JobId}", jobId);
+                    return false;
+                }
+            }
 
-            return await CreateTrackRedownloadJobAsync(issues, ct).ConfigureAwait(false);
-        }
-
-        private async Task ObserveBackgroundTaskAsync(Task task, string recordingId)
-        {
             try
             {
-                await task.ConfigureAwait(false);
+                var results = await Task.WhenAll(requests.Select(DownloadAsync)).ConfigureAwait(false);
+                await hashDb.UpdateLibraryIssueStatusesAsync(
+                    ids,
+                    results.All(success => success) ? LibraryIssueStatus.Resolved : LibraryIssueStatus.Failed,
+                    jobId,
+                    CancellationToken.None).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
-                log.LogError(ex, "[LH-Remediation] Download failed for recording {RecordingId}", recordingId);
+                log.LogError(ex, "[LH-Remediation] Could not finish job {JobId}", jobId);
             }
         }
 

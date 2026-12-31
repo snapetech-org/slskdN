@@ -16,6 +16,64 @@ using Xunit;
 
 public class MultiSourceDownloadServiceSanitizationTests
 {
+    [Theory]
+    [InlineData(0L, 123L, true)]
+    [InlineData(0L, 456L, false)]
+    [InlineData(123L, 456L, true)]
+    [InlineData(456L, 456L, true)]
+    public async Task FindVerifiedSourcesAsync_UsesRemotePathsAndOneUnambiguousSize(
+        long requested, long secondSize, bool shouldVerify)
+    {
+        var client = new Mock<ISoulseekClient>();
+        client.Setup(c => c.SearchAsync(
+                It.IsAny<SearchQuery>(), It.IsAny<Action<SearchResponse>>(), It.IsAny<SearchScope>(),
+                It.IsAny<int?>(), It.IsAny<SearchOptions>(), It.IsAny<CancellationToken>()))
+            .Callback((SearchQuery _, Action<SearchResponse> emit, SearchScope _, int? _, SearchOptions _, CancellationToken _) =>
+            {
+                emit(new SearchResponse("first", 1, true, 0, 0,
+                [
+                    new Soulseek.File(1, @"share\other.flac", 999, "flac"),
+                    new Soulseek.File(1, @"share\song.flac", 123, "flac"),
+                ]));
+                emit(new SearchResponse("second", 1, true, 0, 0,
+                    [new Soulseek.File(1, "album/SONG.flac", secondSize, "flac")]));
+            });
+        slskd.Transfers.MultiSource.ContentVerificationRequest? captured = null;
+        var verifier = new Mock<IContentVerificationService>();
+        verifier.Setup(v => v.VerifySourcesAsync(
+                It.IsAny<slskd.Transfers.MultiSource.ContentVerificationRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((slskd.Transfers.MultiSource.ContentVerificationRequest request, CancellationToken _) =>
+            {
+                captured = request;
+                return new slskd.Transfers.MultiSource.ContentVerificationResult { FileSize = request.FileSize };
+            });
+        var service = new MultiSourceDownloadService(
+            NullLogger<MultiSourceDownloadService>.Instance, client.Object, verifier.Object);
+        var result = await service.FindVerifiedSourcesAsync("song.flac", requested);
+        if (!shouldVerify)
+        {
+            Assert.Null(captured);
+            Assert.Empty(result.BestSources);
+            return;
+        }
+
+        Assert.NotNull(captured);
+        var size = requested == 0 ? 123 : requested;
+        Assert.Equal(size, captured.FileSize);
+        Assert.Equal(size, result.FileSize);
+        Assert.Equal(size == 123, captured.CandidateSources.ContainsKey("first"));
+        Assert.Equal(size == secondSize, captured.CandidateSources.ContainsKey("second"));
+        if (size == 123)
+        {
+            Assert.Equal(@"share\song.flac", captured.CandidateSources["first"]);
+        }
+
+        if (size == secondSize)
+        {
+            Assert.Equal("album/SONG.flac", captured.CandidateSources["second"]);
+        }
+    }
+
     [Fact]
     public async Task DownloadAsync_WithMixedSources_SequentialFailoverSkipsMeshOverlaySources()
     {

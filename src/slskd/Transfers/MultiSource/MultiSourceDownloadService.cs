@@ -380,7 +380,9 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         }
 
         // Extract just the filename for searching
-        var searchTerm = IOPath.GetFileNameWithoutExtension(filename);
+        // Soulseek paths use backslashes even on Unix hosts.
+        var originalFilename = IOPath.GetFileName(filename.Replace('\\', '/'));
+        var searchTerm = IOPath.GetFileNameWithoutExtension(originalFilename);
 
         _logger.LogInformation("Searching for alternative sources: {SearchTerm}", LoggingSanitizer.SanitizeQueryText(searchTerm));
 
@@ -448,8 +450,8 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         }
 
         // Find exact matches (same filename, same size)
-        var originalFilename = IOPath.GetFileName(filename);
-        var candidates = new List<string>();
+        var candidates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var unknownSize = fileSize == 0;
 
         foreach (var response in searchResults)
         {
@@ -465,28 +467,38 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                     continue;
                 }
 
-                var responseFilename = IOPath.GetFileName(file.Filename);
-                var isExactMatch = responseFilename.Equals(originalFilename, StringComparison.OrdinalIgnoreCase) &&
-                                 file.Size == fileSize;
-
-                // If MediaCore is available, also check for content variant matches
-                var isVariantMatch = false;
-                if (!isExactMatch && contentVariants != null && _mediaCoreSwarmService != null)
+                var responseFilename = IOPath.GetFileName(file.Filename.Replace('\\', '/'));
+                var sameName = responseFilename.Equals(originalFilename, StringComparison.OrdinalIgnoreCase);
+                if (file.Size <= 0 || (!unknownSize && file.Size != fileSize))
                 {
-                    isVariantMatch = IsContentVariantMatch(file.Filename, file.Size, contentVariants);
+                    continue;
                 }
 
-                if (isExactMatch || isVariantMatch)
+                // Repairs start without a size. Never infer it from a fuzzy variant
+                // or silently mix different lengths in a single verification group.
+                if (unknownSize)
                 {
-                    if (!candidates.Contains(response.Username))
+                    if (!sameName)
                     {
-                        candidates.Add(response.Username);
-                        _logger.LogDebug(
-                            "[MediaCore] Added candidate {Username} for {Filename} ({MatchType})",
-                            LoggingSanitizer.SanitizeExternalIdentifier(response.Username),
-                            LoggingSanitizer.SanitizeFilePath(responseFilename),
-                            isExactMatch ? "exact" : "variant");
+                        continue;
                     }
+
+                    if (fileSize != 0 && fileSize != file.Size)
+                    {
+                        _logger.LogWarning("[SWARM] Conflicting lengths for a recording without a known size");
+                        return new ContentVerificationResult { Filename = filename };
+                    }
+
+                    fileSize = file.Size;
+                }
+                else if (!sameName && (contentVariants == null || !IsContentVariantMatch(file.Filename, file.Size, contentVariants)))
+                {
+                    continue;
+                }
+
+                if (sameName || !candidates.ContainsKey(response.Username))
+                {
+                    candidates[response.Username] = file.Filename;
                 }
             }
         }
@@ -508,7 +520,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             {
                 Filename = filename,
                 FileSize = fileSize,
-                CandidateUsernames = candidates,
+                CandidateSources = candidates,
             },
             cancellationToken);
     }
