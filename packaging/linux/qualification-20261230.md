@@ -62,3 +62,21 @@ On December 30, 2026 (Regina), four disposable x86-64 containers passed the foll
 4. Run the restored .361 service command as its account, authenticate and browse a second peer. Download 262,144 random bytes and compare with the source. Repeat after installing .362 with the Proxmox script. All eight transfers matched. Both the system dotnet command on .361 and the direct launcher on .362 mapped `/opt/slskdn/libcoreclr.so`. Use a private loopback namespace for each pair with `ghcr.io/soulfind-dev/soulfind@sha256:82e3a88bd4c48ddf149bd2c3485c1586af5044e28a67969b934a29e34aca6228`.
 
 The service harness simulated systemctl, reused installed dependencies and substituted local downloads. The daemon and peer traffic were real. This does not exercise systemd as PID 1, native Proxmox, native Mint, power loss or recovery from a later schema migration. The guarded installer remains unreleased. Run `bash scripts/check-linux-installer-safety.sh` for the offline regression tests.
+
+## Active transfer migration
+
+The [recovery build](https://github.com/snapetech-org/slskdN/commit/07f2db893) was published locally as a self-contained Linux x64 backend. The fixture supplied .362 Web assets and drove the API. It used the same four isolated systems and loopback peers as the installer checks. This is local packaging evidence. No public candidate was issued.
+
+| System | Source profile | Saved length and verified resume offset |
+| --- | --- | ---: |
+| Debian 12 | upstream 0.26.2 | 209,712 |
+| Debian 13 | fork .362 | 262,140 |
+| Ubuntu 22.04 | upstream 0.26.2 | 157,284 |
+| Ubuntu 24.04 | fork .362 | 209,712 |
+
+1. Use random credentials and a private peer serving a generated 8 MiB file. Stop the receiver mid-transfer. Save the stopped profile with its single active row and partial. The upstream Linux x64 ZIP digest was `53102e91e0123f62d17627d5e02a24d9dcd08a165e75182c0f1d76d087510f37`. The fork digest was `6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a`.
+2. Upgrade a copy of each profile. The upstream schema lacked StartOffset. The first run downloaded from zero on these profiles because upstream included a peer directory. Keep the original stopped copy and the SQLite backups. Restore the stopped copy at the original path and use the original executable. Each rollback completed the exact source file.
+3. Exercise the pending marker with the original four upstream databases. Withhold the second backup after staging the set. Restore stopped with the marker intact. Return the missing backup and restart. Both systems restored the whole set and applied 18 migrations. The fork already had the offset column.
+4. Repeat migration from each saved profile with the corrected backend. Compare the old row ID, original bytes, retry offset, successful byte count, file contents, pre-migration upstream row and SQLite integrity. All four final runs retained one interrupted row and one successful retry. Each completed file matched all 8,388,608 bytes. The [fixture verifier](../../scripts/check-transfer-migration.py) takes the stopped original, upgraded and rollback profile directories followed by the source file. It expects the fixture's downloads and incomplete directories inside the profile.
+
+The migration and download test selection passed 123 tests with no skips. Run `dotnet test tests/slskd.Tests.Unit -c Release --filter 'FullyQualifiedName~Migration|FullyQualifiedName~Transfers.Downloads'`.

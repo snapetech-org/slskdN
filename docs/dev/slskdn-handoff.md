@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **43 verified, 41 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **44 verified, 40 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -12,8 +12,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 
 ### What the counts mean
 
-- **Verified** covers the 43 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 41 in progress.
+- **Verified** covers the 44 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 40 in progress.
 - **Still under development** includes missing service telemetry and experimental capability handling. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -21,6 +21,8 @@ The five-day interval belongs to F42 alone. It measures recovery during sustaine
 Use `python3 scripts/check_handoff.py --json` for one record per ID with its acceptance criteria, evidence and remaining task. The check rejects mismatched priorities, work packages and states.
 
 ## Local verification
+
+[Active migration checks](../../packaging/linux/qualification-20261230.md#active-transfer-migration) verified four upgrade and rollback pairs, including two interrupted upstream restores.
 
 [Linux installer qualification](../../packaging/linux/qualification-20261230.md#installer-upgrades-and-recovery) covers both APT paths, clean and migrated profiles, 24 interruption checks and eight local peer transfers. The harness simulated systemctl. The guarded installer has not shipped.
 
@@ -141,7 +143,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
 | [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
-| [F47](slskdn-remediation-register.md#f47) | W06 | Migration | Test packaged upgrade and interrupted restore with sanitized active histories, then migrate again. |
 | [F50](slskdn-remediation-register.md#f50) | W06 | Duration | Measure steady-state growth across multiple cleanup cycles with live queue turnover and populated caches. |
 | [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |
 | [F52](slskdn-remediation-register.md#f52) | W06 | Runtime | Withdraw or mismatch sources during rescue and parallel downloads. Verify the preserved partial and final bytes. |

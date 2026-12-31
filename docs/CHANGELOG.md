@@ -10,7 +10,7 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
-- **Database recovery.** Startup migrations now include committed SQLite journal changes in their backups and retry interrupted restores before applying schema changes. Downloads can resume upstream peer-specific partials and record the completed file length.
+- **Database recovery.** Startup migrations now include committed SQLite journal changes in their backups and retry interrupted restores before applying schema changes. Downloads can resume upstream peer-specific partials after checking both paths against the incomplete directory. Completed transfers record the final file length.
 
 - **Linux recovery.** The standalone installers restore the previous application, configuration and service files on installation errors or trapped interruptions. Proxmox now starts the included runtime and binds new Web UIs to loopback.
 

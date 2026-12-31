@@ -2549,12 +2549,13 @@ namespace slskd.Transfers.Downloads
             => message.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
                 message.Contains("timeout", StringComparison.OrdinalIgnoreCase);
 
-        internal static string GetIncompleteRetryFilename(Transfer transfer, string root, RetryIncompleteStrategy strategy)
+        internal static string GetIncompleteRetryFilename(Transfer transfer, string incompleteRoot, RetryIncompleteStrategy strategy)
         {
             var directory = transfer.BatchId is Guid batchId
-                ? System.IO.Path.Combine(root, batchId.ToString())
-                : root;
-            var current = PathGuard.NormalizeAbsolutePathWithinRoots(transfer.Filename.ToLocalFilename(directory), [root])
+                ? System.IO.Path.Combine(incompleteRoot, batchId.ToString())
+                : incompleteRoot;
+            var localFilename = transfer.Filename.ToLocalFilename(directory);
+            var current = PathGuard.NormalizeAbsolutePathWithinRoots(localFilename, new[] { incompleteRoot })
                 ?? throw new System.IO.IOException("Incomplete download path resolves outside its configured directory");
 
             // Upstream 0.26 stores partials below a peer-specific directory.
@@ -2567,9 +2568,9 @@ namespace slskd.Transfers.Downloads
                 return current;
             }
 
-            var candidate = transfer.Filename.ToLocalFilename(System.IO.Path.Combine(root, peer));
-            if (System.IO.File.Exists(candidate) &&
-                string.Equals(candidate, PathGuard.NormalizeAbsolutePathWithinRoots(candidate, [root]), StringComparison.Ordinal))
+            var candidate = transfer.Filename.ToLocalFilename(System.IO.Path.Combine(incompleteRoot, peer));
+            if (string.Equals(candidate, PathGuard.NormalizeAbsolutePathWithinRoots(candidate, [incompleteRoot]), StringComparison.Ordinal) &&
+                System.IO.File.Exists(candidate))
             {
                 var length = new System.IO.FileInfo(candidate).Length;
                 if (length > 0 && length < transfer.Size)

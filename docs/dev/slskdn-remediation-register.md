@@ -26,12 +26,12 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. The December 29 count was **17 verified, 41 in progress, 26 open**. Do not count
+pass. The December 29 count was **17 verified, 40 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**43 verified, 41 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**44 verified, 40 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -817,7 +817,7 @@ Issue 436 concerned an upstream database missing StartOffset after migration. A 
 
 **Evidence** — [Issue 436](https://github.com/snapetech-org/slskdN/issues/436) · [`tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs) · [`docs/migrations.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/migrations.md)
 
-- [ ] In progress — [migration tests](../../tests/slskd.Tests.Unit/Transfers/TransferStartOffsetMigrationTests.cs) passed locally and in [run #135](https://github.com/snapetech-org/slskdN/actions/runs/52794872388/job/163417281335) for missing and existing StartOffset columns, repeated migration and retained history. Packaged upgrades, interrupted restore and active transfer snapshots remain unverified · F47
+- [x] Verified — [Four active transfer migrations](../../packaging/linux/qualification-20261230.md#active-transfer-migration) from upstream 0.26.2 and fork .362 on Linux x64 preserved the original row, resumed at the exact saved length and verified the completed bytes on upgrade and rollback. Both interrupted upstream restores replayed successfully. The local backend package passed 123 migration and download tests · F47
 
 ### F48
 
