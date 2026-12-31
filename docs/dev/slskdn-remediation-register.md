@@ -26,12 +26,12 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. The December 29 count was **17 verified, 40 in progress, 26 open**. Do not count
+pass. The December 29 count was **17 verified, 39 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**44 verified, 40 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**45 verified, 39 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -877,7 +877,7 @@ The inventory separates automatic source replacement from experimental swarm dow
 
 **Evidence** — [`FEATURE_INVENTORY.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/FEATURE_INVENTORY.md) · [`docs/multipart-downloads.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/multipart-downloads.md) · [`tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/tests/slskd.Tests.Unit/Transfers/AutoReplace/AutoReplaceServiceTests.cs)
 
-- [ ] In progress — [Sequential fixtures](../../tests/slskd.Tests.Unit/Transfers/MultiSource/MultiSourceDownloadServiceFailoverTests.cs) exercise withdrawal, an actual timed stall, duplicate peers, offset resume and a failed final hash without replacing the original. [Completion methods](../multipart-downloads.md#checking-how-a-file-finished) cover synchronous responses and recent background jobs. Separate automatic rescue and parallel mesh journeys remain · F52
+- [x] Verified — [Controlled worker tests](../../tests/slskd.Tests.Unit/Transfers/MultiSource/MultiSourceDownloadServiceFailoverTests.cs) cover stalled and withdrawn peers, offset continuation, overlapping ranges, duplicates, mismatched hashes and unavailable recording verification. They assert preserved originals and exact assembled bytes by [completion method](../multipart-downloads.md#checking-how-a-file-finished). [Rescue lifecycle tests](../../tests/slskd.Tests.Unit/Transfers/Rescue/RescueLifecycleTests.cs) cover duplicate suppression, provider absence, cancellation, withdrawal and slot release. All 198 selected tests passed with simulated peers. Rescue candidates remain separate from the normal download · F52
 
 ### F53
 

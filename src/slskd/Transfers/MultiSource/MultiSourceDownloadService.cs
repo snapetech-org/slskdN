@@ -558,6 +558,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 Filename = request.Filename,
                 FileSize = request.FileSize,
                 ExpectedHash = request.ExpectedHash,
+                RequireRecordingMatch = request.RequireRecordingMatch,
                 Sources = allowedSources,
                 OutputPath = request.OutputPath,
                 ChunkSize = request.ChunkSize,
@@ -641,10 +642,11 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                     cancellationToken);
             }
 
+            var meshSources = request.Sources.DistinctBy(peer => peer.Username, StringComparer.OrdinalIgnoreCase).ToList();
             // Calculate chunks - optimize chunk size if optimizer available
             var chunkSize = request.ChunkSize > 0
                 ? request.ChunkSize
-                : await OptimizeChunkSizeAsync(request.FileSize, request.Sources.Count, cancellationToken);
+                : await OptimizeChunkSizeAsync(request.FileSize, meshSources.Count, cancellationToken);
 
             var chunks = CalculateChunksFixed(request.FileSize, chunkSize);
             status.TotalChunks = chunks.Count;
@@ -656,7 +658,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 LoggingSanitizer.SanitizeFilePath(request.Filename),
                 request.FileSize,
                 chunks.Count,
-                request.Sources.Count);
+                meshSources.Count);
 
             // Create temp directory for chunks
             var chunkTempDir = IOPath.Combine(IOPath.GetTempPath(), "slskdn-multidownload", request.Id.ToString());
@@ -720,7 +722,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             var maxSwarm = optionsMonitor?.CurrentValue.Soulseek.Safety.MaxConcurrentSwarmConnections ?? 0;
             using var swarmSemaphore = maxSwarm > 0 ? new SemaphoreSlim(maxSwarm, maxSwarm) : null;
 
-            foreach (var source in request.Sources)
+            foreach (var source in meshSources)
             {
                 var capturedSource = source;
                 workerTasks.Add(Task.Run(async () =>
@@ -778,7 +780,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 // This prevents stalling on a single peer
                 if (successfulSources.Count < 3)
                 {
-                    var candidates = request.Sources
+                    var candidates = meshSources
                         .Where(s => !failedUsers.ContainsKey(s.Username) && !status.IsPeerInTimeout(s.Username))
                         .Select(s => s.Username)
                         .ToList();
@@ -795,7 +797,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                         _logger.LogWarning("[SWARM] All sources failed/timed-out. Clearing timeouts and retrying everyone.");
                         failedUsers.Clear();
                         status.PeerTimeouts.Clear();
-                        successfulSources = request.Sources.Select(s => s.Username).ToList();
+                        successfulSources = meshSources.Select(s => s.Username).ToList();
                     }
                 }
 
@@ -848,7 +850,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 var retryTasks = new List<Task>();
                 foreach (var username in successfulSources)
                 {
-                    var source = request.Sources.FirstOrDefault(s => s.Username == username);
+                    var source = meshSources.FirstOrDefault(s => s.Username == username);
                     if (source != null)
                     {
                         retryTasks.Add(Task.Run(async () =>
@@ -972,6 +974,14 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             status.Fingerprint = verification.Fingerprint ?? string.Empty;
             status.FingerprintVerified = verification.Verified;
             status.ResolvedRecordingId = verification.ResolvedRecordingId;
+            if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
+                !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
+            {
+                result.Error = "Rescue recording verification failed";
+                result.Success = false;
+                status.State = MultiSourceDownloadState.Failed;
+                return result;
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             ContentSafety.PublishStagedFile(stagingOutputPath, request.OutputPath, outputRoot, overwrite: true);
@@ -1325,6 +1335,14 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         status.Fingerprint = verification.Fingerprint ?? string.Empty;
         status.FingerprintVerified = verification.Verified;
         status.ResolvedRecordingId = verification.ResolvedRecordingId;
+        if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
+            !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
+        {
+            result.Error = "Rescue recording verification failed";
+            result.Success = false;
+            status.State = MultiSourceDownloadState.Failed;
+            return result;
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         ContentSafety.PublishStagedFile(stagingOutputPath, finalOutputPath, outputRoot, overwrite: true);
@@ -1396,7 +1414,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     {
         var username = source.Username;
         var sourcePath = source.FullPath;
-        sourceStats[username] = 0;
+        sourceStats.TryAdd(username, 0);
         var consecutiveFailures = 0;
         const int maxConsecutiveFailures = 3;
 
@@ -1514,6 +1532,19 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                         // TryAdd returns false if another worker already completed it
                         if (completedChunks.TryAdd(chunk.Index, result))
                         {
+                            try
+                            {
+                                System.IO.File.Move(workerTempPath, chunkPath, overwrite: true);
+                            }
+                            catch
+                            {
+                                completedChunks.TryRemove(chunk.Index, out _);
+                                throw;
+                            }
+
+                            // Speculative workers may download the same range. Count the winner once.
+                            status.AddBytesDownloaded(result.BytesDownloaded);
+                            status.IncrementCompletedChunks();
                             using var chunkActivity = MultiSourceActivitySource.Source.StartActivity("swarm.chunk.completed");
                             chunkActivity?.SetTag("swarm.chunk.index", chunk.Index);
                             chunkActivity?.SetTag("swarm.chunk.username", username);
@@ -1523,12 +1554,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                             SwarmChunksCompletedTotal.WithLabels("success").Inc();
                             SwarmChunkDurationMilliseconds.Observe(result.TimeMs);
                             SwarmChunkSpeedBytesPerSecond.Observe(result.SpeedBps);
-
-                            // We won the race - move our file to final path
-                            if (System.IO.File.Exists(workerTempPath))
-                            {
-                                System.IO.File.Move(workerTempPath, chunkPath, overwrite: true);
-                            }
                         }
                         else
                         {
@@ -1960,9 +1985,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
 
             if (result.Success)
             {
-                status.AddBytesDownloaded(chunkSize);
-                status.IncrementCompletedChunks();
-
                 // Detailed timing log
                 _logger.LogInformation(
                     "[CHUNK] {Username}: {Size}KB in {Total}ms | TTFB:{TTFB}ms Transfer:{Transfer}ms | Overhead:{Overhead:F0}% | Speed:{Speed:F0}KB/s (raw:{RawSpeed:F0}KB/s)",

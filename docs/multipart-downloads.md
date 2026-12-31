@@ -85,6 +85,10 @@ On main, the multi-source download response includes `completionMethod` after pu
 
 A requested swarm or a count of candidate sources does not establish the completion method. Ordinary downloads and automatic replacement outside this service have separate histories.
 
+The automatic rescue worker requests a separate candidate file. It leaves the original partial and the normal transfer in place. Repeated peers and the original source are excluded from the rescue pool. Only one rescue may run per transfer. Deactivating rescue cancels its worker, and a terminal result releases the slot.
+
+Rescue requires the recording identified from the finished candidate to match the requested MusicBrainz recording. A missing verifier or mismatched recording prevents publication. A verified candidate in temporary storage does not confirm replacement of the original download. Check the original transfer history separately.
+
 ## Observability
 
 | Metric | What it tells you |

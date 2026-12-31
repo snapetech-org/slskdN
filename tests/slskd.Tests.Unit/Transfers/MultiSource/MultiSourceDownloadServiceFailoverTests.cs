@@ -65,7 +65,7 @@ public class MultiSourceDownloadServiceFailoverTests
 
                     await output.WriteAsync(tail, ct);
                     return new Transfer(TransferDirection.Download, peer, filename, token ?? 1,
-                        TransferStates.Completed | TransferStates.Succeeded, size, offset, tail.Length);
+                        TransferStates.Completed | TransferStates.Succeeded, size, offset, offset + tail.Length);
                 });
 
             var settings = new Options { Directories = new Options.DirectoriesOptions { Downloads = root.FullName } };
@@ -126,6 +126,111 @@ public class MultiSourceDownloadServiceFailoverTests
             }
 
             Assert.Single(root.GetFiles());
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("withdraw")]
+    [InlineData("stall")]
+    [InlineData("mismatch")]
+    [InlineData("unverified")]
+    [InlineData("race")]
+    public async Task MeshWorkers_PreserveExistingFileUntilVerifiedAssembly(string scenario)
+    {
+        var root = Directory.CreateTempSubdirectory("slskdn-parallel-");
+        try
+        {
+            var path = Path.Combine(root.FullName, "test.mp3");
+            var original = "previous file"u8.ToArray();
+            await File.WriteAllBytesAsync(path, original);
+            var bytes = RandomNumberGenerator.GetBytes(131072);
+            "ID3"u8.CopyTo(bytes);
+            var workers = new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            var client = new Mock<ISoulseekClient>();
+            client.Setup(c => c.DownloadAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Func<Task<Stream>>>(),
+                It.IsAny<long>(), It.IsAny<long>(), It.IsAny<int?>(), It.IsAny<TransferOptions>(),
+                It.IsAny<CancellationToken>()))
+                .Returns(async (string peer, string filename, Func<Task<Stream>> open, long size,
+                    long offset, int? token, TransferOptions options, CancellationToken ct) =>
+                {
+                    workers.AddOrUpdate(peer, 1, (_, count) => count + 1);
+                    if (workers.Count == 2)
+                    {
+                        ready.TrySetResult();
+                    }
+
+                    await ready.Task.WaitAsync(deadline.Token);
+                    var output = await open();
+                    if (peer == "first" && scenario is "stall" or "withdraw")
+                    {
+                        await output.WriteAsync(bytes.AsMemory((int)offset, 7), ct);
+                        if (scenario == "stall")
+                        {
+                            await Task.Delay(Timeout.Infinite, ct);
+                        }
+
+                        throw new IOException("Peer withdrew");
+                    }
+
+                    var chunk = bytes[(int)offset..];
+                    if (scenario == "mismatch")
+                    {
+                        chunk[8] ^= 1;
+                    }
+
+                    await output.WriteAsync(chunk, ct);
+                    return new Transfer(TransferDirection.Download, peer, filename, token ?? 1,
+                        TransferStates.Completed | TransferStates.Succeeded, size, offset, offset + chunk.Length);
+                });
+            var settings = new Options { Directories = new Options.DirectoriesOptions { Downloads = root.FullName } };
+            var service = new MultiSourceDownloadService(
+                NullLogger<MultiSourceDownloadService>.Instance, client.Object,
+                Mock.Of<IContentVerificationService>(), optionsMonitor: new TestOptionsMonitor<Options>(settings));
+            var result = await service.DownloadAsync(new MultiSourceDownloadRequest
+            {
+                Filename = "test.mp3",
+                OutputPath = path,
+                FileSize = bytes.Length,
+                ChunkSize = scenario == "race" ? bytes.Length : 32768,
+                RequireRecordingMatch = scenario == "unverified",
+                TargetMusicBrainzRecordingId = scenario == "unverified" ? Guid.NewGuid().ToString() : null,
+                ExpectedHash = Convert.ToHexString(SHA256.HashData(bytes)),
+                Sources =
+                [
+                    new VerifiedSource { Username = "first", FullPath = "test.mp3", Method = VerificationMethod.MeshOverlay },
+                    new VerifiedSource { Username = "FIRST", FullPath = "test.mp3", Method = VerificationMethod.MeshOverlay },
+                    new VerifiedSource { Username = "second", FullPath = "test.mp3", Method = VerificationMethod.MeshOverlay },
+                ],
+            }, deadline.Token);
+
+            Assert.Equal(2, workers.Count);
+            if (scenario is "mismatch" or "unverified")
+            {
+                Assert.False(result.Success);
+                Assert.Contains(scenario == "mismatch" ? "hash verification failed" : "recording verification failed", result.Error);
+                Assert.Null(result.CompletionMethod);
+                Assert.Equal(original, await File.ReadAllBytesAsync(path));
+            }
+            else
+            {
+                Assert.True(result.Success, result.Error);
+                Assert.Equal("parallel_chunks", result.CompletionMethod);
+                Assert.Equal(scenario == "race" ? 1 : 4, result.Chunks.Count);
+                var status = Assert.IsType<MultiSourceDownloadStatus>(service.GetStatus(result.Id));
+                Assert.Equal(result.Chunks.Count, status.CompletedChunks);
+                Assert.Equal(bytes.Length, status.BytesDownloaded);
+                Assert.Equal(bytes, await File.ReadAllBytesAsync(path));
+            }
+
+            Assert.Single(root.GetFiles());
+            Assert.Empty(service.ActiveDownloads);
         }
         finally
         {
