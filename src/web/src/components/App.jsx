@@ -447,12 +447,13 @@ class App extends Component {
         const initTask = (async () => {
           const securityEnabled = await session.getSecurityEnabled();
 
-          if (!securityEnabled) {
+          if (securityEnabled === false) {
             console.debug('application security is not enabled, per api call');
             session.enablePassthrough();
           }
 
-          if (await session.check()) {
+          // Passthrough has no login token for session.check() to validate.
+          if (securityEnabled === false ? isPassthroughEnabled() : await session.check()) {
             this.startApplicationHub();
           }
 

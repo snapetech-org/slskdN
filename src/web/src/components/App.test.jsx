@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom';
 import App from './App';
 import api from '../lib/api';
+import { isPassthroughEnabled } from '../lib/token';
+import { enablePassthrough } from '../lib/session';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -42,6 +44,7 @@ vi.mock('../lib/session', () => ({
   check,
   getSecurityEnabled,
   isLoggedIn,
+  enablePassthrough: vi.fn(),
   login: vi.fn(),
   logout,
 }));
@@ -118,6 +121,7 @@ describe('App', () => {
     };
 
     createApplicationHubConnection.mockReturnValue(hub);
+    isPassthroughEnabled.mockReturnValue(false);
     getSecurityEnabled.mockResolvedValue(true);
     check.mockResolvedValue(true);
     hasUnAcknowledgedMessages.mockResolvedValue(false);
@@ -137,6 +141,28 @@ describe('App', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     document.documentElement.className = '';
+  });
+
+  it('starts the live connection without a login token when the server explicitly disables authentication', async () => {
+    getSecurityEnabled.mockResolvedValue(false);
+    isLoggedIn.mockReturnValue(false);
+    check.mockResolvedValue(false);
+    enablePassthrough.mockImplementationOnce(() => isPassthroughEnabled.mockReturnValue(true));
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await waitFor(() => expect(hub.start).toHaveBeenCalledTimes(1));
+    expect(check).not.toHaveBeenCalled();
+    act(() => hubHandlers.state({ server: { isConnected: false, isLoggedIn: false } }));
+    expect(container.querySelector('[data-connection-phase]')).toHaveAttribute('data-connection-phase', 'disconnected');
+  });
+
+  it.each([true, null])('requires a valid session when the authentication setting is %s', async (setting) => {
+    getSecurityEnabled.mockResolvedValue(setting);
+    isLoggedIn.mockReturnValue(false);
+    check.mockResolvedValue(false);
+    render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Login Form');
+    expect(enablePassthrough).not.toHaveBeenCalled();
+    expect(hub.start).not.toHaveBeenCalled();
   });
 
   it('waits for a new login snapshot after the application socket reopens', async () => {
