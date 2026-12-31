@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import runpy
 import socket
+import tempfile
 import time
 import wave
 
@@ -30,7 +31,7 @@ def fingerprint(root):
     return digest.digest()
 
 
-def run(count, enabled):
+def run(count, enabled, browser_output=None):
     timings = {}
     chart = peers["helm"]["CHARTS"][0]
 
@@ -84,6 +85,18 @@ def run(count, enabled):
         start = time.monotonic()
         while time.monotonic() - start < 30:
             sample("active")
+            if browser_output:
+                # Export only numeric progress from this isolated, single-file fixture.
+                for peer in download("transfers/downloads"):
+                    for directory in peer["directories"]:
+                        for item in directory["files"]:
+                            snapshot = dict(backgroundFiles=count, optional=enabled,
+                                            bytesTransferred=item.get("bytesTransferred") or 0,
+                                            size=source.stat().st_size)
+                            with tempfile.NamedTemporaryFile(mode="w", dir=browser_output.parent,
+                                                             delete=False) as pending:
+                                json.dump(snapshot, pending)
+                            os.replace(pending.name, browser_output)
             matches = list(out.rglob("track.wav"))
             if len(matches) == 1 and matches[0].read_bytes() == source.read_bytes():
                 break
@@ -110,6 +123,8 @@ if __name__ == "__main__":
         raise SystemExit("Use the offline chart transfer namespace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", choices=("off", "on"), required=True)
+    parser.add_argument("--browser-output", type=Path,
+                        help="Write synthetic WAV progress to a dedicated fixture JSON file")
     args = parser.parse_args()
     for size in (0, 2000, 50000):
-        run(size, args.features == "on")
+        run(size, args.features == "on", args.browser_output)

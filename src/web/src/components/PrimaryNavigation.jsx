@@ -83,6 +83,13 @@ const NavigationDropdown = ({ group }) => {
   const triggerId = React.useId();
   const links = React.useRef([]);
   const pendingFocus = React.useRef(null);
+  const returnFocus = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!open && returnFocus.current) {
+      document.getElementById(triggerId)?.focus();
+      returnFocus.current = false;
+    }
+  }, [open, triggerId]);
   React.useEffect(() => {
     if (open && pendingFocus.current !== null) links.current[pendingFocus.current]?.focus();
     pendingFocus.current = null;
@@ -91,6 +98,7 @@ const NavigationDropdown = ({ group }) => {
   return (
     <Popup
       className="navigation-dropdown-popup"
+      closeOnEscape={false}
       on="click"
       onClose={() => setOpen(false)}
       onOpen={() => setOpen(true)}
@@ -142,7 +150,7 @@ const NavigationDropdown = ({ group }) => {
           const index = links.current.indexOf(event.target.closest('a'));
           if (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey && index === 0)) {
             event.preventDefault();
-            document.getElementById(triggerId)?.focus();
+            returnFocus.current = true;
             setOpen(false);
             return;
           }

@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Keyboard navigation.** Escape returns focus to the navigation group that opened a menu. Transfer headers now support sorting with Enter or Space. Use the Left and Right arrows on a column separator to move it, including in right-to-left layouts. Home sets the minimum width.
+
 - **Upgrade checks.** A Linux fixture verifies Web UI login, read-only integration access, loopback binding and restoration of the previous profile across blank, legacy and custom passwords.
 
 - **Connection recovery.** Invalid state messages no longer replace a pending reconnect check. Setup and the diagnostic preview now agree on whether the session is ready. When clipboard access fails the preview is selected for manual copying.

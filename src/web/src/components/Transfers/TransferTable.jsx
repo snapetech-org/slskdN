@@ -35,6 +35,8 @@ import { List } from 'react-window';
 const ROW_HEIGHT = 28;
 const CHECKBOX_WIDTH = 28;
 const RESIZE_HANDLE = 6;
+const MAX_COLUMN_WIDTH = 4096;
+const resizeDirection = (handle) => getComputedStyle(handle).direction === 'rtl' ? -1 : 1;
 
 const clampProgressPercent = (value) => {
   return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 0;
@@ -379,7 +381,7 @@ const TransferTable = ({
       ...prev,
       widths: {
         ...prev.widths,
-        [key]: Math.max(columnMinWidth(key), width),
+        [key]: Math.min(MAX_COLUMN_WIDTH, Math.max(columnMinWidth(key), width)),
       },
     }));
   }, [persistAndSave]);
@@ -518,9 +520,10 @@ const TransferTable = ({
   const handleResizeMouseDown = useCallback((event, key) => {
     event.preventDefault();
     event.stopPropagation();
+    const sign = resizeDirection(event.currentTarget);
     const startX = event.clientX;
     const startWidth = colState.widths[key] || 60;
-    const onMove = (ev) => { setColumnWidth(key, startWidth + ev.clientX - startX); };
+    const onMove = (ev) => { setColumnWidth(key, startWidth + sign * (ev.clientX - startX)); };
     const onUp = () => {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
@@ -559,7 +562,7 @@ const TransferTable = ({
      {...interfaceTextProps("Transfer table. Use the Left and Right Arrow keys to view all columns.")}>
       {hasSelection && (
         <div className="transfer-bulk-bar">
-          <span>{interfaceText("{length} selected", { "length": (selectedFiles.length) })}</span>
+          <span><LocalizedText source="{length} selected" values={{ length: selectedFiles.length }} /></span>
           <Button.Group size="small">
             {direction === 'download' && (
               <Popup
@@ -595,6 +598,8 @@ const TransferTable = ({
           </div>
           {visibleCols.map((col) => {
             const isSorted = sort.key === col.key;
+            const Label = col.sortable ? 'button' : 'span';
+            const width = colState.widths[col.key] || 60;
             return (
               <div
                 aria-sort={col.sortable ? (isSorted ? sort.direction : 'none') : undefined}
@@ -604,25 +609,38 @@ const TransferTable = ({
                 draggable
                 role="columnheader"
                 style={{ position: 'relative' }}
-                onClick={() => col.sortable && toggleSort(col.key)}
                 onDragStart={(e) => handleDragStart(e, col.key)}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Label
+                  className="transfer-column-label"
+                  onClick={col.sortable ? () => toggleSort(col.key) : undefined}
+                  type={col.sortable ? 'button' : undefined}
+                >
                   <LocalizedText source={col.label} />
                   {isSorted && <Icon name={sort.direction === 'ascending' ? 'caret up' : 'caret down'} />}
-                </span>
+                </Label>
                 <div
+                  aria-orientation="vertical"
+                  aria-valuemin={columnMinWidth(col.key)}
+                  aria-valuenow={width}
+                  aria-valuemax={Math.max(MAX_COLUMN_WIDTH, width)}
                   aria-label={interfaceText("Resize {label} column", { "label": interfaceText(col.label || col.key) })}
                   className="resize-handle"
                   role="separator"
                   style={{
-                    position: 'absolute', top: 0, right: -3, bottom: 0, width: RESIZE_HANDLE,
+                    position: 'absolute', top: 0, insetInlineEnd: -3, bottom: 0, width: RESIZE_HANDLE,
                     cursor: 'col-resize', zIndex: 10,
                   }}
                   tabIndex={0}
                   onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(event) => {
+                    if (!['ArrowLeft', 'ArrowRight', 'Home'].includes(event.key)) return;
+                    event.preventDefault();
+                    const delta = event.key === 'ArrowRight' ? 10 : -10;
+                    setColumnWidth(col.key, event.key === 'Home' ? columnMinWidth(col.key) : width + resizeDirection(event.currentTarget) * delta);
+                  }}
                   onMouseDown={(e) => handleResizeMouseDown(e, col.key)}
                 />
               </div>

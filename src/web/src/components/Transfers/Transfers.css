@@ -181,7 +181,25 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-.transfer-header-cell.is-sortable:focus-visible {
+.transfer-column-label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: inherit;
+}
+
+button.transfer-column-label {
+  cursor: pointer;
+}
+
+button.transfer-column-label:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--slskdn-accent-primary, #2185d0);
 }
@@ -269,7 +287,7 @@
 }
 
 /* Header labels are flex items; right-align numeric headers to match their right-aligned cells. */
-.transfer-header-cell.transfer-cell-num > span {
+.transfer-header-cell.transfer-cell-num > .transfer-column-label {
   justify-content: flex-end;
 }
 
