@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-31 current register
 
-**65 verified, 19 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F70, F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45, F49, F16, F51, F77, F46, F14, F81 and F07. No candidate or package was promoted.
+**65 verified, 19 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F70, F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45, F49, F16, F51, F77, F46, F14, F81, F07 and F73. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -914,7 +914,7 @@ The GitHub package-smoke job has a literal false condition. Its README points to
 
 The package driver labels Synology, Proxmox and Unraid metadata-only, Flatpak builds the manifest, and binary startup can be skipped. It still prints a common success result.
 
-**Work and acceptance** — Separate metadata, build, install, first login, upgrade, transfer, uninstall and container privacy outcomes. Require the appropriate completed stage before advertising a supported install.
+**Work and acceptance** — Separate metadata, build, install, first login, upgrade, transfer and uninstall outcomes. Require the appropriate completed stage before advertising a supported install.
 
 **Evidence** — [`packaging/smoke/package-smoke#L188`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L188) · [`packaging/smoke/package-smoke#L353`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/smoke/package-smoke#L353)
 
