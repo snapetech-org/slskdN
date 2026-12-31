@@ -10,6 +10,9 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Ubuntu packaging.** New Debian packages preserve the bundled runtime and leave the daemon and optional VPN units disabled on first install. Review the Web UI password and discovery settings before starting. After an upgrade, run `sudo systemctl try-restart slskd` to update an already running daemon. Existing service choices are preserved.
+- **Package checks.** Ubuntu smoke tests verify the Launchpad archive key and reject packages missing the runtime before installation. Debian and RPM installation prompts explain public DHT discovery and how to opt out before launch.
+
 - **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
 - **Release notes.** Publication checks now require a single dated changelog entry and verify that its highlights appear in the generated notes. A preview before tagging compares the previous release with the candidate commit.
 

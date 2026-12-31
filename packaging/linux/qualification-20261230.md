@@ -84,3 +84,66 @@ The [recovery build](https://github.com/snapetech-org/slskdN/commit/07f2db893) w
 4. Repeat migration from each saved profile with the corrected backend. Compare the old row ID, original bytes, retry offset, successful byte count, file contents, pre-migration upstream row and SQLite integrity. All four final runs retained one interrupted row and one successful retry. Each completed file matched all 8,388,608 bytes. The [fixture verifier](../../scripts/check-transfer-migration.py) takes the stopped original, upgraded and rollback profile directories followed by the source file. It expects the fixture's downloads and incomplete directories inside the profile.
 
 The migration and download test selection passed 123 tests with no skips. Run `dotnet test tests/slskd.Tests.Unit -c Release --filter 'FullyQualifiedName~Migration|FullyQualifiedName~Transfers.Downloads'`.
+
+## Ubuntu and Fedora packaging
+
+These tests used the x86-64 .362 application ZIP identified above with
+updated packaging. The local builds were unsigned and never published.
+They do not qualify a newer daemon, a live init manager or a public feed.
+
+### Public package checks
+
+The [Launchpad record](https://api.launchpad.net/1.0/~keefshape/+archive/ubuntu/slskdn)
+identified the owner as `keefshape` and the archive signing fingerprint as
+`6B9FD538B227D626B25B962DFDE8A7CB0BA791D6`. The [isolated APT check](../smoke/ppa.sh)
+accepted the Jammy index with that fingerprint and rejected the same
+index with a different fingerprint. The Jammy DEB had SHA-256
+`aa8c0db4c954aee1fc5b75cc135d942295c153cd63c972ee3ef71c2f500eab2c`.
+The package lacked `libhostfxr.so`. Its generated post-install script also
+enabled and started the daemon and VPN units on systemd hosts. The Noble
+Release request returned HTTP 404. Neither package passed preflight.
+
+### Local builds
+
+The PPA workflows create an original tarball before adding Debian files
+and use a revision such as `-1ppa202612162107~jammy`. Current dpkg-source
+rejected that revision with the native format. The quilt format uses the
+original tarball directly. The [offline regression](../../scripts/test-ppa-payload.sh)
+recreates both source directory layouts, extracts the source packages and
+compares the runtime files byte for byte.
+
+On Fedora 44, RPM recorded a dependency on `liblttng-ust.so.1`. A bare
+RPM install failed until DNF resolved that dependency from Fedora. The
+RPM prompt showed the discovery opt-out, VPN limitation and password
+instructions before the start command. The daemon reported the expected
+version, reached readiness and accepted a synthetic login on loopback
+under the service account. Its process mapped the bundled runtime.
+Removal preserved the edited configuration in `slskd.yml.rpmsave`.
+The local RPM SHA-256 was
+`cd99f5132cd37e2567653db353f08425e13020f882b347b803a909b038443546`.
+
+### Ubuntu installation and upgrade
+
+The [offline installation check](../../scripts/test-ubuntu-deb.sh) used
+fresh amd64 containers with the matching ICU package. Both builds used
+`2026121619.slskdn.362-1ppa202612302155` with the corresponding series
+suffix. Each was built after extracting its local source package.
+
+| Series | Local DEB SHA-256 | Cases |
+| --- | --- | --- |
+| Jammy | `501061fc820ced4d2543a82ad7360b7a46e97fabb701f7a9b1d0b0df3404479c` | Fresh install and upgrade from the signed archive's broken .362 package |
+| Noble | `e95670786b39ccd705dfcc26a0cf9e6eaab9c95d0ca7a293d00c67a8463c9257` | Fresh install |
+
+All three cases preserved enabled-unit links and showed the discovery
+choices. The service account reported the requested version, served
+readiness and accepted a synthetic first login over loopback. Its process
+mapped `/usr/lib/slskd/libcoreclr.so` without a system dotnet installation.
+The configuration was mode 0600. Reinstallation and removal preserved
+the modified configuration hash. The upgrade also retained an operator
+edit made before installing the replacement. A recorder verified that the
+removal hook requests a stop for the daemon and packaged VPN units only
+on removal. No real systemd process was running.
+
+The upgrade changed packaging around the same application version. A
+future application release still needs version-to-version migration
+checks, independent public installs and real service-manager coverage.

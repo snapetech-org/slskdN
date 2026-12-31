@@ -8,7 +8,7 @@ As of 2026-12-30, **56 verified, 28 in progress, 0 open**. All 84 findings have 
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [verification report](verification-362.md) and [package manifest](verification-362.json) apply to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 700 samples from December 30 at 15:24:47 to December 31 at 03:04:06 UTC all reported DHT running. They included 141 distinct announcement timestamps, 326 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 750 samples from December 30 at 15:24:47 to December 31 at 03:54:07 UTC all reported DHT running. They included 150 distinct announcement timestamps, 349 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. It also covers the README link removal on main at `54b16f10d`. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,463 tests across 216 files. The Linux startup and options selection passed 54 tests.
 
@@ -185,7 +185,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and package receipts to one candidate SHA. |
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
-| [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Install the corrected public Ubuntu package on clean Jammy and Noble guests and verify its publisher. |
+| [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
 | [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run each remaining Linux arm64, macOS and Windows archive launcher and record its version. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Review the actual installer prompts and live listing for each transport and disclosure. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Have a first-time user sign in from installer output alone on native, Docker and Flatpak builds. |

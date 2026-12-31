@@ -428,6 +428,19 @@ expect_literal .github/workflows/build-on-tag.yml 'cp ../packaging/aur/slskd.tmp
 expect_literal .github/workflows/build-on-tag.yml 'cp packaging/aur/slskd.tmpfiles ~/rpmbuild/SOURCES/'
 expect_literal .github/workflows/build-on-tag.yml 'cp packaging/aur/slskd.tmpfiles slskdn-${VERSION}/usr/lib/tmpfiles.d/slskd.conf'
 expect_literal .github/workflows/build-on-tag.yml 'group: slskdn-ppa-jammy'
+# The release destinations and public guide must agree with the smoke manifest.
+(
+  source packaging/smoke/project.env
+  [[ "$PPA" =~ ^ppa:([a-z0-9-]+)/([a-z0-9-]+)$ ]] || fail 'Invalid PPA in project.env'
+  owner="${BASH_REMATCH[1]}" archive="${BASH_REMATCH[2]}"
+  for workflow in .github/workflows/{build-on-tag,release-ppa}.yml; do
+    expected="incoming = ~$owner/ubuntu/$archive/"
+    [[ "$(grep -cF "$expected" "$workflow")" == 2 ]] || fail "Unexpected Launchpad destination in $workflow"
+  done
+  expect_literal docs/installation/README.md "https://launchpad.net/~$owner/+archive/ubuntu/$archive"
+  expect_literal packaging/debian/rules 'dh_installsystemd --no-enable --no-start'
+  expect_literal packaging/debian/source/format '3.0 (quilt)'
+)
 expect_literal .github/workflows/build-on-tag.yml 'scripts/wait-for-launchpad-ppa-publication.sh'
 expect_literal .github/workflows/release-linux.yml 'cp ../packaging/aur/slskd.tmpfiles .'
 expect_literal .github/workflows/release-ppa.yml 'mkdir -p "$SRC_DIR/usr/lib/tmpfiles.d"'

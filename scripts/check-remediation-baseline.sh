@@ -59,6 +59,7 @@ python3 -B "$repo_root/scripts/test_helm_bindings.py"
 "$repo_root/scripts/check-workflow-yaml-syntax.sh"
 "$repo_root/scripts/check-workflow-trigger-policy.sh"
 "$repo_root/scripts/test-ppa-signing-key.sh"
+if command -v dpkg-source >/dev/null; then bash "$repo_root/scripts/test-ppa-payload.sh"; fi
 "$repo_root/scripts/test-launchpad-ppa-publication-waiter.sh"
 "$repo_root/scripts/check-workflow-main-branch-targets.sh"
 "$repo_root/scripts/check-fork-main-branch-links.sh"

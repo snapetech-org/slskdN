@@ -85,3 +85,28 @@ Before any upgrade, retain the previous immutable package and a matching
 offline copy of configuration and databases. Restore them together on an
 isolated host before reconnecting. No downgrade of migrated databases has
 been established.
+
+## Ubuntu packages
+
+Use a clean, disposable Ubuntu 22.04 or 24.04 host for the PPA channel.
+The smoke test reads the archive and signing fingerprint from
+[project.env](project.env). APT verifies the series index using the
+[public archive key](launchpad-slskdn.asc) in a temporary source list.
+It downloads only from that archive, checks the version, architecture and
+bundled runtime files, then installs the local package with APT. The host
+sources still supply ordinary dependencies. No PPA is added to host trust.
+
+For key rotation, compare the archive owner's [Launchpad record](https://api.launchpad.net/1.0/~keefshape/+archive/ubuntu/slskdn)
+with the expected publisher before replacing the public key and fingerprint
+together. A mismatched fingerprint, unavailable series or incomplete payload
+must fail before installation. Inspect the signed index and package log
+before retrying.
+
+Run the offline source tests from the repository root with
+`bash scripts/test-ppa-payload.sh`. The [container test](../../scripts/test-ubuntu-deb.sh)
+takes a local Ubuntu image ID, a locally built DEB, the matching distro ICU
+DEB and an expected release version. An optional fifth argument exercises
+upgrade from an older DEB. Supply verified inputs. Installation and first
+login run without external networking. The test compares enabled service
+links, the running runtime path and the configuration digest across reinstall
+and removal. It does not exercise a running systemd manager.

@@ -421,15 +421,23 @@ install_copr() {
   uninstall_status="scheduled dnf remove"
 }
 
+source "$script_dir/ppa.sh"
+
 install_ppa() {
   have apt-get || die "apt-get is required for PPA smoke"
+  if dpkg-query -W -f='${db:Status-Status}' "$PROJECT" 2>/dev/null | grep -qx installed; then
+    die "PPA smoke requires a clean Ubuntu host without $PROJECT"
+  fi
+  metadata_stage=failed
+  fetch_ppa
+  metadata_stage=passed
+  install_stage=failed
   run sudo apt-get update
-  run sudo apt-get install -y software-properties-common
-  run sudo add-apt-repository -y "$PPA"
-  run sudo apt-get update
-  run sudo apt-get install -y "$PROJECT"
+  run sudo apt-get install -y "$ppa_file"
   cleanup_cmds+=("sudo apt-get remove -y '$PROJECT'")
-  smoke_binary "$BINARY"
+  [[ "$(dpkg-query -W -f='${Version}' "$PROJECT")" == "$ppa_version" ]] ||
+    die "installed package differs from the verified PPA download"
+  smoke_binary "/usr/bin/$BINARY"
   uninstall_status="scheduled apt remove"
 }
 
@@ -534,7 +542,7 @@ echo "package-smoke project=$project channel=$channel version=$version arch=$arc
 case "$channel" in
   unraid|proxmox-lxc|synology-spk) metadata_stage=failed ;;
   flatpak|nix) build_stage=failed ;;
-  container-*|aur|aur-bin|slskdn|slskdn-bin|copr|ppa|snap|chocolatey|winget|homebrew|helm) install_stage=failed ;;
+  container-*|aur|aur-bin|slskdn|slskdn-bin|copr|snap|chocolatey|winget|homebrew|helm) install_stage=failed ;;
 esac
 case "$channel" in
   github-archive) install_github_archive ;;

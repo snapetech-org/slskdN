@@ -42,7 +42,7 @@ def check_prompts():
         "Formula/slskdn.rb", "packaging/homebrew/Formula/slskdn.rb",
         "packaging/scripts/update-stable-release-metadata.sh", "packaging/aur/slskd.install",
         "packaging/chocolatey/slskdn.nuspec", "packaging/chocolatey/tools/chocolateyinstall.ps1",
-        "packaging/debian/control", "packaging/rpm/slskdn.spec", "packaging/snap/snapcraft.yaml",
+        "packaging/debian/control", "packaging/debian/postinst", "packaging/rpm/slskdn.spec", "packaging/snap/snapcraft.yaml",
         "packaging/flatpak/slskdn.metainfo.xml.in", "packaging/synology-spk/scripts/postinst",
         "packaging/truenas-scale/charts/slskdn/questions.yaml", "packaging/unraid/slskdn.xml",
         "packaging/winget/snapetech.slskdn.locale.en-US.yaml", "packaging/scripts/update-winget-manifests.sh",
@@ -50,6 +50,12 @@ def check_prompts():
     )
     for name in files:
         copy = " ".join((ROOT / name).read_text(encoding="utf-8").lower().split())
+        if name == "packaging/rpm/slskdn.spec":
+            copy = copy.split("%post ", 1)[-1].split("%preun", 1)[0]
+        if name in {"packaging/rpm/slskdn.spec", "packaging/debian/postinst"}:
+            for notice in ("lan_only: true", "web.authentication.password", "does not route traffic"):
+                if notice not in copy.split("sudo systemctl enable", 1)[0]:
+                    raise SystemExit(f"Missing {notice!r} before service activation in {name}")
         for term in ("dht", "by default", "ip address", "port", "lan_only: true", "save dht", "restart"):
             if term not in copy:
                 raise SystemExit(f"Missing {term!r} in {name}")
