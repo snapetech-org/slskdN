@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Local privacy.** The daemon now creates private Unix state and log directories. Review permissions on existing mounts and directories when upgrading. Download permissions are unchanged.
+
 - **Collection Doctor.** Repairs now reject shared folders, mixed directories, unavailable issues and missing recording metadata before starting a download. Select fixable issues in one writable, unshared download folder. The APIs return HTTP 400 for invalid selections.
 
 - **Peer connections.** An invalid optional port no longer discards a usable regular address. Invalid required ports still fail validation. The vendored Web API test dependency now uses Microsoft.Bcl.Cryptography 11.0.1.

@@ -16,7 +16,7 @@ using slskd.Cryptography;
 
 public static class StartupFileSystem
 {
-    public static void VerifyDirectory(string directory, bool createIfMissing = true, bool verifyWriteable = true)
+    public static void VerifyDirectory(string directory, bool createIfMissing = true, bool verifyWriteable = true, bool privateOnCreate = false)
     {
         if (!Directory.Exists(directory))
         {
@@ -24,7 +24,14 @@ public static class StartupFileSystem
             {
                 try
                 {
-                    Directory.CreateDirectory(directory);
+                    if (privateOnCreate && !OperatingSystem.IsWindows())
+                    {
+                        Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                    }
+                    else
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
                 }
                 catch (Exception ex)
                 {

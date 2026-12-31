@@ -23,6 +23,32 @@ public sealed class StartupFileSystemTests : IDisposable
     }
 
     [Fact]
+    public void NewStateIsPrivateAndExistingMountsRetainTheirModes()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var directories = StartupApplicationDirectoryResolver.Resolve(Path.Combine(_tempDir, "profile"), _tempDir, "fixture");
+        StartupApplicationDirectoryResolver.VerifyDefaults(directories);
+        const UnixFileMode owner = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        foreach (var path in new[] { directories.AppDirectory, directories.DataDirectory, directories.DataBackupDirectory, directories.ScriptDirectory })
+        {
+            Assert.Equal(owner, File.GetUnixFileMode(path) & (UnixFileMode)0x1ff);
+        }
+
+        const UnixFileMode shared = owner | UnixFileMode.GroupRead | UnixFileMode.GroupExecute;
+        File.SetUnixFileMode(directories.AppDirectory, shared);
+        File.SetUnixFileMode(directories.DataDirectory, shared);
+        File.SetUnixFileMode(directories.DefaultDownloadsDirectory, shared);
+        StartupApplicationDirectoryResolver.VerifyDefaults(directories);
+        Assert.Equal(shared, File.GetUnixFileMode(directories.AppDirectory));
+        Assert.Equal(shared, File.GetUnixFileMode(directories.DataDirectory));
+        Assert.Equal(shared, File.GetUnixFileMode(directories.DefaultDownloadsDirectory));
+    }
+
+    [Fact]
     public void FirstRun_UsesPrivateModeAndLeavesExistingConfigurationIntact()
     {
         var folder = Directory.CreateDirectory(Path.Combine(_tempDir, "config"));

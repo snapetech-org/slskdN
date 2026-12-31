@@ -47,10 +47,10 @@ public static class StartupApplicationDirectoryResolver
 
     public static void VerifyDefaults(StartupApplicationDirectories directories)
     {
-        StartupFileSystem.VerifyDirectory(directories.AppDirectory, createIfMissing: true, verifyWriteable: true);
-        StartupFileSystem.VerifyDirectory(directories.DataDirectory, createIfMissing: true, verifyWriteable: true);
-        StartupFileSystem.VerifyDirectory(directories.DataBackupDirectory, createIfMissing: true, verifyWriteable: true);
-        StartupFileSystem.VerifyDirectory(directories.ScriptDirectory, createIfMissing: true, verifyWriteable: false);
+        StartupFileSystem.VerifyDirectory(directories.AppDirectory, createIfMissing: true, verifyWriteable: true, privateOnCreate: true);
+        StartupFileSystem.VerifyDirectory(directories.DataDirectory, createIfMissing: true, verifyWriteable: true, privateOnCreate: true);
+        StartupFileSystem.VerifyDirectory(directories.DataBackupDirectory, createIfMissing: true, verifyWriteable: true, privateOnCreate: true);
+        StartupFileSystem.VerifyDirectory(directories.ScriptDirectory, createIfMissing: true, verifyWriteable: false, privateOnCreate: true);
         StartupFileSystem.VerifyDirectory(directories.DefaultDownloadsDirectory, createIfMissing: true, verifyWriteable: true);
         StartupFileSystem.VerifyDirectory(directories.DefaultIncompleteDirectory, createIfMissing: true, verifyWriteable: true);
     }

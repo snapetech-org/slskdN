@@ -78,6 +78,21 @@ configuration permissions are preserved. Check existing files, database
 and log access separately. `SLSKD_UMASK=0077` restricts new process files
 and can affect access to new downloads. Keep media on separate mounts.
 
+New Unix state directories created by the daemon request mode `0700`.
+This covers the application root when absent, data, database backups,
+scripts and disk logs. The container launcher or volume driver can supply
+an existing root. Check it and any pre-existing subdirectories separately.
+Startup leaves existing directory modes and download permissions alone.
+
+To repeat the Docker privacy check on Linux x64, publish a self-contained
+Release build into a fresh folder with an empty `wwwroot` if needed. Pull
+the runtime image pinned in the Dockerfile, then run
+`python3 scripts/test-container-privacy.py /path/to/publish` as a non-root
+Docker user. The [test](../../scripts/test-container-privacy.py) runs the
+launcher without external networking on a disposable bind mount and an
+anonymous Docker volume. It checks owner access and attempts reads with
+two group memberships under a different UID.
+
 On main, `/health/live` reports that HTTP responds. `/health/ready` returns
 503 during host startup and shutdown, and 200 while the host accepts work.
 The service can be ready while offline or still scanning. To check background

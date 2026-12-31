@@ -23,6 +23,11 @@ public static class StartupLogging
         int processId,
         Action<LogRecord> emitLogRecord)
     {
+        if (optionsAtStartup.Logger.Disk)
+        {
+            StartupFileSystem.VerifyDirectory(logDirectory, verifyWriteable: false, privateOnCreate: true);
+        }
+
         var loggerConfiguration = (optionsAtStartup.Debug ? new LoggerConfiguration().MinimumLevel.Debug() : new LoggerConfiguration().MinimumLevel.Information())
             .MinimumLevel.Override("Microsoft", LogEventLevel.Error)
             .MinimumLevel.Override("System.Net.Http.HttpClient", optionsAtStartup.Debug ? LogEventLevel.Warning : LogEventLevel.Fatal)
