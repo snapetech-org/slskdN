@@ -129,11 +129,18 @@ def checks(runs):
     return result
 
 
+def attempt_url(run):
+    attempt = run.get("run_attempt")
+    if type(attempt) is not int or attempt < 1:
+        raise ValueError(f"Missing or invalid attempt for run {run['id']}")
+    return f"{URL}/actions/runs/{run['id']}/attempts/{attempt}"
+
+
 def link(run):
     if not run:
         return "missing"
     status = run["conclusion"] or run["status"]
-    return f"[{status}]({URL}/actions/runs/{run['id']})"
+    return f"[{status}]({attempt_url(run)})"
 
 
 def lane_evidence(run):
@@ -141,6 +148,7 @@ def lane_evidence(run):
     if not run:
         return {"status": "missing", "jobs": []}
     run_id = run["id"]
+    url = attempt_url(run)
     endpoint = f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100"
     pages = json.loads(output("gh", "api", "--paginate", "--slurp", endpoint))
     jobs = [job for page in pages for job in page["jobs"]]
@@ -149,10 +157,16 @@ def lane_evidence(run):
         raise ValueError(f"Incomplete jobs for run {run_id}")
     if any(job["head_sha"] != run["head_sha"] or job["run_id"] != run_id for job in jobs):
         raise ValueError(f"Job revision mismatch for run {run_id}")
+    if any(type(job.get("run_attempt")) is not int or not 1 <= job["run_attempt"] <= run["run_attempt"]
+           for job in jobs):
+        raise ValueError(f"Invalid or newer job attempt for run {run_id}")
+    # A partial rerun can retain successful jobs from an older attempt.
+    mixed = any(job["run_attempt"] != run["run_attempt"] for job in jobs)
     return {
-        "status": run["conclusion"] or run["status"],
-        "url": f"{URL}/actions/runs/{run_id}",
-        "jobs": [{"name": job["name"], "status": job["conclusion"] or job["status"],
+        "status": "mixed attempts" if mixed else run["conclusion"] or run["status"],
+        "url": url, "attempt": run["run_attempt"],
+        "jobs": [{"name": job["name"], "attempt": job["run_attempt"],
+                  "status": job["conclusion"] or job["status"],
                   "url": f"{URL}/actions/runs/{run_id}/job/{job['id']}"} for job in jobs],
     }
 
@@ -392,12 +406,14 @@ def main():
         run = latest.get((head, lane))
         lanes[lane] = lane_evidence(run)
         print(f"- {lane} — {link(run)}")
+        if lanes[lane]["status"] == "mixed attempts":
+            print("  - Incomplete evidence. Jobs span multiple attempts.")
         for job in lanes[lane]["jobs"]:
             name = job["name"].replace("\n", " ").replace("`", "'")
-            print(f"  - `{name}` — [{job['status']}]({job['url']})")
+            print(f"  - `{name}` (attempt {job['attempt']}) — [{job['status']}]({job['url']})")
     ci = latest.get((head, "CI"))
     verified = False
-    if ci and ci["conclusion"] == "success":
+    if ci and lanes["CI"]["status"] == "success":
         verifier = Path(__file__).with_name("verify-release-gate-run.sh")
         verified = subprocess.run(["bash", str(verifier), str(ci["id"]), "main", head],
                                   stdout=subprocess.DEVNULL).returncode == 0
@@ -443,7 +459,7 @@ def main():
             row["review"] = skip_impact(sha, head)
         for lane in ("Audit", "CodeQL"):
             run = latest.get((sha, lane))
-            row[lane] = {"id": run["id"], "status": run["conclusion"] or run["status"]} if run else None
+            row[lane] = {"id": run["id"], "attempt": run["run_attempt"], "status": run["conclusion"] or run["status"]} if run else None
         rows.append(row)
         audit, code = (link(latest.get((sha, lane))) for lane in ("Audit", "CodeQL"))
         groups = ", ".join(mapped[sha]) or "**needs review**"

@@ -171,8 +171,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
     @patch("release_evidence.output")
     def test_job_results_belong_to_candidate_and_skips_survive(self, output):
-        run = dict(id=3, head_sha="candidate", conclusion="success")
-        job = dict(id=9, name="Package", run_id=3, head_sha="candidate", conclusion="skipped")
+        run = dict(id=3, run_attempt=2, head_sha="candidate", conclusion="success")
+        job = dict(id=9, run_attempt=2, name="Package", run_id=3, head_sha="candidate", conclusion="skipped")
         output.return_value = json.dumps([{"jobs": [job], "total_count": 1}])
         self.assertEqual("skipped", lane_evidence(run)["jobs"][0]["status"])
         self.assertEqual("missing", lane_evidence(None)["status"])
@@ -181,7 +181,14 @@ class ReleaseEvidenceTests(unittest.TestCase):
             output.return_value = json.dumps(pages)
             with self.assertRaises(ValueError):
                 lane_evidence(run)
-        for invalid in (dict(job, run_id=4), dict(job, head_sha="previous")):
+        self.assertIn("/runs/3/attempts/2", link(run))
+        older = dict(job, id=8, run_attempt=1, conclusion="success")
+        output.return_value = json.dumps([{"jobs": [older, dict(job, conclusion="success")], "total_count": 2}])
+        mixed = lane_evidence(run)
+        self.assertEqual("mixed attempts", mixed["status"])
+        self.assertEqual([1, 2], [j["attempt"] for j in mixed["jobs"]])
+        for invalid in (dict(job, run_id=4), dict(job, head_sha="previous"),
+                        dict(job, run_attempt=3), dict(job, run_attempt=None), dict(job, run_attempt=True)):
             output.return_value = json.dumps([{"jobs": [invalid], "total_count": 1}])
             with self.assertRaises(ValueError):
                 lane_evidence(run)
@@ -199,7 +206,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(skip_reason("regular change", []), "—")
 
     def test_wrong_scope_and_superseded_success_are_not_evidence(self):
-        run = dict(id=1, head_sha="abc", head_branch="main", repository={"full_name": REPO},
+        run = dict(id=1, run_attempt=1, head_sha="abc", head_branch="main", repository={"full_name": REPO},
                    path=".github/workflows/security-audit.yml", event="push", conclusion="success")
         runs = [dict(run, id=2, conclusion="cancelled"), run, dict(run, id=3, event="schedule"),
                 dict(run, id=4, head_branch="other"), dict(run, id=5, repository={"full_name": "fork"}),

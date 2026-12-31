@@ -45,7 +45,11 @@ From a clean checkout of the pushed candidate, run
 Use the previous stable tag including its `v` and the proposed logical version
 without the prefix. Set `NEW_MANIFEST` to a new file outside the checkout.
 Keep the JSON and Markdown reports together. They list candidate job outcomes,
-including skips, and reject incomplete or mismatched job lists. Artifact digests
+including skips, and reject incomplete or mismatched job lists. Run links
+pin the observed attempt. If jobs come from different attempts, the report
+preserves their attempt numbers and marks the lane incomplete. A newer job
+than the observed workflow run means the evidence changed while reading it.
+Regenerate the report after the run settles. Artifact digests
 and rollback require independent verification.
 
 For each public ZIP, set `PACKAGE_SMOKE_ARCHIVE_SHA256` from the independently
