@@ -138,6 +138,10 @@ for name, text in texts.items():
 ci = texts["ci.yml"]
 enhancements = texts["ci-enhancements.yml"]
 tag_workflow = texts["build-on-tag.yml"]
+package_smoke = texts["package-smoke.yml"]
+if "github-archive) required=(--require-stage metadata)" not in package_smoke or \
+        "container-ghcr|container-dockerhub) required=(--require-install)" not in package_smoke:
+    raise SystemExit("package smoke dispatches must require the full stage supported by each channel")
 
 def job_block(workflow, job):
     match = re.search(rf"(?ms)^  {re.escape(job)}:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n|\Z)", workflow)
@@ -165,6 +169,11 @@ if not re.search(
     raise SystemExit("only selected publisher recovery must require an existing release")
 if 'if [[ "$GITHUB_REF" != "refs/heads/main" ]]' not in parse_job:
     raise SystemExit("manual releases and publisher recovery must use the main workflow")
+if '"$tag_commit" != "$GITHUB_SHA"' not in parse_job or \
+        "A fresh release tag must identify the exact validated main commit." not in parse_job:
+    raise SystemExit("fresh releases must execute only the exact main commit named by the tag")
+if "source_sha" in tag_workflow:
+    raise SystemExit("manual tag inputs must not select the revision checked out by release jobs")
 
 build_tag_pattern = r"^build-(main|dev)-([A-Za-z0-9][A-Za-z0-9._-]*)$"
 if build_tag_pattern not in parse_job:
@@ -212,18 +221,15 @@ for job, retry_input in {
         # with the current revision's packaging and verifier scripts.
         if "ref:" in block or 'gh release download "${{ needs.parse.outputs.release_tag }}"' not in block:
             raise SystemExit(f"{job} must pack the selected release binary with current packaging")
-    elif (
-        "ref: ${{ needs.parse.outputs.source_sha" not in block
-        and f"ref: ${{{{ inputs.{retry_input} && github.sha || needs.parse.outputs.source_sha" not in block
-    ):
-        raise SystemExit(f"{job} must read source from the selected release tag during recovery")
+    elif "ref: ${{ github.sha }}" not in block:
+        raise SystemExit(f"{job} must run publisher code from the trusted workflow revision")
 
 for retry in ("ANNOUNCE", "HOMEBREW", "AUR", "PPA", "COPR", "NIX", "CHOCOLATEY", "DOCKER", "DOCKER_OMNIBUS"):
     if f'"$RETRY_{retry}" == true' not in parse_job:
         raise SystemExit(f"Missing existing-release validation on {retry} recovery")
 for required in ('git rev-parse "refs/tags/$TAG^{commit}"',
                  'git merge-base --is-ancestor "$tag_commit" "$GITHUB_SHA"',
-                 'echo "source_sha=$tag_commit"', '--json isDraft'):
+                 '"$tag_commit" != "$GITHUB_SHA"', '--json isDraft'):
     if required not in parse_job:
         raise SystemExit(f"Missing release source validation: {required}")
 for publisher in ("copr-main", "ppa-main", "docker-main", "docker-omnibus", "aur-main",
@@ -231,7 +237,7 @@ for publisher in ("copr-main", "ppa-main", "docker-main", "docker-omnibus", "aur
     if "!cancelled() && needs.parse.result == 'success'" not in job_block(tag_workflow, publisher):
         raise SystemExit(f"{publisher} must stop after cancellation or failed source validation")
 for job in ("build", "publish", "release-main"):
-    if "ref: ${{ needs.parse.outputs.source_sha }}" not in job_block(tag_workflow, job):
+    if "ref: ${{ github.sha }}" not in job_block(tag_workflow, job):
         raise SystemExit(f"{job} must check out the qualified commit")
 
 for job in ("build", "publish", "release-main"):

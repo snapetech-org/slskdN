@@ -203,8 +203,12 @@ gate does not prove that publishing or platform installer workflows succeeded.
    - Legacy main: `scripts/create-release-tag.sh --validation-run <run-id> build-main-YYYYMMDDHH-slskdn.N`
    - Dev: `scripts/create-release-tag.sh --validation-run <run-id> build-dev-MAJOR.MINOR.PATCH.dev.YYYYMMDD.HHMMSS`
 7. On `main`, dispatch the `Build on Tag` workflow with `action=release`,
-   `runner_pool=private`, and the selected `release_tag`. Use publisher retry
-   inputs only for targets that did not complete.
+   `runner_pool=private`, and the selected `release_tag`. A fresh release tag
+   must resolve to the exact validated `main` commit. The workflow checks out
+   its own dispatched SHA; the tag input selects a release version and cannot
+   select code to execute. For publisher-only recovery, use the current `main`
+   workflow code with assets from the existing immutable release. Use publisher
+   retry inputs only for targets that did not complete.
 8. After GitHub publishes the release, verify the actual assets:
    - `scripts/verify-release-artifacts.sh <tag>`
    - From a checkout containing the source tag, run

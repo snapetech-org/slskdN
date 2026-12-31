@@ -37,7 +37,14 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
           VERSION: ${{ inputs.version }}
           ARCH: ${{ inputs.arch }}
-        run: packaging/smoke/package-smoke slskdn "$CHANNEL" "$VERSION" --arch "$ARCH"
+        run: |
+          set -euo pipefail
+          case "$CHANNEL" in
+            github-archive) required=(--require-stage metadata) ;;
+            container-ghcr|container-dockerhub) required=(--require-install) ;;
+            *) echo "::error::Unsupported package-smoke channel: $CHANNEL"; exit 1 ;;
+          esac
+          packaging/smoke/package-smoke slskdn "$CHANNEL" "$VERSION" --arch "$ARCH" "${required[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

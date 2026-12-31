@@ -3,10 +3,14 @@
 `packaging/smoke/package-smoke` validates post-release package channels by installing from the public channel and writing evidence:
 
 ```bash
-packaging/smoke/package-smoke slskdn container-ghcr 2026042900-slskdn.202
+packaging/smoke/package-smoke slskdn container-ghcr 2026042900-slskdn.202 --require-install
 ```
 
 The driver emits `evidence.json`, `junit.xml`, and logs under `artifacts/package-smoke/`.
+The manual GitHub workflow requires install, first login and removal for both
+container channels. For a GitHub archive it requires the exact platform's
+launcher version and a matching entry in the release's `SHA256SUMS.txt`; an
+extracted archive is reported as a metadata check, not an installed package.
 Container checks run on a disposable internal Docker network with no
 published ports. The driver verifies the version and starts the same image
 ID with a one-run password. It checks HTTP 200 on `/health/ready` and a
@@ -128,7 +132,7 @@ To repeat from a disposable native Linux x64 host, run
 tag=v2026121619-slskdn.362
 # For Linux glibc x64 only. Change the digest to match your exact target.
 PACKAGE_SMOKE_ARCHIVE_SHA256=6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a \
-packaging/smoke/package-smoke slskdn github-archive "$tag" --arch amd64
+packaging/smoke/package-smoke slskdn github-archive "$tag" --arch amd64 --require-stage metadata
 packaging/smoke/package-smoke slskdn container-ghcr "${tag#v}" --arch amd64
 packaging/smoke/package-smoke slskdn container-dockerhub "${tag#v}" --arch amd64
 ```

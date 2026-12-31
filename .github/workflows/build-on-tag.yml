@@ -252,7 +252,6 @@ jobs:
       channel: ${{ steps.parse.outputs.channel }}
       version: ${{ steps.parse.outputs.version }}
       release_tag: ${{ steps.parse.outputs.release_tag }}
-      source_sha: ${{ steps.parse.outputs.source_sha }}
     steps:
       - name: Checkout main for source-tag verification
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -316,11 +315,18 @@ jobs:
             git show-ref --verify --quiet "refs/tags/$TAG"
             tag_commit="$(git rev-parse "refs/tags/$TAG^{commit}")"
             git merge-base --is-ancestor "$tag_commit" "$GITHUB_SHA"
-            echo "source_sha=$tag_commit" >> "$GITHUB_OUTPUT"
             git merge-base --is-ancestor "$tag_commit" origin/main || {
               echo "::error::Selected source tag $TAG is not on main."
               exit 1
             }
+            if [[ -z "$RECOVERY_RUN" && "$RETRY_CHOCOLATEY" != true && "$RETRY_AUR" != true &&
+                  "$RETRY_COPR" != true && "$RETRY_PPA" != true && "$RETRY_DOCKER" != true &&
+                  "$RETRY_DOCKER_OMNIBUS" != true && "$RETRY_NIX" != true &&
+                  "$RETRY_ANNOUNCE" != true && "$RETRY_HOMEBREW" != true &&
+                  "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::A fresh release tag must identify the exact validated main commit."
+              exit 1
+            fi
           fi
           
           echo "Tag: $TAG"
@@ -375,7 +381,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -453,7 +459,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -640,7 +646,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -683,7 +689,7 @@ jobs:
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: ${{ needs.parse.outputs.release_tag }}
-          target_commitish: ${{ needs.parse.outputs.source_sha }}
+          target_commitish: ${{ github.sha }}
           fail_on_unmatched_files: true
           name: "🔋 slskdN ${{ needs.parse.outputs.version }} - The Batteries-Included Fork"
           body_path: release/RELEASE_NOTES.md
@@ -912,7 +918,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.retry_aur && github.sha || needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
 
       - name: Get commit info
         id: info
@@ -1109,7 +1115,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Download from Release
@@ -1318,7 +1324,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Download from Release
@@ -1586,7 +1592,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Download from Release
@@ -1710,7 +1716,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -1918,7 +1924,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.retry_nix && github.sha || needs.parse.outputs.source_sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Install Nix

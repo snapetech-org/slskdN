@@ -263,7 +263,11 @@ smoke_binary() {
   echo "$out"
   [[ $rc -eq 0 ]] || die "version command failed for $binary_path"
   resolved_version="$out"
-  verification_depth="installed-binary-version"
+  if [[ "$channel" == github-archive || "$channel" == local-archive ]]; then
+    verification_depth="archive-launcher-version"
+  else
+    verification_depth="installed-binary-version"
+  fi
   assert_version_reported "$out"
 }
 
@@ -310,6 +314,20 @@ install_github_archive() {
     [[ "$PACKAGE_SMOKE_ARCHIVE_SHA256" == "$archive_sha256" ]] || die "release archive digest mismatch"
     archive_pin_checked=true
   fi
+  if [[ "$channel" == github-archive ]]; then
+    local checksum_file="$tmp_dir/SHA256SUMS.txt"
+    wait_for_url "$(release_url SHA256SUMS.txt)" 3 5 || die "release checksum manifest unavailable"
+    mv "$tmp_dir/download" "$checksum_file"
+    local release_digest_count=0 release_digest="" candidate_digest
+    while IFS= read -r candidate_digest; do
+      release_digest_count=$((release_digest_count + 1))
+      release_digest="$candidate_digest"
+    done < <(awk -v asset="$asset" '$2 == asset || $2 == "*" asset { print tolower($1) }' "$checksum_file")
+    [[ "$release_digest_count" == 1 && "$release_digest" =~ ^[0-9a-f]{64}$ ]] ||
+      die "release checksum manifest must contain one SHA-256 for $asset"
+    [[ "$release_digest" == "$archive_sha256" ]] || die "release archive checksum mismatch"
+    archive_pin_checked=true
+  fi
   local previous="${PACKAGE_SMOKE_PREVIOUS_TAG:-}" pin="${PACKAGE_SMOKE_PREVIOUS_SHA256:-}"
   local -a upgrade_args=()
   local profiles="${PACKAGE_SMOKE_PROFILES:-0}" transfer="${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}"
@@ -341,6 +359,9 @@ install_github_archive() {
   if [[ "$target" == win-* ]]; then bin+=".exe"; fi
   [[ -x "$bin" ]] || die "archive lacks the executable root launcher for $target"
   smoke_binary "$bin"
+  if [[ "$archive_pin_checked" == true ]]; then
+    metadata_stage=passed
+  fi
   if [[ -n "$previous" ]]; then
     wait_for_url "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset" 3 5 ||
       die "previous release unavailable"
