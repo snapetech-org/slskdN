@@ -40,7 +40,7 @@ spec:
     {{- if .Values.networkPolicy.ingress.dht.enabled }}
     - ports:
         - protocol: UDP
-          port: 50300
+          port: {{ .Values.service.dht.port | int }}
       {{- with .Values.networkPolicy.ingress.dht.from }}
       from:
         {{- toYaml . | nindent 8 }}

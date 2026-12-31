@@ -25,6 +25,7 @@ public sealed class MusicBrainzClientTests
               "id": "release-1",
               "title": "Album",
               "artist-credit": [ { "name": "Artist", "artist": { "id": "artist-1" } } ],
+              "label-info": [ { "label": { "name": "Label" } } ],
               "media": [
                 {
                   "tracks": [
@@ -48,9 +49,29 @@ public sealed class MusicBrainzClientTests
         var album = await client.GetReleaseAsync("release-1");
 
         Assert.NotNull(album);
-        var track = Assert.Single(album!.Tracks);
+        Assert.Equal("Artist", album.Artist);
+        Assert.Equal("artist-1", album.MusicBrainzArtistId);
+        Assert.Equal("Label", album.Metadata?.Label);
+        var track = Assert.Single(album.Tracks);
+        Assert.Equal("Artist", track.Artist);
         Assert.Equal(expectedPosition, track.Position);
         Assert.Equal("Song", track.Title);
+    }
+
+    [Fact]
+    public async Task ReleaseTrackCreditTakesPrecedenceOverRecordingCredit()
+    {
+        var handler = new CapturingHttpMessageHandler(
+            """
+            {"id":"release-1","media":[{"tracks":[{
+              "artist-credit":[{"name":"Local","joinphrase":" & "},{"name":"Guest"}],
+              "recording":{"id":"recording-1","title":"Song","artist-credit":[{"name":"Other"}]}
+            }]}]}
+            """);
+        var (client, httpClient) = CreateClient(handler);
+        using var _ = httpClient;
+        var album = await client.GetReleaseAsync("release-1");
+        Assert.Equal("Local & Guest", Assert.Single(album!.Tracks).Artist);
     }
 
     [Fact]

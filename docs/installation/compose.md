@@ -4,6 +4,11 @@
 [Manual](../README.md) · [Choose an installation](README.md) · [A–Z](../index.md)
 <!-- /manual-nav -->
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 Follow [host preparation](../docker.md#prepare-the-host) first, including the discovery decision. Replace `1000:1000` with your non-root UID and GID. Export `SLSKD_PASSWORD` privately and keep this file as `compose.yaml`. Omit the commented share unless you intend to share that library.
 
 ```yaml

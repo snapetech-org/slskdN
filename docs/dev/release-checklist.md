@@ -10,8 +10,24 @@ Green CI validation on the exact commit means it is a viable release candidate. 
 
 Keep one concern per commit. Include the finding ID or reason, the tests
 and outcomes, the upgrade impact and how to revert safely. Record later
-hosted results against the actual commit in the range report. Preserve
+private runner results against the actual commit in the range report. Preserve
 existing user data during rollback.
+
+The [change review](change-review.json) groups exact commits since .362 by
+concern. The [range report](../../scripts/release_evidence.py) prints each
+subject and links to the diff. Use the concern table to find the purpose,
+checks, upgrade impact and recovery steps. Required checks are instructions.
+Only the run links and retained test records show execution.
+
+When adding a change, include a final commit trailer such as
+`Release-Review: credentials,storage` using the concern names in the file.
+For a published commit without a trailer, map its full SHA in the index
+for the current base. Keep the subject and body specific to the change.
+Update the concern instructions if the change needs different checks or
+recovery steps. The report marks missing, duplicate or unknown selectors
+as incomplete. When the stable base changes, retain the old report and
+start a new map keyed to the new base SHA. A selector does not grant
+approval, waive a CI skip or replace the exact CI gate at tag creation.
 
 Keep ordinary fast-forward pushes available. A branch rule blocking
 deletion and force pushes would protect the history used by the report.
@@ -25,10 +41,36 @@ revision. The helper pins the tag to the commit checked by CI.
 ## Compare the candidate with the previous release
 
 From a clean checkout of the pushed candidate, run
-`python3 scripts/release_evidence.py "$PREVIOUS_TAG" --version "$VERSION"`.
+`python3 scripts/release_evidence.py "$PREVIOUS_TAG" --version "$VERSION" --json-out "$NEW_MANIFEST"`.
 Use the previous stable tag including its `v` and the proposed logical version
-without the prefix. Save the Markdown report with the release evidence.
-It links the candidate tree, latest main checks for each included commit,
+without the prefix. Set `NEW_MANIFEST` to a new file outside the checkout.
+Keep the JSON and Markdown reports together. They list candidate job outcomes,
+including skips, and reject incomplete or mismatched job lists. Run links
+pin the observed attempt. If jobs come from different attempts, the report
+preserves their attempt numbers and marks the lane incomplete. A newer job
+than the observed workflow run means the evidence changed while reading it.
+Regenerate the report after the run settles. Artifact digests
+and rollback require independent verification.
+
+For each public ZIP, set `PACKAGE_SMOKE_ARCHIVE_SHA256` from the independently
+verified digest list before [native smoke](../../packaging/smoke/README.md).
+A mismatch stops extraction. Save each target’s `evidence.json` separately.
+Add `--package-manifest PATH` and repeat `--archive-receipt PATH` on the
+report command. Use the [manifest format](verification-362.json) with the
+actual tag, maintainer, commit URL and artifact names and SHA-256 values.
+The report rejects cross-version, cross-commit, duplicate, unpinned and
+metadata-only evidence. A [sample Linux receipt](archive-linux-x64-362.json) shows the observed host target and requested architecture. The collector requires both to match the ZIP. Replace older receipts that lack the host field. Inspect
+the origin of the supplied files and review other channels separately.
+Repeat `--container-receipt PATH` for both linux/amd64 and linux/arm64
+on GHCR and Docker Hub. A partial manifest leaves the omitted targets
+unverified. The report also requires six distinct native ZIP targets. [Container transfer runs](../../packaging/smoke/README.md#container-transfers-and-upgrades)
+must match the repository, candidate SHA, platform and both image pins.
+The report records missing declared container checks separately. A
+version-only ZIP receipt cannot supply login, transfer or upgrade evidence.
+A prepublication report can still show missing public smoke evidence.
+The report never creates a tag or grants promotion.
+
+The report links the candidate tree, latest main checks for each included commit,
 and the candidate CI and smoke runs. It invokes the existing CI verifier
 and validates a new dated notes section. Review missing or cancelled runs
 and check package digests separately. A smoke workflow can target an older
@@ -41,19 +83,54 @@ record the reason and the checks that covered it before promotion.
 
 The repository pre-push hook checks every commit being added to an existing
 main branch. It permits the stable metadata subject only with modifications
-to known paths. Confirm the diff is mechanical even when the paths match.
-The hook applies only where the repository hooks are installed. For a
-standalone check, use full commit IDs with
-`python3 scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"`.
-Remove unintended skip markers from unpublished work before pushing.
-Preserve published history and record the missing validation in the report.
+to known paths. The hook compares the committed file contents and modes.
+It accepts substitutions of the announced version and supported digest fields
+with at least one version change. Changes to commands, filenames, line
+structure or permissions require normal validation. Check the new digests
+against the published assets separately. The report lists historical
+exceptions in `skip_exceptions` and includes them in the readiness gaps.
+Full CI checks main history after the last validated baseline at
+`f9857f317`, including commits pushed by clients without hooks. Use
+`python3 -B scripts/check-main-skips.py "$OLD_MAIN" "$NEW_MAIN"` with full
+commit IDs to check a range locally. Preserve published history and review
+any prior skips in the release report.
+
+### Historical skips after .362
+
+The release report lists the paths introduced against the first parent of each skipped change and which of those paths differ at the candidate. It also lists missing or unsuccessful Audit and CodeQL runs. Neither a later edit nor a successful test of a descendant establishes independent checks on the original commit. The historical 226-commit comparison contains ten non-metadata skips. The current candidate report contains 12: those ten plus `248eaff85b77aaece05726c49c19b07ae4793642` and `b5b1e7201be8e52533597e996fda878104f74939` from the latest main sync.
+
+| Commits | Scope and current evidence | Remaining qualification |
+| --- | --- | --- |
+| `718fcffff`, `500afffab`, merge `1ef56c784` | Album comparison and blind mixtapes. [Tagged silence checks](../../scripts/test_album_tracks.py) cover FLAC, Ogg and Opus, mixed releases and invalid input. [Component tests](../../src/web/src/components/Search/LocalAlbumTools.test.jsx) cover explicit missing-track search, clearing stale results, listen-through, progression and invalid mix replacement. | Review playback on actual devices and include the tests in candidate validation. |
+| `31e23a3f9`, `b4a0ddaa2` | Localization review and README. The baseline checked Markdown links, manual structure and catalog counts. | Verify the current published destinations and obtain translation review. |
+| `0600ec94e`, `c8d206e62`, `8520c939a` | Workflow scheduling, concurrency and metadata checks. These commits changed workflows only. | Require corresponding execution evidence for the candidate. No workflow executions are inferred from local tests. |
+| `248eaff85b77aaece05726c49c19b07ae4793642`, `b5b1e7201be8e52533597e996fda878104f74939` | Isolated fork validation routing and immutable reusable-workflow pin. | Both commits are current candidate skip exceptions; independent review and exact-head execution evidence remain outstanding. |
+| `8c3d4e268`, `d27531cef` | Publication ordering, recovery and download retries. The three release downloader tests passed. | Confirm the package receipts and recovery path for the actual release. |
+
+All 12 changes remain review exceptions. Their subjects describe the changes but do not establish who approved bypassing CI or why. Only `7bc5cfe1e` matched the stable metadata pattern. Retain all exceptions in the report and keep promotion blocked wherever required evidence is missing.
+
+To attach independent review evidence, pass `--review-pr NUMBER` to
+`scripts/release_evidence.py`. Use a non-draft PR targeting main with the
+exact candidate as its head. After checking the diff, the reason for the
+skip and the evidence above, an independent reviewer can include a separate
+`Reviewed-CI-Skip: FULL_COMMIT_SHA` line for each reviewed exception in an
+approving GitHub review. Record the checks and their results in that review.
+A generic approval leaves the exceptions outstanding.
+
+The report checks the latest decision per reviewer, current repository write
+access, and the identities of the PR creator, skipped commit author and
+committer. Missing identity evidence leaves the skip outstanding. The JSON
+keeps all `skip_exceptions`, links the matching `skip_reviews` and lists
+`outstanding_skips`. An approval only records the independent review. It
+does not supply missing CI results, change the metadata exception or
+authorize a release. Regenerate the report after any candidate change.
 
 ## Release validation bar
 
-Run the `CI` workflow from `main` with `action=ci` and select
-`runner_pool=public` or `runner_pool=private`. GitHub-hosted public runners are
-supported for trusted `main` validation; private JIT runners remain available
-for workflows that need them.
+Run the `CI` workflow from `main` with `action=ci` and `runner_pool=private`.
+Confirm runner group access, deployed workflow admission and capacity first.
+Use only private ephemeral JIT runners. If a workflow still selects hosted
+capacity, resolve its route before dispatch.
 
 After both jobs pass for the exact current `main` commit, provide the run ID to
 the guarded release helper:
@@ -61,8 +138,7 @@ the guarded release helper:
 `scripts/create-release-tag.sh --validation-run <run-id> <tag>`
 
 The helper verifies the repository, workflow, exact commit, and successful
-validation jobs before creating the tag. It accepts either the supported
-GitHub-hosted runner labels or the private JIT runner group and per-run labels.
+validation jobs before creating the tag. It requires the private JIT runner group, repository label and per-run job labels.
 
 If the release claims to fix a reported bug, also run the reproduce-first workflow in [bugfix-verification-checklist.md](bugfix-verification-checklist.md). Green generic validation is not enough on its own.
 
@@ -105,8 +181,8 @@ gate does not prove that publishing or platform installer workflows succeeded.
 
 ## Release flow
 
-1. Get the exact `main` commit green through the `CI` workflow using the public
-   or private runner route. The workflow runs the release gate and Nix package
+1. Get the exact `main` commit green through the `CI` workflow using the private
+   JIT runner route. The workflow runs the release gate and Nix package
    smoke.
 2. For any build that claims to fix a reported issue:
    - capture the repro contract
@@ -127,8 +203,12 @@ gate does not prove that publishing or platform installer workflows succeeded.
    - Legacy main: `scripts/create-release-tag.sh --validation-run <run-id> build-main-YYYYMMDDHH-slskdn.N`
    - Dev: `scripts/create-release-tag.sh --validation-run <run-id> build-dev-MAJOR.MINOR.PATCH.dev.YYYYMMDD.HHMMSS`
 7. On `main`, dispatch the `Build on Tag` workflow with `action=release`,
-   `runner_pool=public`, and the selected `release_tag`. Use publisher retry
-   inputs only for targets that did not complete.
+   `runner_pool=private`, and the selected `release_tag`. A fresh release tag
+   must resolve to the exact validated `main` commit. The workflow checks out
+   its own dispatched SHA; the tag input selects a release version and cannot
+   select code to execute. For publisher-only recovery, use the current `main`
+   workflow code with assets from the existing immutable release. Use publisher
+   retry inputs only for targets that did not complete.
 8. After GitHub publishes the release, verify the actual assets:
    - `scripts/verify-release-artifacts.sh <tag>`
    - From a checkout containing the source tag, run
@@ -167,6 +247,120 @@ creating a tag. The tag workflow generates
 the notes again from the tagged source and validates them immediately before
 the GitHub release write. Both paths fail closed on missing titles/dates,
 missing or short highlights, and placeholder wording.
+
+### Release note rehearsal
+
+The December 30 rehearsal used a temporary dated copy of Unreleased and
+the .362 base. Generation initially stopped because the DHT fragment exceeded
+400 characters. The corrected preview contained 19 fragments. The first of
+six Discord pages contained the password action and recovery path. The
+Matrix text and HTML linked to the same proposed tag. This was an offline
+preview with no tag, publication or delivery.
+
+For the actual candidate, run the generator and validator above from the
+clean candidate checkout. Set `RELEASE_NOTES_BASE_COMMIT` to the full SHA of
+the previous stable tag to reproduce the range without a release lookup.
+The evidence report supplies that SHA automatically. Before tagging, the
+compare link ends at the candidate SHA. After tagging, verify it resolves
+to the same commit. Check the generated GitHub highlights, the first page
+from `discord_release_route.pages` and the release URL in both Matrix
+formats. Confirm delivery from the original announcement job before any
+recovery attempt.
+
+### Archive inventories and provenance
+
+Use an independently reviewed [release record](verification-362.json) with
+the tag, source SHA and expected digests. Put the complete GitHub asset set
+in a fresh directory named by `assets`. Install Python 3.11 or newer, LLVM
+with `llvm-readobj` and `llvm-objdump`, GitHub CLI and Syft. The December 30
+replay used Syft 1.58.0. Keep reports outside the asset directory.
+
+```bash
+set -euo pipefail
+mkdir "$evidence/sbom"
+for file in "$assets"/*.zip; do
+  syft scan "file:$file" -o "cyclonedx-json=$evidence/sbom/$(basename "$file").cdx.json"
+done
+python3 -B scripts/archive_evidence.py "$record" "$assets" "$evidence/sbom" > "$evidence/archives.json"
+python3 -B scripts/release_provenance.py "$record" "$assets" > "$evidence/provenance.json"
+```
+
+Run the two Python commands independently for historical audits when a
+failure is expected. The archive checker verifies the six filenames, SHA-256,
+runtime IDs and both launcher headers per target. It checks both repository
+links in compiled JavaScript and all five notices. A different ZIP or
+CycloneDX subject invalidates the comparison. Keep each original SBOM
+alongside its recorded digest. Regenerating a scan may change timestamps
+and serial numbers.
+
+The provenance checker verifies every supplied file against the recorded
+digest before asking GitHub CLI to check the release workflow and exact
+source commit. A missing attestation or failed lookup fails this check.
+Investigate every failure. A checksum identifies the file. Verify its publisher separately.
+
+Check both launchers on their native hosts. On Windows use
+`Get-AuthenticodeSignature -FilePath .\slskd.exe` and repeat for
+`.\vpn-agent\slskdN-vpn-agent.exe`. On macOS run
+`codesign --verify --strict --verbose=2 ./slskd` and
+`spctl --assess --type execute --verbose=4 ./slskd` and repeat for
+`./vpn-agent/slskdN-vpn-agent`. Record the identity, trust result and
+notarization outcome. A Mach-O load command alone cannot establish those
+facts. Check Linux package signatures through the relevant package channel.
+Preserve native version and login receipts separately.
+
+### Container attribution and provenance
+
+Use a fresh evidence directory and a trusted index digest. Fetch the exact
+index bytes and BuildKit metadata without starting either image.
+
+```bash
+set -euo pipefail
+repo=docker.io/snapetech/slskdn
+other=ghcr.io/snapetech-org/slskdn
+ref="$repo@$digest"
+docker buildx imagetools inspect --raw "$ref" > "$evidence/docker.json"
+docker buildx imagetools inspect --raw "$other@$digest" > "$evidence/ghcr.json"
+docker buildx imagetools inspect "$ref" --format '{{json .Provenance}}' > "$evidence/provenance.json"
+for arch in amd64 arm64; do
+  child=$(jq -er --arg arch "$arch" '[.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch)] | select(length==1) | .[0].digest' "$evidence/docker.json")
+  syft scan "registry:$other@$child" --platform "linux/$arch" \
+    -o "cyclonedx-json=$evidence/linux-$arch.cdx.json"
+  jq -e --arg child "$child" '.metadata.component.version == $child' "$evidence/linux-$arch.cdx.json"
+  (
+    cid=$(docker create --network none --platform "linux/$arch" "$repo@$child")
+    trap 'docker rm -v "$cid" >/dev/null' EXIT
+    docker cp "$cid:/slskd" "$evidence/$arch"
+  )
+done
+python3 scripts/image_attribution.py "$tag" "$digest" "$evidence" > "$evidence/report.json"
+```
+
+The report checks index hashes, platform references, the declared source
+and workflow revisions, ELF architecture, notice contents and exact source
+links in bundled JavaScript. Preserve the extraction record. A copied
+directory alone cannot establish which image supplied it. Review signatures,
+SBOMs and visible links in both login states separately. Keep raw builder
+metadata private and remove disposable image references after use.
+
+Before publication, a locally built candidate image and archive can be checked
+against the same source inventory without registry credentials:
+
+```bash
+python3 -B scripts/verify_local_image_attribution.py \
+  --revision "$source_sha" --image "$local_image" \
+  --archive "$candidate_zip" > "$evidence/local-attribution.json"
+```
+
+This extracts the local image without starting it and checks platform, all five
+inventory files and both source links in bundled JavaScript. It does not prove
+registry identity, signatures, provenance, publication or rendered About-page
+behavior. Repeat the registry-backed check above after publication.
+
+[Public .362 results](image-attribution-362.json) failed on both architectures.
+Project NOTICE and the runtime LICENSE and NOTICE were absent. The two
+repository links were present. GitHub resolved the older fork URL to
+`snapetech-org/slskdN`. Both registry indexes matched and BuildKit reported
+the release commit. The Buildx SBOM query returned an empty object.
 
 ### Apple silicon archive recovery
 

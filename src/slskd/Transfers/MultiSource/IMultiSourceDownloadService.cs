@@ -90,6 +90,9 @@ namespace slskd.Transfers.MultiSource
         /// </summary>
         public string? ExpectedHash { get; set; }
 
+        // Automatic rescue and library repairs must verify the recording independently of peer claims.
+        internal bool RequireRecordingMatch { get; set; }
+
         /// <summary>
         ///     Gets or sets the verified sources to download from.
         /// </summary>

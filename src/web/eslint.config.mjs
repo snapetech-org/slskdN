@@ -22,6 +22,7 @@ export default [
     ignores: [
       '.vscode/**',
       'build/**',
+      'build-browser-check/**',
       'e2e/**',
       'eslint.config.mjs',
       'node_modules/**',
@@ -38,7 +39,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.{js,jsx}'],
+    files: ['src/**/*.{js,jsx}', 'performance/browser/*.jsx'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: browserGlobals,

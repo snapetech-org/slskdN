@@ -31,10 +31,14 @@ public class SignalBus : ISignalBus, IDisposable
     private long duplicateSignalsDropped;
     private long expiredSignalsDropped;
 
+    private readonly NetworkActivity? activity;
+
     public SignalBus(
         ILogger<SignalBus> logger,
-        IOptionsMonitor<SignalSystemOptions> optionsMonitor)
+        IOptionsMonitor<SignalSystemOptions> optionsMonitor,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         options = optionsMonitor?.CurrentValue ?? throw new ArgumentNullException(nameof(optionsMonitor));
 
@@ -195,6 +199,7 @@ public class SignalBus : ISignalBus, IDisposable
         }
 
         Interlocked.Increment(ref signalsReceived);
+        activity?.Observe(NetworkService.Signals);
 
         // Forward to all subscribers
         await subscribersLock.WaitAsync(cancellationToken);

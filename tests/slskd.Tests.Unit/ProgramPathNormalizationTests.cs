@@ -27,6 +27,39 @@ using Xunit;
 [Collection("ProgramAppDirectory")]
 public class ProgramPathNormalizationTests
 {
+    [Theory]
+    [InlineData("text/html", "/dashboard", true)]
+    [InlineData("text/html; charset=utf-8", "/downloads", true)]
+    [InlineData("TEXT/HTML; charset=UTF-8", "/system/info", true)]
+    [InlineData("text/html; charset=utf-8", "/api/session", false)]
+    [InlineData("text/plain; charset=utf-8", "/downloads", false)]
+    [InlineData("text/html-extra", "/downloads", false)]
+    [InlineData(null, "/downloads", false)]
+    public async System.Threading.Tasks.Task HtmlInjection_HandlesPrefixedSpaFallbacks(string contentType, string path, bool inject)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Method = "GET";
+        context.Request.PathBase = "/check";
+        context.Request.Path = path;
+        context.Request.Headers.Accept = "text/html,application/xhtml+xml";
+        using var output = new MemoryStream();
+        context.Response.Body = output;
+        const string script = "<script>window.urlBase='/check'</script>";
+        const string body = "<html>fixture</html>";
+        var middleware = new HTMLInjectionMiddleware(async ctx =>
+        {
+            ctx.Response.ContentType = contentType;
+            ctx.Response.ContentLength = body.Length;
+            await ctx.Response.WriteAsync(body);
+        }, script, new[] { "/api" });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Same(output, context.Response.Body);
+        Assert.Equal(inject ? body + script : body, System.Text.Encoding.UTF8.GetString(output.ToArray()));
+        Assert.Equal(contentType, context.Response.ContentType);
+    }
+
     [Fact]
     public void ResolveAppRelativePath_UsesAppDirectory_ForRelativePaths()
     {

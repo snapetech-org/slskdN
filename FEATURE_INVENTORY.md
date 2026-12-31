@@ -29,6 +29,33 @@ Test links identify the closest exercised behavior. A scope note limits what the
 - `delete` - should be removed.
 - `unknown` - not yet classified; must be resolved before release claims are made.
 
+## Maintenance responsibility
+
+The slskdN maintainer reviewing a change is responsible for each experimental
+row in this repository, including its documentation and rollback. The **Decision**
+column determines what that maintainer must check. The **Tests and scope** and
+**Smoke evidence or plan** columns define the feature-specific evidence.
+
+- **gate** — keep unavailable actions hidden. Exercise both states of the capability,
+  including a running server without the provider. Remove the gate only after
+  the feature’s test and smoke cases pass on the supported target.
+- **needs-test** — fix regressions within the documented scope. Before promotion,
+  reproduce the user action, its failure case and recovery on the same build.
+- **keep** — maintain compatibility and rerun the cited tests after changes to
+  callers. Experimental controls still require a recorded host-level check.
+- **remove** — keep the unsupported file-to-PCM option out of the public
+  configuration. Preserve the startup rejection until old configurations have a
+  migration path. Raw sample hashing is a separate input.
+- **move-to-slskr** — the slskdN maintainer owns the migration notice and links.
+  The receiving project controls its own implementation. Retire the notice only
+  when a documented replacement and migration have been verified there.
+- **demote-docs** — keep designs out of the supported feature list until a
+  working implementation has an owner, a test and a demonstrated user path.
+
+A missing smoke result keeps the item experimental. Record a dated passing
+result before promoting it. If maintenance stops, remove the control, document
+the change and preserve a route back to the last working configuration.
+
 ## Decision values
 
 - `keep` - keep as-is after verification.

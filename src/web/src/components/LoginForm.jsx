@@ -3,6 +3,7 @@ import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../lib/
 import { getApiErrorMessage } from '../lib/apiErrorMessages';
 import Footer from './Shared/Footer';
 import TooltipButton from './Shared/TooltipButton';
+import { acknowledgeSessionEnd, sessionEnded } from '../lib/token';
 import * as session from '../lib/session';
 import { getOidcProviderPresentation } from '../lib/oidcProvider';
 import brandLogo from '../assets/brand/slskdn-logo-lockup.png';
@@ -40,9 +41,13 @@ export const getHttpsHintUrl = (location) => {
 
 const LoginForm = ({ error, loading, onLoginAttempt }) => {
   useInterfaceLanguage();
+  const [ended] = useState(sessionEnded);
+  useEffect(() => {
+    if (ended) acknowledgeSessionEnd();
+  }, [ended]);
   const usernameInput = useRef();
   const [state, setState] = useState(initialState);
-  const [ready, setReady] = useState(false);
+  const ready = state.username !== '' && state.password !== '';
   const [oidcEnabled, setOidcEnabled] = useState(false);
   const [oidcProvider, setOidcProvider] = useState('generic');
   const oidcFailed = new URLSearchParams(window.location.search).get('oidcFailed') === 'true';
@@ -53,14 +58,6 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
 
     return getHttpsHintUrl(window.location);
   }, []);
-
-  useEffect(() => {
-    if (state.username !== '' && state.password !== '') {
-      setReady(true);
-    } else {
-      setReady(false);
-    }
-  }, [state]);
 
   useEffect(() => {
     usernameInput.current?.focus();
@@ -115,7 +112,18 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
               src={brandLogo}
              {...interfaceTextProps("slskdN")}/>
           </Header>
-          <Form size="large">
+          {ended && !error && !oidcFailed && (
+            <Message role="status" warning>
+              <LocalizedText source="Your session ended. Sign in again." />
+            </Message>
+          )}
+          <Form
+            size="large"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (ready && !loading) onLoginAttempt(username, password, rememberMe);
+            }}
+          >
             <Segment raised>
               <Input
                 data-testid="login-username"
@@ -154,11 +162,10 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
               disabled={!ready || loading}
               fluid
               loading={loading}
-              onClick={() => onLoginAttempt(username, password, rememberMe)}
               primary
               size="large"
               tooltip="Sign in with these credentials to open your authenticated dashboard."
-              type="button"
+              type="submit"
             >
               <Icon name="sign in" />
               <LocalizedText source={"Login"} /></TooltipButton>

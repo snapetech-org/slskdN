@@ -19,7 +19,19 @@ const safeGet = async (endpoint, fallback = null) => {
 
 // Capabilities API
 export const getCapabilities = async () => {
-  return safeGet('/capabilities', { features: [], featureGates: {} });
+  try {
+    const { data } = await api.get('/slskdn/capabilities');
+    if (!isRecord(data)) return null;
+    if (data.featureGates === undefined) return Array.isArray(data.features) ? data : null;
+    if (!isRecord(data.featureGates)) return null;
+    return Object.values(data.featureGates).every((gate) => typeof gate?.enabled === 'boolean')
+      ? data
+      : null;
+  } catch (error) {
+    // Older servers did not expose the endpoint. A failed lookup on a modern
+    // daemon must not turn every experimental control back on.
+    return error?.response?.status === 404 ? { features: [], featureGates: {} } : null;
+  }
 };
 
 export const getDiscoveredPeers = async () => {
@@ -153,7 +165,7 @@ const normalizeSwarmJob = (job = {}) => {
 
   return {
     ...job,
-    activeSources: job.activeSources ?? job.activeWorkers ?? 0,
+    activeSources: job.activeSources ?? job.activeWorkers,
     downloadedBytes: job.downloadedBytes ?? job.bytesDownloaded ?? 0,
     jobId: job.jobId ?? job.id,
     progressPercent:
@@ -164,27 +176,20 @@ const normalizeSwarmJob = (job = {}) => {
   };
 };
 
-const emptyNetworkStats = () => ({
-  backfill: { isActive: false },
-  capabilities: null,
-  dht: null,
-  discoveredPeers: [],
-  hashDb: { currentSeqId: 0, totalEntries: 0 },
-  mesh: {
-    connectedPeerCount: 0,
-    isSyncing: false,
-    localSeqId: 0,
-    warnings: [],
-  },
-  meshPeers: [],
-  swarmJobs: [],
-  transport: null,
-});
+// Preserve missing observations. Neither a failed request nor a partial
+// response proves the service is off.
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const normalizeSwarmJobs = (jobs) =>
+  Array.isArray(jobs) && jobs.every(isRecord) ? jobs.map(normalizeSwarmJob) : undefined;
 
 // eslint-disable-next-line complexity
 const normalizeNetworkStats = (snapshot) => {
-  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
-    return emptyNetworkStats();
+  if (!isRecord(snapshot)) return null;
+  const hasStats = ['dht', 'mesh', 'transport', 'hashDb', 'backfill', 'activity']
+    .some((key) => isRecord(snapshot[key]));
+  if (!hasStats && !Array.isArray(snapshot.swarmJobs)) {
+    return null;
   }
 
   const rawBackfill = snapshot.backfill || {};
@@ -243,7 +248,10 @@ const normalizeNetworkStats = (snapshot) => {
       lastSeqId: peer.lastSeqId ?? peer.latestSeqId,
       lastSyncAt: peer.lastSyncAt ?? peer.lastSyncTime,
     })),
-    swarmJobs: asArray(snapshot.swarmJobs).map(normalizeSwarmJob),
+    activity: isRecord(snapshot.activity) ? snapshot.activity : undefined,
+    lanAdvertisement: snapshot.lanAdvertisement,
+    meshPolicy: isRecord(snapshot.meshPolicy) ? snapshot.meshPolicy : undefined,
+    swarmJobs: normalizeSwarmJobs(snapshot.swarmJobs),
     transport: {
       dht: rawTransport.dht ?? rawTransport.activeDhtSessions ?? 0,
       natType:

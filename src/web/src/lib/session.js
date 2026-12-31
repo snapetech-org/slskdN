@@ -1,6 +1,6 @@
 import { apiBaseUrl, tokenPassthroughValue } from '../config';
 import api, { getCsrfTokenFromCookieString } from './api';
-import { clearToken, getToken, setToken } from './token';
+import { clearToken, expireToken, getToken, setToken } from './token';
 
 const consumeOidcTokenFromFragment = () => {
   if (typeof window === 'undefined' || !window.location.hash) {
@@ -94,7 +94,7 @@ export const check = async () => {
   } catch (error) {
     if (error.response?.status === 401) {
       console.debug('session expired; clearing stored token');
-      if (checkedToken === getToken()) clearToken();
+      if (checkedToken === getToken()) expireToken();
       return false;
     } else {
       throw error;

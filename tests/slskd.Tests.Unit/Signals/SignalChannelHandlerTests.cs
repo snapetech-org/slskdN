@@ -20,11 +20,12 @@ public class SignalChannelHandlerTests
     {
         var messages = new List<string>();
         var sender = new TestMeshMessageSender();
+        var activity = new NetworkActivity();
         using var handler = new MeshSignalChannelHandler(
             new CapturingLogger<MeshSignalChannelHandler>(messages),
             CreateOptions(),
             sender,
-            "local-peer");
+            "local-peer", activity);
         using var cancellationTokenSource = new CancellationTokenSource();
         cancellationTokenSource.Cancel();
         var signal = new Signal(
@@ -41,6 +42,7 @@ public class SignalChannelHandlerTests
             () => handler.SendAsync(signal, cancellationTokenSource.Token));
 
         Assert.Empty(messages);
+        Assert.Empty(activity.Snapshot());
     }
 
     [Fact]

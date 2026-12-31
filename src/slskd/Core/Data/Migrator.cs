@@ -23,7 +23,6 @@ namespace slskd;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using Serilog;
 using slskd.Migrations;
@@ -87,6 +86,12 @@ public class Migrator
     /// <param name="force">Apply all migrations, regardless of whether there's evidence they have been applied already.</param>
     public void Migrate(bool force = false)
     {
+        var snapshot = new MigrationSnapshot(Program.DataDirectory, Program.DataBackupDirectory);
+        if (snapshot.RestorePending())
+        {
+            Log.Warning("Restored the pre-migration databases after an interrupted migration");
+        }
+
         List<string> migrationsToApply = [];
         List<string> migrationsToSkip = [];
 
@@ -137,42 +142,8 @@ public class Migrator
         */
         Log.Warning("{Count} outstanding database migration(s) to apply. This operation must be completed before the application can start.", migrationsToApply.Count());
 
-        var migrationId = DateTime.UtcNow.ToString("MMddyy_hhmmss");
-
-        Log.Warning("--> The ID for this migration is {MigrationId}. Use it to locate pre-migration database backups, should manual cleanup be needed. <--", migrationId);
-
-        // take some simple backups before we do anything. this gives users a way to get back to a working configuration
-        // if the migration is interrupted, fails, or if the user wants to revert to the previous version. these files
-        // must be left in place after the migration completes, and they'll be overwritten the next time a migration is applied
-        try
-        {
-            Log.Information("Backing up existing databases...");
-
-            foreach (var database in Database.List)
-            {
-                var src = MakeSourceDatabasePath(database.Name);
-                var dest = MakeBackupDatabasePath(database.Name, migrationId);
-
-                // Skip backup if source database doesn't exist yet (fresh install)
-                if (!File.Exists(src))
-                {
-                    Log.Debug("Skipping backup of {Database} - file does not exist yet (likely fresh install)", src);
-                    continue;
-                }
-
-                File.Copy(src, dest, overwrite: true);
-
-                Log.Information("Backed database {Original} up to {Backup}", src, dest);
-            }
-
-            Log.Information("Databases backed up successfully");
-        }
-        catch (Exception ex)
-        {
-            Log.Fatal(ex, "Failed to back up one or more database(s) prior to migration, operation cannot continue: {Message}", ex.Message);
-            Log.Fatal("Try again, revert the application to the previous version, or delete existing databases (warning: history will be lost!) to continue");
-            throw;
-        }
+        var migrationId = snapshot.Begin();
+        Log.Warning("Pre-migration backup ID: {MigrationId}", migrationId);
 
         // we know which migrations to apply, and we've backed all of the databases up. let's go!
         try
@@ -208,6 +179,7 @@ public class Migrator
                 }
             }
 
+            snapshot.Complete();
             Log.Information("{Count} migration(s) applied successfully (elapsed: {Duration}ms)", total, overallSw.ElapsedMilliseconds);
         }
         catch (Exception ex)
@@ -218,24 +190,13 @@ public class Migrator
             {
                 Log.Information("Attempting to restore databases from backups...");
 
-                foreach (var database in Database.List)
-                {
-                    var name = Path.Combine(Program.DataDirectory, database.Name);
-                    var src = MakeBackupDatabasePath(database.Name, migrationId);
-                    var dest = MakeSourceDatabasePath(database.Name);
-
-                    // note: leave the backup in place just in case; automatic cleanup will delete them later
-                    File.Copy(src, dest, overwrite: true);
-
-                    Log.Information("Restored {Original} from {Backup}", dest, src);
-                }
-
+                snapshot.RestorePending();
                 Log.Information("Databases restored successfully");
             }
             catch (Exception restoreEx)
             {
                 Log.Fatal(restoreEx, "Failed to restore one or more databases from backup: {Message}", restoreEx.Message);
-                Log.Fatal($"Restore manually by renaming '<database>.pre-migration.{migrationId}.db' to '<database>.db' prior to starting the application again.");
+                Log.Fatal($"Keep backup set {migrationId} and migration.pending together. Check docs/migrations.md before restarting.");
             }
 
             throw new SlskdException("Failed to apply one or more database migrations. See inner Exception for details.", ex);
@@ -243,7 +204,4 @@ public class Migrator
 
         Log.Information("Migration(s) complete!");
     }
-
-    private string MakeSourceDatabasePath(string database) => Path.Combine(Program.DataDirectory, $"{database}.db");
-    private string MakeBackupDatabasePath(string database, string timestamp) => Path.Combine(Program.DataBackupDirectory, $"{database}.pre-migration-backup.{timestamp}.db");
 }

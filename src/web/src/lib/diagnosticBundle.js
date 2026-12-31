@@ -1,4 +1,5 @@
 import { buildSetupHealthChecks } from './setupHealthCheck';
+import { snapshotStatus } from './soulseekStatus';
 import YAML from 'yaml';
 
 const sensitiveKeyPattern =
@@ -49,6 +50,7 @@ export const buildDiagnosticBundle = ({
   const authentication = web.authentication || web.Authentication || {};
   const rateLimiting = web.rateLimiting || web.rate_limiting || web.RateLimiting || {};
   const dht = options.dht || options.dhtRendezvous || options.DhtRendezvous || {};
+  const connection = snapshotStatus(state);
   const bundle = {
     browser: {
       language: browser?.language,
@@ -80,7 +82,8 @@ export const buildDiagnosticBundle = ({
       totals: setupHealth.totals,
     },
     state: {
-      connected: Boolean(state.connected),
+      connected: connection.ready,
+      phase: connection.phase,
     },
   };
 

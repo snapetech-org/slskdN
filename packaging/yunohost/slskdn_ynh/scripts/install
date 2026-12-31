@@ -3,6 +3,7 @@
 source _common.sh
 source /usr/share/yunohost/helpers
 
+dht_lan_only="$(discovery_lan_only "${discovery_policy-public}")" || exit 1
 ynh_script_progression "Setting up slskdN..."
 ynh_setup_source --dest_dir="$install_dir"
 chown -R root:"$app" "$install_dir"
@@ -16,6 +17,10 @@ install -m 0640 -o "$app" -g "$app" /dev/null "/var/log/$app/$app.log"
 web_password="$(ynh_string_random --length=32)"
 ynh_app_setting_set --key=web_password --value="$web_password"
 ynh_config_add --template="slskd.yml" --destination="$data_dir/slskd.yml"
+grep -Fxq "  lan_only: $dht_lan_only" "$data_dir/slskd.yml" || {
+    echo "Could not apply the selected discovery policy. Service left stopped." >&2
+    exit 1
+}
 chmod 600 "$data_dir/slskd.yml"
 chown "$app:$app" "$data_dir/slskd.yml"
 

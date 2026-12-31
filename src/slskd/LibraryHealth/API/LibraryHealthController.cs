@@ -307,9 +307,22 @@ namespace slskd.LibraryHealth.API
             [FromBody] RemediationRequest request,
             CancellationToken ct)
         {
+            if (request?.IssueIds == null || request.IssueIds.Count == 0 || request.IssueIds.Any(string.IsNullOrWhiteSpace))
+            {
+                return BadRequest(new { message = "Select at least one valid issue." });
+            }
+
             log.LogInformation("Creating remediation job for {Count} issues", request.IssueIds.Count);
 
-            var jobId = await libraryHealth.CreateRemediationJobAsync(request.IssueIds, ct);
+            string jobId;
+            try
+            {
+                jobId = await libraryHealth.CreateRemediationJobAsync(request.IssueIds, ct);
+            }
+            catch (InvalidRemediationSelectionException selection)
+            {
+                return BadRequest(new { message = selection.PublicMessage });
+            }
 
             return Ok(new RemediationResponse
             {

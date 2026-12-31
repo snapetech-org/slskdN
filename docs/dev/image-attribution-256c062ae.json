@@ -1,0 +1,19 @@
+{
+  "revision": "256c062ae1a9ad7611d7327cdba721f13a79aaa7",
+  "image": "sha256:20f744974a0bbcbcb941d20b9df72254dc874d1849444b393a84e4945bc88d7c",
+  "platform": "linux/amd64",
+  "version": "0.0.0-local.256c062ae",
+  "scope": "Local Dockerfile build. Version, readiness and first login passed on an isolated network.",
+  "launcherSha256": "8db1a9aacef0135205b539bea453f3d927b2137d6c97a4f7aaef448b606f347a",
+  "bundleLinks": {
+    "https://github.com/snapetech-org/slskdN": true,
+    "https://github.com/slskd/slskd": true
+  },
+  "notices": {
+    "LICENSE": "match",
+    "NOTICE": "match",
+    "licenses/MonoTorrent.txt": "match",
+    "licenses/slskNet.Runtime/LICENSE": "match",
+    "licenses/slskNet.Runtime/NOTICE": "match"
+  }
+}

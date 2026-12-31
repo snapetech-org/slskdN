@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using Serilog;
+using slskd.Common.IO;
 
 /// <summary>Keep the bootstrap password out of the options tree, diagnostics and logs.</summary>
 public sealed class InitialWebPassword
@@ -22,31 +23,10 @@ public sealed class InitialWebPassword
         }
 
         var directory = Path.Combine(dataDirectory, "security");
-        Directory.CreateDirectory(directory);
+        PrivateState.CreateDirectory(directory);
         var path = Path.Combine(directory, "initial-web-password.txt");
-        var temporary = Path.Combine(directory, Path.GetRandomFileName());
-        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-        if (!OperatingSystem.IsWindows())
-        {
-            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-        }
-
         generated = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
-        using (var stream = new FileStream(temporary, options))
-        {
-            using var writer = new StreamWriter(stream);
-            writer.WriteLine(generated);
-        }
-
-        try
-        {
-            // Never read an existing file as a credential or follow an existing file link.
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
+        AtomicFileWriter.WriteAllText(path, generated + Environment.NewLine, PrivateState.OwnerFile);
 
         Log.Warning("Set SLSKD_PASSWORD or web.authentication.password. A temporary Web UI password for this run is in {Path}", path);
     }

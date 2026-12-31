@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>slskdn</Name>
-  <Repository>ghcr.io/snapetech-org/slskdn:latest</Repository>
+  <Repository>ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362</Repository>
   <Registry>https://ghcr.io</Registry>
   <Branch>
-    <Tag>latest</Tag>
-    <TagDescription>Latest stable release</TagDescription>
+    <Tag>2026121619-slskdn.362</Tag>
+    <TagDescription>Pinned stable release</TagDescription>
   </Branch>
   <Network>bridge</Network>
   <Shell>bash</Shell>
@@ -15,7 +15,10 @@
   <Overview>
 slskdN is a feature-rich Soulseek web client and an unofficial batteries-included fork of slskd.
 
-Public DHT discovery is on by default. Peers can see your IP address and port. Select LAN-only DHT or disable rendezvous in System policies, choose Save DHT, and restart when the app reports a pending restart.
+Public DHT discovery is on by default. Peers can learn your IP address and port.
+Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery.
+After launch, use System policies, select Save DHT and restart if prompted.
+Known peers, mesh STUN and local advertising have separate settings.
 
 FEATURES:
 - Auto-replace stuck downloads with alternative sources
@@ -45,7 +48,7 @@ No scripts required. Everything built-in.
   <Config Name="Web UI Port" Target="5030" Default="5030" Mode="tcp" Description="Port for the web interface" Type="Port" Display="always" Required="true" Mask="false">5030</Config>
   <Config Name="HTTPS Port" Target="5031" Default="5031" Mode="tcp" Description="Port for HTTPS (uses self-signed cert)" Type="Port" Display="advanced" Required="false" Mask="false">5031</Config>
   <Config Name="Soulseek and Mesh TCP Port" Target="50300" Default="50300" Mode="tcp" Description="Port for incoming Soulseek and slskdN mesh TCP connections (must be forwarded in router)" Type="Port" Display="always" Required="true" Mask="false">50300</Config>
-  <Config Name="DHT, Mesh, and QUIC UDP Port" Target="50300" Default="50300" Mode="udp" Description="Public DHT discovery is on by default and can expose your IP and port. Use LAN-only DHT under System → Security &amp; Trust → Policies to stop public discovery. Mesh and QUIC also share this UDP port." Type="Port" Display="advanced" Required="false" Mask="false">50300</Config>
+  <Config Name="DHT, Mesh, and QUIC UDP Port" Target="50300" Default="50300" Mode="udp" Description="Public DHT discovery is on by default and can expose your IP and port. Set lan_only: true under dht before startup to skip public discovery. Mesh and QUIC also share this UDP port." Type="Port" Display="advanced" Required="false" Mask="false">50300</Config>
   <Config Name="App Data" Target="/app" Default="/mnt/user/appdata/slskdn" Mode="rw" Description="Application data, config, and databases" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/slskdn</Config>
   <Config Name="Downloads" Target="/downloads" Default="" Mode="rw" Description="Choose the Unraid share and directory where downloaded files are saved" Type="Path" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Music Library" Target="/music" Default="" Mode="ro" Description="Optional read-only Unraid share containing the music you want to share" Type="Path" Display="always" Required="false" Mask="false"></Config>

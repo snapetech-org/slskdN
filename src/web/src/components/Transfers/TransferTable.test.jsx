@@ -11,6 +11,37 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('TransferTable', () => {
+  it('keeps native sorting and keyboard resizing independent', () => {
+    renderTable([completedTransfer]);
+    const header = document.querySelector('[data-colkey="requested"]');
+    const sort = header.querySelector('button');
+    expect(sort).toHaveAttribute('type', 'button');
+    fireEvent.click(sort);
+    expect(header).toHaveAttribute('aria-sort', 'ascending');
+    const handle = header.querySelector('[role="separator"]');
+    const initial = Number(handle.getAttribute('aria-valuenow'));
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(handle).toHaveAttribute('aria-valuenow', String(initial + 10));
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+    expect(handle).toHaveAttribute('aria-valuenow', String(initial));
+    fireEvent.keyDown(handle, { key: 'Home' });
+    expect(handle).toHaveAttribute('aria-valuenow', handle.getAttribute('aria-valuemin'));
+    expect(header).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  it('moves the RTL edge left to grow columns with either input method', () => {
+    renderTable([completedTransfer]);
+    const handle = document.querySelector('[data-colkey="requested"] [role="separator"]');
+    handle.style.direction = 'rtl';
+    const initial = Number(handle.getAttribute('aria-valuenow'));
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+    expect(handle).toHaveAttribute('aria-valuenow', String(initial + 10));
+    fireEvent.mouseDown(handle, { clientX: 50 });
+    fireEvent.mouseMove(document, { clientX: 40 });
+    fireEvent.mouseUp(document);
+    expect(handle).toHaveAttribute('aria-valuenow', String(initial + 20));
+  });
+
   beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal(

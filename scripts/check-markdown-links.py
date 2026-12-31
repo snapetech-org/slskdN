@@ -90,7 +90,7 @@ def destinations(text: str) -> list[str]:
 
 
 def slug(value: str) -> str:
-    value = re.sub(r"<!--.*?-->", "", value)
+    value = re.sub(r"<!--.*?-->", "", value, flags=re.DOTALL)
     value = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", value)
     value = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", value)
     value = re.sub(r"<[^>]*>", "", value)

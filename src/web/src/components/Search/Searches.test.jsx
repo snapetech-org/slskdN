@@ -3,6 +3,7 @@
 // </copyright>
 
 import Searches from './Searches';
+import SystemOverview from '../System/Info/SystemOverview';
 import { createSearchHubConnection } from '../../lib/hubFactory';
 import { getCapabilities } from '../../lib/slskdn';
 import * as library from '../../lib/searches';
@@ -186,6 +187,72 @@ describe('Searches', () => {
     expect(screen.getByTestId('search-list')).toHaveTextContent('older-search');
   });
 
+  it('keeps search readiness in sync with delayed status and retry events', async () => {
+    createSearchHubConnection.mockReturnValue({
+      on: vi.fn((event, callback) => { callbacks[event] = callback; }),
+      onclose: vi.fn(), onreconnecting: vi.fn(), onreconnected: vi.fn(),
+      start: vi.fn(async () => { callbacks.list?.([]); }), stop: vi.fn(),
+    });
+    const view = (state) => (
+      <MemoryRouter initialEntries={['/searches']}>
+        <SystemOverview state={state} />
+        <Searches {...state} />
+      </MemoryRouter>
+    );
+    const offline = { isConnected: false };
+    const online = { isConnected: true, isLoggedIn: true };
+    const pending = { isConnected: true, isLoggedIn: false };
+    const { rerender } = render(view({ server: offline }));
+    await screen.findByTestId('search-input');
+    for (const [label, server, connectionWatchdog] of [
+      ['Disconnected', offline],
+      ['Connecting', { isConnecting: true }],
+      ['Connected, not logged in', pending],
+      ['Retrying...', offline, { isAttemptingConnection: true }],
+      ['Waiting for status', { ...online, snapshotStale: true }],
+      ['Connected', online],
+      ['Waiting for status', { ...online, snapshotStale: true }],
+      ['Disconnected', offline],
+      ['Retrying...', offline, { isEnabled: true, nextAttemptAt: 123 }],
+      ['Connected, not logged in', pending],
+      ['Connected', online],
+    ]) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      rerender(view({ connectionWatchdog, server }));
+      const card = screen.getByText('Soulseek connection').closest('article');
+      expect(card.querySelector('strong').textContent.trim()).toBe(label);
+      expect(screen.getByTestId('search-input').disabled).toBe(label !== 'Connected');
+    }
+    expect(library.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps a focused draft read-only across reconnect without submitting or stealing focus', async () => {
+    const view = (snapshotStale) => (
+      <MemoryRouter>
+        <Searches server={{ isConnected: true, isLoggedIn: true, snapshotStale }} />
+        <button type="button">Other control</button>
+      </MemoryRouter>
+    );
+    const { rerender } = render(view(false));
+    const field = await screen.findByTestId('search-input');
+    field.focus();
+    fireEvent.change(field, { target: { value: 'draft' } });
+    rerender(view(true));
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute('readonly');
+    fireEvent.keyUp(field, { key: 'Enter' });
+    expect(library.create).not.toHaveBeenCalled();
+    rerender(view(false));
+    expect(field).toHaveFocus();
+    expect(field).not.toHaveAttribute('readonly');
+    expect(field).toHaveValue('draft');
+    rerender(view(true));
+    const other = screen.getByText('Other control');
+    other.focus();
+    rerender(view(false));
+    expect(other).toHaveFocus();
+  });
+
   it('waits for login before consuming a search URL and submits it only once', async () => {
     const view = (server) => (
       <MemoryRouter initialEntries={['/searches?q=deferred']}>
@@ -315,7 +382,7 @@ describe('Searches', () => {
 
     expect(
       screen.getByRole('button', { name: 'Expand Music discovery tools' }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'false');
     expect(
       screen.queryByRole('button', { name: 'Expand SongID' }),
     ).not.toBeInTheDocument();
@@ -341,7 +408,7 @@ describe('Searches', () => {
     expect(await screen.findByTestId('songid-panel')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Collapse Music discovery tools' }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('loads a direct search detail URL when the initial list does not include it', async () => {

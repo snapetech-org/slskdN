@@ -40,4 +40,19 @@ for (const { pattern, reason } of forbiddenPatterns) {
   }
 }
 
-console.log('Verified built web output uses root-absolute Vite asset references.');
+// The server rewrites HTML at request time, but cannot rewrite lazy module
+// preload lists. Check emitted dependencies against the actual asset files.
+const assets = path.join(buildDir, 'assets');
+const entries = new Set(fs.readdirSync(assets));
+let lazyAssets = 0;
+for (const file of entries) {
+  if (!file.endsWith('.js')) continue;
+  const source = fs.readFileSync(path.join(assets, file), 'utf8');
+  for (const [, prefix, name] of source.matchAll(/["'`](\.\/|\/?assets\/)([^/"'`]+\.(?:js|css))["'`]/g)) {
+    if (!entries.has(name)) continue;
+    if (prefix !== './') fail(`${file} preloads ${prefix}${name} outside the mounted module directory`);
+    lazyAssets++;
+  }
+}
+if (!lazyAssets) fail('No module-relative script or stylesheet dependencies found');
+console.log(`Verified HTML paths and ${lazyAssets} module-relative asset references.`);

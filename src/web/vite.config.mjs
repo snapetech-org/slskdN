@@ -63,7 +63,14 @@ class SemanticUILessFileManager {
 }
 
 export default defineConfig({
+  // The daemon injects the mount base into HTML. Lazy imports and CSS must
+  // resolve alongside the module even on a deeply nested reverse proxy path.
   base: '/',
+  experimental: {
+    renderBuiltUrl(_filename, { hostType }) {
+      return { relative: hostType !== 'html' };
+    },
+  },
   plugins: [react()],
 
   css: {

@@ -13,10 +13,13 @@ configure slskdN and have been removed.
 
 ## Web UI access
 
-Set a unique Web UI password before exposing the interface:
+For a local install, replace the placeholder with a unique password in
+`slskd.yml` before starting the daemon. Restrict the file to the service
+account. This example binds the Web UI to IPv4 loopback.
 
 ```yaml
 web:
+  address: 127.0.0.1
   authentication:
     password: "replace-with-a-unique-password"
 ```
@@ -50,6 +53,8 @@ is disabled. See [Runtime Feature Gates and Network Defaults](runtime-feature-ga
 for the exact network behavior.
 
 ## Feature maturity
+
+**Design only.** NetworkGuard and PeerReputation do not provide runtime protection.
 
 The feature inventory distinguishes implemented protections from experiments
 and design notes. Do not treat names such as “zero trust,” “reputation,”

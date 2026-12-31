@@ -3,7 +3,8 @@ set -Eeuo pipefail
 
 usage() {
   cat >&2 <<'USAGE'
-usage: package-smoke <project> <channel> <version> [--arch <arch>] [--registry-tag <tag>]
+usage: package-smoke <project> <channel> <version> [--arch <arch>] [--registry-tag <tag>] [--require-stage <stage>]...
+Use --require-install for version, installation, first login and removal checks.
 
 Installs from the requested public release/package channel and writes evidence to
 artifacts/package-smoke/<project>/<channel>/<arch>/.
@@ -32,11 +33,9 @@ strip_v() { local v="$1"; printf '%s' "${v#v}"; }
 normalized_version() { strip_v "$1" | sed 's/-/./g'; }
 assert_version_reported() {
   local out="$1"
-  [[ "${PACKAGE_SMOKE_ALLOW_VERSION_MISMATCH:-0}" == "1" ]] && return 0
-  local bare normalized
-  bare="$(strip_v "$version")"
+  local normalized
   normalized="$(normalized_version "$version")"
-  if [[ "$out" != *"$version"* && "$out" != *"$bare"* && "$out" != *"$normalized"* ]]; then
+  if ! matches_release_version "$version" "$out"; then
     die "version output did not include requested version '$version' or normalized '$normalized'"
   fi
 }
@@ -46,8 +45,20 @@ project="${1:-}"; channel="${2:-}"; version="${3:-}"
 shift 3
 arch="$(uname -m)"
 registry_tag="$version"
+required_stages=()
+require_install=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --require-install)
+      required_stages+=(install first_login uninstall)
+      require_install=true
+      shift ;;
+    --require-stage)
+      case "${2:-}" in
+        metadata|build|install|first_login|transfer|upgrade|uninstall|privacy) required_stages+=("$2") ;;
+        *) die "invalid required stage" ;;
+      esac
+      shift 2 ;;
     --arch) arch="${2:?missing arch}"; shift 2 ;;
     --registry-tag) registry_tag="${2:?missing tag}"; shift 2 ;;
     *) die "unknown argument: $1" ;;
@@ -58,6 +69,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/../.." && pwd)"
 # shellcheck disable=SC1091
 source "$script_dir/project.env"
+source "$script_dir/version-match.sh"
 [[ "$PROJECT" == "$project" ]] || die "manifest PROJECT=$PROJECT does not match requested project=$project"
 
 evidence_root="${PACKAGE_SMOKE_ARTIFACT_DIR:-$repo_root/artifacts/package-smoke/$project/$channel/$arch}"
@@ -68,14 +80,30 @@ json_file="$evidence_root/evidence.json"
 tmp_dir="$(mktemp -d)"
 cleanup_cmds=()
 started_container=""
-started_process=""
 status="failed"
 failure=""
 resolved_version=""
 binary_path=""
 endpoint_status=""
 verification_depth="not-run"
+archive_name=""
+archive_host=""
+archive_sha256=""
+archive_pin_checked=false
+transfer_stage=not-run
+upgrade_stage=not-run
+upgrade_source=null
+runtime_proof=null
+profile_proof=null
+privacy_proof=null
+privacy_stage=not-run
 uninstall_status="not-run"
+metadata_stage=not-run
+build_stage=not-run
+install_stage=not-run
+login_stage=not-run
+uninstall_stage=not-run
+container_digest=""
 start_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 exec > >(tee -a "$log_file") 2>&1
@@ -91,12 +119,47 @@ record_error() {
 
 cleanup() {
   local rc=$?
+  trap - ERR
   set +e
-  [[ -n "$started_process" ]] && kill "$started_process" >/dev/null 2>&1
-  [[ -n "$started_container" ]] && docker rm -f "$started_container" >/dev/null 2>&1
+  if [[ -n "$started_container" ]]; then
+    cleanup_cmds=("docker rm -fv '$started_container'" "${cleanup_cmds[@]}")
+  fi
+  if (( ${#cleanup_cmds[@]} > 0 )); then
+    uninstall_stage=passed
+  fi
   for cmd in "${cleanup_cmds[@]}"; do
-    eval "$cmd" >/dev/null 2>&1
+    eval "$cmd" >/dev/null 2>&1 || uninstall_stage=failed
   done
+  if [[ "$uninstall_stage" == failed ]]; then
+    rc=1
+    status=failed
+    failure="${failure:+$failure. }cleanup command failed"
+    uninstall_status="cleanup failed"
+  elif [[ "$uninstall_stage" == passed ]]; then
+    uninstall_status="cleanup commands completed"
+  fi
+  # Removal is known only after cleanup. Do not overwrite a specific test failure.
+  local stage field missing="" install_verified=false
+  if [[ "$status" == passed ]]; then
+    for stage in "${required_stages[@]}"; do
+      field="${stage}_stage"
+      [[ "$stage" == first_login ]] && field=login_stage
+      if [[ "${!field}" != passed ]]; then
+        missing="${missing:+$missing, }$stage"
+      fi
+    done
+    if [[ "$require_install" == true && -z "$resolved_version" ]]; then
+      missing="${missing:+$missing, }version"
+    fi
+    if [[ -n "$missing" ]]; then
+      status=failed
+      rc=1
+      failure="Required checks did not pass: $missing"
+      echo "$failure" >&2
+    elif [[ "$require_install" == true ]]; then
+      install_verified=true
+    fi
+  fi
   rm -rf "$tmp_dir"
   local end_time; end_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   local escaped_failure; escaped_failure="$(json_escape "$failure")"
@@ -109,10 +172,26 @@ cleanup() {
   "arch": "$arch",
   "registry_tag": "$registry_tag",
   "status": "$status",
+  "install_verified": $install_verified,
+  "required_stages": "${required_stages[*]}",
   "failure": "$escaped_failure",
   "resolved_version": "$(json_escape "$resolved_version")",
   "binary_path": "$(json_escape "$binary_path")",
   "endpoint_status": "$(json_escape "$endpoint_status")",
+  "archive_name": "$archive_name",
+  "archive_host": "$archive_host",
+  "archive_sha256": "$archive_sha256",
+  "upgrade_source": $upgrade_source,
+  "bundled_runtime": $runtime_proof,
+  "profile_upgrade": $profile_proof,
+  "container_privacy": $privacy_proof,
+  "archive_pin_checked": $archive_pin_checked,
+  "container_digest": "$container_digest",
+  "stages": {
+    "metadata": "$metadata_stage", "build": "$build_stage", "install": "$install_stage",
+    "first_login": "$login_stage", "upgrade": "$upgrade_stage", "transfer": "$transfer_stage",
+    "uninstall": "$uninstall_stage", "privacy": "$privacy_stage"
+  },
   "verification_depth": "$(json_escape "$verification_depth")",
   "uninstall_status": "$(json_escape "$uninstall_status")",
   "started_at": "$start_time",
@@ -131,6 +210,9 @@ JSON
   <testcase classname="package-smoke.$project" name="$channel.$arch">$message</testcase>
 </testsuite>
 XML
+  if [[ "$status" == passed ]]; then
+    echo "package-smoke $verification_depth passed: $project $channel $version ($arch)"
+  fi
   exit "$rc"
 }
 trap record_error ERR
@@ -163,6 +245,11 @@ source "$script_dir/archive-target.sh"
 
 smoke_binary() {
   local bin="${1:-$BINARY}"
+  case "$channel" in
+    github-archive|local-archive) ;; # An extracted binary is not an installed package.
+    nix) build_stage=passed ;;
+    *) install_stage=passed ;;
+  esac
   binary_path="$(command -v "$bin" || true)"
   [[ -n "$binary_path" || -x "$bin" ]] || die "binary not found or not executable: $bin"
   if [[ -x "$bin" ]]; then
@@ -176,25 +263,12 @@ smoke_binary() {
   echo "$out"
   [[ $rc -eq 0 ]] || die "version command failed for $binary_path"
   resolved_version="$out"
-  verification_depth="installed-binary-version"
-  assert_version_reported "$out"
-}
-
-smoke_http_process() {
-  local bin="$1"
-  local port="${PACKAGE_SMOKE_PORT:-$DEFAULT_PORT}"
-  set +e
-  "$bin" --help >/dev/null 2>&1
-  set -e
-  if [[ "${PACKAGE_SMOKE_START_SERVICE:-0}" != "1" ]]; then
-    endpoint_status="skipped: PACKAGE_SMOKE_START_SERVICE not set"
-    return 0
+  if [[ "$channel" == github-archive || "$channel" == local-archive ]]; then
+    verification_depth="archive-launcher-version"
+  else
+    verification_depth="installed-binary-version"
   fi
-  "$bin" --url "http://127.0.0.1:$port" >/tmp/package-smoke-process.log 2>&1 &
-  started_process="$!"
-  sleep 5
-  endpoint_status="$(curl -fsS -o "$tmp_dir/endpoint" -w "%{http_code}" "http://127.0.0.1:$port$HEALTH_PATH" || true)"
-  [[ "$endpoint_status" =~ ^2|3 ]] || die "HTTP smoke failed with status $endpoint_status"
+  assert_version_reported "$out"
 }
 
 install_github_archive() {
@@ -209,18 +283,151 @@ install_github_archive() {
     esac
   fi
   target="$(archive_target "$os" "$arch" "$libc")" || die "no release archive for $os $libc $arch"
-  [[ "$(archive_cpu "$arch")" == "$(archive_cpu "$(uname -m)")" ]] || die "use a native $arch runner for $target"
+  archive_host="$(archive_target "$os" "$(uname -m)" "$libc")" || die "unsupported archive host"
+  [[ "$archive_host" == "$target" ]] || die "use a native $arch runner for $target"
+  if [[ "$os" == Darwin && "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" == 1 ]]; then
+    die "run the archive check outside Rosetta"
+  fi
+  if [[ "$target" == win-x64 && "${PROCESSOR_ARCHITEW6432:-${PROCESSOR_ARCHITECTURE:-}}" == ARM64 ]]; then
+    die "use a native x64 Windows host"
+  fi
   asset="$RELEASE_ASSET_PREFIX-$target.zip"
-  local url; url="$(release_url "$asset")"
-  wait_for_url "$url" 30 20 || die "release archive unavailable: $url"
   local archive="$tmp_dir/$asset"
-  mv "$tmp_dir/download" "$archive"
+  if [[ "$channel" == local-archive ]]; then
+    [[ -n "${PACKAGE_SMOKE_LOCAL_DIR:-}" && -f "$PACKAGE_SMOKE_LOCAL_DIR/$asset" &&
+       "${PACKAGE_SMOKE_ARCHIVE_SHA256:-}" =~ ^[0-9a-f]{64}$ ]] ||
+      die "local archive requires a directory and an independent SHA-256 pin"
+    cp "$PACKAGE_SMOKE_LOCAL_DIR/$asset" "$archive"
+  else
+    local url; url="$(release_url "$asset")"
+    wait_for_url "$url" 30 20 || die "release archive unavailable: $url"
+    mv "$tmp_dir/download" "$archive"
+  fi
+  archive_name="$asset"
+  if command -v sha256sum >/dev/null; then
+    archive_sha256="$(sha256sum < "$archive" | awk '{print $1}')"
+  else
+    archive_sha256="$(shasum -a 256 < "$archive" | awk '{print $1}')"
+  fi
+  [[ "$archive_sha256" =~ ^[0-9a-f]{64}$ ]] || die "could not hash release archive"
+  if [[ -n "${PACKAGE_SMOKE_ARCHIVE_SHA256+x}" ]]; then
+    [[ "$PACKAGE_SMOKE_ARCHIVE_SHA256" == "$archive_sha256" ]] || die "release archive digest mismatch"
+    archive_pin_checked=true
+  fi
+  if [[ "$channel" == github-archive ]]; then
+    local checksum_file="$tmp_dir/SHA256SUMS.txt"
+    wait_for_url "$(release_url SHA256SUMS.txt)" 3 5 || die "release checksum manifest unavailable"
+    mv "$tmp_dir/download" "$checksum_file"
+    local release_digest_count=0 release_digest="" candidate_digest
+    while IFS= read -r candidate_digest; do
+      release_digest_count=$((release_digest_count + 1))
+      release_digest="$candidate_digest"
+    done < <(awk -v asset="$asset" '$2 == asset || $2 == "*" asset { print tolower($1) }' "$checksum_file")
+    [[ "$release_digest_count" == 1 && "$release_digest" =~ ^[0-9a-f]{64}$ ]] ||
+      die "release checksum manifest must contain one SHA-256 for $asset"
+    [[ "$release_digest" == "$archive_sha256" ]] || die "release archive checksum mismatch"
+    archive_pin_checked=true
+  fi
+  local previous="${PACKAGE_SMOKE_PREVIOUS_TAG:-}" pin="${PACKAGE_SMOKE_PREVIOUS_SHA256:-}"
+  local -a upgrade_args=()
+  local profiles="${PACKAGE_SMOKE_PROFILES:-0}" transfer="${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}"
+  local privacy="${PACKAGE_SMOKE_CONTAINER_PRIVACY:-0}"
+  if [[ "$profiles" == 1 ]]; then
+    [[ "$archive_pin_checked" == true && "$EUID" != 0 && -n "$previous" &&
+       ( "$os" == Linux || "$os" == Darwin ) ]] ||
+      die "profile upgrade requires a non-root Linux or macOS user and two pinned archives"
+  fi
+  if [[ "$privacy" == 1 ]]; then
+    [[ "$target" == linux-glibc-x64 && "$archive_pin_checked" == true && "$EUID" != 0 ]] ||
+      die "container privacy requires a pinned native glibc x64 archive and a non-root user"
+  fi
+  if [[ -n "$previous$pin" ]]; then
+    [[ ( "$transfer" == 1 || "$profiles" == 1 ) && "$pin" =~ ^[0-9a-f]{64}$ &&
+       "$previous" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ && "$version" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ &&
+       "$pin" != "$archive_sha256" && "$previous" != "$version" ]] ||
+      die "upgrade requires transfer mode and a distinct pinned previous release"
+    [[ "$(printf '%s\n' "$previous" "$version" | LC_ALL=C sort -t. -k1,1 -k2,2n | head -1)" == "$previous" ]] ||
+      die "upgrade needs an earlier release"
+  fi
+  if [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 ]]; then
+    [[ "$os" == Linux && "$archive_pin_checked" == true && "$EUID" != 0 ]] ||
+      die "archive transfer requires Linux, a non-root user and a pinned SHA-256"
+  fi
   mkdir -p "$tmp_dir/archive"
   run unzip -q "$archive" -d "$tmp_dir/archive"
   local bin="$tmp_dir/archive/$BINARY"
   if [[ "$target" == win-* ]]; then bin+=".exe"; fi
   [[ -x "$bin" ]] || die "archive lacks the executable root launcher for $target"
   smoke_binary "$bin"
+  if [[ "$archive_pin_checked" == true ]]; then
+    metadata_stage=passed
+  fi
+  if [[ -n "$previous" ]]; then
+    wait_for_url "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset" 3 5 ||
+      die "previous release unavailable"
+    local actual
+    if have sha256sum; then
+      actual="$(sha256sum < "$tmp_dir/download" | awk '{print $1}')"
+    else
+      actual="$(shasum -a 256 < "$tmp_dir/download" | awk '{print $1}')"
+    fi
+    [[ "$actual" == "$pin" ]] || die "previous archive digest mismatch"
+    run unzip -q "$tmp_dir/download" -d "$tmp_dir/previous"
+    local prior="$tmp_dir/previous/$BINARY"
+    [[ -x "$prior" ]] || die "previous archive lacks the launcher"
+    matches_release_version "$previous" "$("$prior" --version)" || die "previous launcher version mismatch"
+    upgrade_args=("$prior" "$previous")
+    upgrade_source="$(jq -cn --arg tag "$previous" --arg sha "$pin" '{tag:$tag,sha256:$sha}')"
+  fi
+  if [[ "$profiles" == 1 ]]; then
+    login_stage=failed
+    upgrade_stage=failed
+    mkdir "$tmp_dir/profiles"
+    local -a isolate=()
+    if [[ "$os" == Linux ]]; then
+      isolate=(unshare -Urnmpf --mount-proc bash -ec 'ip link set lo up; exec "$@"' profiles)
+    fi
+    env -i PATH="$PATH" HOME="$tmp_dir/profiles" TMPDIR="$tmp_dir/profiles" DOTNET_PROCESSOR_COUNT=3 \
+      "${isolate[@]}" python3 -B "$repo_root/scripts/test-profile-upgrade.py" "$prior" "$bin" ||
+      die "isolated login, upgrade or rollback failed"
+    profile_proof='{"restored":["custom","legacy","blank"],"loopback":true,"integration":true,"yaml_preserved":true}'
+    login_stage=passed
+    upgrade_stage=passed
+    verification_depth=archive-profile-upgrade
+  fi
+  if [[ "$privacy" == 1 ]]; then
+    privacy_stage=failed
+    privacy_proof=null
+    python3 -B "$repo_root/scripts/test-container-privacy.py" "$tmp_dir/archive" ||
+      die "isolated container privacy failed"
+    privacy_proof='{"bind":"passed","volume":"passed"}'
+    privacy_stage=passed
+    if [[ "$profiles" != 1 && "$transfer" != 1 ]]; then
+      verification_depth=archive-container-privacy
+    fi
+  fi
+  if [[ "$transfer" == 1 ]]; then
+    transfer_stage=failed
+    mkdir "$tmp_dir/peer"
+    env -i PATH="$PATH" HOME="$tmp_dir/peer" TMPDIR="$tmp_dir/peer" DOTNET_PROCESSOR_COUNT=3 \
+      unshare -Urnmpf --mount-proc python3 -B "$script_dir/archive-transfer.py" "$bin" "${upgrade_args[@]}" || {
+        if [[ -f "$tmp_dir/peer/upgrading" ]]; then
+          transfer_stage=passed
+          login_stage=passed
+          upgrade_stage=failed
+          die "isolated archive upgrade failed"
+        fi
+        die "isolated archive transfer failed"
+      }
+    local proof
+    proof="$(jq -ce 'select(.bytes == 2097152 and .coreclr and .aspnet)' "$tmp_dir/peer/runtime.json")" ||
+      die "missing archive runtime proof"
+    if [[ -n "$previous" ]]; then upgrade_stage=passed; fi
+    runtime_proof="$proof"
+    login_stage=passed
+    transfer_stage=passed
+    verification_depth=archive-first-login-transfer
+  fi
   uninstall_status="removed extracted archive"
 }
 
@@ -230,38 +437,60 @@ install_container() {
   [[ "$channel" == "container-dockerhub" ]] && image="$DOCKERHUB_IMAGE"
   local cpu platform
   cpu="$(archive_cpu "$arch")" || die "no container for $arch"
+  [[ "$(archive_cpu "$(uname -m)")" == "$cpu" ]] || die "use a native $arch host for container checks"
   platform="linux/${cpu/x64/amd64}"
-  run docker pull --platform "$platform" "$image:$registry_tag"
+  local reference="$image:$registry_tag"
+  if [[ "$registry_tag" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    reference="$image@$registry_tag"
+  fi
+  run docker pull --platform "$platform" "$reference"
+  container_digest="$(docker image inspect "$reference" --format '{{.Id}}')"
+  [[ "$(docker image inspect "$container_digest" --format '{{.Os}}/{{.Architecture}}')" == "$platform" ]] ||
+    die "pulled container platform differs from requested platform"
   set +e
   local version_out
-  version_out="$(docker run --rm --platform "$platform" "$image:$registry_tag" "./$BINARY" $VERSION_ARGS 2>&1)"
+  version_out="$(docker run --rm --network none --platform "$platform" "$container_digest" "./$BINARY" "$VERSION_ARGS" 2>&1)"
   local version_rc=$?
   set -e
   echo "$version_out"
   [[ $version_rc -eq 0 ]] || die "version command failed for container image $image:$registry_tag"
   assert_version_reported "$version_out"
-  started_container="package-smoke-$project-${channel//[^a-zA-Z0-9]/-}-$$"
-  local password_file="$tmp_dir/container.env" port="" mapping=""
+  local password_file="$tmp_dir/container.env"
   local password
   password="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
   printf 'SLSKD_PASSWORD=%s\n' "$password" >"$password_file"
   chmod 0600 "$password_file"
-  docker run -d --name "$started_container" --platform "$platform" \
-    --publish 127.0.0.1::5030/tcp --env-file "$password_file" "$image:$registry_tag" >/dev/null
-  mapping="$(docker port "$started_container" 5030/tcp | head -1)"
-  [[ "$mapping" =~ :([0-9]+)$ ]] || die "container did not publish its Web UI port on loopback"
-  port="${BASH_REMATCH[1]}"
+  local network
+  network="$(docker network create --internal "slskdn-smoke-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')")"
+  cleanup_cmds+=("docker network rm '$network'")
+  started_container="$(docker run -d --network "$network" --platform "$platform" \
+    --env-file "$password_file" "$container_digest")"
+  install_stage=passed
   endpoint_status="not-ready"
   for ((attempt=1; attempt<=60; attempt++)); do
-    endpoint_status="$(curl -fsS -o "$tmp_dir/health" -w "%{http_code}" "http://127.0.0.1:$port$HEALTH_PATH" || true)"
-    if [[ "$endpoint_status" == "200" ]]; then
+    if docker exec "$started_container" wget -T 5 -t 1 -S -O /dev/null \
+        "http://127.0.0.1:5030$HEALTH_PATH" 2>"$tmp_dir/health" &&
+        grep -Eq 'HTTP/[0-9.]+ 200( |$)' "$tmp_dir/health"; then
+      endpoint_status=200
       break
     fi
+    [[ "$(docker inspect --format '{{.State.Running}}' "$started_container")" == true ]] ||
+      die "container exited before readiness"
     sleep 5
   done
-  [[ "$endpoint_status" == "200" ]] || die "container Web UI health endpoint did not become ready (last HTTP status: ${endpoint_status:-none})"
-  verification_depth="container-web-health"
-  resolved_version="$(docker image inspect "$image:$registry_tag" --format '{{index .RepoTags 0}} {{.Id}}')"
+  [[ "$endpoint_status" == 200 ]] || die "container did not become ready"
+  login_stage=failed
+  printf '{"username":"slskd","password":"%s"}' "$password" |
+    docker exec -i "$started_container" sh -ec '
+      payload=$(mktemp)
+      trap "rm -f -- $payload" EXIT
+      cat >"$payload"
+      wget -q -T 10 -t 1 --header="Content-Type: application/json" --post-file="$payload" \
+        -O - http://127.0.0.1:5030/api/v0/session
+    ' | jq -e '.token | type == "string" and length > 0' >/dev/null || die "container first login failed"
+  login_stage=passed
+  verification_depth="container-first-login"
+  resolved_version="$version_out"
   uninstall_status="container removed by cleanup"
 }
 
@@ -290,15 +519,23 @@ install_copr() {
   uninstall_status="scheduled dnf remove"
 }
 
+source "$script_dir/ppa.sh"
+
 install_ppa() {
   have apt-get || die "apt-get is required for PPA smoke"
+  if dpkg-query -W -f='${db:Status-Status}' "$PROJECT" 2>/dev/null | grep -qx installed; then
+    die "PPA smoke requires a clean Ubuntu host without $PROJECT"
+  fi
+  metadata_stage=failed
+  fetch_ppa
+  metadata_stage=passed
+  install_stage=failed
   run sudo apt-get update
-  run sudo apt-get install -y software-properties-common
-  run sudo add-apt-repository -y "$PPA"
-  run sudo apt-get update
-  run sudo apt-get install -y "$PROJECT"
+  run sudo apt-get install -y "$ppa_file"
   cleanup_cmds+=("sudo apt-get remove -y '$PROJECT'")
-  smoke_binary "$BINARY"
+  [[ "$(dpkg-query -W -f='${Version}' "$PROJECT")" == "$ppa_version" ]] ||
+    die "installed package differs from the verified PPA download"
+  smoke_binary "/usr/bin/$BINARY"
   uninstall_status="scheduled apt remove"
 }
 
@@ -343,9 +580,32 @@ install_nix() {
 }
 
 install_flatpak() {
-  have flatpak-builder || die "flatpak-builder is required for Flatpak metadata smoke"
+  if [[ -n "${PACKAGE_SMOKE_FLATPAK_BUNDLE:-}" ]]; then
+    build_stage=not-run
+    metadata_stage=failed
+    verification_depth="flatpak-bundle-first-login"
+    [[ "$arch" =~ ^(x86_64|amd64)$ && "$(uname -m)" == x86_64 ]] || die "Flatpak requires native x86_64"
+    [[ -f "$PACKAGE_SMOKE_FLATPAK_BUNDLE" ]] || die "Flatpak bundle missing"
+    local stage
+    stage="$(realpath "$tmp_dir")"
+    cp -- "$PACKAGE_SMOKE_FLATPAK_BUNDLE" "$stage/slskdn.flatpak"
+    archive_sha256="$(sha256sum <"$stage/slskdn.flatpak" | cut -d' ' -f1)"
+    local rc=0
+    run bash "$repo_root/scripts/test-flatpak-launcher.sh" --bundle "$stage/slskdn.flatpak" "$version" "$stage" || rc=$?
+    [[ -s "$stage/version-checked" ]] || die "Flatpak bundle import or version check failed"
+    metadata_stage=passed
+    resolved_version="$version"
+    login_stage=failed
+    [[ "$rc" == 0 ]] || die "Flatpak bundle readiness or first login failed"
+    endpoint_status="Flatpak runtime readiness and local session passed"
+    login_stage=passed
+    uninstall_status="temporary checkout removed, no desktop installation"
+    return
+  fi
+  have flatpak-builder || die "flatpak-builder is required for Flatpak build smoke"
   run flatpak-builder --force-clean --disable-rofiles-fuse "$tmp_dir/flatpak-build" "$repo_root/$FLATPAK_MANIFEST"
   endpoint_status="flatpak manifest builds"
+  build_stage=passed
   verification_depth="flatpak-build"
   uninstall_status="build dir removed"
 }
@@ -353,10 +613,16 @@ install_flatpak() {
 install_helm() {
   have helm || die "helm is required for Helm smoke"
   have kubectl || die "kubectl is required for Helm smoke"
-  local ns="package-smoke-$project"
-  run kubectl create namespace "$ns" --dry-run=client -o yaml
-  run helm upgrade --install "$project-smoke" "$repo_root/$HELM_CHART" --namespace "$ns" --set image.tag="$registry_tag" --wait --timeout 5m
-  cleanup_cmds+=("helm uninstall '$project-smoke' --namespace '$ns'; kubectl delete namespace '$ns'")
+  local ns password_file="$tmp_dir/web-password"
+  ns="package-smoke-$project-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+  run kubectl create namespace "$ns"
+  cleanup_cmds+=("kubectl delete namespace '$ns' --timeout=2m")
+  od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$password_file"
+  kubectl -n "$ns" create secret generic smoke-web --from-file=password="$password_file"
+  run helm install "$project-smoke" "$repo_root/$HELM_CHART" --namespace "$ns" \
+    --set-string image.tag="$registry_tag" --set webUiPassword.secretName=smoke-web --wait --timeout 5m
+  install_stage=passed
+  cleanup_cmds=("helm uninstall '$project-smoke' --namespace '$ns'" "${cleanup_cmds[@]}")
   endpoint_status="helm rollout succeeded"
   verification_depth="helm-rollout"
   uninstall_status="scheduled helm uninstall"
@@ -370,6 +636,7 @@ install_unraid() {
   profile="$(xmllint --xpath 'normalize-space(string(/CommunityApplications/Profile))' "$repo_root/$UNRAID_PROFILE")"
   [[ -n "$profile" ]] || die "Unraid Community Apps profile must contain a non-empty Profile element"
   endpoint_status="unraid template and Community Apps profile valid"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
@@ -377,6 +644,7 @@ install_unraid() {
 install_proxmox_lxc() {
   bash -n "$repo_root/$PROXMOX_SCRIPT"
   endpoint_status="proxmox LXC script syntax valid"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
@@ -385,13 +653,26 @@ install_synology_spk() {
   [[ -d "$repo_root/$SYNOLOGY_SPK_DIR" ]] || die "Synology SPK dir not found"
   run bash "$repo_root/$SYNOLOGY_SPK_DIR/build-spk.sh" --help
   endpoint_status="synology SPK metadata/build script present"
+  metadata_stage=passed
   verification_depth="metadata-only"
   uninstall_status="metadata only"
 }
 
+for mode in PACKAGE_SMOKE_PROFILES PACKAGE_SMOKE_CONTAINER_PRIVACY PACKAGE_SMOKE_ARCHIVE_TRANSFER; do
+  case "${!mode:-0}" in
+    0) ;;
+    1) [[ "$channel" == github-archive || "$channel" == local-archive ]] || die "$mode requires an archive channel" ;;
+    *) die "$mode must be 0 or 1" ;;
+  esac
+done
 echo "package-smoke project=$project channel=$channel version=$version arch=$arch registry_tag=$registry_tag"
 case "$channel" in
-  github-archive) install_github_archive ;;
+  unraid|proxmox-lxc|synology-spk) metadata_stage=failed ;;
+  flatpak|nix) build_stage=failed ;;
+  container-*|aur|aur-bin|slskdn|slskdn-bin|copr|snap|chocolatey|winget|homebrew|helm) install_stage=failed ;;
+esac
+case "$channel" in
+  github-archive|local-archive) install_github_archive ;;
   deb) die "no standalone DEB release asset; use the ppa channel on Ubuntu" ;;
   rpm) die "no standalone RPM release asset; use the copr channel on Fedora" ;;
   container-ghcr|container-dockerhub) install_container ;;
@@ -412,4 +693,3 @@ case "$channel" in
 esac
 
 status="passed"
-echo "package-smoke $verification_depth passed: $project $channel $version ($arch)"

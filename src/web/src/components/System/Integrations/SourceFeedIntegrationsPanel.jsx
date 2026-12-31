@@ -1,3 +1,4 @@
+import { providerOptions } from './providerOptions';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { getApiErrorMessage } from '../../../lib/apiErrorMessages';
@@ -32,18 +33,6 @@ const getOption = (source, ...keys) => {
 };
 
 
-const getIntegrationsOptions = (options = {}) =>
-  getOption(options, 'integration', 'Integration', 'integrations', 'Integrations') || {};
-
-const getSpotifyOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'spotify', 'Spotify') || {};
-
-const getYouTubeOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'youtube', 'YouTube', 'Youtube') || {};
-
-const getLastFmOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'lastfm', 'LastFm') || {};
-
 const boolLabel = (value, trueText = 'Enabled', falseText = 'Disabled') => (
   <Label>
     <Label.Detail>
@@ -62,9 +51,10 @@ const toNumber = (value, fallback) => {
 };
 
 const buildSourceFeedForm = (options = {}) => {
-  const spotify = getSpotifyOptions(options);
-  const youtube = getYouTubeOptions(options);
-  const lastfm = getLastFmOptions(options);
+  const sections = providerOptions(options);
+  const spotify = sections.get('spotify');
+  const youtube = sections.get('youTube');
+  const lastfm = sections.get('lastFm');
 
   return {
     lastFmApiKey: '',
@@ -113,16 +103,19 @@ const SourceFeedIntegrationsPanel = ({ options }) => {
     setMessage(null);
   };
 
+  const providers = providerOptions(options);
+  if (!['spotify', 'youTube', 'lastFm'].some(providers.supports)) return null;
+
   const missingRequiredSettings = [
-    form.spotifyEnabled &&
+    providers.supports('spotify') && form.spotifyEnabled &&
       !form.spotifyConfigured &&
       !form.spotifyClientId.trim() &&
       'Spotify needs a client ID before account connection or provider imports can run.',
-    form.youTubeEnabled &&
+    providers.supports('youTube') && form.youTubeEnabled &&
       !form.youTubeConfigured &&
       !form.youTubeApiKey.trim() &&
       'YouTube needs a Data API key before playlist expansion can run.',
-    form.lastFmEnabled &&
+    providers.supports('lastFm') && form.lastFmEnabled &&
       !form.lastFmConfigured &&
       !form.lastFmApiKey.trim() &&
       'Last.fm needs an API key before loved/recent/top imports can run.',
@@ -200,7 +193,7 @@ const SourceFeedIntegrationsPanel = ({ options }) => {
     const overlay = buildOverlay();
 
     try {
-      await optionsApi.applyOverlay(overlay);
+      await optionsApi.applyOverlay({ integration: providers.filter(overlay.integration) });
       markSecretsConfigured(overlay);
       setMessage({
         positive: true,
@@ -224,7 +217,7 @@ const SourceFeedIntegrationsPanel = ({ options }) => {
     try {
       const yaml = await optionsApi.getYaml();
       const document = YAML.parseDocument(yaml || '{}');
-      const set = (path, value) => document.setIn(path, value);
+      const set = providers.yamlSetter(document);
       const spotifyPatch = overlay.integration.spotify;
       const youTubePatch = overlay.integration.youTube;
       const lastFmPatch = overlay.integration.lastFm;
@@ -279,21 +272,33 @@ const SourceFeedIntegrationsPanel = ({ options }) => {
       </Card.Content>
       <Card.Content>
         <div className="integration-status-row">
-          {boolLabel(form.spotifyEnabled, 'Spotify On', 'Spotify Off')}
-          <Label>
-            <Icon name={form.spotifyConfigured ? 'key' : 'warning sign'} />
-            <LocalizedText source={"Spotify Client ID"} />{" "}{form.spotifyConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
-          {boolLabel(form.youTubeEnabled, 'YouTube On', 'YouTube Off')}
-          <Label>
-            <Icon name={form.youTubeConfigured ? 'key' : 'warning sign'} />
-            <LocalizedText source={"YouTube API Key"} />{" "}{form.youTubeConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
-          {boolLabel(form.lastFmEnabled, 'Last.fm On', 'Last.fm Off')}
-          <Label>
-            <Icon name={form.lastFmConfigured ? 'key' : 'warning sign'} />
-            <LocalizedText source={"Last.fm API Key"} />{" "}{form.lastFmConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
+          {providers.supports('spotify') && (
+            <>
+              {boolLabel(form.spotifyEnabled, 'Spotify On', 'Spotify Off')}
+              <Label>
+                <Icon name={form.spotifyConfigured ? 'key' : 'warning sign'} />
+                <LocalizedText source={"Spotify Client ID"} />{" "}{form.spotifyConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
+          {providers.supports('youTube') && (
+            <>
+              {boolLabel(form.youTubeEnabled, 'YouTube On', 'YouTube Off')}
+              <Label>
+                <Icon name={form.youTubeConfigured ? 'key' : 'warning sign'} />
+                <LocalizedText source={"YouTube API Key"} />{" "}{form.youTubeConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
+          {providers.supports('lastFm') && (
+            <>
+              {boolLabel(form.lastFmEnabled, 'Last.fm On', 'Last.fm Off')}
+              <Label>
+                <Icon name={form.lastFmConfigured ? 'key' : 'warning sign'} />
+                <LocalizedText source={"Last.fm API Key"} />{" "}{form.lastFmConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
         </div>
 
         {!remoteConfiguration && (
@@ -323,151 +328,157 @@ const SourceFeedIntegrationsPanel = ({ options }) => {
         )}
 
         <Form className="source-feed-settings-form">
-          <Segment>
-            <Header as="h4">
-              <Icon name="spotify" />
-              <LocalizedText source={"Spotify"} /></Header>
-            <Message
-              info
-              size="small"
-            >
-              <Message.Header><LocalizedText source={"Spotify authorization redirect URI"} /></Message.Header>
-              <LocalizedText source={"Register this Redirect URI in the Spotify developer dashboard:"} />{' '}
-              <code>{inferredSpotifyRedirectUri}</code>
-            </Message>
-            <Popup
-              content={interfaceText("Turns on Spotify source-feed imports and account connection. Private liked/saved/followed feeds still require a connected Spotify account or bearer token.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Spotify source-feed imports")}
-                  checked={form.spotifyEnabled}
+          {providers.supports('spotify') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="spotify" />
+                <LocalizedText source={"Spotify"} /></Header>
+              <Message
+                info
+                size="small"
+              >
+                <Message.Header><LocalizedText source={"Spotify authorization redirect URI"} /></Message.Header>
+                <LocalizedText source={"Register this Redirect URI in the Spotify developer dashboard:"} />{' '}
+                <code>{inferredSpotifyRedirectUri}</code>
+              </Message>
+              <Popup
+                content={interfaceText("Turns on Spotify source-feed imports and account connection. Private liked/saved/followed feeds still require a connected Spotify account or bearer token.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Spotify source-feed imports")}
+                    checked={form.spotifyEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Spotify imports")}
+                    onChange={(_, { checked }) => update('spotifyEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable Spotify source-feed imports")}/>
+                }
+               {...interfaceTextProps("Turns on Spotify source-feed imports and account connection. Private liked/saved/followed feeds still require a connected Spotify account or bearer token.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Spotify client ID")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Spotify imports")}
-                  onChange={(_, { checked }) => update('spotifyEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable Spotify source-feed imports")}/>
-              }
-             {...interfaceTextProps("Turns on Spotify source-feed imports and account connection. Private liked/saved/followed feeds still require a connected Spotify account or bearer token.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Spotify client ID")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Client ID")}
-                onChange={(_, { value }) => update('spotifyClientId', value)}
-                placeholder={interfaceText(form.spotifyConfigured ? 'Configured' : 'Spotify app client ID')}
-                type="password"
-                value={form.spotifyClientId}
-               {...interfaceTextProps("Spotify client ID")}/>
-              <Form.Input
-                aria-label={interfaceText("Spotify client secret")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Client Secret")}
-                onChange={(_, { value }) => update('spotifyClientSecret', value)}
-                placeholder={interfaceText(
-                  form.spotifySecretConfigured
-                    ? 'Configured'
-                    : 'Optional for OAuth; required for app-token public imports',
-                )}
-                type="password"
-                value={form.spotifyClientSecret}
-               {...interfaceTextProps("Spotify client secret")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Spotify redirect URI")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Redirect URI")}
-                onChange={(_, { value }) => update('spotifyRedirectUri', value)}
-                placeholder={inferredSpotifyRedirectUri}
-                value={form.spotifyRedirectUri}
-               {...interfaceTextProps("Spotify redirect URI")}/>
-              <Form.Input
-                aria-label={interfaceText("Spotify market")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Market")}
-                maxLength={2}
-                onChange={(_, { value }) => update('spotifyMarket', value)}
-                value={form.spotifyMarket}
-               {...interfaceTextProps("Spotify market")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Spotify timeout seconds")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Timeout Seconds")}
-                min={1}
-                onChange={(_, { value }) => update('spotifyTimeout', value)}
-                type="number"
-                value={form.spotifyTimeout}
-               {...interfaceTextProps("Spotify timeout seconds")}/>
-              <Form.Input
-                aria-label={interfaceText("Spotify max items per import")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Max Items Per Import")}
-                min={1}
-                onChange={(_, { value }) => update('spotifyMaxItems', value)}
-                type="number"
-                value={form.spotifyMaxItems}
-               {...interfaceTextProps("Spotify max items per import")}/>
-            </Form.Group>
-          </Segment>
+                  label={interfaceText("Client ID")}
+                  onChange={(_, { value }) => update('spotifyClientId', value)}
+                  placeholder={interfaceText(form.spotifyConfigured ? 'Configured' : 'Spotify app client ID')}
+                  type="password"
+                  value={form.spotifyClientId}
+                 {...interfaceTextProps("Spotify client ID")}/>
+                <Form.Input
+                  aria-label={interfaceText("Spotify client secret")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Client Secret")}
+                  onChange={(_, { value }) => update('spotifyClientSecret', value)}
+                  placeholder={interfaceText(
+                    form.spotifySecretConfigured
+                      ? 'Configured'
+                      : 'Optional for OAuth; required for app-token public imports',
+                  )}
+                  type="password"
+                  value={form.spotifyClientSecret}
+                 {...interfaceTextProps("Spotify client secret")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Spotify redirect URI")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Redirect URI")}
+                  onChange={(_, { value }) => update('spotifyRedirectUri', value)}
+                  placeholder={inferredSpotifyRedirectUri}
+                  value={form.spotifyRedirectUri}
+                 {...interfaceTextProps("Spotify redirect URI")}/>
+                <Form.Input
+                  aria-label={interfaceText("Spotify market")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Market")}
+                  maxLength={2}
+                  onChange={(_, { value }) => update('spotifyMarket', value)}
+                  value={form.spotifyMarket}
+                 {...interfaceTextProps("Spotify market")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Spotify timeout seconds")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Timeout Seconds")}
+                  min={1}
+                  onChange={(_, { value }) => update('spotifyTimeout', value)}
+                  type="number"
+                  value={form.spotifyTimeout}
+                 {...interfaceTextProps("Spotify timeout seconds")}/>
+                <Form.Input
+                  aria-label={interfaceText("Spotify max items per import")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Max Items Per Import")}
+                  min={1}
+                  onChange={(_, { value }) => update('spotifyMaxItems', value)}
+                  type="number"
+                  value={form.spotifyMaxItems}
+                 {...interfaceTextProps("Spotify max items per import")}/>
+              </Form.Group>
+            </Segment>
+          )}
 
-          <Segment>
-            <Header as="h4">
-              <Icon name="youtube play" />
-              <LocalizedText source={"YouTube"} /></Header>
-            <Popup
-              content={interfaceText("Turns on YouTube Data API playlist expansion for explicitly previewed Import Feed URLs.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable YouTube playlist source-feed imports")}
-                  checked={form.youTubeEnabled}
-                  disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable YouTube playlist expansion")}
-                  onChange={(_, { checked }) => update('youTubeEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable YouTube playlist source-feed imports")}/>
-              }
-             {...interfaceTextProps("Turns on YouTube Data API playlist expansion for explicitly previewed Import Feed URLs.")}/>
-            <Form.Input
-              aria-label={interfaceText("YouTube Data API key")}
-              disabled={!remoteConfiguration || saving}
-              label={interfaceText("API Key")}
-              onChange={(_, { value }) => update('youTubeApiKey', value)}
-              placeholder={interfaceText(form.youTubeConfigured ? 'Configured' : 'YouTube Data API key')}
-              type="password"
-              value={form.youTubeApiKey}
-             {...interfaceTextProps("YouTube Data API key")}/>
-          </Segment>
+          {providers.supports('youTube') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="youtube play" />
+                <LocalizedText source={"YouTube"} /></Header>
+              <Popup
+                content={interfaceText("Turns on YouTube Data API playlist expansion for explicitly previewed Import Feed URLs.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable YouTube playlist source-feed imports")}
+                    checked={form.youTubeEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable YouTube playlist expansion")}
+                    onChange={(_, { checked }) => update('youTubeEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable YouTube playlist source-feed imports")}/>
+                }
+               {...interfaceTextProps("Turns on YouTube Data API playlist expansion for explicitly previewed Import Feed URLs.")}/>
+              <Form.Input
+                aria-label={interfaceText("YouTube Data API key")}
+                disabled={!remoteConfiguration || saving}
+                label={interfaceText("API Key")}
+                onChange={(_, { value }) => update('youTubeApiKey', value)}
+                placeholder={interfaceText(form.youTubeConfigured ? 'Configured' : 'YouTube Data API key')}
+                type="password"
+                value={form.youTubeApiKey}
+               {...interfaceTextProps("YouTube Data API key")}/>
+            </Segment>
+          )}
 
-          <Segment>
-            <Header as="h4">
-              <Icon name="lastfm" />
-              Last.fm
-            </Header>
-            <Popup
-              content={interfaceText("Turns on Last.fm API imports for explicitly previewed loved, recent, and top-track user URLs.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Last.fm source-feed imports")}
-                  checked={form.lastFmEnabled}
-                  disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Last.fm imports")}
-                  onChange={(_, { checked }) => update('lastFmEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable Last.fm source-feed imports")}/>
-              }
-             {...interfaceTextProps("Turns on Last.fm API imports for explicitly previewed loved, recent, and top-track user URLs.")}/>
-            <Form.Input
-              aria-label={interfaceText("Last.fm API key")}
-              disabled={!remoteConfiguration || saving}
-              label={interfaceText("API Key")}
-              onChange={(_, { value }) => update('lastFmApiKey', value)}
-              placeholder={interfaceText(form.lastFmConfigured ? 'Configured' : 'Last.fm API key')}
-              type="password"
-              value={form.lastFmApiKey}
-             {...interfaceTextProps("Last.fm API key")}/>
-          </Segment>
+          {providers.supports('lastFm') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="lastfm" />
+                Last.fm
+              </Header>
+              <Popup
+                content={interfaceText("Turns on Last.fm API imports for explicitly previewed loved, recent, and top-track user URLs.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Last.fm source-feed imports")}
+                    checked={form.lastFmEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Last.fm imports")}
+                    onChange={(_, { checked }) => update('lastFmEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable Last.fm source-feed imports")}/>
+                }
+               {...interfaceTextProps("Turns on Last.fm API imports for explicitly previewed loved, recent, and top-track user URLs.")}/>
+              <Form.Input
+                aria-label={interfaceText("Last.fm API key")}
+                disabled={!remoteConfiguration || saving}
+                label={interfaceText("API Key")}
+                onChange={(_, { value }) => update('lastFmApiKey', value)}
+                placeholder={interfaceText(form.lastFmConfigured ? 'Configured' : 'Last.fm API key')}
+                type="password"
+                value={form.lastFmApiKey}
+               {...interfaceTextProps("Last.fm API key")}/>
+            </Segment>
+          )}
         </Form>
 
         <div className="integration-actions">

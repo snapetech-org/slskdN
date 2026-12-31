@@ -1,3 +1,4 @@
+import { swarmActivity } from '../../lib/swarmActivity';
 import LocalizedText from "./LocalizedText";
 import { interfaceText, interfaceTextProps } from "../../lib/interfaceLocale";
 
@@ -270,9 +271,6 @@ class Footer extends Component {
     const dht = slskdnStats?.dht || {};
     const hashDb = slskdnStats?.hashDb || {};
     const meshStats = slskdnStats?.mesh || {};
-    const swarmJobs = Array.isArray(slskdnStats?.swarmJobs)
-      ? slskdnStats.swarmJobs
-      : [];
     const dhtNodes = Number(dht.dhtNodeCount) || Number(stats?.dht) || 0;
     const discoveredPeers = Number(dht.discoveredPeerCount) || 0;
     const displayedDhtPeers = discoveredPeers || dhtNodes;
@@ -282,7 +280,7 @@ class Footer extends Component {
       Number(hashDb.currentSeqId) || Number(meshStats.localSeqId) || 0;
     const isSyncing = Boolean(meshStats.isSyncing);
     const backfillActive = Boolean(slskdnStats?.backfill?.isActive);
-    const activeSwarms = swarmJobs.length;
+    const activeSwarms = swarmActivity(slskdnStats?.swarmJobs).count;
     const karma = Number.parseInt(getLocalStorageItem('slskdn-karma', '0'), 10);
     const totalSpeed = isLoggedIn && speeds ? formatSpeed(speeds.total) : null;
     const soulseekSpeed =

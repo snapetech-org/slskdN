@@ -500,6 +500,56 @@
       },
       "publishState": "testing",
       "ts": "Mon, 14 Dec 2026 18:18:14 GMT"
+    },
+    "2026.12.1619": {
+      "creationDate": "Thu, 31 Dec 2026 01:36:28 GMT",
+      "manifest": {
+        "id": "tech.snapetech.slskdn",
+        "title": "slskdN",
+        "description": "SnapeTech's unofficial fork of slskd: an AGPL-3.0 Soulseek client with a web UI, discovery, downloads, library sharing, and optional mesh networking. Public BitTorrent DHT discovery is enabled by default and can reveal your public IP address and port.",
+        "tagline": "Unofficial slskd fork for Soulseek",
+        "version": "2026.12.1619",
+        "healthCheckPath": "/health",
+        "httpPort": 5030,
+        "tcpPorts": {
+          "SOULSEEK": {
+            "title": "Soulseek TCP port",
+            "description": "Incoming Soulseek and mesh TCP traffic.",
+            "containerPort": 50300
+          }
+        },
+        "udpPorts": {
+          "SOULSEEK_UDP": {
+            "title": "Soulseek UDP port",
+            "description": "Optional DHT, mesh rendezvous, and QUIC UDP traffic.",
+            "containerPort": 50300
+          }
+        },
+        "addons": {
+          "localstorage": {}
+        },
+        "manifestVersion": 2,
+        "website": "https://github.com/snapetech-org/slskdN",
+        "documentationUrl": "https://github.com/snapetech-org/slskdN#readme",
+        "packageUrl": "https://github.com/snapetech-org/slskdN",
+        "iconUrl": "https://raw.githubusercontent.com/snapetech/slskdn/main/src/web/public/logo512.png",
+        "tags": [
+          "music",
+          "soulseek",
+          "downloads",
+          "p2p"
+        ],
+        "minBoxVersion": "10.0.0",
+        "changelog": "* Cloudron community package for slskdN 2026121619-slskdn.362.",
+        "mediaLinks": [
+          "https://raw.githubusercontent.com/snapetech-org/slskdN/main/packaging/cloudron/screenshot.png"
+        ],
+        "packagerName": "Snapetech",
+        "packagerUrl": "https://github.com/snapetech",
+        "dockerImage": "docker.io/snapetech/slskdn:2026121619-slskdn.362"
+      },
+      "publishState": "testing",
+      "ts": "Thu, 31 Dec 2026 01:36:28 GMT"
     }
   }
 }

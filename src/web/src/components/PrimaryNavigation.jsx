@@ -80,16 +80,25 @@ const NavigationIcon = ({ alert, alertTestId, name }) => {
 
 const NavigationDropdown = ({ group }) => {
   const [open, setOpen] = React.useState(false);
-  const keyboardTrigger = React.useRef(null);
-  const firstLink = React.useRef(null);
+  const triggerId = React.useId();
+  const links = React.useRef([]);
+  const pendingFocus = React.useRef(null);
+  const returnFocus = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!open && returnFocus.current) {
+      document.getElementById(triggerId)?.focus();
+      returnFocus.current = false;
+    }
+  }, [open, triggerId]);
   React.useEffect(() => {
-    if (open && keyboardTrigger.current) firstLink.current?.focus();
-    if (!open) keyboardTrigger.current = null;
+    if (open && pendingFocus.current !== null) links.current[pendingFocus.current]?.focus();
+    pendingFocus.current = null;
   }, [open]);
   const { directionFor, languageFor, t } = useInterfaceLanguage();
   return (
     <Popup
       className="navigation-dropdown-popup"
+      closeOnEscape={false}
       on="click"
       onClose={() => setOpen(false)}
       onOpen={() => setOpen(true)}
@@ -99,7 +108,8 @@ const NavigationDropdown = ({ group }) => {
         <Menu.Item
           aria-label={t(group.label)}
           aria-expanded={open}
-          aria-haspopup="menu"
+          aria-controls={open ? `${triggerId}-links` : undefined}
+          id={triggerId}
           className="navigation-dropdown-trigger"
           data-navigation-targets={group.items.map((item) => item.testId).join(' ')}
           data-testid={`nav-group-${group.key}`}
@@ -108,8 +118,18 @@ const NavigationDropdown = ({ group }) => {
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              keyboardTrigger.current = event.currentTarget;
+              pendingFocus.current = 0;
               setOpen((current) => !current);
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              const index = event.key === 'ArrowDown' ? 0 : group.items.length - 1;
+              if (open) links.current[index]?.focus();
+              else {
+                pendingFocus.current = index;
+                setOpen(true);
+              }
+            } else if (event.key === 'Escape') {
+              setOpen(false);
             }
           }}
           role="button"
@@ -122,18 +142,34 @@ const NavigationDropdown = ({ group }) => {
       )}
     >
       <Menu
+        aria-label={t(group.label)}
         className="navigation-dropdown-menu"
+        id={`${triggerId}-links`}
+        role="group"
         onKeyDown={(event) => {
-          if (event.key === 'Escape') {
+          const index = links.current.indexOf(event.target.closest('a'));
+          if (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey && index === 0)) {
             event.preventDefault();
-            keyboardTrigger.current?.focus();
+            returnFocus.current = true;
             setOpen(false);
+            return;
+          }
+          const count = group.items.length;
+          const next = {
+            ArrowDown: (index + 1) % count,
+            ArrowUp: (index + count - 1) % count,
+            Home: 0,
+            End: count - 1,
+          }[event.key];
+          if (typeof next === 'number') {
+            event.preventDefault();
+            links.current[next]?.focus();
           }
         }}
         vertical
       >
         {group.items.map((item, index) => (
-          <NavLink ref={index === 0 ? firstLink : undefined} key={item.to} onClick={() => setOpen(false)} to={item.to}>
+          <NavLink ref={(link) => { links.current[index] = link; }} key={item.to} onClick={() => setOpen(false)} to={item.to}>
             <Menu.Item data-testid={item.testId} dir={directionFor(item.label)} lang={languageFor(item.label)}>
               <Icon name={item.icon} />
               <LocalizedText source={item.label} />

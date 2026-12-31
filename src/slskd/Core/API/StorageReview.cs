@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using Microsoft.Win32.SafeHandles;
 using slskd.Common.Security;
 using slskd.Shares;
 
@@ -30,11 +31,7 @@ internal static class StorageReview
         outputs.AddRange(current.Destinations.Folders.Select((folder, i) =>
             InspectRoot($"destinations.folders[{i}]", folder.Path, mounts)));
 
-        var shares = current.Shares.Directories
-            .Select((value, i) => (Share: new Share(value), Index: i))
-            .Where(item => !item.Share.IsExcluded)
-            .Select(item => InspectRoot($"shares.directories[{item.Index}]", item.Share.LocalPath, mounts))
-            .ToArray();
+        var shares = InspectShares(current.Shares.Directories, mounts);
 
         Entry Compare(Root root, IEnumerable<Root> others) => new(
             root.Setting,
@@ -44,6 +41,30 @@ internal static class StorageReview
             Unresolved(root) || others.Any(Unresolved));
 
         return shares.Select(s => Compare(s, outputs)).Concat(outputs.Select(o => Compare(o, shares))).ToArray();
+    }
+
+    private static Root[] InspectShares(IEnumerable<string> directories, Mount[] mounts) =>
+        directories
+            .Select((value, i) => (Share: new Share(value), Index: i))
+            .Where(item => !item.Share.IsExcluded)
+            .Select(item => InspectRoot($"shares.directories[{item.Index}]", item.Share.LocalPath, mounts))
+            .ToArray();
+
+    internal static bool AllowsRepair(string directory, IEnumerable<string> shares)
+    {
+        var mounts = Mounts();
+        var target = InspectRoot("repair", directory, mounts);
+        if (string.IsNullOrEmpty(target.Path) || !Directory.Exists(target.Path) ||
+            ((OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()) &&
+             (Unresolved(target) || target.Access != "readWrite")))
+        {
+            return false;
+        }
+
+        return InspectShares(shares, mounts).All(share =>
+            !string.IsNullOrEmpty(share.Path) &&
+            (!OperatingSystem.IsLinux() || share.Backing != null) &&
+            !Overlaps(target.Path, share.Path) && !Overlaps(target.Backing, share.Backing));
     }
 
     private static bool Unresolved(Root root) =>
@@ -118,7 +139,17 @@ internal static class StorageReview
 
     private static string Access(string path)
     {
-        if (!OperatingSystem.IsLinux() || !Directory.Exists(path))
+        if (!Directory.Exists(path))
+        {
+            return "unknown";
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            return WindowsAccess(path);
+        }
+
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
         {
             return "unknown";
         }
@@ -139,13 +170,44 @@ internal static class StorageReview
         return Marshal.GetLastPInvokeError() switch
         {
             30 => "readOnly",
-            13 => "writeDenied",
+            1 or 13 => "writeDenied",
+            _ => "unknown",
+        };
+    }
+
+    private static string WindowsAccess(string path)
+    {
+        // Ask the filesystem for directory rights. Never create a probe file or infer
+        // effective permissions from the read-only attribute or an individual ACL.
+        const uint listDirectory = 1, addFile = 2, addSubdirectory = 4;
+        const uint openExisting = 3, backupSemantics = 0x02000000;
+        const FileShare share = FileShare.ReadWrite | FileShare.Delete;
+        using var read = NativeMethods.OpenDirectory(path, listDirectory, share, IntPtr.Zero, openExisting, backupSemantics, IntPtr.Zero);
+        if (read.IsInvalid)
+        {
+            return "unknown";
+        }
+
+        using var write = NativeMethods.OpenDirectory(path, addFile | addSubdirectory, share, IntPtr.Zero, openExisting, backupSemantics, IntPtr.Zero);
+        if (!write.IsInvalid)
+        {
+            return "readWrite";
+        }
+
+        return Marshal.GetLastPInvokeError() switch
+        {
+            5 => "writeDenied",
+            19 => "readOnly",
             _ => "unknown",
         };
     }
 
     private static class NativeMethods
     {
+        [DllImport("kernel32.dll", EntryPoint = "CreateFileW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+        internal static extern SafeFileHandle OpenDirectory(
+            string path, uint access, FileShare share, IntPtr security, uint disposition, uint flags, IntPtr template);
+
         [DllImport("libc", EntryPoint = "access", SetLastError = true)]
         internal static extern int CheckAccess([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int mode);
     }

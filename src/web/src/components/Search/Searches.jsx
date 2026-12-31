@@ -155,6 +155,7 @@ const CollapsibleSection = ({
           position="top center"
           trigger={
             <Button
+              aria-expanded={open}
               aria-label={t('{action} {title}', {
                 action: t(open ? 'Collapse' : 'Expand'),
                 title: localizedTitle,
@@ -220,6 +221,7 @@ const Searches = ({ connectionWatchdog, server } = {}) => {
   );
 
   const inputRef = useRef();
+  const [editingPhrase, setEditingPhrase] = useState(false);
   const i18nRef = useRef({ language, t });
   i18nRef.current = { language, t };
   const processedUrlSearchRef = useRef(new Set());
@@ -794,11 +796,15 @@ const Searches = ({ connectionWatchdog, server } = {}) => {
               </>
             }
             className="search-input"
-            disabled={creating || !searchReady}
+            disabled={creating || (!searchReady && !editingPhrase)}
             input={
               <input
                 data-lpignore="true"
                 data-testid="search-input"
+                // Disabling a focused native input drops focus during a hub reconnect.
+                readOnly={!searchReady}
+                onFocus={() => setEditingPhrase(true)}
+                onBlur={() => setEditingPhrase(false)}
                 aria-label={t('Search phrase')}
                 dir={directionFor('Search phrase')}
                 lang={languageFor('Search phrase')}

@@ -41,6 +41,13 @@ require_non_root_uid() {
   fi
 }
 
+# Keep stdout usable for commands run through the container entrypoint.
+if [[ "${1:-}" == ./slskd || ( "${1:-}" == /usr/bin/tini && "${3:-}" == ./slskd ) ]]; then
+  echo "Web UI first login: use the host port mapped to container HTTP (default 5030)." >&2
+  echo "Default Web UI username: slskd (unless configured otherwise)." >&2
+  echo "Use your Web UI password, separate from Soulseek. If a temporary password is generated, read the file named in the startup log privately inside the container." >&2
+fi
+
 if [ "$(id -u)" -ne 0 ]; then
   if [ -n "${PUID:-}" ] || [ -n "${PGID:-}" ]; then
     echo "slskdN error: remove PUID and PGID and set Docker --user UID:GID, or explicitly select --user 0:0 for legacy identity remapping." >&2

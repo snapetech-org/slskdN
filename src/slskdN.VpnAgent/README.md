@@ -37,10 +37,29 @@ Installation alone leaves routing unchanged. Check the active policy for the acc
 | --- | --- | --- |
 | [Soulseek connection proxy](../../config/slskd.example.yml#L514) | Outgoing [Soulseek TCP connections](../../vendor/slskNet.Runtime/src/Network/Tcp/Connection.cs#L267) created with [proxy options](../slskd/Application.cs#L826). | Inbound connections, DNS, public DHT discovery, STUN, mesh traffic, QUIC and HTTP integrations need their own routing policy. |
 | [Gluetun-compatible API](api-contract.md) | Reports VPN state and forwarded ports. | Confirm the application shares the intended network namespace or has enforced host routes. API access alone does not change its routes. |
-| [Linux WireGuard](manual-linux-wireguard.md) or [existing tunnel](external-tunnel.md) | The [Linux agent](Program.cs#L500) selects an IPv4 routing table for the service UID, with a fallback blackhole route. This can include TCP, UDP and HTTP under that UID. | Local ranges and resolver addresses have earlier rules using the main table. Check the actual resolver path, including any system resolver process. Verify IPv6 independently. Other accounts and container namespaces can have different routes. |
+| [Linux WireGuard](manual-linux-wireguard.md) or [existing tunnel](external-tunnel.md) | The [Linux agent](Program.cs#L574) selects an IPv4 routing table for the service UID, with a fallback blackhole route. This can include TCP, UDP and HTTP under that UID. | Local ranges and resolver addresses have earlier rules using the main table. Check the actual resolver path, including any system resolver process. Verify IPv6 independently. Other accounts and container namespaces can have different routes. |
 | [Windows](windows-macos.md#windows) | Firewall rules target the configured program and the adapters present when applied. | Verify the actual executable, new adapters, system DNS and both address families. Reapply after interface changes. |
 | [macOS](windows-macos.md#macos) | Packet filter rules target the configured service user and tunnel interface. | Verify the active anchor, interface name, service account, resolver and both address families. |
 | [Self-hosted relay](self-hosted-relay.md) | Provides a remote ingress endpoint and can provide egress through the configured tunnel. | Check the outbound path independently of the public listener and relay status. |
+
+### Check Linux routes locally
+
+Run `slskdN-vpn-agent route-status` with the same service UID, VPN interface and table configuration as the split service. It queries the kernel without making external requests or changing routes. Exit code 1 reports a missing IPv4 tunnel default or blackhole, an ineffective IPv4 route, or a detected IPv6 route outside the tunnel. A failed IPv6 lookup is reported separately as unverified. Resolver warnings describe the first hop only. A local resolver may use a different UID upstream. The watchdog continues to use its existing checks.
+
+The [Linux regression test](../../scripts/test-vpn-routes.py) applies the agent’s real split policy in private mount and network namespaces. It checks outgoing UDP packets, including a DNS question for `fixture.test`, on two dummy interfaces. The test supplies the separate IPv6 policy. The agent configures IPv4 only.
+
+| Stage | IPv4 | IPv6 | DNS first hop | Route status |
+| --- | --- | --- | --- | --- |
+| Before split | Uplink | Uplink | Uplink | Degraded |
+| Agent split alone | Tunnel | Uplink | Uplink | Degraded |
+| Additional IPv6 route | Tunnel | Tunnel | Uplink | Passed with resolver warning |
+| Higher-priority IPv4 rule | Uplink | Tunnel | Uplink | Degraded |
+| Lost IPv4 default | Blocked | Tunnel | Uplink | Degraded |
+| Policy reapplied | Tunnel | Tunnel | Uplink | Passed with resolver warning |
+| Tunnel down | Blocked | Uplink | Uplink | Degraded |
+| Reconnected | Tunnel | Tunnel | Uplink | Passed with resolver warning |
+
+Run `dotnet build src/slskdN.VpnAgent -c Release` followed by `python3 -B scripts/test-vpn-routes.py` from the checkout. This measures local routing decisions. Provider encryption, DNS responses, application-specific destinations and platform firewalls need separate checks.
 
 ### Isolated routing acceptance test
 

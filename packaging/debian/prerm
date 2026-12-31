@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+# dh_installsystemd --no-start omits its stop hook as well. Stop only on
+# removal, leaving an upgrade under the operator's control.
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    set -- slskd.service
+    for unit in slskdN-vpn-watchdog.timer slskdN-vpn-ingress-renew.timer \
+        slskdN-vpn-watchdog.service slskdN-vpn-ingress-renew.service \
+        slskdN-vpn-ingress.service slskdN-vpn-gluetun-compat.service \
+        slskdN-vpn-split.service; do
+        if [ -f "/lib/systemd/system/$unit" ] || [ -f "/usr/lib/systemd/system/$unit" ]; then
+            set -- "$@" "$unit"
+        fi
+    done
+    deb-systemd-invoke stop "$@"
+fi
+
+#DEBHELPER#
+
+exit 0

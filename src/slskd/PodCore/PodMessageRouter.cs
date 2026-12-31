@@ -45,6 +45,8 @@ public class PodMessageRouter : IPodMessageRouter
     private readonly ConcurrentDictionary<string, long> _routingStatsByPod = new();
     private DateTimeOffset _lastRoutingOperation = DateTimeOffset.MinValue;
 
+    private readonly NetworkActivity? activity;
+
     public PodMessageRouter(
         ILogger<PodMessageRouter> logger,
         IPodService podService,
@@ -53,8 +55,10 @@ public class PodMessageRouter : IPodMessageRouter
         IPeerResolutionService peerResolution,
         IPrivacyLayer? privacyLayer = null,
         IMeshServiceClient? meshServiceClient = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _logger = logger;
         _podService = podService;
@@ -207,6 +211,7 @@ public class PodMessageRouter : IPodMessageRouter
 
                 if (reply.StatusCode == ServiceStatusCodes.OK)
                 {
+                    activity?.Observe(NetworkService.Pods);
                     return true;
                 }
 
@@ -589,6 +594,7 @@ public class PodMessageRouter : IPodMessageRouter
 
             if (sendResult)
             {
+                activity?.Observe(NetworkService.Pods, sent: true);
                 _logger.LogTrace("[PodMessageRouter] Successfully routed message {MessageId} to peer {PeerId}",
                     LoggingSanitizer.SanitizeExternalIdentifier(message.MessageId),
                     LoggingSanitizer.SanitizeExternalIdentifier(peerId));

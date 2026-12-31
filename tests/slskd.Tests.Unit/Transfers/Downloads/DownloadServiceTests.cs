@@ -2133,7 +2133,7 @@ public class DownloadServiceTests
                 if (delayPeerCancellation)
                 {
                     // Let the enqueue observer persist cancellation before the peer unwinds.
-                    await releasePeer.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                    await releasePeer.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
                 }
 
                 await Task.Delay(Timeout.Infinite, cancellationToken);

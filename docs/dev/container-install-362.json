@@ -1,0 +1,44 @@
+[
+  {
+    "channel": "container-ghcr",
+    "requested_version": "2026121619-slskdn.362",
+    "arch": "x86_64",
+    "registry_tag": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+    "endpoint_status": "200",
+    "required_stages": "install first_login uninstall",
+    "stages": {
+      "metadata": "not-run",
+      "build": "not-run",
+      "install": "passed",
+      "first_login": "passed",
+      "upgrade": "not-run",
+      "transfer": "not-run",
+      "uninstall": "passed"
+    },
+    "status": "passed",
+    "install_verified": true,
+    "started_at": "2026-12-31T04:31:13Z",
+    "finished_at": "2026-12-31T04:31:20Z"
+  },
+  {
+    "channel": "container-dockerhub",
+    "requested_version": "2026121619-slskdn.362",
+    "arch": "x86_64",
+    "registry_tag": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+    "endpoint_status": "200",
+    "required_stages": "install first_login uninstall",
+    "stages": {
+      "metadata": "not-run",
+      "build": "not-run",
+      "install": "passed",
+      "first_login": "passed",
+      "upgrade": "not-run",
+      "transfer": "not-run",
+      "uninstall": "passed"
+    },
+    "status": "passed",
+    "install_verified": true,
+    "started_at": "2026-12-31T04:30:53Z",
+    "finished_at": "2026-12-31T04:31:13Z"
+  }
+]

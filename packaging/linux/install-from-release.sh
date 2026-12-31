@@ -11,8 +11,10 @@ SERVICE_NAME="${SLSKDN_SERVICE_NAME:-slskd}"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 WEB_PORT="${SLSKDN_WEB_PORT:-5030}"
 SOULSEEK_PORT="${SLSKDN_SOULSEEK_PORT:-50300}"
+BUNDLED_RUNTIME=0
 ISOLATED_TRIAL=0
 INSTALL_PREVIEW=0
+SKIP_PUBLIC_DHT=0
 
 configure_isolated_trial() {
   DEST="/opt/slskdn-trial"
@@ -41,6 +43,17 @@ validate_install_options() {
   done
 }
 
+print_discovery_notice() {
+  echo "Public BitTorrent DHT discovery is on by default. Peers can learn your IP address and port."
+  if [[ "$SKIP_PUBLIC_DHT" == 1 ]]; then
+    echo "New configuration will skip public DHT discovery (dht.lan_only=true)."
+  else
+    echo "For a fresh install, add --skip-public-dht. For an existing configuration, set lan_only: true under dht before starting."
+  fi
+  echo "Known peers can still connect. Mesh STUN and local advertising have separate switches."
+  echo "After startup, use System > Security & Trust > Policies, select Save DHT and restart if prompted."
+}
+
 print_install_plan() {
   local install_mode="standard install"
   if [[ "$ISOLATED_TRIAL" == 1 ]]; then install_mode="isolated trial"; fi
@@ -63,6 +76,7 @@ print_install_plan() {
     echo "The optional VPN agent installs system-wide helper files and units when included in the release."
   fi
   echo ""
+  print_discovery_notice
   echo "Preview complete. Re-run without --preview to install."
 }
 
@@ -91,7 +105,8 @@ preflight_install() {
     echo "Refusing to replace an unrelated directory: $DEST" >&2
     return 1
   fi
-  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" "$SERVICE_FILE" &&
+  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq -e "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" \
+      -e "ExecStart=$DEST/slskd --config $CONFIG_FILE" "$SERVICE_FILE" &&
       grep -Eq '^Documentation=https://github.com/(snapetech/slskdn|snapetech-org/slskdN)$' "$SERVICE_FILE"; then
     return 0
   fi
@@ -102,6 +117,51 @@ preflight_install() {
       return 1
     fi
   fi
+}
+
+# The daemon stays stopped while mutable installer-owned paths are changed.
+# No database or library contents are copied, deleted or migrated here.
+finish_release() {
+  local rc="$1" path index failed=0
+  trap - EXIT
+  trap '' HUP INT TERM
+  set +e
+  if (( rc != 0 )); then
+    if (( profile_started )); then
+      for path in "${files[@]}"; do
+        if [[ -e "$stage/before$path" || -L "$stage/before$path" ]]; then
+          mv -Tf -- "$stage/before$path" "$path" || failed=1
+        else
+          rm -f -- "$path" || failed=1
+        fi
+      done
+      for ((index=${#directories[@]}-1; index>=0; index--)); do
+        path="${directories[index]}"
+        if [[ -n "${owners[$path]:-}" ]]; then
+          chown -- "${owners[$path]}" "$path" && chmod -- "${modes[$path]}" "$path" || failed=1
+        elif [[ -d "$path" ]]; then
+          rmdir -- "$path" || echo "Keeping nonempty directory: $path" >&2
+        fi
+      done
+    fi
+    # Check the move results on disk, including signals between two renames.
+    if [[ ! -d "$payload" && -d "$DEST" ]]; then
+      mv -T -- "$DEST" "$stage/rejected" || failed=1
+    fi
+    if [[ -n "$backup" && -d "$backup/app" ]]; then
+      mv -T -- "$backup/app" "$DEST" || failed=1
+      rmdir -- "$backup" || failed=1
+    fi
+    if (( profile_started )); then systemctl daemon-reload || failed=1; fi
+    if (( restart_previous && !failed )); then systemctl start "${SERVICE_NAME}.service" || failed=1; fi
+    if (( failed )); then
+      echo "Rollback incomplete. Check $stage and ${backup:-$DEST} before starting the service." >&2
+      exit 1
+    fi
+    echo "Installation interrupted. Restored the prior application state." >&2
+  fi
+  rm -rf -- "$stage"
+  exit "$rc"
 }
 
 replace_release() (
@@ -126,15 +186,64 @@ replace_release() (
     exit 1
   fi
   chmod -R u+rwX,go+rX,go-w "$payload"
-  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then systemctl stop "${SERVICE_NAME}.service"; fi
+  if [[ "${BUNDLED_RUNTIME:-0}" == 1 ]]; then
+    if [[ ! -s "$payload/slskd" || ! -s "$payload/libhostfxr.so" || ! -s "$payload/libcoreclr.so" ]]; then
+      echo "Release is missing the self-contained launcher or runtime." >&2
+      exit 1
+    fi
+    chmod 0755 "$payload/slskd"
+  fi
+  local restart_previous=0 profile_started=0 path
+  local -a files=("$CONFIG_FILE" "$SERVICE_FILE") directories=("$CONFIG_DIR" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete")
+  local -A owners=() modes=()
+  backup=""
+  trap 'finish_release "$?"' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then
+    restart_previous=1
+    systemctl stop "${SERVICE_NAME}.service"
+  fi
+  if [[ -n "${2:-}" ]]; then
+    if [[ "${ISOLATED_TRIAL:-1}" == 0 && -x "$payload/vpn-agent/slskdN-vpn-agent" ]]; then
+      directories+=(/usr/local/lib/slskdN-vpn-agent /var/lib/slskdN-vpn)
+      files+=(/usr/local/lib/slskdN-vpn-agent/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent)
+      if [[ -d "$payload/vpn-agent/systemd" ]]; then
+        for path in "${vpn_units[@]}"; do files+=("/etc/systemd/system/$path"); done
+      fi
+    fi
+    for path in "${directories[@]}"; do
+      if [[ -L "$path" || ( -e "$path" && ! -d "$path" ) ]]; then
+        echo "Refusing redirected or invalid directory: $path" >&2
+        exit 1
+      fi
+      if [[ -d "$path" ]]; then
+        owners[$path]="$(stat -c %u:%g -- "$path")"
+        modes[$path]="$(stat -c %a -- "$path")"
+      fi
+    done
+    for path in "${files[@]}"; do
+      if [[ -L "$path" && "$path" != /usr/local/bin/slskdN-vpn-agent ]] ||
+          [[ -e "$path" && ! -f "$path" ]]; then
+        echo "Refusing redirected or invalid file: $path" >&2
+        exit 1
+      fi
+      if [[ -e "$path" || -L "$path" ]]; then
+        mkdir -p -- "$stage/before$(dirname "$path")"
+        cp -a -- "$path" "$stage/before$path"
+      fi
+    done
+  fi
   if [[ -d "$DEST" ]]; then
     backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
     mv -T -- "$DEST" "$backup/app"
     echo "Previous binaries kept at $backup/app"
   fi
-  if ! mv -T -- "$payload" "$DEST"; then
-    if [[ -n "${backup:-}" ]]; then mv -T -- "$backup/app" "$DEST"; fi
-    exit 1
+  mv -T -- "$payload" "$DEST" || exit 1
+  if [[ -n "${2:-}" ]]; then
+    profile_started=1
+    "$2"
   fi
 )
 # End standalone helpers.
@@ -252,14 +361,60 @@ resolve_dotnet_apt_source() {
   fi
 }
 
+# Only migrate the exact single-source file emitted by the old installer.
+# Never alter global trust or silently truncate administrator additions.
+write_scoped_feed() (
+  set -euo pipefail
+  local key="$1" expected="$2" name="$3" repo="$4" suite="$5" arch="$6"
+  local root="$7" line legacy old list keyring staged fingerprint
+  keyring="$root/keyrings/$name.gpg"
+  list="$root/sources.list.d/$name.list"
+  legacy="$root/sources.list.d/microsoft.list"
+  line="deb [${arch:+arch=$arch }signed-by=$keyring] $repo $suite main"
+  if [[ "$name" == slskdn-microsoft && -f "$legacy" ]] && grep -Fq -- "$repo" "$legacy"; then
+    old="deb [arch=$arch] $repo $suite main"
+    if [[ -L "$legacy" || -e "$list" || -L "$list" ]] ||
+       ! { cmp -s "$legacy" <(printf '%s\n' "$old") || cmp -s "$legacy" <(printf '%s\n' "$line"); }; then
+      echo "Review $legacy before upgrading. Keep only one scoped entry for $repo." >&2
+      exit 1
+    fi
+    list="$legacy"
+  fi
+  if [[ -L "$keyring" || -L "$list" || -L "$root/keyrings" || -L "$root/sources.list.d" ]]; then
+    echo "Refusing redirected APT files." >&2
+    exit 1
+  fi
+  if [[ "$list" != "$legacy" && -e "$list" ]] && ! cmp -s "$list" <(printf '%s\n' "$line"); then
+    echo "Review existing $list before upgrading. Its contents were not changed." >&2
+    exit 1
+  fi
+  fingerprint="$(printf '%s\n' "$key" | gpg --batch --show-keys --with-colons |
+    awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')"
+  if [[ "$fingerprint" != "$expected" ]]; then
+    echo "Unable to verify the $name package signing key." >&2
+    exit 1
+  fi
+  if [[ ! -d "$root/keyrings" ]]; then mkdir -m 0755 "$root/keyrings"; fi
+  staged="$(mktemp -d "$root/.slskdn-apt.XXXXXXXX")"
+  trap 'rm -rf -- "$staged"' EXIT
+  printf '%s\n' "$key" | gpg --batch --dearmor -o "$staged/key.gpg"
+  printf '%s\n' "$line" >"$staged/feed.list"
+  chmod 0644 "$staged/key.gpg" "$staged/feed.list"
+  mv -T -- "$staged/key.gpg" "$keyring"
+  mv -T -- "$staged/feed.list" "$list"
+)
+
+check_mint_source() {
+  if [[ -f "$1" ]] && grep -E '^[[:space:]]*deb(-src)?[[:space:]]' "$1" | grep -F 'packages.microsoft.com/linuxmint/' >/dev/null; then
+    echo "Review the obsolete Linux Mint entry in $1. Disable only that entry before continuing." >&2
+    return 1
+  fi
+}
+
 install_dotnet_runtime() {
   . /etc/os-release
-
-  local legacy_mint_source="/etc/apt/sources.list.d/microsoft.list"
-  if [ "$ID" = "linuxmint" ] &&
-    [ -f "$legacy_mint_source" ] &&
-    grep -q 'packages.microsoft.com/linuxmint/' "$legacy_mint_source"; then
-    rm -f "$legacy_mint_source"
+  if [[ "$ID" == linuxmint ]]; then
+    check_mint_source /etc/apt/sources.list.d/microsoft.list
   fi
 
   local package_source
@@ -271,7 +426,7 @@ install_dotnet_runtime() {
   apt-get install -y -qq wget ca-certificates unzip gpg
 
   if [ "$feed" = "microsoft" ]; then
-    local signing_key_url expected_fingerprint keyring signing_key fingerprint
+    local signing_key_url expected_fingerprint signing_key
     signing_key_url="https://packages.microsoft.com/keys/microsoft.asc"
     expected_fingerprint="BC528686B50D79E339D3721CEB3E94ADBE1229CF"
     if [ "$repo_id" = "debian" ] && dpkg --compare-versions "$repo_version" ge "13"; then
@@ -279,38 +434,35 @@ install_dotnet_runtime() {
       expected_fingerprint="AA86F75E427A19DD33346403EE4D7792F748182B"
     fi
     signing_key="$(wget -qO- "$signing_key_url")"
-    fingerprint="$(printf '%s\n' "$signing_key" | gpg --batch --show-keys --with-colons | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')"
-    if [ "$fingerprint" != "$expected_fingerprint" ]; then
-      echo "Unable to verify the Microsoft package signing key." >&2
-      return 1
-    fi
-    keyring=/etc/apt/keyrings/slskdn-microsoft.gpg
-    install -d -m 0755 /etc/apt/keyrings
-    printf '%s\n' "$signing_key" | gpg --batch --yes --dearmor -o "$keyring"
-    chmod 0644 "$keyring"
-    local repo="https://packages.microsoft.com/${repo_id}/${repo_version}/prod"
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] ${repo} ${codename} main" > /etc/apt/sources.list.d/slskdn-microsoft.list
+    write_scoped_feed "$signing_key" "$expected_fingerprint" slskdn-microsoft \
+      "https://packages.microsoft.com/${repo_id}/${repo_version}/prod" "$codename" "$(dpkg --print-architecture)" /etc/apt
     apt-get update -qq
-  elif ! apt-cache show aspnetcore-runtime-11.0 >/dev/null 2>&1; then
+  elif [[ -e /etc/apt/sources.list.d/slskdn-dotnet-backports.list ]] || ! apt-cache show aspnetcore-runtime-11.0 >/dev/null 2>&1; then
     local ppa_key=45A3F127159BE9E5017811C62125B164E8E5D3FA
-    local keyring=/etc/apt/keyrings/slskdn-dotnet-backports.gpg
     local signing_key
     signing_key="$(wget -qO- "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x${ppa_key}")"
-    if [ "$(printf '%s\n' "$signing_key" | gpg --batch --show-keys --with-colons | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }')" != "$ppa_key" ]; then
-      echo "Unable to verify the Ubuntu .NET backports signing key." >&2
-      return 1
-    fi
-    install -d -m 0755 /etc/apt/keyrings
-    printf '%s\n' "$signing_key" | gpg --batch --yes --dearmor -o "$keyring"
-    chmod 0644 "$keyring"
-    echo "deb [signed-by=$keyring] https://ppa.launchpadcontent.net/dotnet/backports/ubuntu $codename main" > /etc/apt/sources.list.d/slskdn-dotnet-backports.list
+    write_scoped_feed "$signing_key" "$ppa_key" slskdn-dotnet-backports \
+      https://ppa.launchpadcontent.net/dotnet/backports/ubuntu "$codename" "" /etc/apt
     apt-get update -qq
   fi
 
   apt-get install -y -qq aspnetcore-runtime-11.0 yt-dlp
 }
 
+check_discovery_target() {
+  if [[ "$SKIP_PUBLIC_DHT" == 1 && ( -e "$CONFIG_FILE" || -L "$CONFIG_FILE" ) ]]; then
+    echo "--skip-public-dht requires a new configuration. Set lan_only: true under dht in $CONFIG_FILE before startup." >&2
+    return 1
+  fi
+}
+
 write_default_config() {
+  check_discovery_target || return 1
+  local dht_prefix="# " lan_only=false
+  if [[ "$SKIP_PUBLIC_DHT" == 1 ]]; then
+    dht_prefix=""
+    lan_only=true
+  fi
   if [ -f "$CONFIG_FILE" ]; then
     echo "Config already exists: $CONFIG_FILE"
     return
@@ -333,11 +485,14 @@ directories:
 web:
   port: ${WEB_PORT}
   address: 127.0.0.1
+  authentication:
+    # username: slskd
+    # password: ""
   https:
     disabled: true
 
 # Public BitTorrent DHT rendezvous is enabled by default. Peers can learn
-# your public IP and port. Use LAN-only DHT in System > Security & Trust >
+# your public IP and port. Skip public DHT discovery in System > Security & Trust >
 # Policies and select Save DHT, or set lan_only: true below to skip public
 # discovery. Set enabled: false under dht to stop rendezvous. When changing
 # YAML manually, restart the daemon; in the UI, restart when it reports pending.
@@ -345,9 +500,9 @@ web:
 # If a VPN rewrites public ports, set
 # advertised_overlay_port manually or use vpn_port_sync after enabling the VPN
 # integration.
-# dht:
+${dht_prefix}dht:
 #   enabled: true
-#   lan_only: false
+${dht_prefix}  lan_only: ${lan_only}
 #   advertised_overlay_port: 0
 #   vpn_port_sync: disabled
 #   dht_port: ${SOULSEEK_PORT}
@@ -361,7 +516,11 @@ web:
 CFG
 
   chown "${USER}:${USER}" "$CONFIG_FILE"
-  echo "Created $CONFIG_FILE — please set soulseek.username and soulseek.password"
+  echo "Created $CONFIG_FILE"
+  echo "Before starting, edit $CONFIG_FILE under web.authentication."
+  echo 'Uncomment the password line and put a unique Web UI password between the quotes.'
+  echo "First login: http://127.0.0.1:${WEB_PORT} as slskd with the Web UI password you chose."
+  echo "Soulseek credentials are separate. Set soulseek.username and soulseek.password to connect."
 }
 
 write_systemd_unit() {
@@ -396,6 +555,16 @@ SVC
   systemctl daemon-reload
 }
 
+vpn_units=(
+  slskdN-vpn-split.service
+  slskdN-vpn-ingress.service
+  slskdN-vpn-ingress-renew.service
+  slskdN-vpn-ingress-renew.timer
+  slskdN-vpn-gluetun-compat.service
+  slskdN-vpn-watchdog.service
+  slskdN-vpn-watchdog.timer
+)
+
 install_vpn_agent_payload() {
   local agent_root="${DEST}/vpn-agent"
   local agent_bin="${agent_root}/slskdN-vpn-agent"
@@ -411,14 +580,7 @@ install_vpn_agent_payload() {
   ln -sfn /usr/local/lib/slskdN-vpn-agent/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent
 
   if [ -d "${agent_root}/systemd" ]; then
-    for unit_name in \
-      slskdN-vpn-split.service \
-      slskdN-vpn-ingress.service \
-      slskdN-vpn-ingress-renew.service \
-      slskdN-vpn-ingress-renew.timer \
-      slskdN-vpn-gluetun-compat.service \
-      slskdN-vpn-watchdog.service \
-      slskdN-vpn-watchdog.timer; do
+    for unit_name in "${vpn_units[@]}"; do
       unit="/etc/systemd/system/${unit_name}"
       install -D -m 0644 "${agent_root}/systemd/${unit_name}" "$unit"
       sed -i "/^\\[Install\\]/,\$! s/slskdN\\.service/slskd.service/g" "$unit"
@@ -429,16 +591,39 @@ install_vpn_agent_payload() {
   systemctl daemon-reload
 }
 
+configure_install() {
+  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
+    echo "[4/7] Skipping system-wide VPN agent installation for isolated trial..."
+  else
+    install_vpn_agent_payload
+  fi
+
+  echo "[4/7] Creating service account and directories..."
+  id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
+  mkdir -p "$CONFIG_DIR"
+  install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
+
+  echo "[5/7] Installing config..."
+  (umask 077; write_default_config)
+  chown "${USER}:${USER}" "$CONFIG_FILE"
+  chmod 600 "$CONFIG_FILE"
+
+  echo "[6/7] Installing systemd unit..."
+  write_systemd_unit
+}
+
 main() {
   local arg isolated_requested=0
   for arg in "$@"; do
     case "$arg" in
       --isolated-trial) isolated_requested=1 ;;
       --preview) INSTALL_PREVIEW=1 ;;
+      --skip-public-dht) SKIP_PUBLIC_DHT=1 ;;
       --help|-h)
         cat <<'USAGE'
-Usage: install-linux-release.sh [--preview] [--isolated-trial]
+Usage: install-linux-release.sh [--preview] [--isolated-trial] [--skip-public-dht]
 
+  --skip-public-dht  Skip public DHT discovery in a new configuration only.
   --preview          Print the exact selected service, account, paths and ports.
   --isolated-trial   Use slskdn-trial service/account/config/data and separate ports.
 
@@ -446,6 +631,7 @@ The isolated trial does not replace or stop slskd.service, reuse its config or
 data, or install the optional system-wide VPN agent. Preview does not require
 root, access the network, or modify files.
 USAGE
+        print_discovery_notice
         return 0 ;;
       *) echo "Unknown argument: $arg" >&2; return 2 ;;
     esac
@@ -462,6 +648,8 @@ USAGE
     exit 1
   fi
 
+  check_discovery_target || return 2
+  print_discovery_notice
   preflight_install
   echo "[1/7] Installing .NET runtime 11.0 and prerequisites..."
   install_dotnet_runtime
@@ -469,9 +657,8 @@ USAGE
   SLSKDN_VERSION="$(resolve_release_tag "$SLSKDN_VERSION")"
 
   echo "[2/7] Downloading slskdn ${SLSKDN_VERSION}..."
-  local work_dir
   work_dir="$(mktemp -d)"
-  trap "rm -rf '$work_dir'" EXIT
+  trap 'rm -rf -- "$work_dir"' EXIT
   cd "$work_dir"
 
   local zip=""
@@ -497,38 +684,20 @@ USAGE
   verify_asset_checksum "$checksum_file" "$zip"
 
   echo "[3/7] Replacing installed tree at ${DEST}..."
-  replace_release "$zip"
-  if [[ "$ISOLATED_TRIAL" == 1 ]]; then
-    echo "[4/7] Skipping system-wide VPN agent installation for isolated trial..."
-  else
-    install_vpn_agent_payload
-  fi
-
-  echo "[4/7] Creating service account and directories..."
-  id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
-  mkdir -p "$CONFIG_DIR"
-  install -d -m 0750 -o "$USER" -g "$USER" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete"
-
-  echo "[5/7] Installing config..."
-  (umask 077; write_default_config)
-  chown "${USER}:${USER}" "$CONFIG_FILE"
-  chmod 600 "$CONFIG_FILE"
-
-  echo "[6/7] Installing systemd unit..."
-  write_systemd_unit
+  replace_release "$zip" configure_install
 
   echo "[7/7] Done."
   echo
   echo "Installed release ${SLSKDN_VERSION} to ${DEST}."
   echo "Installed systemd unit: ${SERVICE_NAME}.service (not started)."
-  echo "After setting a persistent Web UI password and Soulseek credentials, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
+  echo "After setting a persistent Web UI password, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
   echo "First login and temporary-password recovery: https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
   if [[ "$ISOLATED_TRIAL" == 1 ]]; then
     echo "The system-wide VPN agent was skipped. Configure VPN routing separately before enabling it for this trial."
   else
     echo "The optional Linux VPN agent is installed but not active; it is native Linux software and does not use Wine."
     echo "To set it up, first configure the VPN integration in ${CONFIG_FILE}, then follow ${DEST}/vpn-agent/GETTING_STARTED.md and run: sudo ${DEST}/vpn-agent/install.sh"
-    echo "The VPN routing service starts before slskd so Soulseek traffic is protected when the app starts."
+    echo "Verify how the VPN routes DNS, TCP and UDP before connecting. Installing the helper alone does not guarantee coverage."
   fi
   echo "Web UI: http://127.0.0.1:${WEB_PORT} (HTTPS is disabled unless you configure it)."
 }

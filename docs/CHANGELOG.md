@@ -1,6 +1,6 @@
 # Changelog
 
-[Browse by release](project/versions.md) · [Manual](README.md)
+[Browse by release](project/versions.md) · [Manual](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/README.md)
 
 All notable changes to slskdN are documented here. GitHub release pages use
 [`scripts/generate-release-notes.sh`](../scripts/generate-release-notes.sh),
@@ -10,21 +10,154 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
-- **Documentation.** Start with the [task index](README.md) or [visual tour](user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
+## [2026123119-slskdn.363] — 2026-12-31
 
-- **Breaking change — Web UI password.** If you still use the default, choose a unique password before upgrading. Set the `SLSKD_PASSWORD` environment variable or edit `web.authentication.password` in `slskd.yml`. Existing custom passwords keep working. Update any integrations that sign in with the old password. Your Soulseek account password is unchanged.
-  - **Already upgraded?** If the Web UI password is missing, blank or `slskd`, the daemon generates a new password on every start. Read `data/security/initial-web-password.txt` under the application directory (`/app/data/security/initial-web-password.txt` in Docker). Set a persistent password before restarting.
-  - **Using Docker?** Recreate the container after changing its environment. A nonempty password in `slskd.yml` overrides `SLSKD_PASSWORD`, including the legacy value `slskd` that triggers a temporary password. Update or remove the old YAML value first.
+- **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
+
+- **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. The `--password` option takes precedence over YAML.
+
+- **Web dependencies.** Updated SignalR’s indirect [ws dependency](https://github.com/advisories/GHSA-8862-65x6-997w) to 7.5.16. The production Web build is unchanged.
+
+- **Library Health.** Automatic repairs now require Chromaprint and a configured AcoustID client ID. Repairs send audio fingerprints to AcoustID and replace a destination file only when the recording matches. Neither integration is enabled automatically.
+
+- **Windows storage.** New private server state and temporary login files request permissions for the service account alone. If your storage cannot enforce them, move the application data to a private folder on an ACL-capable filesystem. Existing configuration access rules are preserved on save.
+
+- **Connection recovery.** A tab that wakes after automatic retries run out now reopens the connection. If the first connection fails, use **Refresh to reconnect** below the navigation bar to try again without leaving the page. Stale app caches are cleared even when the browser cannot unregister a retired service worker.
+
+- **Storage Review.** macOS and Windows now check directory permissions without creating files. Repairs stop if the server cannot confirm write access to the destination.
+
+- **Library repairs.** MusicBrainz lookups now retain artist credits. Repairs stop before downloading when a recording ID, title or artist is missing or does not match the selection.
+
+- **Session recovery.** When a server rejects the current login, the sign-in page now explains why you need to sign in again. The notice appears once in the affected tab.
+
+- **Web UI behind a proxy.** Direct links and reloads now retain the configured URL prefix when the server sends HTML with a charset. Navigation and API calls stay under that prefix.
+
+- **Keyboard navigation.** Escape returns focus to the navigation group that opened a menu. Transfer headers now support sorting with Enter or Space. Use the Left and Right arrows on a column separator to move it, including in right-to-left layouts. Home sets the minimum width.
+
+- **Upgrade checks.** A Linux fixture verifies Web UI login, read-only integration access, loopback binding and restoration of the previous profile across blank, legacy and custom passwords.
+
+- **Connection recovery.** Invalid state messages no longer replace a pending reconnect check. Setup and the diagnostic preview now agree on whether the session is ready. When clipboard access fails the preview is selected for manual copying.
+
+- **Package smoke tests.** Request specific stages with `--require-stage`. The `--require-install` check fails if the version, installation, first login or removal check is missing or unsuccessful.
+
+- **Arch Linux.** Both AUR recipes explain public discovery in the package description. The configuration template shows a loopback Web UI and how to skip public DHT before startup. Review any pacnew file before merging local changes.
+
+- **Homebrew.** The release workflow now uses the published `v` tag for formula URLs and includes the public DHT default, IP and port disclosure, LAN-only opt-out steps and restart guidance in the formula published to the tap.
+
+- **Release checks.** The readiness report flags missing registry platforms, duplicate archive targets and CI skips requiring review. Main-branch skip checks inspect package recipe changes and file permissions.
+
+- **First login.** Fresh Linux service configurations include a Web UI password example. Native installers, Docker startup and the Flatpak launcher explain which account to use. The Flatpak smoke test can now check a local bundle’s version, readiness and first login. The login form and Linux installer link to password setup and recovery for all three channels.
+
+- **Web UI.** Arrow keys, Home and End move through navigation groups. Escape returns to the opener. Dismissing setup moves focus to the overview heading. The connection button keeps focus while waiting for fresh status. Incompatible cached translations fall back to English for the affected labels.
+
+- **Container upgrade checks.** Maintainers can verify a transfer before and after replacing the receiver image. The release report now checks both image digests, records completed stages for each archive and flags missing container receipts.
+
+- **Ubuntu packaging.** New Debian packages preserve the bundled runtime and leave the daemon and optional VPN units disabled on first install. Review the Web UI password and discovery settings before starting. After an upgrade, run `sudo systemctl try-restart slskd` to update an already running daemon. Existing service choices are preserved.
+- **Package checks.** Ubuntu smoke tests verify the Launchpad archive key and reject packages missing the runtime before installation. Debian and RPM installation prompts explain public DHT discovery and how to opt out before launch.
+
+- **Release notes.** Publication checks now require a single dated changelog entry and verify that its highlights appear in the generated notes. A preview before tagging compares the previous release with the candidate commit.
+
+- **Release checks.** The verifier now requires a checksum for every ZIP and checks that the Linux launcher exits successfully with the requested version. A separate report pairs each archive with its software inventory, launcher architectures, notice files and source links.
+
+- **Library repairs.** Repairs now check all recordings and destination names before starting a batch. An unknown track size is accepted only when matching peers agree on a positive size. A batch is resolved only after every download succeeds. If a track fails, check the completed files before retrying.
+- **Concurrent downloads.** Transfers can create the same staging directory without treating another writer as an error. Cleanup waits for path checks and file creation to finish before removing empty staging directories.
+
+- **Linux archive checks.** The optional smoke test verifies first login, a byte-checked download and the runtime loaded by both peers. Supply a pinned earlier release to check whether the new version retains completed downloads.
+
+- **Peer networking.** Helm and TrueNAS now send custom DHT traffic to the configured UDP port. The Helm ingress policy follows the same setting. Match `service.dht.port` to `dht.dht_port` in the mounted configuration.
+
+- **Release evidence.** The [.362 verification report](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.
+
+- **Release review.** The release report links each commit to its purpose, checks, upgrade impact and recovery instructions. It flags changes without a review entry.
+
+- **Container attribution.** Maintainers can compare both registry indexes with the release commit, inspect the two Linux launchers and check notices and source links in each image.
+
+- **Archive checks.** Version receipts include the detected host target. Release reports reject mismatched platforms and inconsistent job inventories.
+
+- **Album comparison.** The local helper now reads Ogg and Opus stream tags, orders tracks by disc and position, and reports unreadable tracks without printing private filenames.
+
+- **Local privacy.** The daemon now creates private Unix state and log directories. Review permissions on existing mounts and directories when upgrading. Download permissions are unchanged.
+
+- **Collection Doctor.** Repairs now reject shared folders, mixed directories, unavailable issues and missing recording metadata before starting a download. Select fixable issues in one writable, unshared download folder. The APIs return HTTP 400 for invalid selections.
+
+- **Peer connections.** An invalid optional port no longer discards a usable regular address. Invalid required ports still fail validation. The vendored Web API test dependency now uses Microsoft.Bcl.Cryptography 11.0.1.
+
+- **Discovery before installation.** The Linux installer supports `--skip-public-dht` on new configurations. YunoHost offers a first-start choice and pins both .362 Linux archives. Package prompts now explain endpoint exposure and how to change discovery settings.
+
+- **Installer verification.** The Linux guide pins the release and checks an independent digest before elevation. The offline verifier also compares the archived installer with its exact Git source.
+
+- **Retention testing.** The live queue replay now checks three scheduled cleanup cycles, selected history and downloaded file integrity while measuring SQLite growth and process I/O.
+
+- **Audio profiles.** Building a codec key now uses the same formatting buffer as matching it. Long codec names still round-trip in full.
+
+- **Release review.** The range report identifies paths affected by non-metadata skips and shows which checks are missing or unsuccessful.
+
+- **Container channels.** Cloudron, Co-op Cloud, Unraid and optional media builds now default to the verified .362 image. The channel manifest records both registry digests and the recovery guide covers snapshot restoration.
+
+- **Integration settings.** The Web UI reads the native MusicBrainz, YouTube and Last.fm names. Provider forms now omit unsupported sections from runtime and YAML updates. All 33 catalogs include the new discovery labels.
+
+- **Public discovery.** Network Configuration now separates the public DHT opt-out from STUN, local advertising, QUIC support and mesh transport settings. Known peers can still connect.
+
+- **VPN diagnostics.** On Linux, `route-status` checks the service account’s effective routes and warns about resolver exceptions without contacting public endpoints.
+
+- **Feature availability.** The Web UI reads the daemon’s native feature switches and suspends gated controls during lookup failures. Soulseek messaging stays available when Pods cannot be checked.
+
+- **Network Configuration.** The dashboard shows recent pod, signal, federation and Virtual Soulfind activity and the last multi-source transfer activity. Missing observations remain unknown.
+
+- **Download rescue.** Duplicate peers and rescue jobs are suppressed. Cancelled and failed attempts release their slots. Automatic rescue requires a matching recording before publishing its candidate. Parallel workers count each completed range once.
+
+- **Database recovery.** Startup migrations now include committed SQLite journal changes in their backups and retry interrupted restores before applying schema changes. Downloads can resume upstream peer-specific partials after checking both paths against the incomplete directory. Completed transfers record the final file length.
+
+- **Linux recovery.** The standalone installers restore the previous application, configuration and service files on installation errors or trapped interruptions. Proxmox now starts the included runtime and binds new Web UIs to loopback.
+
+- **APT upgrades.** The Linux installer migrates a matching standalone Microsoft feed in place. It stops before changing mixed source files or redirected keyrings and preserves administrator trust settings.
+
+- **Retention testing.** Disk-backed replay now tracks protected record identities, repeated writes, cache files and process storage I/O across cleanup.
+
+- **Local discovery.** Network Configuration shows recent mDNS send activity separately from the advertising switch. The timestamp records a local send and does not confirm receipt by a peer.
+
+- **Offline verification.** The storage and login fixtures use a disposable certificate trusted only by the test client.
+
+- **Load testing.** The offline library check now measures WAV transfers, resource use and API latency with optional features on and off.
+
+- **Connection recovery.** The Web UI requests fresh state on wake, reconnect and a missing initial event. Late responses cannot override newer state or revive a disconnected session.
+
+- **Transfer checks.** Offline peers exercise both chart limits, queue fairness, cancellation, retry and restart against a read-only collection.
+
+- **Package smoke.** Results separate seven stages and report cleanup failures. The container check now signs in locally on an isolated network. Helm creates a disposable namespace and Web Secret.
+
+- **Release evidence.** Archive smoke records SHA-256 and checks a supplied digest before extraction. The candidate report lists missing jobs, versioned notes and unmatched native archive checks.
+
+- **Storage review.** The Linux preview can check individual proposed files for collisions, duplicate targets and overlap with shares without writing to disk.
+
+- **Web login.** The security guide now includes a loopback configuration tested with YAML, environment and command-line passwords.
+
+- **Chart credentials.** Helm and TrueNAS now require the selected Secret key when a Soulseek Secret is named. Check the reference before upgrading. Both charts document Web login recovery.
+
+- **Network status.** Queued downloads without connected sources no longer inflate the active swarm count. Missing measurements show as unknown in Network Configuration.
+
+- **Installation.** Setup guides identify the publisher, warn about shared service and data paths and link the discovery controls before first launch.
+
+- **Configuration.** Chart validation uses the daemon’s environment bindings and checks that each advertised setting reaches the expected startup option.
+
+- **First use.** The dashboard explains what an external Model Context Protocol assistant can read and links to its API key settings and the separate moderation design.
+
+- **Validation.** CodeQL, security audits, CI and Windows smoke use private ephemeral runners. Release evidence records skipped jobs and checks each job against the candidate commit.
+
+- **Cancellation.** Shutdown can interrupt Soulseek startup configuration. Share announcement delivery also observes the supplied cancellation token.
+
+- **Admin policies.** Saving a policy now preserves leading zeros, large numeric identifiers and numeric-looking passwords in unrelated YAML settings.
+
+- **Documentation.** Start with the [task index](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/README.md) or [visual tour](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/docs/user-guide/tour.md). New guides separate installer versions, login recovery, migration, networking and configuration.
+
 - **Flatpak.** Fresh profiles get a unique persistent Web UI password in the private YAML file. The wrapper restricts administration to local HTTP, including on migrated profiles. The builder verifies the bundled runtime and Web UI, and stops if the bundle export fails.
 - **Network access.** HTTPS follows the HTTP bind address. Invalid addresses stop startup.
 - **Wishlist.** Set `wishlist.item_cooldown_seconds` to skip recent searches in background cycles. The default of zero preserves the existing schedule. Manual searches still run. Thanks to [Antonzlo](https://github.com/snapetech-org/slskdN/pull/464) for the implementation.
 - **Shared folders.** Peer listings wait for an active browse cache rebuild and use the byte length of the file actually opened.
 - **Dependency security.** Updated the Web lint tools to minimatch 11.0.25 for [CVE-2026-162207](https://github.com/advisories/GHSA-p9q2-3w37-w9wr).
 - **Dependency security.** Use the core RDF package for WebID parsing, dropping the unused full-text engine affected by [GHSA-m739-f9cm-66x2](https://github.com/advisories/GHSA-m739-f9cm-66x2).
-- **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](../packaging/flatpak/README.md) covers the new app ID and read-only media folders.
+- **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/packaging/flatpak/README.md) covers the new app ID and read-only media folders.
 - **Linux trial installs.** The release installer can preview the exact service, account, paths and ports before making changes, or install an isolated `slskdn-trial` service with separate config/data paths and ports without stopping the existing `slskd.service`. The trial skips system-wide VPN helper installation.
-- **First login help.** The login form and native Linux installer completion output link to secret-free password setup and recovery guidance. The guide now covers Docker, native installs and Flatpak.
-- **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. YAML overrides `SLSKD_PASSWORD`; `--password` overrides YAML.
 - **Bootstrap password cleanup.** On startup with a persistent Web UI password or disabled authentication, remove a stale temporary password file only when its contents match the generated credential format. Preserve unrelated files and symlinks.
 - **AUR packaging.** Refresh source checksums for the shipped default configuration in both AUR recipes.
 - **Release archives.** Verify the exact-case `slskd`/`slskd.exe` launcher and its `--version` output for every platform archive before artifact upload.

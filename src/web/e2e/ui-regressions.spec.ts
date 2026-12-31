@@ -1508,7 +1508,7 @@ test.describe('UI regression coverage', () => {
     await expect(bulkFix).toHaveText('Queue fixes for 1 auto-fixable issue');
     await bulkFix.hover();
     await expect(page.getByText(
-      'Queue bounded remediation downloads for up to 25 selected auto-fixable issues. This starts the existing download/remediation workflow; use it when you want slskd to attempt a replacement. The original files are not edited by this control.',
+      'Repairs send Chromaprint fingerprints to AcoustID. Verified downloads can replace existing files.',
       { exact: true },
     )).toBeVisible();
 

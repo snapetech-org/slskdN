@@ -1,0 +1,81 @@
+{
+  "revision": "c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "checked": "2026-12-31",
+  "runtime": {
+    "repository": "https://github.com/snapetech-org/slskNet.Runtime.git",
+    "ref": "refs/tags/v10.0.5",
+    "commit": "7fb3c3dfbfc0a03742993703dd923358d8dffe40",
+    "local_patch": "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch"
+  },
+  "monoTorrent": "https://github.com/alanmcgovern/monotorrent/tree/d66fb445eceb9b81966b459439a0fae6bdf5d20f",
+  "monoTorrentChanges": "vendor/MonoTorrent/README.md#local-changes",
+  "patchSha256": {
+    "patches/@semantic-ui-react__event-stack@3.1.3.patch": "1710e21bb8caa7c39a530b0c473e13cb61ccd3a9d563ce664d58723add9a291c",
+    "patches/react-fomantic-ui@3.0.0-beta.5.patch": "a4625e96596f5b3b4f04392cfbcc77e29074a41072fe9b6ea9fd0c9f0fb680e5",
+    "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch": "c3d22d38e49729be7bf6248d183da653a7bb9d04aec4d08ef6f8326b5a7c8416"
+  },
+  "sources": {
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    },
+    "NOTICE": {
+      "path": "NOTICE",
+      "sha256": "d8f8fc26cf21cc72a0e807ccbb4b866dc3284abf1c0653137c404d80d87752ce"
+    },
+    "licenses/MonoTorrent.txt": {
+      "path": "vendor/MonoTorrent/LICENSE",
+      "sha256": "08870f050563eb2350835669315a26e906368030dadca23339344fd123403f65"
+    },
+    "licenses/slskNet.Runtime/LICENSE": {
+      "path": "vendor/slskNet.Runtime/LICENSE",
+      "sha256": "a777f4ba686bd340953d4d4bf3860e59329e5fc62b2664808a3d0b41e1b31afd"
+    },
+    "licenses/slskNet.Runtime/NOTICE": {
+      "path": "vendor/slskNet.Runtime/NOTICE",
+      "sha256": "04e7bdae4057ac625ec7c767e5a0cbef61ad4309ce5c44b4e17bbbc7240a1964"
+    }
+  },
+  "index": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+  "images": [
+    {
+      "platform": "linux/amd64",
+      "image": "sha256:874acd9cb2ee555d8c2f05c4b350f3546a9b91d3da70137517359a1e158a4101",
+      "attestation": "sha256:645f93815338c949c1922226c8fd1fb2958f4a60bb167ae83b9d55d8c0ea391c",
+      "source": "https://github.com/snapetech-org/slskdN",
+      "workflow": "snapetech-org/slskdN/.github/workflows/build-on-tag.yml@refs/heads/main",
+      "launcherSha256": "8db1a9aacef0135205b539bea453f3d927b2137d6c97a4f7aaef448b606f347a",
+      "bundleLinks": {
+        "https://github.com/snapetech/slskdn": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      }
+    },
+    {
+      "platform": "linux/arm64",
+      "image": "sha256:bf59cfc12841546b77c17cf1b8be4aa99b27e63d957160e6fbc3bcefa23732a8",
+      "attestation": "sha256:b2f1fb0c942c403de1f98446e59de1139cfeab4992ac242e2e4bd46d7ad5d1af",
+      "source": "https://github.com/snapetech-org/slskdN",
+      "workflow": "snapetech-org/slskdN/.github/workflows/build-on-tag.yml@refs/heads/main",
+      "launcherSha256": "a50368d4d68dbce4953327ca8069505023f3dcc78eeb7e2f26034954d17e2ecd",
+      "bundleLinks": {
+        "https://github.com/snapetech/slskdn": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "missing",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "missing",
+        "licenses/slskNet.Runtime/NOTICE": "missing"
+      }
+    }
+  ],
+  "scope": "Registry index equality, supplied BuildKit source fields and extracted files. Verify extraction custody, signatures, SBOM and rendered attribution separately."
+}

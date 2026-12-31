@@ -1,7 +1,7 @@
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { buildDiagnosticBundle } from '../../../lib/diagnosticBundle';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
   Button,
@@ -10,13 +10,17 @@ import {
   Message,
   Modal,
   Popup,
-  TextArea,
 } from 'semantic-ui-react';
 
 const copyToClipboard = async (value) => {
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return true;
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // A browser can expose the clipboard API but deny access at copy time.
+      return false;
+    }
   }
 
   return false;
@@ -25,6 +29,23 @@ const copyToClipboard = async (value) => {
 const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
   useInterfaceLanguage();
   const [open, setOpen] = useState(false);
+  const text = useRef(null);
+  const opener = useRef(null);
+  const close = () => {
+    setOpen(false);
+    opener.current?.focus();
+  };
+
+  const keepFocusInside = (event) => {
+    if (event.key !== 'Tab') return;
+    const controls = event.currentTarget.querySelectorAll('textarea, button:enabled');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
   const bundle = useMemo(
     () =>
       buildDiagnosticBundle({
@@ -42,6 +63,9 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
       return;
     }
 
+    if (!text.current) return;
+    text.current.focus();
+    text.current.select();
     toast.info(interfaceText("Select the diagnostic bundle text to copy it manually"));
   };
 
@@ -55,7 +79,10 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
             aria-label={interfaceText("Open diagnostic bundle")}
             disabled={!state}
             icon
-            onClick={() => setOpen(true)}
+            onClick={(event) => {
+              opener.current = event.currentTarget;
+              setOpen(true);
+            }}
            {...interfaceTextProps("Open diagnostic bundle")}>
             <Icon name="clipboard list" />
             <LocalizedText source={"Diagnostic Bundle"} /></Button>
@@ -63,8 +90,11 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
        {...interfaceTextProps("Open a redacted diagnostic bundle you can copy for support. Secrets, tokens, passwords, cookies, and API keys are removed.")}/>
       <Modal
         centered={false}
-        closeIcon
-        onClose={() => setOpen(false)}
+        aria-label={interfaceText("Diagnostic Bundle")}
+        aria-modal="true"
+        role="dialog"
+        onKeyDown={keepFocusInside}
+        onClose={close}
         open={open}
         size="large"
       >
@@ -78,7 +108,9 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
               <LocalizedText source={"This bundle includes browser, route, setup-health summary, state, and option shape. It redacts secrets before display and does not contact the server."} /></p>
           </Message>
           <Header as="h4"><LocalizedText source={"Bundle"} /></Header>
-          <TextArea
+          <textarea
+            autoFocus
+            ref={text}
             aria-label={interfaceText("Redacted diagnostic bundle")}
             className="diagnostic-bundle-text"
             readOnly
@@ -105,7 +137,7 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
             trigger={
               <Button
                 aria-label={interfaceText("Close diagnostic bundle")}
-                onClick={() => setOpen(false)}
+                onClick={close}
                {...interfaceTextProps("Close diagnostic bundle")}>
                 <LocalizedText source={"Close"} /></Button>
             }

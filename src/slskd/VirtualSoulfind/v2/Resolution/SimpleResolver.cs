@@ -39,14 +39,18 @@ namespace slskd.VirtualSoulfind.v2.Resolution
         private readonly ILogger<SimpleResolver>? _logger;
         private readonly ConcurrentDictionary<string, PlanExecutionState> _executions = new();
 
+        private readonly NetworkActivity? activity;
+
         public SimpleResolver(
             IOptionsMonitor<ResolverOptions> options,
             IEnumerable<IContentBackend> backends,
             IOptionsMonitor<slskd.Options> downloadOptions,
             IBitTorrentBackend? btBackend = null,
             IMeshServiceClient? meshClient = null,
-            ILogger<SimpleResolver>? logger = null)
+            ILogger<SimpleResolver>? logger = null,
+            NetworkActivity? activity = null)
         {
+            this.activity = activity;
             _options = options;
             _backends = backends.ToArray();
             _downloadOptions = downloadOptions;
@@ -332,6 +336,7 @@ namespace slskd.VirtualSoulfind.v2.Resolution
 
                 var tmpPath = Path.Combine(downloadDir, $"vs2_nativemesh_{Guid.NewGuid():N}.tmp");
                 await File.WriteAllBytesAsync(tmpPath, reply.Payload, cancellationToken);
+                activity?.Observe(NetworkService.VirtualSoulfind);
                 return StepResult.Success(tmpPath);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -381,6 +386,10 @@ namespace slskd.VirtualSoulfind.v2.Resolution
                     await using (var fs = File.Create(tmpPath))
                     {
                         await fetchBackend.FetchToStreamAsync(candidate, fs, cancellationToken);
+                        if (backendType != ContentBackendType.LocalLibrary && fs.Length > 0)
+                        {
+                            activity?.Observe(NetworkService.VirtualSoulfind);
+                        }
                     }
 
                     return StepResult.Success(tmpPath);
@@ -389,6 +398,11 @@ namespace slskd.VirtualSoulfind.v2.Resolution
                 if (backendType == ContentBackendType.Torrent && _btBackend != null)
                 {
                     var path = await _btBackend.FetchByInfoHashOrMagnetAsync(candidate.BackendRef, downloadDir, cancellationToken);
+                    if (path != null)
+                    {
+                        activity?.Observe(NetworkService.VirtualSoulfind);
+                    }
+
                     return path == null
                         ? StepResult.Failure("Torrent fetch failed")
                         : StepResult.Success(path);

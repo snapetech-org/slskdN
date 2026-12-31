@@ -1,0 +1,1447 @@
+[
+  {
+    "name": "SLSKD_ALLOW_MEMORY_DUMP",
+    "path": "slskd:diagnostics:allowmemorydump",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_ALLOW_REMOTE_DUMP",
+    "path": "slskd:diagnostics:allowremotedump",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_ALLOW_REMOTE_NO_AUTH",
+    "path": "slskd:web:allowremotenoauth",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_APP_DIR",
+    "path": "slskd:appdirectory",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_AUDIO_REANALYZE",
+    "path": "slskd:flags:audioreanalyze",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_AUDIO_REANALYZE_FORCE",
+    "path": "slskd:flags:audioreanalyzeforce",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_INTERVAL",
+    "path": "slskd:autoreplace:intervalseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_INTERVAL",
+    "path": "slskd:global:download:autoreplaceinterval",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_MAX_RETRIES",
+    "path": "slskd:autoreplace:maxretries",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_STUCK",
+    "path": "slskd:global:download:autoreplacestuck",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_THRESHOLD",
+    "path": "slskd:autoreplace:sizethresholdpercent",
+    "type": "Double"
+  },
+  {
+    "name": "SLSKD_AUTO_REPLACE_THRESHOLD",
+    "path": "slskd:global:download:autoreplacethreshold",
+    "type": "Double"
+  },
+  {
+    "name": "SLSKD_BLACKLIST",
+    "path": "slskd:blacklist:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_BLACKLIST_FILE",
+    "path": "slskd:blacklist:file",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CASE_SENSITIVE_REGEX",
+    "path": "slskd:flags:casesensitiveregex",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_CONFIG",
+    "path": "slskd:configurationfile",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CONTENT_PATH",
+    "path": "slskd:web:contentpath",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_ADDRESS",
+    "path": "slskd:relay:controller:address",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_API_KEY",
+    "path": "slskd:relay:controller:apikey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_DOWNLOADS",
+    "path": "slskd:relay:controller:downloads",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_IGNORE_CERTIFICATE_ERRORS",
+    "path": "slskd:relay:controller:ignorecertificateerrors",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_PINNED_SPKI",
+    "path": "slskd:relay:controller:pinnedspki",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_CONTROLLER_SECRET",
+    "path": "slskd:relay:controller:secret",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_COST_BASED_SCHEDULING",
+    "path": "slskd:global:download:costbasedscheduling",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_DEBUG",
+    "path": "slskd:debug",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_DISK_LOGGER",
+    "path": "slskd:logger:disk",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_DOWNLOADS_DIR",
+    "path": "slskd:directories:downloads",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_COMPLETED_LAYOUT",
+    "path": "slskd:global:download:completedlayout",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_COMPLETED_PATH_TEMPLATE",
+    "path": "slskd:global:download:completedpathtemplate",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_DESTINATION_EXISTS",
+    "path": "slskd:global:download:destination:exists",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_DESTINATION_PERMISSIONS_MODE",
+    "path": "slskd:global:download:destination:permissions:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_DESTINATION_SUBDIRECTORY",
+    "path": "slskd:global:download:destination:subdirectory",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_FILTER_EXCLUDE",
+    "path": "slskd:filters:download:exclude",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_RETRY_ATTEMPTS",
+    "path": "slskd:global:download:retry:attempts",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_RETRY_DELAY",
+    "path": "slskd:global:download:retry:delay",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_RETRY_INCOMPLETE",
+    "path": "slskd:global:download:retry:incomplete",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_RETRY_MAX_DELAY",
+    "path": "slskd:global:download:retry:maxdelay",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_RETRY_PARTIAL",
+    "path": "slskd:global:download:retry:partial",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_SLOTS",
+    "path": "slskd:global:download:slots",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_DOWNLOAD_SPEED_LIMIT",
+    "path": "slskd:global:download:speedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_ENFORCE_SECURITY",
+    "path": "slskd:web:enforcesecurity",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_EXPERIMENTAL",
+    "path": "slskd:flags:experimental",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FEDERATION_BASE_URL",
+    "path": "slskd:socialfederation:baseurl",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FEDERATION_DOMAIN",
+    "path": "slskd:socialfederation:domain",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FEDERATION_ENABLED",
+    "path": "slskd:socialfederation:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FEDERATION_HTTP_TIMEOUT_SECONDS",
+    "path": "slskd:socialfederation:httptimeoutseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_MODE",
+    "path": "slskd:socialfederation:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FEDERATION_OUTBOX_MAX_ACTIVITIES",
+    "path": "slskd:socialfederation:outboxmaxactivities",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PAGE_SIZE",
+    "path": "slskd:socialfederation:pagesize",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_DEFAULT_VISIBILITY",
+    "path": "slskd:federationpublishing:defaultvisibility",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_DELIVERY_TIMEOUT_SECONDS",
+    "path": "slskd:federationpublishing:deliverytimeoutseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_ENABLED",
+    "path": "slskd:federationpublishing:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_INCLUDE_EXTERNAL_LINKS",
+    "path": "slskd:federationpublishing:includeexternallinks",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_MAX_ACTIVITIES_PER_HOUR",
+    "path": "slskd:federationpublishing:maxactivitiesperhour",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_MAX_DELIVERY_RETRIES",
+    "path": "slskd:federationpublishing:maxdeliveryretries",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_MAX_METADATA_SIZE_KB",
+    "path": "slskd:federationpublishing:maxmetadatasizekb",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FEDERATION_PUBLISHING_REQUIRE_MODERATION",
+    "path": "slskd:federationpublishing:requiremoderationapproval",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FEDERATION_VERIFY_SIGNATURES",
+    "path": "slskd:socialfederation:verifysignatures",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FILE_PERMISSION_MODE",
+    "path": "slskd:permissions:file:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FORCE_MIGRATIONS",
+    "path": "slskd:flags:forcemigrations",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FORCE_SHARE_SCAN",
+    "path": "slskd:flags:forcesharescan",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FTP",
+    "path": "slskd:integration:ftp:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FTP_ADDRESS",
+    "path": "slskd:integration:ftp:address",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FTP_CONNECTION_TIMEOUT",
+    "path": "slskd:integration:ftp:connectiontimeout",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FTP_ENCRYPTION_MODE",
+    "path": "slskd:integration:ftp:encryptionmode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FTP_IGNORE_CERTIFICATE_ERRORS",
+    "path": "slskd:integration:ftp:ignorecertificateerrors",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FTP_OVERWRITE_EXISTING",
+    "path": "slskd:integration:ftp:overwriteexisting",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_FTP_PASSWORD",
+    "path": "slskd:integration:ftp:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FTP_PORT",
+    "path": "slskd:integration:ftp:port",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FTP_REMOTE_PATH",
+    "path": "slskd:integration:ftp:remotepath",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_FTP_RETRY_ATTEMPTS",
+    "path": "slskd:integration:ftp:retryattempts",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_FTP_USERNAME",
+    "path": "slskd:integration:ftp:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_HEADLESS",
+    "path": "slskd:headless",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_HTTPS_CERT_PASSWORD",
+    "path": "slskd:web:https:certificate:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_HTTPS_CERT_PFX",
+    "path": "slskd:web:https:certificate:pfx",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_HTTPS_FORCE",
+    "path": "slskd:web:https:force",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_HTTPS_PORT",
+    "path": "slskd:web:https:port",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_HTTP_ADDRESS",
+    "path": "slskd:web:address",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_HTTP_LOGGING",
+    "path": "slskd:web:logging",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_HTTP_PORT",
+    "path": "slskd:web:port",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_HTTP_SOCKET",
+    "path": "slskd:web:socket",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_INCOMPLETE_DIR",
+    "path": "slskd:directories:incomplete",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_INSTANCE_NAME",
+    "path": "slskd:instancename",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_JWT_KEY",
+    "path": "slskd:web:authentication:jwt:key",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_JWT_TTL",
+    "path": "slskd:web:authentication:jwt:ttl",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LASTFM",
+    "path": "slskd:integration:lastfm:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LASTFM_API_KEY",
+    "path": "slskd:integration:lastfm:apikey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LEGACY_WINDOWS_TCP_KEEPALIVE",
+    "path": "slskd:flags:legacywindowstcpkeepalive",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR",
+    "path": "slskd:integration:lidarr:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_API_KEY",
+    "path": "slskd:integration:lidarr:apikey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_AUTO_DOWNLOAD",
+    "path": "slskd:integration:lidarr:autodownload",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_AUTO_IMPORT_COMPLETED",
+    "path": "slskd:integration:lidarr:autoimportcompleted",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_BLACKLIST_REJECTED_DOWNLOADS",
+    "path": "slskd:integration:lidarr:blacklistrejecteddownloads",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_DELETE_REJECTED_DOWNLOADS",
+    "path": "slskd:integration:lidarr:deleterejecteddownloads",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_EDITION_MATCH_MODE",
+    "path": "slskd:integration:lidarr:editionmatchmode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_DELAY",
+    "path": "slskd:integration:lidarr:importdelayseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_MODE",
+    "path": "slskd:integration:lidarr:importmode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_PATH_FROM",
+    "path": "slskd:integration:lidarr:importpathfrom",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_PATH_TO",
+    "path": "slskd:integration:lidarr:importpathto",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_REPLACE_EXISTING",
+    "path": "slskd:integration:lidarr:importreplaceexistingfiles",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_RETRY_DELAY",
+    "path": "slskd:integration:lidarr:importretrydelayseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_IMPORT_RETRY_MAX_ATTEMPTS",
+    "path": "slskd:integration:lidarr:importretrymaxattempts",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_SKIP_ALREADY_OWNED_ALBUMS",
+    "path": "slskd:integration:lidarr:skipalreadyownedalbums",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_SYNC_INTERVAL",
+    "path": "slskd:integration:lidarr:syncintervalseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_SYNC_MAX_ITEMS",
+    "path": "slskd:integration:lidarr:maxitemspersync",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_SYNC_WANTED",
+    "path": "slskd:integration:lidarr:syncwantedtowishlist",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LIDARR_TIMEOUT",
+    "path": "slskd:integration:lidarr:timeoutseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LIDARR_URL",
+    "path": "slskd:integration:lidarr:url",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_WISHLIST_FILTER",
+    "path": "slskd:integration:lidarr:wishlistfilter",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_LIDARR_WISHLIST_MAX_RESULTS",
+    "path": "slskd:integration:lidarr:wishlistmaxresults",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_LOG_SQL",
+    "path": "slskd:flags:logsql",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LOG_UNOBSERVED_EXCEPTIONS",
+    "path": "slskd:flags:logunobservedexceptions",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_LOKI",
+    "path": "slskd:logger:loki",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_METRICS",
+    "path": "slskd:metrics:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_METRICS_NO_AUTH",
+    "path": "slskd:metrics:authentication:disabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_METRICS_PASSWORD",
+    "path": "slskd:metrics:authentication:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_METRICS_URL",
+    "path": "slskd:metrics:url",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_METRICS_USERNAME",
+    "path": "slskd:metrics:authentication:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_MODERATION_ENABLED",
+    "path": "slskd:moderation:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_MODERATION_EXTERNAL_ENDPOINT",
+    "path": "slskd:moderation:externalmoderation:endpoint",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_MODERATION_EXTERNAL_MODE",
+    "path": "slskd:moderation:externalmoderation:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_MODERATION_EXTERNAL_TIMEOUT_SECONDS",
+    "path": "slskd:moderation:externalmoderation:timeoutseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_MODERATION_FAILSAFE_MODE",
+    "path": "slskd:moderation:failsafemode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_MODERATION_HASH_BLOCKLIST_ENABLED",
+    "path": "slskd:moderation:hashblocklist:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_MODERATION_HASH_BLOCKLIST_PATH",
+    "path": "slskd:moderation:hashblocklist:blocklistpath",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_MODERATION_REPUTATION_BAN_THRESHOLD",
+    "path": "slskd:moderation:reputation:banthreshold",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_MODERATION_REPUTATION_DECAY_DAYS",
+    "path": "slskd:moderation:reputation:decaydays",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_MODERATION_REPUTATION_ENABLED",
+    "path": "slskd:moderation:reputation:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NIGHT_DOWNLOAD_SPEED_LIMIT",
+    "path": "slskd:global:download:scheduledlimits:nightdownloadspeedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_DOWNLOAD_SPEED_LIMIT",
+    "path": "slskd:global:upload:scheduledlimits:nightdownloadspeedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_END_HOUR",
+    "path": "slskd:global:download:scheduledlimits:nightendhour",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_END_HOUR",
+    "path": "slskd:global:upload:scheduledlimits:nightendhour",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_START_HOUR",
+    "path": "slskd:global:download:scheduledlimits:nightstarthour",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_START_HOUR",
+    "path": "slskd:global:upload:scheduledlimits:nightstarthour",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_UPLOAD_SPEED_LIMIT",
+    "path": "slskd:global:download:scheduledlimits:nightuploadspeedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NIGHT_UPLOAD_SPEED_LIMIT",
+    "path": "slskd:global:upload:scheduledlimits:nightuploadspeedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_NO_AUTH",
+    "path": "slskd:web:authentication:disabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_COLOR",
+    "path": "slskd:logger:nocolor",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_CONFIG_WATCH",
+    "path": "slskd:flags:noconfigwatch",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_CONNECT",
+    "path": "slskd:flags:noconnect",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_HTTPS",
+    "path": "slskd:web:https:disabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_LOGO",
+    "path": "slskd:flags:nologo",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_SHARE_SCAN",
+    "path": "slskd:flags:nosharescan",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_SQLITE_POOLING",
+    "path": "slskd:flags:nosqlitepooling",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_START",
+    "path": "slskd:flags:nostart",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NO_VERSION_CHECK",
+    "path": "slskd:flags:noversioncheck",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NTFY",
+    "path": "slskd:integration:ntfy:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NTFY_NOTIFICATION_PREFIX",
+    "path": "slskd:integration:ntfy:notificationprefix",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_NTFY_NOTIFY_ON_PRIVATE_MESSAGE",
+    "path": "slskd:integration:ntfy:notifyonprivatemessage",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NTFY_NOTIFY_ON_ROOM_MENTION",
+    "path": "slskd:integration:ntfy:notifyonroommention",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_NTFY_TOKEN",
+    "path": "slskd:integration:ntfy:accesstoken",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_NTFY_URL",
+    "path": "slskd:integration:ntfy:url",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_ALLOWED_EMAILS",
+    "path": "slskd:web:authentication:oidc:allowedemails",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_ALLOWED_EMAIL_DOMAINS",
+    "path": "slskd:web:authentication:oidc:allowedemaildomains",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_ALLOW_ANY_VERIFIED_USER",
+    "path": "slskd:web:authentication:oidc:allowanyverifieduser",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_OIDC_ALLOW_PRIVATE_ISSUER",
+    "path": "slskd:web:authentication:oidc:allowprivateissuer",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_OIDC_CLIENT_ID",
+    "path": "slskd:web:authentication:oidc:clientid",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_CLIENT_SECRET",
+    "path": "slskd:web:authentication:oidc:clientsecret",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_ISSUER_URL",
+    "path": "slskd:web:authentication:oidc:issuerurl",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_PROVIDER",
+    "path": "slskd:web:authentication:oidc:provider",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_REDIRECT_URI",
+    "path": "slskd:web:authentication:oidc:redirecturi",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OIDC_SCOPES",
+    "path": "slskd:web:authentication:oidc:scopes",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_OPTIMISTIC_RELAY_FILE_INFO",
+    "path": "slskd:flags:optimisticrelayfileinfo",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PASSWORD",
+    "path": "slskd:web:authentication:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET",
+    "path": "slskd:integration:pushbullet:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_ACCESS_TOKEN",
+    "path": "slskd:integration:pushbullet:accesstoken",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_COOLDOWN_TIME",
+    "path": "slskd:integration:pushbullet:cooldowntime",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_NOTIFICATION_PREFIX",
+    "path": "slskd:integration:pushbullet:notificationprefix",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_NOTIFY_ON_PRIVATE_MESSAGE",
+    "path": "slskd:integration:pushbullet:notifyonprivatemessage",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_NOTIFY_ON_ROOM_MENTION",
+    "path": "slskd:integration:pushbullet:notifyonroommention",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHBULLET_RETRY_ATTEMPTS",
+    "path": "slskd:integration:pushbullet:retryattempts",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_PUSHOVER",
+    "path": "slskd:integration:pushover:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHOVER_NOTIFICATION_PREFIX",
+    "path": "slskd:integration:pushover:notificationprefix",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_PUSHOVER_NOTIFY_ON_PRIVATE_MESSAGE",
+    "path": "slskd:integration:pushover:notifyonprivatemessage",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHOVER_NOTIFY_ON_ROOM_MENTION",
+    "path": "slskd:integration:pushover:notifyonroommention",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_PUSHOVER_TOKEN",
+    "path": "slskd:integration:pushover:token",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_PUSHOVER_USER_KEY",
+    "path": "slskd:integration:pushover:userkey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_RELAY",
+    "path": "slskd:relay:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_RELAY_MODE",
+    "path": "slskd:relay:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_REMOTE_CONFIGURATION",
+    "path": "slskd:remoteconfiguration",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_REMOTE_FILE_MANAGEMENT",
+    "path": "slskd:remotefilemanagement",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_RETENTION_EVENTS",
+    "path": "slskd:retention:events",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_EVENTS_MAX_COUNT",
+    "path": "slskd:retention:eventsmaxcount",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_FILES_COMPLETE",
+    "path": "slskd:retention:files:complete",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_FILES_INCOMPLETE",
+    "path": "slskd:retention:files:incomplete",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_LOGS",
+    "path": "slskd:retention:logs",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_SEARCH",
+    "path": "slskd:retention:search",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_DOWNLOAD_CANCELLED",
+    "path": "slskd:retention:transfers:download:cancelled",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_DOWNLOAD_ERRORED",
+    "path": "slskd:retention:transfers:download:errored",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_DOWNLOAD_SUCCEEDED",
+    "path": "slskd:retention:transfers:download:succeeded",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_REMOVED",
+    "path": "slskd:retention:transfers:removed",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_UPLOAD_CANCELLED",
+    "path": "slskd:retention:transfers:upload:cancelled",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_UPLOAD_ERRORED",
+    "path": "slskd:retention:transfers:upload:errored",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_RETENTION_TRANSFERS_UPLOAD_SUCCEEDED",
+    "path": "slskd:retention:transfers:upload:succeeded",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_ROOMS",
+    "path": "slskd:rooms",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SCHEDULED_LIMITS_ENABLED",
+    "path": "slskd:global:download:scheduledlimits:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SCHEDULED_LIMITS_ENABLED",
+    "path": "slskd:global:upload:scheduledlimits:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SEARCH_REQUEST_FILTER",
+    "path": "slskd:filters:search:request",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SEARCH_RETENTION_CLEANUP_INTERVAL",
+    "path": "slskd:filters:searchretention:cleanupintervalseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SEARCH_RETENTION_MAX_AGE_DAYS",
+    "path": "slskd:filters:searchretention:maxagedays",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SEARCH_RETENTION_MAX_COUNT",
+    "path": "slskd:filters:searchretention:maxcount",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SHARED_DIR",
+    "path": "slskd:shares:directories",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SHARES_PROBE_MEDIA_ATTRIBUTES",
+    "path": "slskd:shares:probemediaattributes",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SHARE_CACHE_RETENTION",
+    "path": "slskd:shares:cache:retention",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SHARE_CACHE_STORAGE_MODE",
+    "path": "slskd:shares:cache:storagemode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SHARE_CACHE_WORKERS",
+    "path": "slskd:shares:cache:workers",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SHARE_FILTER",
+    "path": "slskd:shares:filters",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SHARING_EXTERNAL_ENDPOINT",
+    "path": "slskd:sharing:externalendpoint",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SHARING_TOKEN_KEY",
+    "path": "slskd:sharing:tokensigningkey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SHARING_TRUSTED_PRIVATE_OWNER_ORIGINS",
+    "path": "slskd:sharing:trustedprivateownerorigins",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SLSK_ADDRESS",
+    "path": "slskd:soulseek:address",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_CONNECTION_MTU",
+    "path": "slskd:soulseek:connection:mtu",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_CONNECTION_TIMEOUT",
+    "path": "slskd:soulseek:connection:timeout:connect",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_DESCRIPTION",
+    "path": "slskd:soulseek:description",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_DIAG_LEVEL",
+    "path": "slskd:soulseek:diagnosticlevel",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_DNET_CHILDREN",
+    "path": "slskd:soulseek:distributednetwork:childlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_DNET_LOGGING",
+    "path": "slskd:soulseek:distributednetwork:logging",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_DNET_NO_CHILDREN",
+    "path": "slskd:soulseek:distributednetwork:disablechildren",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_HATED_INTERESTS",
+    "path": "slskd:soulseek:hatedinterests",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SLSK_INACTIVITY_TIMEOUT",
+    "path": "slskd:soulseek:connection:timeout:inactivity",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_LIKED_INTERESTS",
+    "path": "slskd:soulseek:likedinterests",
+    "type": "String[]"
+  },
+  {
+    "name": "SLSKD_SLSK_LISTEN_IP_ADDRESS",
+    "path": "slskd:soulseek:listenipaddress",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_LISTEN_PORT",
+    "path": "slskd:soulseek:listenport",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_NO_DNET",
+    "path": "slskd:soulseek:distributednetwork:disabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_OBFUSCATION",
+    "path": "slskd:soulseek:obfuscation:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_OBFUSCATION_ADVERTISE_REGULAR_PORT",
+    "path": "slskd:soulseek:obfuscation:advertiseregularport",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_OBFUSCATION_LISTEN_PORT",
+    "path": "slskd:soulseek:obfuscation:listenport",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_OBFUSCATION_MODE",
+    "path": "slskd:soulseek:obfuscation:mode",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_OBFUSCATION_PREFER_OUTBOUND",
+    "path": "slskd:soulseek:obfuscation:preferoutbound",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_PASSWORD",
+    "path": "slskd:soulseek:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_PICTURE",
+    "path": "slskd:soulseek:picture",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_PORT",
+    "path": "slskd:soulseek:port",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_PRIVATE_MESSAGE_AUTO_RESPONSE",
+    "path": "slskd:soulseek:privatemessageautoresponse:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_PRIVATE_MESSAGE_AUTO_RESPONSE_COOLDOWN_MINUTES",
+    "path": "slskd:soulseek:privatemessageautoresponse:cooldownminutes",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_PRIVATE_MESSAGE_AUTO_RESPONSE_MESSAGE",
+    "path": "slskd:soulseek:privatemessageautoresponse:message",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_PROXY_ADDRESS",
+    "path": "slskd:soulseek:connection:proxy:address",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_PROXY_ENABLED",
+    "path": "slskd:soulseek:connection:proxy:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_PROXY_PASSWORD",
+    "path": "slskd:soulseek:connection:proxy:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_PROXY_PORT",
+    "path": "slskd:soulseek:connection:proxy:port",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_PROXY_USERNAME",
+    "path": "slskd:soulseek:connection:proxy:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_READ_BUFFER",
+    "path": "slskd:soulseek:connection:buffer:read",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_SAFETY_ENABLED",
+    "path": "slskd:soulseek:safety:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SLSK_SAFETY_MAX_BROWSES_PER_MINUTE",
+    "path": "slskd:soulseek:safety:maxbrowsesperminute",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_SAFETY_MAX_DOWNLOAD_SLOTS",
+    "path": "slskd:soulseek:safety:maxdownloadslotsused",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_SAFETY_MAX_SEARCHES_PER_MINUTE",
+    "path": "slskd:soulseek:safety:maxsearchesperminute",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_SAFETY_MAX_SWARM_CONNECTIONS",
+    "path": "slskd:soulseek:safety:maxconcurrentswarmconnections",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_TRANSFER_BUFFER",
+    "path": "slskd:soulseek:connection:buffer:transfer",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_TRANSFER_TIMEOUT",
+    "path": "slskd:soulseek:connection:timeout:transfer",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_USERNAME",
+    "path": "slskd:soulseek:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SLSK_WRITE_BUFFER",
+    "path": "slskd:soulseek:connection:buffer:write",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SLSK_WRITE_QUEUE",
+    "path": "slskd:soulseek:connection:buffer:writequeue",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SONGID_MAX_CONCURRENT_RUNS",
+    "path": "slskd:songid:maxconcurrentruns",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SPOTIFY",
+    "path": "slskd:integration:spotify:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_CLIENT_ID",
+    "path": "slskd:integration:spotify:clientid",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_CLIENT_SECRET",
+    "path": "slskd:integration:spotify:clientsecret",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_MARKET",
+    "path": "slskd:integration:spotify:market",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_MAX_ITEMS_PER_IMPORT",
+    "path": "slskd:integration:spotify:maxitemsperimport",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_REDIRECT_URI",
+    "path": "slskd:integration:spotify:redirecturi",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_SPOTIFY_TIMEOUT",
+    "path": "slskd:integration:spotify:timeoutseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_SWAGGER",
+    "path": "slskd:feature:swagger",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_TELEMETRY_JAEGER_ENDPOINT",
+    "path": "slskd:telemetry:tracing:jaegerendpoint",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_TELEMETRY_JAEGER_PORT",
+    "path": "slskd:telemetry:tracing:jaegerport",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_TELEMETRY_OTLP_ENDPOINT",
+    "path": "slskd:telemetry:tracing:otlpendpoint",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_TELEMETRY_TRACING",
+    "path": "slskd:telemetry:tracing:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_TELEMETRY_TRACING_EXPORTER",
+    "path": "slskd:telemetry:tracing:exporter",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_THROTTLING_SEARCH_INCOMING_CIRCUIT_BREAKER",
+    "path": "slskd:throttling:search:incoming:circuitbreaker",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_THROTTLING_SEARCH_INCOMING_CONCURRENCY",
+    "path": "slskd:throttling:search:incoming:concurrency",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_THROTTLING_SEARCH_INCOMING_RESPONSE_FILE_LIMIT",
+    "path": "slskd:throttling:search:incoming:responsefilelimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_UPLOAD_SLOTS",
+    "path": "slskd:global:upload:slots",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_UPLOAD_SPEED_LIMIT",
+    "path": "slskd:global:upload:speedlimit",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_URL_BASE",
+    "path": "slskd:web:urlbase",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_USERNAME",
+    "path": "slskd:web:authentication:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_VOLATILE",
+    "path": "slskd:flags:volatile",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_VPN",
+    "path": "slskd:integration:vpn:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_VPN_GLUETUN_API_KEY",
+    "path": "slskd:integration:vpn:gluetun:apikey",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_VPN_GLUETUN_PASSWORD",
+    "path": "slskd:integration:vpn:gluetun:password",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_VPN_GLUETUN_TIMEOUT",
+    "path": "slskd:integration:vpn:gluetun:timeout",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_VPN_GLUETUN_URL",
+    "path": "slskd:integration:vpn:gluetun:url",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_VPN_GLUETUN_USERNAME",
+    "path": "slskd:integration:vpn:gluetun:username",
+    "type": "String"
+  },
+  {
+    "name": "SLSKD_VPN_POLLING_INTERVAL",
+    "path": "slskd:integration:vpn:pollinginterval",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_VPN_PORT_FORWARDING",
+    "path": "slskd:integration:vpn:portforwarding",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_VPN_SELF_HOSTED_RELAY",
+    "path": "slskd:integration:vpn:selfhostedrelay",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_WISHLIST_AUTO_DOWNLOAD",
+    "path": "slskd:wishlist:autodownload",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_WISHLIST_ENABLED",
+    "path": "slskd:wishlist:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_WISHLIST_INTERVAL",
+    "path": "slskd:wishlist:intervalseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_WISHLIST_ITEM_COOLDOWN",
+    "path": "slskd:wishlist:itemcooldownseconds",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_WISHLIST_MAX_RESULTS",
+    "path": "slskd:wishlist:maxresults",
+    "type": "Int32"
+  },
+  {
+    "name": "SLSKD_YOUTUBE",
+    "path": "slskd:integration:youtube:enabled",
+    "type": "Boolean"
+  },
+  {
+    "name": "SLSKD_YOUTUBE_API_KEY",
+    "path": "slskd:integration:youtube:apikey",
+    "type": "String"
+  }
+]

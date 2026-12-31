@@ -4,8 +4,8 @@ packaging_format = 2
 
 id = "slskdn"
 name = "slskdN"
-description.en = "SnapeTech's unofficial fork of slskd: a self-hosted Soulseek client with a web interface. Public DHT discovery is enabled by default and can reveal your public IP address and port."
-version = "2026.09.25.17.325~ynh1"
+description.en = "SnapeTech's unofficial fork of slskd for Soulseek. Public DHT discovery is enabled by default and can reveal your IP address and port."
+version = "2026.12.16.19.362~ynh1"
 maintainers = ["snapetech"]
 
 [upstream]
@@ -40,13 +40,20 @@ non-free-network.en = "Soulseek is a third-party network and requires a Soulseek
     type = "group"
     default = "all_users"
 
+    [install.discovery_policy]
+    ask.en = "Allow public BitTorrent DHT discovery on first launch?"
+    help.en = "Public discovery is on by default. Peers can learn your IP address and port. Known peers, mesh STUN and local advertising have separate settings."
+    type = "select"
+    choices = { public = "Allow public discovery", skip = "Skip public discovery" }
+    default = "public"
+
 [resources]
     [resources.sources.main]
     in_subdir = false
-    amd64.url = "https://github.com/snapetech-org/slskdN/releases/download/2026092517-slskdn.325/slskdn-main-linux-glibc-x64.zip"
-    amd64.sha256 = "31c929d2755beb6c058454e65b8d08b1c080d6bfc713c5a973e7a943236740a7"
-    arm64.url = "https://github.com/snapetech-org/slskdN/releases/download/2026092517-slskdn.325/slskdn-main-linux-glibc-arm64.zip"
-    arm64.sha256 = "9deb432ece4c4ac126b275447031dfac62fc6d1348ae86d167ba621a5e6e29f0"
+    amd64.url = "https://github.com/snapetech-org/slskdN/releases/download/v2026121619-slskdn.362/slskdn-main-linux-glibc-x64.zip"
+    amd64.sha256 = "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a"
+    arm64.url = "https://github.com/snapetech-org/slskdN/releases/download/v2026121619-slskdn.362/slskdn-main-linux-glibc-arm64.zip"
+    arm64.sha256 = "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b"
     autoupdate.strategy = "latest_github_release"
     autoupdate.version_regex = "^(\\d{4})(\\d{2})(\\d{2})(\\d+)-slskdn\\.(\\d+)$"
     autoupdate.asset.amd64 = "^slskdn-main-linux-glibc-x64\\.zip$"

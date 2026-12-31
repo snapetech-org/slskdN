@@ -764,11 +764,16 @@ body {
     border: 0 !important;
     box-shadow: none !important;
     margin: 0 !important;
-    min-width: 220px;
+    min-width: min(220px, calc(100vw - 3rem));
+    max-width: calc(100vw - 3rem);
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
 }
 
 .navigation-dropdown-menu.ui.vertical.menu > a {
     color: inherit;
+    display: block;
     text-decoration: none;
 }
 
@@ -1281,4 +1286,38 @@ body {
 
 .message {
     padding: 8px 12px 8px 12px !important;
+}
+
+:is(.connection-retry, .navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
+    .dashboard-title, .dashboard-setup :is(a, button, summary)):focus-visible {
+    outline: 2px solid currentColor !important;
+    outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+    :is(input:not([type="checkbox"]), textarea, button):focus-visible,
+    .ui.checkbox input:focus-visible ~ label {
+        outline: 2px solid Highlight !important;
+        outline-offset: -2px;
+    }
+
+    :is(.connection-retry, .navigation-dropdown-trigger, .navigation-dropdown-menu > a, [data-connection-phase],
+        .dashboard-title, .dashboard-setup :is(a, button, summary)):focus-visible {
+        outline-color: Highlight !important;
+    }
+}
+
+.connection-retry {
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: .25rem;
+    padding: .4rem .65rem;
+    cursor: pointer;
+}
+
+.app-content > .connection-alert.ui.segment {
+    position: sticky;
+    top: 0;
+    z-index: 999;
 }

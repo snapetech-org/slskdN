@@ -205,6 +205,16 @@ describe('MessagingV2 hydration', () => {
     expect(pods.discoverAll).not.toHaveBeenCalled();
   });
 
+  it('keeps Soulseek messaging available without calling Pods on a failed lookup', async () => {
+    slskdn.getCapabilities.mockResolvedValue(null);
+    renderMessaging({ initialKind: 'pod' });
+    await waitFor(() => expect(chat.getAll).toHaveBeenCalled());
+    expect(screen.getByText('Checking feature availability…')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mesh only' })).not.toBeInTheDocument();
+    expect(pods.list).not.toHaveBeenCalled();
+    expect(pods.discoverAll).not.toHaveBeenCalled();
+  });
+
   it('polls messaging every ten seconds and pod metadata every sixty seconds', async () => {
     vi.useFakeTimers();
     renderMessaging();

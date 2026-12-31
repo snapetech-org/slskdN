@@ -37,6 +37,23 @@ namespace slskd.LibraryHealth
         Failed,
     }
 
+    /// <summary>Indicates a selection that cannot start a repair job.</summary>
+    public sealed class InvalidRemediationSelectionException : System.InvalidOperationException
+    {
+        internal string PublicMessage { get; private init; } = "Refresh the issue list and select only fixable issues.";
+
+        internal static InvalidRemediationSelectionException VerificationUnavailable() =>
+            new("Recording verification is unavailable")
+            {
+                PublicMessage = "Automatic repair requires Chromaprint and an AcoustID client ID. Review fingerprint sharing before enabling these integrations.",
+            };
+
+        public InvalidRemediationSelectionException(string message)
+            : base(message)
+        {
+        }
+    }
+
     public class LibraryIssue
     {
         public string IssueId { get; set; } = string.Empty;

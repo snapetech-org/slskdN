@@ -88,6 +88,10 @@ const applyDocumentLanguage = (_language) => {
   document.documentElement.dir = 'ltr';
 };
 
+// A cached catalog can outlive the UI that requested it. Keep valid entries
+// and fall back to the source text for incompatible interpolation contracts.
+const placeholders = (value) => (value.match(/\{[a-zA-Z][a-zA-Z0-9_]*\}/g) || []).sort().join('');
+
 const loadCatalog = (language) => {
   if (language === 'en') return Promise.resolve(null);
   if (catalogCache.has(language)) return Promise.resolve(catalogCache.get(language));
@@ -104,8 +108,15 @@ const loadCatalog = (language) => {
       if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog) || Object.keys(catalog).length === 0) {
         throw new Error('Locale catalog is empty or invalid.');
       }
-      catalogCache.set(language, catalog);
-      return catalog;
+      const valid = Object.create(null);
+      for (const [source, translation] of Object.entries(catalog)) {
+        if (typeof translation === 'string' && translation.trim() && placeholders(source) === placeholders(translation)) {
+          valid[source] = translation;
+        }
+      }
+      if (!Object.keys(valid).length) return null;
+      catalogCache.set(language, valid);
+      return valid;
     })
     .catch(() => null)
     .finally(() => catalogLoads.delete(language));

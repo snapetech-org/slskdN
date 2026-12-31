@@ -28,7 +28,7 @@ describe('slskdn', () => {
     api.get.mockResolvedValue({ data: capabilities });
 
     await expect(slskdn.getCapabilities()).resolves.toEqual(capabilities);
-    expect(api.get).toHaveBeenCalledWith('/capabilities');
+    expect(api.get).toHaveBeenCalledWith('/slskdn/capabilities');
   });
 
   it('keeps capabilities available when the endpoint is missing', async () => {
@@ -38,6 +38,20 @@ describe('slskdn', () => {
       featureGates: {},
       features: [],
     });
+  });
+
+  it.each([401, 403, 500, 503])('distinguishes HTTP %i from legacy servers', async (status) => {
+    api.get.mockRejectedValueOnce({ response: { status } });
+    await expect(slskdn.getCapabilities()).resolves.toBeNull();
+  });
+
+  it('rejects missing or invalid capability responses', async () => {
+    api.get.mockRejectedValueOnce(new Error('offline'));
+    await expect(slskdn.getCapabilities()).resolves.toBeNull();
+    for (const data of [null, '', {}, { featureGates: [] }, { featureGates: { pods: { enabled: 'false' } } }]) {
+      api.get.mockResolvedValueOnce({ data });
+      await expect(slskdn.getCapabilities()).resolves.toBeNull();
+    }
   });
 
   it('encodes dynamic route segments', async () => {
@@ -95,6 +109,9 @@ describe('slskdn', () => {
             username: 'mesh-peer',
           },
         ],
+        activity: { pods: { at: '2026-07-15T00:00:00Z', recent: true, sent: true } },
+        meshPolicy: { stun: false, tor: true },
+        lanAdvertisement: { active: false, lastSentAt: '2026-07-15T00:00:00Z' },
         swarmJobs: [
           {
             activeWorkers: 3,
@@ -120,6 +137,9 @@ describe('slskdn', () => {
       backfill: { isActive: true },
       capabilities: { features: ['mesh_sync'], version: '1.2.3' },
       dht: { isLanOnly: true },
+      activity: { pods: { at: '2026-07-15T00:00:00Z', recent: true, sent: true } },
+      meshPolicy: { stun: false, tor: true },
+      lanAdvertisement: { active: false, lastSentAt: '2026-07-15T00:00:00Z' },
       hashDb: {
         coveragePercent: 25,
         dbSizeBytes: 2_048,
@@ -148,14 +168,17 @@ describe('slskdn', () => {
     ]);
   });
 
-  it('returns a bounded empty snapshot for malformed network data', async () => {
-    api.get.mockResolvedValue({ data: [] });
+  it.each([null, [], {}, { message: 'offline' }])('keeps missing network snapshots unavailable (%j)', async (data) => {
+    api.get.mockResolvedValue({ data });
+    await expect(slskdn.getSlskdnStats()).resolves.toBeNull();
+  });
 
-    await expect(slskdn.getSlskdnStats()).resolves.toMatchObject({
-      discoveredPeers: [],
-      meshPeers: [],
-      swarmJobs: [],
-    });
-    expect(api.get).toHaveBeenCalledWith('/network/stats');
+  it('does not invent an idle service when a job report is missing or malformed', async () => {
+    for (const swarmJobs of [undefined, null, [null], 'invalid']) {
+      api.get.mockResolvedValue({ data: { dht: { isEnabled: true }, swarmJobs } });
+      expect((await slskdn.getSlskdnStats()).swarmJobs).toBeUndefined();
+    }
+    api.get.mockResolvedValue({ data: { swarmJobs: [{}] } });
+    expect((await slskdn.getSlskdnStats()).swarmJobs[0].activeSources).toBeUndefined();
   });
 });

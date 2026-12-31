@@ -72,10 +72,11 @@ In **System → Info → Setup Health**, sign in as an administrator and select
 It checks the running download and incomplete folders, current named
 destinations and positive share roots, even when exclusions hide a subtree.
 
-On Linux, **Read only** indicates a read-only filesystem response. **Write
-denied** can also result from permissions. **Read and write** on a share
-deserves review. **Unknown** means a check was inconclusive, including
-permission checks on other operating systems. Verify unknown results manually.
+Linux and macOS check directory access with the server's account. Windows
+requests permission to list the directory and add files and subdirectories.
+**Read only** indicates a read-only filesystem response. **Write denied**
+can also result from permissions. **Read and write** on a share deserves
+review. **Unknown** means a check was inconclusive. Verify it manually.
 Directory access does not guarantee access to each file, free space, or
 protection from changes through another mount. The check compares nested
 roots and Linux bind mounts. It cannot identify every network filesystem
@@ -91,8 +92,15 @@ python3 scripts/check-storage-layout.py --share /music \
   --downloads /downloads --incomplete /stage --destination /archive
 ```
 
+Add `--target-file /downloads/album/track.flac` for each proposed file.
+Use an existing parent under a declared output directory. The preview
+reports collisions, duplicate targets, indirect paths and shared mount
+aliases by index. It never creates, replaces or deletes files. A new
+target can still be unsafe if the parent overlaps a share. Recheck just
+before writing because the layout can change.
+
 Exit 1 means review the output for overlap, writable shares, unwritable
-outputs or unknown paths. Exit 0 covers the supplied directory checks only.
+outputs, target conflicts or unknown paths. Exit 0 covers only the supplied paths.
 
 Before enabling deletion, tagging or remediation, keep an independent
 backup of the files, configuration and mount definitions. Test any write

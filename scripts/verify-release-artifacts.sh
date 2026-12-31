@@ -6,7 +6,9 @@
 #   TAG defaults to latest dev tag (build-dev-*). Use e.g. build-dev-0.24.1.dev.91769607746
 set -euo pipefail
 
-REPO="${REPO:-snapetech/slskdn}"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+source "$script_dir/../packaging/smoke/version-match.sh"
+REPO="${REPO:-snapetech-org/slskdN}"
 TAG="${1:-}"
 
 if [ -z "$TAG" ]; then
@@ -46,19 +48,20 @@ if [ "${#zip_files[@]}" -eq 0 ]; then
 fi
 
 echo ""
-echo "=== SHA256 checksums ==="
-for f in "${zip_files[@]}"; do
-  sha=$(sha256sum "$f" | awk '{print $1}')
-  echo "$sha  $f"
-done
-
-if [ -f SHA256SUMS.txt ]; then
-  echo ""
-  echo "=== Published SHA256SUMS verification ==="
-  sha256sum --ignore-missing -c SHA256SUMS.txt
-else
-  fail "SHA256SUMS.txt is missing from release assets"
-fi
+echo "=== Published SHA256SUMS verification ==="
+[[ -f SHA256SUMS.txt ]] || fail "SHA256SUMS.txt is missing from release assets"
+# Require one flat, unambiguous checksum per archive before extracting or
+# running anything. The list need not include generated notes or itself.
+awk '
+  BEGIN { for (i = 2; i < ARGC; i++) { archives[ARGV[i]] = 1; delete ARGV[i] } }
+  substr($0, 65) !~ /^ [ *][a-zA-Z0-9][a-zA-Z0-9_.-]*$/ || length($1) != 64 || $1 !~ /^[a-fA-F0-9]+$/ || NF != 2 { exit 1 }
+  { sub(/^\*/, "", $2) }
+  $2 !~ /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/ || seen[$2]++ { exit 1 }
+  END {
+    for (file in archives) if (!(file in seen)) exit 1
+  }
+' - "${zip_files[@]}" < SHA256SUMS.txt || fail "Invalid, duplicate or missing archive checksum"
+sha256sum --strict -c SHA256SUMS.txt
 
 echo ""
 echo "=== Required release asset checks ==="
@@ -67,7 +70,8 @@ for required_asset in \
   slskdn-main-linux-glibc-arm64.zip \
   slskdn-main-linux-musl-x64.zip \
   slskdn-main-osx-x64.zip \
-  slskdn-main-osx-arm64.zip; do
+  slskdn-main-osx-arm64.zip \
+  slskdn-main-win-x64.zip; do
   if [[ ("$TAG" == build-main-* || "$TAG" =~ -slskdn\.[0-9]+$ || "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+) && ! -f "$required_asset" ]]; then
     fail "Missing required main release asset: $required_asset"
   fi
@@ -88,11 +92,12 @@ fi
 
 echo ""
 echo "=== Version check (Linux x64 binary) ==="
-LINUX_ZIP=""
-for f in slskdn-dev-linux-glibc-x64.zip slskdn-main-linux-glibc-x64.zip slskdn-dev-linux-x64.zip slskdn-main-linux-x64.zip slskdn-*-linux-x64.zip; do
-  if [ -f "$f" ]; then LINUX_ZIP="$f"; break; fi
-done
-if [ -n "$LINUX_ZIP" ]; then
+if [[ "$TAG" == build-dev-* || "$TAG" =~ \.dev\. ]]; then
+  LINUX_ZIP=slskdn-dev-linux-glibc-x64.zip
+else
+  LINUX_ZIP=slskdn-main-linux-glibc-x64.zip
+fi
+if [ -f "$LINUX_ZIP" ]; then
   unzip -q -o "$LINUX_ZIP" -d extracted
   if [ -x extracted/vpn-agent/slskdN-vpn-agent ]; then
     echo "VPN helper payload present."
@@ -132,11 +137,10 @@ if [ -n "$LINUX_ZIP" ]; then
   fi
 
   if [ -f extracted/slskd ]; then
-    chmod +x extracted/slskd
-    version_output="$(./extracted/slskd --version 2>/dev/null || ./extracted/slskd -v 2>/dev/null || true)"
-    if [ -z "$version_output" ]; then
-      fail "Linux x64 binary did not print version output"
-    fi
+    [[ -x extracted/slskd ]] || fail "Linux launcher is not executable in the archive"
+    version_output="$(./extracted/slskd --version)" || fail "Linux launcher failed"
+    matches_release_version "$RELEASE_TAG" "$version_output" ||
+      fail "Linux launcher did not report the requested release $RELEASE_TAG"
     echo "$version_output"
   else
     echo "No extracted/slskd found; listing:" >&2

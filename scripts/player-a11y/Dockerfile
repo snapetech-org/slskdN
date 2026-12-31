@@ -14,6 +14,7 @@ RUN apt-get update \
     ffmpeg \
     iproute2 \
     orca \
+    pulseaudio \
     pulseaudio-utils \
     speech-dispatcher \
     speech-dispatcher-espeak-ng \

@@ -15,6 +15,42 @@ using Xunit;
 public class ContentSafetyTests
 {
     [Fact]
+    public void ConcurrentStagingCanCreateReplaceAndCleanUpUnderOneRoot()
+    {
+        var root = Directory.CreateTempSubdirectory("parallel-stage-");
+        try
+        {
+            Parallel.For(0, 128, new ParallelOptions { MaxDegreeOfParallelism = 8 }, index =>
+            {
+                var path = Path.Combine(root.FullName, $"{index}.flac");
+                File.WriteAllText(path, "previous");
+                var staged = ContentSafety.CreateStagingPath(path, root.FullName);
+                using (var stream = SecureFileWriter.Open(staged, root.FullName))
+                {
+                    stream.WriteByte((byte)index);
+                }
+
+                if (index % 2 == 0)
+                {
+                    ContentSafety.PublishStagedFile(staged, path, root.FullName, overwrite: true);
+                    Assert.Equal(new[] { (byte)index }, File.ReadAllBytes(path));
+                }
+                else
+                {
+                    ContentSafety.DeleteStagedFile(staged, root.FullName);
+                    Assert.Equal("previous", File.ReadAllText(path));
+                }
+            });
+            Assert.Equal(128, root.GetFiles().Length);
+            Assert.Empty(root.GetDirectories());
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task VerifyFileAsync_PropagatesCallerCancellation()
     {
         var root = Path.Combine(Path.GetTempPath(), $"slskdn-content-safety-{Guid.NewGuid():N}");

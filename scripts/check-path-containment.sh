@@ -27,6 +27,7 @@ expect_literal src/slskd/Search/API/Controllers/SearchActionsController.cs 'Path
 expect_literal src/slskd/Search/API/Controllers/SearchActionsController.cs 'SecureFileWriter.Open(stagingFilename, completedRoot)'
 expect_literal src/slskd/Search/API/Controllers/SearchActionsController.cs 'ContentSafety.PublishStagedFile(stagingFilename, localFilename, completedRoot, overwrite: true)'
 expect_literal src/slskd/Transfers/Downloads/DownloadService.cs 'PathGuard.NormalizeAbsolutePathWithinRoots(localFilename, new[] { incompleteRoot })'
+expect_literal src/slskd/Transfers/Downloads/DownloadService.cs 'PathGuard.NormalizeAbsolutePathWithinRoots(candidate, [incompleteRoot])'
 expect_literal src/slskd/Transfers/Downloads/DownloadService.cs 'NormalizeCompletedDestination(destination, options)'
 expect_literal src/slskd/Transfers/Downloads/DownloadService.cs 'PathGuard.NormalizeAbsolutePathWithinRoots(localFilename, allowedRoots)'
 expect_literal src/slskd/Shares/ShareService.cs 'SharePathGuard.NormalizeAbsolutePathWithinConfiguredShares('

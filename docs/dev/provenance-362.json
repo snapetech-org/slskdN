@@ -1,0 +1,72 @@
+{
+  "tag": "v2026121619-slskdn.362",
+  "source": "https://github.com/snapetech-org/slskdN/commit/c44b7688ae046a7e4db75304dd93886d2c41d5db",
+  "workflow": "snapetech-org/slskdN/.github/workflows/build-on-tag.yml",
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-arm64.zip",
+      "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "sha256": "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskdn-main-linux-musl-x64.zip",
+      "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskdn-main-osx-arm64.zip",
+      "sha256": "c4944de2e9dbc3dcc77e7aba3f8adcb4810094dc18c5d48bf24d7f66a7a8d799",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskdn-main-osx-x64.zip",
+      "sha256": "9401fb40ce51b16f69006e89298a18dedff229b191130e165e4a640d36a3fca5",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskdn-main-win-x64.zip",
+      "sha256": "671656dda85f31da13af380536b7cdc68ced8e24a22a050c506db258c99bcf8a",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskd.service",
+      "sha256": "123cb6af52ee33d04f308751929f662c1437221937eeca9a896a60f746074177",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskd.yml",
+      "sha256": "d1f8914fe41681eabfbf0c9da33202ab1079a1016dfd00fde5d36a327919c39e",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskd.sysusers",
+      "sha256": "28b6c2c8d969a91bc8b5ae3e7289562928fff39ed07b92973e5b93fa45033056",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "slskd.tmpfiles",
+      "sha256": "949f950aeb0f24725c901ed9d73a4f679ae8eb4abdfaf108b80e62e6247b85e5",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "install-linux-release.sh",
+      "sha256": "a42cab2792e25caa9f2d872626dfe664dc7d972277f9668cc73bde4e50ebf07c",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "sha256": "d62e808c9bd9867fdccb0f743e1ebb2cf9cad8e13dbcf466939514a4ed04ca23",
+      "provenance": "unverified (HTTP 404)"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "065b134cd7921f76a2bd4ff123eb8eb2d2709626db54157c9611aa7a24b6fa29",
+      "provenance": "unverified (HTTP 404)"
+    }
+  ]
+}

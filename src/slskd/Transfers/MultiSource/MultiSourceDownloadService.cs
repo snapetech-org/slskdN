@@ -66,6 +66,8 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private readonly Optimization.IChunkSizeOptimizer? _chunkSizeOptimizer;
     private readonly ISoulseekSafetyLimiter? _soulseekSafetyLimiter;
 
+    private readonly NetworkActivity? activity;
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="MultiSourceDownloadService"/> class.
     /// </summary>
@@ -83,6 +85,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     /// <param name="playbackPriorityService">The playback priority service (optional).</param>
     /// <param name="chunkSizeOptimizer">The chunk size optimizer (optional).</param>
     /// <param name="soulseekSafetyLimiter">The Soulseek network safety limiter (optional).</param>
+    /// <param name="activity">Recent network activity for this daemon.</param>
     public MultiSourceDownloadService(
         ILogger<MultiSourceDownloadService> logger,
         ISoulseekClient soulseekClient,
@@ -97,8 +100,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         IMediaCoreSwarmService? mediaCoreSwarmService = null,
         IPlaybackPriorityService? playbackPriorityService = null,
         Optimization.IChunkSizeOptimizer? chunkSizeOptimizer = null,
-        ISoulseekSafetyLimiter? soulseekSafetyLimiter = null)
+        ISoulseekSafetyLimiter? soulseekSafetyLimiter = null,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         _logger = logger;
         _client = soulseekClient;
         _contentVerification = contentVerificationService;
@@ -375,7 +380,9 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         }
 
         // Extract just the filename for searching
-        var searchTerm = IOPath.GetFileNameWithoutExtension(filename);
+        // Soulseek paths use backslashes even on Unix hosts.
+        var originalFilename = IOPath.GetFileName(filename.Replace('\\', '/'));
+        var searchTerm = IOPath.GetFileNameWithoutExtension(originalFilename);
 
         _logger.LogInformation("Searching for alternative sources: {SearchTerm}", LoggingSanitizer.SanitizeQueryText(searchTerm));
 
@@ -443,8 +450,8 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         }
 
         // Find exact matches (same filename, same size)
-        var originalFilename = IOPath.GetFileName(filename);
-        var candidates = new List<string>();
+        var candidates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var unknownSize = fileSize == 0;
 
         foreach (var response in searchResults)
         {
@@ -460,28 +467,38 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                     continue;
                 }
 
-                var responseFilename = IOPath.GetFileName(file.Filename);
-                var isExactMatch = responseFilename.Equals(originalFilename, StringComparison.OrdinalIgnoreCase) &&
-                                 file.Size == fileSize;
-
-                // If MediaCore is available, also check for content variant matches
-                var isVariantMatch = false;
-                if (!isExactMatch && contentVariants != null && _mediaCoreSwarmService != null)
+                var responseFilename = IOPath.GetFileName(file.Filename.Replace('\\', '/'));
+                var sameName = responseFilename.Equals(originalFilename, StringComparison.OrdinalIgnoreCase);
+                if (file.Size <= 0 || (!unknownSize && file.Size != fileSize))
                 {
-                    isVariantMatch = IsContentVariantMatch(file.Filename, file.Size, contentVariants);
+                    continue;
                 }
 
-                if (isExactMatch || isVariantMatch)
+                // Repairs start without a size. Never infer it from a fuzzy variant
+                // or silently mix different lengths in a single verification group.
+                if (unknownSize)
                 {
-                    if (!candidates.Contains(response.Username))
+                    if (!sameName)
                     {
-                        candidates.Add(response.Username);
-                        _logger.LogDebug(
-                            "[MediaCore] Added candidate {Username} for {Filename} ({MatchType})",
-                            LoggingSanitizer.SanitizeExternalIdentifier(response.Username),
-                            LoggingSanitizer.SanitizeFilePath(responseFilename),
-                            isExactMatch ? "exact" : "variant");
+                        continue;
                     }
+
+                    if (fileSize != 0 && fileSize != file.Size)
+                    {
+                        _logger.LogWarning("[SWARM] Conflicting lengths for a recording without a known size");
+                        return new ContentVerificationResult { Filename = filename };
+                    }
+
+                    fileSize = file.Size;
+                }
+                else if (!sameName && (contentVariants == null || !IsContentVariantMatch(file.Filename, file.Size, contentVariants)))
+                {
+                    continue;
+                }
+
+                if (sameName || !candidates.ContainsKey(response.Username))
+                {
+                    candidates[response.Username] = file.Filename;
                 }
             }
         }
@@ -503,7 +520,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             {
                 Filename = filename,
                 FileSize = fileSize,
-                CandidateUsernames = candidates,
+                CandidateSources = candidates,
             },
             cancellationToken);
     }
@@ -558,6 +575,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 Filename = request.Filename,
                 FileSize = request.FileSize,
                 ExpectedHash = request.ExpectedHash,
+                RequireRecordingMatch = request.RequireRecordingMatch,
                 Sources = allowedSources,
                 OutputPath = request.OutputPath,
                 ChunkSize = request.ChunkSize,
@@ -641,10 +659,11 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                     cancellationToken);
             }
 
+            var meshSources = request.Sources.DistinctBy(peer => peer.Username, StringComparer.OrdinalIgnoreCase).ToList();
             // Calculate chunks - optimize chunk size if optimizer available
             var chunkSize = request.ChunkSize > 0
                 ? request.ChunkSize
-                : await OptimizeChunkSizeAsync(request.FileSize, request.Sources.Count, cancellationToken);
+                : await OptimizeChunkSizeAsync(request.FileSize, meshSources.Count, cancellationToken);
 
             var chunks = CalculateChunksFixed(request.FileSize, chunkSize);
             status.TotalChunks = chunks.Count;
@@ -656,7 +675,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 LoggingSanitizer.SanitizeFilePath(request.Filename),
                 request.FileSize,
                 chunks.Count,
-                request.Sources.Count);
+                meshSources.Count);
 
             // Create temp directory for chunks
             var chunkTempDir = IOPath.Combine(IOPath.GetTempPath(), "slskdn-multidownload", request.Id.ToString());
@@ -720,7 +739,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             var maxSwarm = optionsMonitor?.CurrentValue.Soulseek.Safety.MaxConcurrentSwarmConnections ?? 0;
             using var swarmSemaphore = maxSwarm > 0 ? new SemaphoreSlim(maxSwarm, maxSwarm) : null;
 
-            foreach (var source in request.Sources)
+            foreach (var source in meshSources)
             {
                 var capturedSource = source;
                 workerTasks.Add(Task.Run(async () =>
@@ -778,7 +797,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 // This prevents stalling on a single peer
                 if (successfulSources.Count < 3)
                 {
-                    var candidates = request.Sources
+                    var candidates = meshSources
                         .Where(s => !failedUsers.ContainsKey(s.Username) && !status.IsPeerInTimeout(s.Username))
                         .Select(s => s.Username)
                         .ToList();
@@ -795,7 +814,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                         _logger.LogWarning("[SWARM] All sources failed/timed-out. Clearing timeouts and retrying everyone.");
                         failedUsers.Clear();
                         status.PeerTimeouts.Clear();
-                        successfulSources = request.Sources.Select(s => s.Username).ToList();
+                        successfulSources = meshSources.Select(s => s.Username).ToList();
                     }
                 }
 
@@ -848,7 +867,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 var retryTasks = new List<Task>();
                 foreach (var username in successfulSources)
                 {
-                    var source = request.Sources.FirstOrDefault(s => s.Username == username);
+                    var source = meshSources.FirstOrDefault(s => s.Username == username);
                     if (source != null)
                     {
                         retryTasks.Add(Task.Run(async () =>
@@ -961,7 +980,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 : await VerifyFinalFileAsync(
                     stagingOutputPath,
                     request.TargetFingerprint,
-                    request.TargetSemanticKey,
                     request.TargetMusicBrainzRecordingId,
                     request.FileSize,
                     status,
@@ -972,6 +990,14 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             status.Fingerprint = verification.Fingerprint ?? string.Empty;
             status.FingerprintVerified = verification.Verified;
             status.ResolvedRecordingId = verification.ResolvedRecordingId;
+            if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
+                !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
+            {
+                result.Error = "Target recording verification failed";
+                result.Success = false;
+                status.State = MultiSourceDownloadState.Failed;
+                return result;
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             ContentSafety.PublishStagedFile(stagingOutputPath, request.OutputPath, outputRoot, overwrite: true);
@@ -1177,6 +1203,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 using var counter = new ProgressCountingStream(fileStream, written =>
                 {
                     status.BytesDownloaded = Interlocked.Add(ref bytesReceived, written);
+                    if (written > 0)
+                    {
+                        this.activity?.Observe(NetworkService.Swarm);
+                    }
                 });
 
                 try
@@ -1314,7 +1344,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
             : await VerifyFinalFileAsync(
                 stagingOutputPath,
                 request.TargetFingerprint,
-                request.TargetSemanticKey,
                 request.TargetMusicBrainzRecordingId,
                 request.FileSize,
                 status,
@@ -1325,6 +1354,14 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         status.Fingerprint = verification.Fingerprint ?? string.Empty;
         status.FingerprintVerified = verification.Verified;
         status.ResolvedRecordingId = verification.ResolvedRecordingId;
+        if (request.RequireRecordingMatch && (string.IsNullOrWhiteSpace(verification.ResolvedRecordingId) ||
+            !string.Equals(request.TargetMusicBrainzRecordingId, verification.ResolvedRecordingId, StringComparison.OrdinalIgnoreCase)))
+        {
+            result.Error = "Target recording verification failed";
+            result.Success = false;
+            status.State = MultiSourceDownloadState.Failed;
+            return result;
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         ContentSafety.PublishStagedFile(stagingOutputPath, finalOutputPath, outputRoot, overwrite: true);
@@ -1396,7 +1433,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     {
         var username = source.Username;
         var sourcePath = source.FullPath;
-        sourceStats[username] = 0;
+        sourceStats.TryAdd(username, 0);
         var consecutiveFailures = 0;
         const int maxConsecutiveFailures = 3;
 
@@ -1514,6 +1551,20 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                         // TryAdd returns false if another worker already completed it
                         if (completedChunks.TryAdd(chunk.Index, result))
                         {
+                            try
+                            {
+                                System.IO.File.Move(workerTempPath, chunkPath, overwrite: true);
+                            }
+                            catch
+                            {
+                                completedChunks.TryRemove(chunk.Index, out _);
+                                throw;
+                            }
+
+                            // Speculative workers may download the same range. Count the winner once.
+                            status.AddBytesDownloaded(result.BytesDownloaded);
+                            this.activity?.Observe(NetworkService.Swarm);
+                            status.IncrementCompletedChunks();
                             using var chunkActivity = MultiSourceActivitySource.Source.StartActivity("swarm.chunk.completed");
                             chunkActivity?.SetTag("swarm.chunk.index", chunk.Index);
                             chunkActivity?.SetTag("swarm.chunk.username", username);
@@ -1523,12 +1574,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                             SwarmChunksCompletedTotal.WithLabels("success").Inc();
                             SwarmChunkDurationMilliseconds.Observe(result.TimeMs);
                             SwarmChunkSpeedBytesPerSecond.Observe(result.SpeedBps);
-
-                            // We won the race - move our file to final path
-                            if (System.IO.File.Exists(workerTempPath))
-                            {
-                                System.IO.File.Move(workerTempPath, chunkPath, overwrite: true);
-                            }
                         }
                         else
                         {
@@ -1960,9 +2005,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
 
             if (result.Success)
             {
-                status.AddBytesDownloaded(chunkSize);
-                status.IncrementCompletedChunks();
-
                 // Detailed timing log
                 _logger.LogInformation(
                     "[CHUNK] {Username}: {Size}KB in {Total}ms | TTFB:{TTFB}ms Transfer:{Transfer}ms | Overhead:{Overhead:F0}% | Speed:{Speed:F0}KB/s (raw:{RawSpeed:F0}KB/s)",
@@ -2123,7 +2165,6 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private async Task<FingerprintVerificationResult> VerifyFinalFileAsync(
         string filePath,
         string? targetFingerprint,
-        string? targetSemanticKey,
         string? targetRecordingId,
         long fileSize,
         MultiSourceDownloadStatus status,
@@ -2138,43 +2179,28 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         {
             var fingerprint = await fingerprintExtractionService.ExtractFingerprintAsync(filePath, cancellationToken).ConfigureAwait(false);
 
-            if (!string.IsNullOrWhiteSpace(fingerprint) && _hashDb != null)
+            if (string.IsNullOrWhiteSpace(fingerprint))
             {
-                await _hashDb.UpdateHashFingerprintAsync(HashDbEntry.GenerateFlacKey(status.Filename ?? filePath, fileSize), fingerprint, cancellationToken).ConfigureAwait(false);
+                return new FingerprintVerificationResult(null, false, null);
             }
 
+            // A semantic key copied from the request is not evidence about
+            // the staged bytes. Only compare observations of the actual file.
             string? resolvedRecordingId = null;
-            var verified = false;
-
-            if (!string.IsNullOrWhiteSpace(fingerprint))
-            {
-                if (!string.IsNullOrWhiteSpace(targetFingerprint) && fingerprint.Equals(targetFingerprint, StringComparison.OrdinalIgnoreCase))
-                {
-                    verified = true;
-                }
-                else if (!string.IsNullOrWhiteSpace(targetSemanticKey) && !string.IsNullOrWhiteSpace(status.TargetSemanticKey) && targetSemanticKey.Equals(status.TargetSemanticKey, StringComparison.OrdinalIgnoreCase))
-                {
-                    verified = true;
-                }
-            }
-
-            if (acoustIdClient != null && optionsMonitor != null && !string.IsNullOrWhiteSpace(fingerprint))
+            if (acoustIdClient != null && optionsMonitor != null)
             {
                 var chromaOptions = optionsMonitor.CurrentValue.Integration.Chromaprint;
                 var result = await acoustIdClient.LookupAsync(fingerprint, chromaOptions.SampleRate, chromaOptions.DurationSeconds, cancellationToken).ConfigureAwait(false);
                 resolvedRecordingId = result?.Recordings?.FirstOrDefault()?.Id;
+            }
 
-                if (!verified && !string.IsNullOrWhiteSpace(resolvedRecordingId))
-                {
-                    if (!string.IsNullOrWhiteSpace(targetRecordingId) && targetRecordingId.Equals(resolvedRecordingId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        verified = true;
-                    }
-                    else if (!string.IsNullOrWhiteSpace(targetSemanticKey) && !string.IsNullOrWhiteSpace(status.TargetSemanticKey) && targetSemanticKey.Equals(status.TargetSemanticKey, StringComparison.OrdinalIgnoreCase))
-                    {
-                        verified = true;
-                    }
-                }
+            var verified = !string.IsNullOrWhiteSpace(targetRecordingId)
+                ? targetRecordingId.Equals(resolvedRecordingId, StringComparison.OrdinalIgnoreCase)
+                : !string.IsNullOrWhiteSpace(targetFingerprint) && fingerprint.Equals(targetFingerprint, StringComparison.Ordinal);
+
+            if (_hashDb != null && (verified || (string.IsNullOrWhiteSpace(targetRecordingId) && string.IsNullOrWhiteSpace(targetFingerprint))))
+            {
+                await _hashDb.UpdateHashFingerprintAsync(HashDbEntry.GenerateFlacKey(status.Filename ?? filePath, fileSize), fingerprint, cancellationToken).ConfigureAwait(false);
             }
 
             return new FingerprintVerificationResult(fingerprint, verified, resolvedRecordingId);

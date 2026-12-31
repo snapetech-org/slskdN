@@ -63,6 +63,11 @@ override_dh_auto_install:
 	install -Dm644 usr/lib/tmpfiles.d/slskd.conf debian/slskdn/usr/lib/tmpfiles.d/slskd.conf
 	install -dm755 debian/slskdn/var/lib/slskdN-vpn
 
+# Configuration and transport selection must precede first network access.
+# Leave existing unit choices intact. Operators restart after reviewing upgrades.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start
+
 override_dh_strip:
 	# Don't strip .NET binaries
 

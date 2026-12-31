@@ -1,0 +1,39 @@
+{
+  "project": "slskdn",
+  "channel": "github-archive",
+  "requested_version": "v2026121619-slskdn.362",
+  "normalized_version": "2026121619.slskdn.362",
+  "arch": "amd64",
+  "registry_tag": "v2026121619-slskdn.362",
+  "status": "passed",
+  "failure": "",
+  "resolved_version": "2026121619-slskdn.362 (2026121619-slskdn.362)",
+  "endpoint_status": "",
+  "archive_name": "slskdn-main-linux-glibc-x64.zip",
+  "archive_host": "linux-glibc-x64",
+  "archive_sha256": "6b3093b6fdfdc6ca31dba18d02858b4be5c3ce80a2370104980b27d99c307e4a",
+  "upgrade_source": {
+    "tag": "v2026121618-slskdn.361",
+    "sha256": "27d893b123faa74e42f207488b490deefac05e5474b18934a2eda440d531b6f9"
+  },
+  "bundled_runtime": {
+    "bytes": 2097152,
+    "coreclr": "11.0.1",
+    "aspnet": "11.0.1"
+  },
+  "archive_pin_checked": true,
+  "container_digest": "",
+  "stages": {
+    "metadata": "not-run",
+    "build": "not-run",
+    "install": "not-run",
+    "first_login": "passed",
+    "upgrade": "passed",
+    "transfer": "passed",
+    "uninstall": "not-run"
+  },
+  "verification_depth": "archive-first-login-transfer",
+  "uninstall_status": "removed extracted archive",
+  "started_at": "2026-12-31T03:02:26Z",
+  "finished_at": "2026-12-31T03:02:50Z"
+}

@@ -21,6 +21,7 @@
 namespace slskd.Configuration
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
     using Microsoft.Extensions.Configuration;
@@ -92,54 +93,47 @@ namespace slskd.Configuration
         /// </summary>
         public override void Load()
         {
-            void Map(Type type, string path)
+            foreach (var (name, key, type) in Bindings(TargetType, Namespace))
             {
-                var props = type.GetProperties(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-
-                foreach (PropertyInfo property in props)
+                var value = Environment.GetEnvironmentVariable(Prefix + name);
+                if (string.IsNullOrEmpty(value))
                 {
-                    var attribute = property.CustomAttributes.FirstOrDefault(a => a.AttributeType == typeof(EnvironmentVariableAttribute));
-                    var key = ConfigurationPath.Combine(path, property.Name.ToLowerInvariant());
+                    continue;
+                }
 
-                    if (attribute != default)
-                    {
-                        // retrieve the envar name from the attribute
-                        var name = (string?)attribute.ConstructorArguments[0].Value;
+                if (!type.IsArray)
+                {
+                    Data[key] = value;
+                    continue;
+                }
 
-                        if (!string.IsNullOrEmpty(name))
-                        {
-                            // retrieve the corresponding value from environment variables
-                            var value = Environment.GetEnvironmentVariable(Prefix + name);
-
-                            if (!string.IsNullOrEmpty(value))
-                            {
-                                // if the type of the backing property is an array,
-                                // split the retrieved value by semicolon and add the parts to
-                                // config as zero-based children of the prop
-                                if (property.PropertyType.IsArray)
-                                {
-                                    var elements = value.Split(';');
-
-                                    for (int i = 0; i < elements.Length; i++)
-                                    {
-                                        Data[ConfigurationPath.Combine(key, i.ToString())] = elements[i];
-                                    }
-                                }
-                                else
-                                {
-                                    Data[key] = value.ToString();
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        Map(property.PropertyType, key);
-                    }
+                var elements = value.Split(';');
+                for (int i = 0; i < elements.Length; i++)
+                {
+                    Data[ConfigurationPath.Combine(key, i.ToString())] = elements[i];
                 }
             }
+        }
 
-            Map(TargetType, Namespace);
+        // Shared by the loader and the deployment contract test. Never read secret values here.
+        internal static IEnumerable<(string Name, string Key, Type ValueType)> Bindings(Type type, string path)
+        {
+            foreach (var property in type.GetProperties(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance))
+            {
+                var attribute = property.CustomAttributes.FirstOrDefault(a => a.AttributeType == typeof(EnvironmentVariableAttribute));
+                var key = ConfigurationPath.Combine(path, property.Name.ToLowerInvariant());
+                if (attribute is null)
+                {
+                    foreach (var child in Bindings(property.PropertyType, key))
+                    {
+                        yield return child;
+                    }
+                }
+                else if (attribute.ConstructorArguments[0].Value is string name && name.Length > 0)
+                {
+                    yield return (name, key, property.PropertyType);
+                }
+            }
         }
     }
 

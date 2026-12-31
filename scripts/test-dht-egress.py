@@ -58,14 +58,25 @@ def respond(key, nodes, counts):
 
 def exercise(app, selector, nodes, mode):
     enabled = mode != "off"
-    lan = mode == "lan"
+    lan = mode in ("lan", "installer")
     config = {
         "feature": {"mesh": True, "dht": True},
         "dht": {"enabled": enabled, "lan_only": lan, "enable_stun": False,
                 "bootstrap_routers": [f"198.18.0.1:{PORT}"],
                 "announce_interval_seconds": 10, "discovery_interval_seconds": 10},
     }
-    (app / "slskd.yml").write_text(json.dumps(config))
+    if mode == "installer":
+        # Render the actual first-launch configuration without installing anything.
+        subprocess.run(["bash", "-ec", """
+            source packaging/linux/install-from-release.sh
+            CONFIG_FILE="$1/slskd.yml"
+            DATA_DIR="$1"
+            USER="$(id -un)"
+            main --preview --skip-public-dht >/dev/null
+            write_default_config >/dev/null
+        """, "_", app], cwd=ROOT, check=True, env={"PATH": os.environ["PATH"]})
+    else:
+        (app / "slskd.yml").write_text(json.dumps(config))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
     env.update(SLSKD_APP_DIR=str(app), SLSKD_PASSWORD=secrets.token_hex(24))
     counts = Counter()
@@ -140,6 +151,8 @@ def main():
         app = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         selector = stack.enter_context(selectors.DefaultSelector())
         nodes = routers(stack, selector)
+        with tempfile.TemporaryDirectory() as fresh:
+            exercise(Path(fresh), selector, nodes, "installer")
         for mode in ("public", "lan", "off", "public"):
             exercise(app, selector, nodes, mode)
 

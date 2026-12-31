@@ -1,0 +1,272 @@
+{
+  "source": "https://github.com/snapetech-org/slskdN/commit/256c062ae1a9ad7611d7327cdba721f13a79aaa7",
+  "tag": null,
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-arm64.zip",
+      "sha256": "0d3e46ad7005f4a79489a8d44081f019a469458b96dc0c2df3606245a3d70b19",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-arm64",
+      "manifestSha256": "48075cd6f89e4f13ca5c864ee108cc6f999240dc77e090e66211fee09e739fab",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-arm64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-arm64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-linux-glibc-arm64.zip.cdx.json",
+        "sha256": "16ff9fcdc408d46fc95c003804c7b257bd7a54a62e3dd62469d2877a77f01a74",
+        "spec": "1.7",
+        "components": {
+          "file": 416,
+          "library": 96
+        }
+      },
+      "launchers": {
+        "slskd": {
+          "sha256": "a50368d4d68dbce4953327ca8069505023f3dcc78eeb7e2f26034954d17e2ecd",
+          "signingMetadata": "ELF, detached signature not checked"
+        },
+        "vpn-agent/slskdN-vpn-agent": {
+          "sha256": "6afae325812e0c5b87e230c57f35bf26cd43752780aec3bee87ac67ac881d24a",
+          "signingMetadata": "ELF, detached signature not checked"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    },
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "sha256": "bf96cdafb7afbde89458bee89254d9a5fb0b895e2a4c46072b83f356741df5b9",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-x64",
+      "manifestSha256": "3a10f411e7d62abbc6e7acd9d1f58f2db62d0ef8670ccf987f6335872d0d1006",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-x64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-linux-glibc-x64.zip.cdx.json",
+        "sha256": "76c2cff0da49bb4bc8642e05cb05f1390868c12ca7f041df777a6628ef19ac46",
+        "spec": "1.7",
+        "components": {
+          "file": 416,
+          "library": 96
+        }
+      },
+      "launchers": {
+        "slskd": {
+          "sha256": "8db1a9aacef0135205b539bea453f3d927b2137d6c97a4f7aaef448b606f347a",
+          "signingMetadata": "ELF, detached signature not checked"
+        },
+        "vpn-agent/slskdN-vpn-agent": {
+          "sha256": "45cd347cc4043aa67b15d948f0e405673f07acdb37df93018d1007a9287e3423",
+          "signingMetadata": "ELF, detached signature not checked"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    },
+    {
+      "name": "slskdn-main-linux-musl-x64.zip",
+      "sha256": "c73bc5222f2a4f0afcbad62d80dd33f33b5d7a7adfe5f1d105872289bf5bc725",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/linux-musl-x64",
+      "manifestSha256": "8aac327a175265105999d8bb9cd44b5aa2011bddfe0ac901a3a1d79b15681b2d",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.linux-musl-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.linux-musl-x64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-linux-musl-x64.zip.cdx.json",
+        "sha256": "9facda19989f1948dbc0a125d62a7dc7fc224dcaa1a41212c2f0dcbbbc2a8901",
+        "spec": "1.7",
+        "components": {
+          "file": 416,
+          "library": 96
+        }
+      },
+      "launchers": {
+        "slskd": {
+          "sha256": "4c8a55987184edaad16049ab3656c33f589a39b0e7634f0daedb783d3b0576ed",
+          "signingMetadata": "ELF, detached signature not checked"
+        },
+        "vpn-agent/slskdN-vpn-agent": {
+          "sha256": "875ec8c0be89130f4a13a5fa6bf2726e14a6bf7903ec9c9ccb0f3b0cb3ddfc2a",
+          "signingMetadata": "ELF, detached signature not checked"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    },
+    {
+      "name": "slskdn-main-osx-arm64.zip",
+      "sha256": "d2985603d1c75c4c1d9343a49a9d81e9755c143440fc75ec0cde0b37a9429ccb",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/osx-arm64",
+      "manifestSha256": "303a3e5383d6780f79133bbccf3eb7eeb1483a391cac7ae00693a4837f9fe089",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.osx-arm64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.osx-arm64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-osx-arm64.zip.cdx.json",
+        "sha256": "445f56dc2ffa829008ca1faf4f0d7ae2c530ef027fc8de4b3fe066f6ac3d74c7",
+        "spec": "1.7",
+        "components": {
+          "file": 415,
+          "library": 94
+        }
+      },
+      "launchers": {
+        "slskd": {
+          "sha256": "798289f8cf3cfec6760f8704666a0d1bc9fc3f5a5fd591bb8aa0b56e5be66178",
+          "signingMetadata": "signature command present"
+        },
+        "vpn-agent/slskdN-vpn-agent": {
+          "sha256": "599afbf9b5b3467bb8b3e09f860f94d00e572484ad8bcc30dc3ef77b2f9215a6",
+          "signingMetadata": "signature command present"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    },
+    {
+      "name": "slskdn-main-osx-x64.zip",
+      "sha256": "13d6f52fe10f1a20e277a6520d73d67377d467f281e8e73b3d61e6f9e5a5a4c2",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/osx-x64",
+      "manifestSha256": "2c5c13e4a3a86b0f9188106b508b51c8d3168ed27492cc3ca66e3585a41121d5",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.osx-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.osx-x64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-osx-x64.zip.cdx.json",
+        "sha256": "e3dcc32070777b606c6c28058dacdc4fdac1dc6ddce71745f7a9f43d22585959",
+        "spec": "1.7",
+        "components": {
+          "file": 415,
+          "library": 94
+        }
+      },
+      "launchers": {
+        "slskd": {
+          "sha256": "f38bccb2abc9a0b6523ee5546c3a571e2a7a98bf277621f93f3c7087260a683b",
+          "signingMetadata": "signature command present"
+        },
+        "vpn-agent/slskdN-vpn-agent": {
+          "sha256": "eda97a689a8e33c6e8cfab3c04c9a71d4734ce4eb295f4a3677be77d9d353d58",
+          "signingMetadata": "signature command present"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    },
+    {
+      "name": "slskdn-main-win-x64.zip",
+      "sha256": "ef99d350ddda14f5217b0b9c4d08d86788822a7682aa23883fa9a966e3aeba83",
+      "checks": [
+        "local cross-publish"
+      ],
+      "target": ".NETCoreApp,Version=v11.0/win-x64",
+      "manifestSha256": "6b2e96c6a89d3e1a497393113069f93e844af570afadf7ebbd32536a81400a21",
+      "count": 106,
+      "additional": [
+        "runtimepack:runtimepack.Microsoft.AspNetCore.App.Runtime.win-x64/11.0.1",
+        "runtimepack:runtimepack.Microsoft.NETCore.App.Runtime.win-x64/11.0.1"
+      ],
+      "sbom": {
+        "name": "slskdn-main-win-x64.zip.cdx.json",
+        "sha256": "591d43f4eff23477aca63304d9de292382e430b3ef0a02fe904335fb124d5227",
+        "spec": "1.7",
+        "components": {
+          "application": 17,
+          "file": 435,
+          "library": 96
+        }
+      },
+      "launchers": {
+        "slskd.exe": {
+          "sha256": "8f3311aec94e88684984a8d46a9c43723e8de8b7409b62b915477d4ad3dd2e88",
+          "signingMetadata": "no certificate table"
+        },
+        "vpn-agent/slskdN-vpn-agent.exe": {
+          "sha256": "e5b224827f3a643e1f3070666a9ac768ce626428d365ec85b18393714039336a",
+          "signingMetadata": "no certificate table"
+        }
+      },
+      "bundleLinks": {
+        "https://github.com/snapetech-org/slskdN": true,
+        "https://github.com/slskd/slskd": true
+      },
+      "notices": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      }
+    }
+  ],
+  "scope": "Static inspection. Signature metadata does not authenticate a signer. Verify provenance independently."
+}

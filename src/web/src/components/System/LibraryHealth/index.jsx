@@ -908,7 +908,7 @@ const LibraryHealth = () => {
                 </div>
                 <Popup
                   className="library-health-popup"
-                  content={interfaceText("Queue bounded remediation downloads for up to 25 selected auto-fixable issues. This starts the existing download/remediation workflow; use it when you want slskd to attempt a replacement. The original files are not edited by this control.")}
+                  content={interfaceText("Repairs send Chromaprint fingerprints to AcoustID. Verified downloads can replace existing files.")}
                   trigger={(
                     <Button
                       aria-label={interfaceText("Queue fixes for {length} selected auto-fixable issues", { "length": (selectedFixableIssueIds.length) })}
@@ -926,7 +926,7 @@ const LibraryHealth = () => {
                         : `Queue fixes for ${selectedFixableIssueIds.length} auto-fixable issue${selectedFixableIssueIds.length === 1 ? '' : 's'}`}
                     </Button>
                   )}
-                 {...interfaceTextProps("Queue bounded remediation downloads for up to 25 selected auto-fixable issues. This starts the existing download/remediation workflow; use it when you want slskd to attempt a replacement. The original files are not edited by this control.")}/>
+                 {...interfaceTextProps("Repairs send Chromaprint fingerprints to AcoustID. Verified downloads can replace existing files.")}/>
                 <Popup
                   className="library-health-popup"
                   content={interfaceText("Start bounded live Soulseek replacement searches for selected replacement candidates. This starts searches only; it does not browse peers, download, quarantine, or mutate files.")}
@@ -1147,7 +1147,7 @@ const LibraryHealth = () => {
                         {issue.canAutoFix && issue.status === 'Detected' && (
                           <Popup
                             className="library-health-popup"
-                            content={interfaceText("Queue a remediation job for this auto-fixable issue. The backend still applies its remediation safeguards.")}
+                            content={interfaceText("Repairs send Chromaprint fingerprints to AcoustID. Verified downloads can replace existing files.")}
                             trigger={
                               <Button
                                 aria-label={interfaceText('Queue a remediation job for {item}', {
@@ -1163,7 +1163,7 @@ const LibraryHealth = () => {
                                 <Icon name="wrench" />
                                 <LocalizedText source={"Fix"} /></Button>
                             }
-                           {...interfaceTextProps("Queue a remediation job for this auto-fixable issue. The backend still applies its remediation safeguards.")}/>
+                           {...interfaceTextProps("Repairs send Chromaprint fingerprints to AcoustID. Verified downloads can replace existing files.")}/>
                         )}
                         {issue.status === 'Fixing' && (
                           <Loader

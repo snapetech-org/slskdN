@@ -29,8 +29,24 @@ You can instead supply `SLSKD_PASSWORD` from the service environment. **Command 
 ## Recover access
 
 1. Confirm the version, instance and port. Check the startup log for the temporary file path. Open it privately as the service user or administrator. On native builds it is `data/security/initial-web-password.txt` under application data. In the Docker example, run `docker exec slskdn cat /app/data/security/initial-web-password.txt`. In Compose use `docker compose exec slskdn cat /app/data/security/initial-web-password.txt`.
-2. If you cannot retrieve that file or have forgotten a persistent password, stop your own instance, set a new password in the winning provider and start it again. Preserve the databases. Protect the parent directory, especially on Windows where file permissions are inherited.
+2. If you cannot retrieve that file or have forgotten a persistent password, stop your own instance, set a new password in the winning provider and start it again. Preserve the databases. Protect the parent directory and check who can read existing files.
 3. Sign in locally. Set a persistent password before another restart, update dependent integrations, then confirm a second login after restarting. The daemon removes a stale generated password file when switching to persistent authentication and preserves unrelated files.
 4. For provider sign-in failures, follow [OIDC recovery](../oidc-authentication.md). For cookie or proxy problems see [Web UI diagnosis](../troubleshooting/web.md).
 
 See [authentication reference](../config.md#authentication) for API keys and sessions.
+
+### Windows permissions in source builds
+
+Use a private, ACL-capable location such as a folder on NTFS. Run slskdN
+under the account that will own the data. The server requests access for
+that account alone when creating private state directories, recovery
+credentials, new configuration files and backups. It checks the permissions
+before writing private file contents. If the filesystem ignores the rules,
+choose storage that supports them. The server leaves existing directories
+alone and preserves the live configuration's access rules on save.
+
+Check permissions on existing data, logs and configuration before first
+launch or when changing the service account. A shared parent can allow
+another user to replace or delete a file even when its contents are private.
+Keep the collection separate. Do not change ownership of your music to
+resolve an application data permission error.

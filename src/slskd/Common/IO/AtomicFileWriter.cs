@@ -27,7 +27,13 @@ public static class AtomicFileWriter
     public static void WriteNewBytes(string path, byte[] contents, UnixFileMode? unixFileMode = null)
         => WriteBytes(path, contents, unixFileMode, overwrite: false);
 
-    private static void WriteBytes(string path, byte[] contents, UnixFileMode? unixFileMode, bool overwrite)
+    internal static void ReplaceConfiguration(string path, string contents)
+    {
+        var mode = OperatingSystem.IsWindows() ? PrivateState.OwnerFile : File.GetUnixFileMode(path);
+        WriteBytes(path, Utf8NoBom.GetBytes(contents), mode, overwrite: true, preserveWindowsAcl: true);
+    }
+
+    private static void WriteBytes(string path, byte[] contents, UnixFileMode? unixFileMode, bool overwrite, bool preserveWindowsAcl = false)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(contents);
@@ -45,7 +51,16 @@ public static class AtomicFileWriter
             }
 
             SetUnixFileModeIfNeeded(tempPath, unixFileMode);
-            File.Move(tempPath, path, overwrite);
+            if (preserveWindowsAcl && OperatingSystem.IsWindows())
+            {
+                // Retain operator grants on the live config only. Never copy
+                // permissive legacy ACLs onto a backup or temporary password.
+                File.Replace(tempPath, path, destinationBackupFileName: null);
+            }
+            else
+            {
+                File.Move(tempPath, path, overwrite);
+            }
         }
         catch
         {
@@ -109,6 +124,11 @@ public static class AtomicFileWriter
             Options = useAsync ? FileOptions.Asynchronous : FileOptions.None,
             Share = FileShare.None,
         };
+
+        if (OperatingSystem.IsWindows() && unixFileMode == PrivateState.OwnerFile)
+        {
+            return PrivateState.CreateWindowsFile(tempPath, options.Options);
+        }
 
         if (unixFileMode.HasValue && !OperatingSystem.IsWindows())
         {

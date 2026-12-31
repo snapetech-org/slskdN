@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom';
 import App from './App';
+import api from '../lib/api';
+import { isPassthroughEnabled } from '../lib/token';
+import { enablePassthrough } from '../lib/session';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -23,6 +26,8 @@ const {
   logout: vi.fn(),
 }));
 
+vi.mock('../lib/api', () => ({ default: { get: vi.fn() } }));
+
 vi.mock('../lib/chat', () => ({
   hasUnAcknowledgedMessages,
 }));
@@ -39,6 +44,7 @@ vi.mock('../lib/session', () => ({
   check,
   getSecurityEnabled,
   isLoggedIn,
+  enablePassthrough: vi.fn(),
   login: vi.fn(),
   logout,
 }));
@@ -97,11 +103,13 @@ vi.mock('./Users/Users', () => ({ default: () => <div>Users</div> }));
 vi.mock('./Wishlist/Wishlist', () => ({ default: () => <div>Wishlist</div> }));
 
 let hubHandlers;
+let hub;
 
 describe('App', () => {
   beforeEach(() => {
     hubHandlers = {};
-    const hub = {
+    api.get.mockReset().mockReturnValue(new Promise(() => {}));
+    hub = {
       on: vi.fn((event, handler) => {
         hubHandlers[event] = handler;
       }),
@@ -113,6 +121,7 @@ describe('App', () => {
     };
 
     createApplicationHubConnection.mockReturnValue(hub);
+    isPassthroughEnabled.mockReturnValue(false);
     getSecurityEnabled.mockResolvedValue(true);
     check.mockResolvedValue(true);
     hasUnAcknowledgedMessages.mockResolvedValue(false);
@@ -134,22 +143,178 @@ describe('App', () => {
     document.documentElement.className = '';
   });
 
+  it('starts the live connection without a login token when the server explicitly disables authentication', async () => {
+    getSecurityEnabled.mockResolvedValue(false);
+    isLoggedIn.mockReturnValue(false);
+    check.mockResolvedValue(false);
+    enablePassthrough.mockImplementationOnce(() => isPassthroughEnabled.mockReturnValue(true));
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await waitFor(() => expect(hub.start).toHaveBeenCalledTimes(1));
+    expect(check).not.toHaveBeenCalled();
+    act(() => hubHandlers.state({ server: { isConnected: false, isLoggedIn: false } }));
+    expect(container.querySelector('[data-connection-phase]')).toHaveAttribute('data-connection-phase', 'disconnected');
+  });
+
+  it.each([true, null])('requires a valid session when the authentication setting is %s', async (setting) => {
+    getSecurityEnabled.mockResolvedValue(setting);
+    isLoggedIn.mockReturnValue(false);
+    check.mockResolvedValue(false);
+    render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Login Form');
+    expect(enablePassthrough).not.toHaveBeenCalled();
+    expect(hub.start).not.toHaveBeenCalled();
+  });
+
   it('waits for a new login snapshot after the application socket reopens', async () => {
     const { container } = render(<MemoryRouter><App /></MemoryRouter>);
     await screen.findByText('Dashboard');
+    const search = screen.getByTestId('nav-search').closest('a');
+    search.focus();
+    expect(search).toHaveFocus();
     const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
     expect(phase()).toBe('authenticated');
     act(() => hubHandlers.reconnecting());
     expect(phase()).toBe('stale');
     act(() => hubHandlers.reconnected());
+    expect(search).toHaveFocus();
     expect(phase()).toBe('stale');
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: false } }));
     expect(phase()).toBe('authenticating');
     act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
     expect(phase()).toBe('authenticated');
+    expect(search).toHaveFocus();
     act(() => hubHandlers.close());
     expect(phase()).toBe('stale');
+  });
+
+  it('fetches missing cold-start state and discards a wake response after transport loss', async () => {
+    hub.start.mockResolvedValueOnce();
+    const data = { server: { isConnected: true, isLoggedIn: true } };
+    api.get.mockResolvedValueOnce({ data });
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    await waitFor(() => expect(phase()).toBe('authenticated'));
+    expect(api.get).toHaveBeenCalledWith('/application', { timeout: 10000 });
+    let finish;
+    api.get.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    fireEvent(document, new Event('visibilitychange'));
+    act(() => hubHandlers.close());
+    await act(async () => finish({ data }));
+    expect(phase()).toBe('stale');
+  });
+
+  it('recovers a lost snapshot on reconnect and ignores a late wake response', async () => {
+    const { container } = render(<MemoryRouter basename="/music" initialEntries={['/music/']}><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    const online = { server: { isConnected: true, isLoggedIn: true } };
+    act(() => hubHandlers.state(online));
+    act(() => hubHandlers.reconnecting());
+    api.get.mockResolvedValueOnce({ data: { server: { isConnected: false } } });
+    await act(async () => hubHandlers.reconnected());
+    expect(phase()).toBe('disconnected');
+    let finish;
+    api.get.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state(online));
+    await act(async () => finish({ data: { server: { isConnected: false } } }));
+    expect(phase()).toBe('authenticated');
+  });
+
+  it('reopens a closed hub on wake without stealing focus or starting a second connection', async () => {
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const search = screen.getByTestId('nav-search').closest('a');
+    search.focus();
+    const previous = hubHandlers.state;
+    hub.state = 'Disconnected';
+    act(() => hubHandlers.close());
+    const next = { ...hub, state: 'Connecting', start: vi.fn(() => new Promise(() => {})) };
+    createApplicationHubConnection.mockReturnValue(next);
+    fireEvent(document, new Event('visibilitychange'));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(next.start).toHaveBeenCalledOnce();
+    act(() => previous({ server: { isConnected: true, isLoggedIn: true } }));
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    expect(search).toHaveFocus();
+  });
+
+  it('offers an in-page retry when the first connection fails', async () => {
+    hub.state = 'Disconnected';
+    hub.start.mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><App /></MemoryRouter>);
+    const retry = await screen.findByRole('button', { name: /refresh to reconnect/i });
+    expect(retry.closest('.app-content')).not.toBeNull();
+    const next = { ...hub, state: 'Connecting', start: vi.fn(() => new Promise(() => {})) };
+    createApplicationHubConnection.mockReturnValue(next);
+    fireEvent.click(retry);
+    expect(next.start).toHaveBeenCalledOnce();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(screen.queryByText(/lost connection to slskdn/i)).not.toBeInTheDocument();
+  });
+
+  it('does not reconnect a signed-out tab on wake', async () => {
+    render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    hub.state = 'Disconnected';
+    act(() => hubHandlers.close());
+    isLoggedIn.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(createApplicationHubConnection).toHaveBeenCalledOnce();
+  });
+
+  it('ignores malformed frames and a delayed proxy response across repeated reconnects', async () => {
+    const { container } = render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    const phase = () => container.querySelector('[data-connection-phase]')?.dataset.connectionPhase;
+    let resolveOld;
+    let resolveNew;
+    api.get.mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }));
+    api.get.mockReturnValueOnce(new Promise((resolve) => { resolveNew = resolve; }));
+    act(() => {
+      hubHandlers.reconnecting();
+      hubHandlers.reconnected();
+      hubHandlers.reconnecting();
+      hubHandlers.reconnected();
+      hubHandlers.state({ pendingRestart: true });
+      for (const invalid of [null, 'unavailable', [], { server: [] }, { server: null }]) {
+        hubHandlers.state(invalid);
+      }
+    });
+    await act(async () => resolveOld({ data: { server: { isConnected: true, isLoggedIn: true } } }));
+    expect(phase()).toBe('stale');
+    await act(async () => resolveNew({ data: { server: { isConnected: false } } }));
+    expect(phase()).toBe('disconnected');
+    api.get.mockResolvedValueOnce({ data: { server: 'offline' } });
+    fireEvent(document, new Event('visibilitychange'));
+    expect((await screen.findAllByText(/refresh to reconnect/i)).length).toBeGreaterThan(0);
+    expect(phase()).toBe('stale');
+    act(() => hubHandlers.state({ server: { isConnected: true, isLoggedIn: true } }));
+    expect(phase()).toBe('authenticated');
+    expect(screen.queryByText(/refresh to reconnect/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps navigation after a failed wake and returns to login on confirmed expiry', async () => {
+    render(<MemoryRouter><App /></MemoryRouter>);
+    await screen.findByText('Dashboard');
+    api.get.mockRejectedValueOnce(new Error('offline'));
+    fireEvent(document, new Event('visibilitychange'));
+    expect((await screen.findAllByText(/refresh to reconnect/i)).length).toBeGreaterThan(0);
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    api.get.mockRejectedValueOnce({ response: { status: 401 } });
+    check.mockImplementationOnce(async () => {
+      isLoggedIn.mockReturnValue(false);
+      return false;
+    });
+    fireEvent(document, new Event('visibilitychange'));
+    expect(await screen.findByText('Login Form')).toBeInTheDocument();
+    expect(logout).not.toHaveBeenCalled();
   });
 
   it('routes the home page to Dashboard without logging a route miss', async () => {

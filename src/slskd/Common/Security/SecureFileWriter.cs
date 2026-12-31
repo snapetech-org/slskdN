@@ -20,18 +20,47 @@ public static class SecureFileWriter
     private const int OpenNoFollow = 0x20000;
     private const int OpenDirectory = 0x10000;
     private const int ErrorNoEntry = 2;
+    private const int ErrorAlreadyExists = 17;
     private const int DirectoryMode = 0x1c0; // 0700
     private const int FileMode = 0x180; // 0600
 
     public static FileStream Open(string path, string trustedRoot)
     {
+        if (path.Contains(".partial", StringComparison.OrdinalIgnoreCase))
+        {
+            lock (ContentSafety.StagingLock(trustedRoot))
+            {
+                return OpenCore(path, trustedRoot);
+            }
+        }
+
+        return OpenCore(path, trustedRoot);
+    }
+
+    private static FileStream OpenCore(string path, string trustedRoot)
+    {
         var safePath = PathGuard.NormalizeAbsolutePathWithinRoots(path, new[] { trustedRoot })
             ?? throw new UnauthorizedAccessException("Output path is outside the trusted root.");
         var safeRoot = PathGuard.ResolveExistingPathComponents(trustedRoot);
 
-        return OperatingSystem.IsLinux()
-            ? OpenLinux(safePath, safeRoot)
-            : OpenWithReparsePointChecks(safePath, safeRoot);
+        if (!OperatingSystem.IsLinux())
+        {
+            return OpenWithReparsePointChecks(safePath, safeRoot);
+        }
+
+        // Cleanup may remove an empty .partial between opening it and creating
+        // the per-transfer directory. Reopen from the trusted root in that case.
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return OpenLinux(safePath, safeRoot);
+            }
+            catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorNoEntry && attempt < 3)
+            {
+                continue;
+            }
+        }
     }
 
     private static FileStream OpenLinux(string safePath, string safeRoot)
@@ -59,7 +88,10 @@ public static class SecureFileWriter
                     0);
                 if (nextFd < 0 && Marshal.GetLastPInvokeError() == ErrorNoEntry)
                 {
-                    if (NativeMethods.MakeDirectoryAt(currentHandle.DangerousGetHandle().ToInt32(), component, DirectoryMode) != 0)
+                    // Another writer can create the same parent first. Always reopen
+                    // with O_DIRECTORY and O_NOFOLLOW before using that component.
+                    if (NativeMethods.MakeDirectoryAt(currentHandle.DangerousGetHandle().ToInt32(), component, DirectoryMode) != 0 &&
+                        Marshal.GetLastPInvokeError() != ErrorAlreadyExists)
                     {
                         throw CreateNativeException("Failed to create output directory");
                     }

@@ -41,6 +41,7 @@
 
 - [Back up and restore](migration/backup.md)
 - [Background jobs](automation/jobs.md)
+- [Browser checks on December 31, 2026](dev/browser-20261231/README.md)
 - [Building slskd from Source](build.md)
 
 ### Guides C
@@ -227,6 +228,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Bug Council Severity And Confidence Schema](dev/bug-council-severity-schema.md)
 - [Bug Council Sibling-Search Rule](dev/bug-council-sibling-search.md)
 - [Bugfix Verification Checklist](dev/bugfix-verification-checklist.md)
+- [Build warning inventory](dev/build-warnings.md)
 
 ### Engineering C
 
@@ -310,7 +312,9 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Pod API Design – Base Shape for App Host & Ecosystem Apps](pod-api-design.md)
 - [Pod Identity & Lifecycle Management](pod-identity-lifecycle.md)
 - [Pods ↔ Soulseek Chat Bridge](design/pods-soulseek-chat-bridge.md)
+- [Policy extraction checks](dev/policy-extraction-checks.md)
 - [Privacy layer status](anonymity/privacy-layer-user-guide.md)
+- [Public package notices checked on 2026-12-31](dev/package-listings.md)
 
 ### Engineering R
 
@@ -335,6 +339,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Signal: Swarm.RequestBtFallback](design/signal-request-bt-fallback.md)
 - [slskd Bug Council Negative-Space Gate](dev/bug-council-negative-space.md)
 - [slskd Focused Remediation Tracker](dev/bug-council-phases.md)
+- [slskdN handoff](dev/slskdn-handoff.md)
 - [slskdn Multi-Source & DHT Implementation Roadmap](IMPLEMENTATION_ROADMAP.md)
 - [slskdn Multi-Swarm Architecture (Experimental Branch)](multi-swarm-architecture.md)
 - [slskdn Multi-Swarm Roadmap (Experimental Branch)](multi-swarm-roadmap.md)
@@ -367,6 +372,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 
 ### Engineering V
 
+- [Verification for slskdN .362](dev/verification-362.md)
 - [Virtual Soulfind Mesh Architecture](virtual-soulfind-mesh-architecture.md)
 - [VirtualSoulfind Content Domain Refactoring (T-VC series)](VIRTUALSOULFIND-CONTENT-DOMAINS.md)
 - [VirtualSoulfind v2 – Design Document](virtualsoulfind-v2-design.md)

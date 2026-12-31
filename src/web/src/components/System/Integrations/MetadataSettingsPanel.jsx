@@ -1,3 +1,4 @@
+import { providerOptions } from './providerOptions';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
 import { getApiErrorMessage } from '../../../lib/apiErrorMessages';
@@ -31,21 +32,6 @@ const getOption = (source, ...keys) => {
 };
 
 
-const getIntegrationsOptions = (options = {}) =>
-  getOption(options, 'integration', 'Integration', 'integrations', 'Integrations') || {};
-
-const getChromaprintOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'chromaprint', 'Chromaprint') || {};
-
-const getAcoustIdOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'acoustId', 'acoustid', 'AcoustId') || {};
-
-const getMusicBrainzOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'musicbrainz', 'MusicBrainz') || {};
-
-const getLidarrOptions = (options = {}) =>
-  getOption(getIntegrationsOptions(options), 'lidarr', 'Lidarr') || {};
-
 const boolLabel = (value, trueText = 'Enabled', falseText = 'Disabled') => (
   <Label>
     <Label.Detail>
@@ -72,10 +58,11 @@ const chromaprintAlgorithmOptions = ['Default', 'Test1', 'Test2', 'Test3', 'Test
 );
 
 const buildMetadataSettingsForm = (options = {}) => {
-  const chromaprint = getChromaprintOptions(options);
-  const acoustId = getAcoustIdOptions(options);
-  const musicBrainz = getMusicBrainzOptions(options);
-  const lidarrOptions = getLidarrOptions(options);
+  const sections = providerOptions(options);
+  const chromaprint = sections.get('chromaprint');
+  const acoustId = sections.get('acoustId');
+  const musicBrainz = sections.get('musicBrainz');
+  const lidarrOptions = sections.get('lidarr');
 
   return {
     acoustIdBaseUrl:
@@ -182,22 +169,25 @@ const MetadataSettingsPanel = ({ options }) => {
     setMessage(null);
   };
 
+  const providers = providerOptions(options);
+  if (!['chromaprint', 'acoustId', 'musicBrainz', 'lidarr'].some(providers.supports)) return null;
+
   const missingRequiredSettings = [
-    form.chromaprintEnabled &&
+    providers.supports('chromaprint') && form.chromaprintEnabled &&
       !form.chromaprintFfmpegPath.trim() &&
       'Chromaprint needs an ffmpeg executable path.',
-    form.acoustIdEnabled &&
+    providers.supports('acoustId') && form.acoustIdEnabled &&
       !form.acoustIdClientIdConfigured &&
       !form.acoustIdClientId.trim() &&
       'AcoustID needs a client ID before fingerprint lookups can run.',
-    form.lidarrEnabled &&
+    providers.supports('lidarr') && form.lidarrEnabled &&
       !form.lidarrUrl.trim() &&
       'Lidarr needs an absolute base URL.',
-    form.lidarrEnabled &&
+    providers.supports('lidarr') && form.lidarrEnabled &&
       !form.lidarrApiKeyConfigured &&
       !form.lidarrApiKey.trim() &&
       'Lidarr needs an API key.',
-    form.lidarrAutoImportCompleted &&
+    providers.supports('lidarr') && form.lidarrAutoImportCompleted &&
       Boolean(form.lidarrImportPathFrom.trim()) !==
         Boolean(form.lidarrImportPathTo.trim()) &&
       'Lidarr import path mapping needs both source and destination prefixes.',
@@ -282,7 +272,7 @@ const MetadataSettingsPanel = ({ options }) => {
     try {
       const yaml = await optionsApi.getYaml();
       const document = YAML.parseDocument(yaml || '{}');
-      const set = (path, value) => document.setIn(path, value);
+      const set = providers.yamlSetter(document);
 
       set(['integrations', 'chromaprint', 'enabled'], patch.chromaprint.enabled);
       set(['integrations', 'chromaprint', 'algorithm'], patch.chromaprint.algorithm);
@@ -399,20 +389,32 @@ const MetadataSettingsPanel = ({ options }) => {
       </Card.Content>
       <Card.Content>
         <div className="integration-status-row">
-          {boolLabel(form.chromaprintEnabled, 'Chromaprint On', 'Chromaprint Off')}
-          {boolLabel(form.acoustIdEnabled, 'AcoustID On', 'AcoustID Off')}
-          <Label>
-            <Icon
-              name={form.acoustIdClientIdConfigured ? 'key' : 'warning sign'}
-            />
-            <LocalizedText source={"AcoustID Client"} />{' '}
-            {form.acoustIdClientIdConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
-          {boolLabel(form.lidarrEnabled, 'Lidarr On', 'Lidarr Off')}
-          <Label>
-            <Icon name={form.lidarrApiKeyConfigured ? 'key' : 'warning sign'} />
-            <LocalizedText source={"Lidarr API Key"} />{" "}{form.lidarrApiKeyConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
-          </Label>
+          {providers.supports('chromaprint') && (
+            <>
+              {boolLabel(form.chromaprintEnabled, 'Chromaprint On', 'Chromaprint Off')}
+            </>
+          )}
+          {providers.supports('acoustId') && (
+            <>
+              {boolLabel(form.acoustIdEnabled, 'AcoustID On', 'AcoustID Off')}
+              <Label>
+                <Icon
+                  name={form.acoustIdClientIdConfigured ? 'key' : 'warning sign'}
+                />
+                <LocalizedText source={"AcoustID Client"} />{' '}
+                {form.acoustIdClientIdConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
+          {providers.supports('lidarr') && (
+            <>
+              {boolLabel(form.lidarrEnabled, 'Lidarr On', 'Lidarr Off')}
+              <Label>
+                <Icon name={form.lidarrApiKeyConfigured ? 'key' : 'warning sign'} />
+                <LocalizedText source={"Lidarr API Key"} />{" "}{form.lidarrApiKeyConfigured ? <LocalizedText source={"Configured"} /> : <LocalizedText source={"Missing"} />}
+              </Label>
+            </>
+          )}
         </div>
 
         {!remoteConfiguration && (
@@ -442,364 +444,372 @@ const MetadataSettingsPanel = ({ options }) => {
         )}
 
         <Form className="metadata-settings-form">
-          <Segment>
-            <Header as="h4">
-              <Icon name="barcode" />
-              <LocalizedText source={"Chromaprint"} /></Header>
-            <Popup
-              content={interfaceText("Enable local audio fingerprint generation through ffmpeg and Chromaprint. This only changes YAML; scans still run through explicit feature workflows.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Chromaprint fingerprinting")}
-                  checked={form.chromaprintEnabled}
+          {providers.supports('chromaprint') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="barcode" />
+                <LocalizedText source={"Chromaprint"} /></Header>
+              <Popup
+                content={interfaceText("Enable local audio fingerprint generation through ffmpeg and Chromaprint. This only changes YAML; scans still run through explicit feature workflows.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Chromaprint fingerprinting")}
+                    checked={form.chromaprintEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Chromaprint")}
+                    onChange={(_, { checked }) =>
+                      update('chromaprintEnabled', checked)
+                    }
+                    toggle
+                   {...interfaceTextProps("Enable Chromaprint fingerprinting")}/>
+                }
+               {...interfaceTextProps("Enable local audio fingerprint generation through ffmpeg and Chromaprint. This only changes YAML; scans still run through explicit feature workflows.")}/>
+              <Form.Group widths="equal">
+                <Form.Select
+                  aria-label={interfaceText("Chromaprint algorithm")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Chromaprint")}
-                  onChange={(_, { checked }) =>
-                    update('chromaprintEnabled', checked)
+                  label={interfaceText("Algorithm")}
+                  onChange={(_, { value }) => update('chromaprintAlgorithm', value)}
+                  options={chromaprintAlgorithmOptions}
+                  value={form.chromaprintAlgorithm}
+                 {...interfaceTextProps("Chromaprint algorithm")}/>
+                <Form.Input
+                  aria-label={interfaceText("Chromaprint ffmpeg path")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("ffmpeg Path")}
+                  onChange={(_, { value }) => update('chromaprintFfmpegPath', value)}
+                  value={form.chromaprintFfmpegPath}
+                 {...interfaceTextProps("Chromaprint ffmpeg path")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Chromaprint sample rate")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Sample Rate")}
+                  min={1}
+                  onChange={(_, { value }) => update('chromaprintSampleRate', value)}
+                  type="number"
+                  value={form.chromaprintSampleRate}
+                 {...interfaceTextProps("Chromaprint sample rate")}/>
+                <Form.Input
+                  aria-label={interfaceText("Chromaprint channels")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Channels")}
+                  min={1}
+                  onChange={(_, { value }) => update('chromaprintChannels', value)}
+                  type="number"
+                  value={form.chromaprintChannels}
+                 {...interfaceTextProps("Chromaprint channels")}/>
+                <Form.Input
+                  aria-label={interfaceText("Chromaprint duration seconds")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Duration Seconds")}
+                  min={1}
+                  onChange={(_, { value }) => update('chromaprintDuration', value)}
+                  type="number"
+                  value={form.chromaprintDuration}
+                 {...interfaceTextProps("Chromaprint duration seconds")}/>
+              </Form.Group>
+            </Segment>
+          )}
+
+          {providers.supports('acoustId') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="certificate" />
+                <LocalizedText source={"AcoustID"} /></Header>
+              <Popup
+                content={interfaceText("Enable AcoustID metadata lookup for existing fingerprint workflows. Saving this does not submit audio or contact AcoustID immediately.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable AcoustID lookup")}
+                    checked={form.acoustIdEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable AcoustID")}
+                    onChange={(_, { checked }) => update('acoustIdEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable AcoustID lookup")}/>
+                }
+               {...interfaceTextProps("Enable AcoustID metadata lookup for existing fingerprint workflows. Saving this does not submit audio or contact AcoustID immediately.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("AcoustID client ID")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Client ID")}
+                  onChange={(_, { value }) => update('acoustIdClientId', value)}
+                  placeholder={interfaceText(
+                    form.acoustIdClientIdConfigured
+                      ? 'Configured'
+                      : 'AcoustID client ID',
+                  )}
+                  type="password"
+                  value={form.acoustIdClientId}
+                 {...interfaceTextProps("AcoustID client ID")}/>
+                <Form.Input
+                  aria-label={interfaceText("AcoustID base URL")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Base URL")}
+                  onChange={(_, { value }) => update('acoustIdBaseUrl', value)}
+                  value={form.acoustIdBaseUrl}
+                 {...interfaceTextProps("AcoustID base URL")}/>
+              </Form.Group>
+            </Segment>
+          )}
+
+          {providers.supports('musicBrainz') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="database" />
+                <LocalizedText source={"MusicBrainz"} /></Header>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("MusicBrainz base URL")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Base URL")}
+                  onChange={(_, { value }) => update('musicBrainzBaseUrl', value)}
+                  value={form.musicBrainzBaseUrl}
+                 {...interfaceTextProps("MusicBrainz base URL")}/>
+                <Form.Input
+                  aria-label={interfaceText("MusicBrainz user agent")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("User Agent")}
+                  onChange={(_, { value }) => update('musicBrainzUserAgent', value)}
+                  value={form.musicBrainzUserAgent}
+                 {...interfaceTextProps("MusicBrainz user agent")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("MusicBrainz timeout seconds")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Timeout Seconds")}
+                  min={1}
+                  onChange={(_, { value }) =>
+                    update('musicBrainzTimeoutSeconds', value)
                   }
-                  toggle
-                 {...interfaceTextProps("Enable Chromaprint fingerprinting")}/>
-              }
-             {...interfaceTextProps("Enable local audio fingerprint generation through ffmpeg and Chromaprint. This only changes YAML; scans still run through explicit feature workflows.")}/>
-            <Form.Group widths="equal">
-              <Form.Select
-                aria-label={interfaceText("Chromaprint algorithm")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Algorithm")}
-                onChange={(_, { value }) => update('chromaprintAlgorithm', value)}
-                options={chromaprintAlgorithmOptions}
-                value={form.chromaprintAlgorithm}
-               {...interfaceTextProps("Chromaprint algorithm")}/>
-              <Form.Input
-                aria-label={interfaceText("Chromaprint ffmpeg path")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("ffmpeg Path")}
-                onChange={(_, { value }) => update('chromaprintFfmpegPath', value)}
-                value={form.chromaprintFfmpegPath}
-               {...interfaceTextProps("Chromaprint ffmpeg path")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Chromaprint sample rate")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Sample Rate")}
-                min={1}
-                onChange={(_, { value }) => update('chromaprintSampleRate', value)}
-                type="number"
-                value={form.chromaprintSampleRate}
-               {...interfaceTextProps("Chromaprint sample rate")}/>
-              <Form.Input
-                aria-label={interfaceText("Chromaprint channels")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Channels")}
-                min={1}
-                onChange={(_, { value }) => update('chromaprintChannels', value)}
-                type="number"
-                value={form.chromaprintChannels}
-               {...interfaceTextProps("Chromaprint channels")}/>
-              <Form.Input
-                aria-label={interfaceText("Chromaprint duration seconds")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Duration Seconds")}
-                min={1}
-                onChange={(_, { value }) => update('chromaprintDuration', value)}
-                type="number"
-                value={form.chromaprintDuration}
-               {...interfaceTextProps("Chromaprint duration seconds")}/>
-            </Form.Group>
-          </Segment>
-
-          <Segment>
-            <Header as="h4">
-              <Icon name="certificate" />
-              <LocalizedText source={"AcoustID"} /></Header>
-            <Popup
-              content={interfaceText("Enable AcoustID metadata lookup for existing fingerprint workflows. Saving this does not submit audio or contact AcoustID immediately.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable AcoustID lookup")}
-                  checked={form.acoustIdEnabled}
+                  type="number"
+                  value={form.musicBrainzTimeoutSeconds}
+                 {...interfaceTextProps("MusicBrainz timeout seconds")}/>
+                <Form.Input
+                  aria-label={interfaceText("MusicBrainz retry attempts")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable AcoustID")}
-                  onChange={(_, { checked }) => update('acoustIdEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable AcoustID lookup")}/>
-              }
-             {...interfaceTextProps("Enable AcoustID metadata lookup for existing fingerprint workflows. Saving this does not submit audio or contact AcoustID immediately.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("AcoustID client ID")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Client ID")}
-                onChange={(_, { value }) => update('acoustIdClientId', value)}
-                placeholder={interfaceText(
-                  form.acoustIdClientIdConfigured
-                    ? 'Configured'
-                    : 'AcoustID client ID',
-                )}
-                type="password"
-                value={form.acoustIdClientId}
-               {...interfaceTextProps("AcoustID client ID")}/>
-              <Form.Input
-                aria-label={interfaceText("AcoustID base URL")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Base URL")}
-                onChange={(_, { value }) => update('acoustIdBaseUrl', value)}
-                value={form.acoustIdBaseUrl}
-               {...interfaceTextProps("AcoustID base URL")}/>
-            </Form.Group>
-          </Segment>
+                  label={interfaceText("Retry Attempts")}
+                  min={1}
+                  onChange={(_, { value }) =>
+                    update('musicBrainzRetryAttempts', value)
+                  }
+                  type="number"
+                  value={form.musicBrainzRetryAttempts}
+                 {...interfaceTextProps("MusicBrainz retry attempts")}/>
+              </Form.Group>
+            </Segment>
+          )}
 
-          <Segment>
-            <Header as="h4">
-              <Icon name="database" />
-              <LocalizedText source={"MusicBrainz"} /></Header>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("MusicBrainz base URL")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Base URL")}
-                onChange={(_, { value }) => update('musicBrainzBaseUrl', value)}
-                value={form.musicBrainzBaseUrl}
-               {...interfaceTextProps("MusicBrainz base URL")}/>
-              <Form.Input
-                aria-label={interfaceText("MusicBrainz user agent")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("User Agent")}
-                onChange={(_, { value }) => update('musicBrainzUserAgent', value)}
-                value={form.musicBrainzUserAgent}
-               {...interfaceTextProps("MusicBrainz user agent")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("MusicBrainz timeout seconds")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Timeout Seconds")}
-                min={1}
-                onChange={(_, { value }) =>
-                  update('musicBrainzTimeoutSeconds', value)
+          {providers.supports('lidarr') && (
+            <Segment>
+              <Header as="h4">
+                <Icon name="disk" />
+                <LocalizedText source={"Lidarr"} /></Header>
+              <Popup
+                content={interfaceText("Enable Lidarr wanted-album sync and completed-download import settings. Live sync still runs only from explicit Lidarr actions or configured schedulers.")}
+                trigger={
+                  <Checkbox
+                    aria-label={interfaceText("Enable Lidarr integration settings")}
+                    checked={form.lidarrEnabled}
+                    disabled={!remoteConfiguration || saving}
+                    label={interfaceText("Enable Lidarr")}
+                    onChange={(_, { checked }) => update('lidarrEnabled', checked)}
+                    toggle
+                   {...interfaceTextProps("Enable Lidarr integration settings")}/>
                 }
-                type="number"
-                value={form.musicBrainzTimeoutSeconds}
-               {...interfaceTextProps("MusicBrainz timeout seconds")}/>
-              <Form.Input
-                aria-label={interfaceText("MusicBrainz retry attempts")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Retry Attempts")}
-                min={1}
-                onChange={(_, { value }) =>
-                  update('musicBrainzRetryAttempts', value)
-                }
-                type="number"
-                value={form.musicBrainzRetryAttempts}
-               {...interfaceTextProps("MusicBrainz retry attempts")}/>
-            </Form.Group>
-          </Segment>
-
-          <Segment>
-            <Header as="h4">
-              <Icon name="disk" />
-              <LocalizedText source={"Lidarr"} /></Header>
-            <Popup
-              content={interfaceText("Enable Lidarr wanted-album sync and completed-download import settings. Live sync still runs only from explicit Lidarr actions or configured schedulers.")}
-              trigger={
-                <Checkbox
-                  aria-label={interfaceText("Enable Lidarr integration settings")}
-                  checked={form.lidarrEnabled}
+               {...interfaceTextProps("Enable Lidarr wanted-album sync and completed-download import settings. Live sync still runs only from explicit Lidarr actions or configured schedulers.")}/>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Lidarr base URL setting")}
                   disabled={!remoteConfiguration || saving}
-                  label={interfaceText("Enable Lidarr")}
-                  onChange={(_, { checked }) => update('lidarrEnabled', checked)}
-                  toggle
-                 {...interfaceTextProps("Enable Lidarr integration settings")}/>
-              }
-             {...interfaceTextProps("Enable Lidarr wanted-album sync and completed-download import settings. Live sync still runs only from explicit Lidarr actions or configured schedulers.")}/>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Lidarr base URL setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Base URL")}
-                onChange={(_, { value }) => update('lidarrUrl', value)}
-                value={form.lidarrUrl}
-               {...interfaceTextProps("Lidarr base URL setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr API key setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("API Key")}
-                onChange={(_, { value }) => update('lidarrApiKey', value)}
-                placeholder={interfaceText(
-                  form.lidarrApiKeyConfigured ? 'Configured' : 'Lidarr API key',
-                )}
-                type="password"
-                value={form.lidarrApiKey}
-               {...interfaceTextProps("Lidarr API key setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr timeout seconds setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Timeout Seconds")}
-                min={1}
-                onChange={(_, { value }) => update('lidarrTimeoutSeconds', value)}
-                type="number"
-                value={form.lidarrTimeoutSeconds}
-               {...interfaceTextProps("Lidarr timeout seconds setting")}/>
-            </Form.Group>
-            <Form.Group grouped>
-              <Popup
-                content={interfaceText("Sync Lidarr wanted albums into slskdN Wishlist review items.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Enable Lidarr wanted sync setting")}
-                    checked={form.lidarrSyncWantedToWishlist}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Sync wanted albums to Wishlist")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrSyncWantedToWishlist', checked)
-                    }
-                   {...interfaceTextProps("Enable Lidarr wanted sync setting")}/>
-                }
-               {...interfaceTextProps("Sync Lidarr wanted albums into slskdN Wishlist review items.")}/>
-              <Popup
-                content={interfaceText("Allow Lidarr-created Wishlist items to auto-download according to Wishlist rules.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Enable Lidarr auto-download setting")}
-                    checked={form.lidarrAutoDownload}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Auto-download synced Wishlist items")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrAutoDownload', checked)
-                    }
-                   {...interfaceTextProps("Enable Lidarr auto-download setting")}/>
-                }
-               {...interfaceTextProps("Allow Lidarr-created Wishlist items to auto-download according to Wishlist rules.")}/>
-              <Popup
-                content={interfaceText("Allow completed slskdN download directories to be sent to Lidarr manual import.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Enable Lidarr completed import setting")}
-                    checked={form.lidarrAutoImportCompleted}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Auto-import completed downloads")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrAutoImportCompleted', checked)
-                    }
-                   {...interfaceTextProps("Enable Lidarr completed import setting")}/>
-                }
-               {...interfaceTextProps("Allow completed slskdN download directories to be sent to Lidarr manual import.")}/>
-              <Popup
-                content={interfaceText("Delete a completed directory only when Lidarr rejects every candidate in it. Disabled by default.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Delete Lidarr rejected downloads setting")}
-                    checked={form.lidarrDeleteRejectedDownloads}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Delete fully rejected downloads")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrDeleteRejectedDownloads', checked)
-                    }
-                   {...interfaceTextProps("Delete Lidarr rejected downloads setting")}/>
-                }
-               {...interfaceTextProps("Delete a completed directory only when Lidarr rejects every candidate in it. Disabled by default.")}/>
-              <Popup
-                content={interfaceText("Exclude the exact rejected peer and remote release directory from the originating Wishlist item so it is not automatically selected again.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Blacklist Lidarr rejected downloads setting")}
-                    checked={form.lidarrBlacklistRejectedDownloads}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Blacklist rejected Wishlist result")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrBlacklistRejectedDownloads', checked)
-                    }
-                   {...interfaceTextProps("Blacklist Lidarr rejected downloads setting")}/>
-                }
-               {...interfaceTextProps("Exclude the exact rejected peer and remote release directory from the originating Wishlist item so it is not automatically selected again.")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Lidarr sync interval seconds setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Sync Interval Seconds")}
-                min={300}
-                onChange={(_, { value }) =>
-                  update('lidarrSyncIntervalSeconds', value)
-                }
-                type="number"
-                value={form.lidarrSyncIntervalSeconds}
-               {...interfaceTextProps("Lidarr sync interval seconds setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr max items per sync setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Max Items Per Sync")}
-                min={1}
-                onChange={(_, { value }) =>
-                  update('lidarrMaxItemsPerSync', value)
-                }
-                type="number"
-                value={form.lidarrMaxItemsPerSync}
-               {...interfaceTextProps("Lidarr max items per sync setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr wishlist max results setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Wishlist Max Results")}
-                min={10}
-                onChange={(_, { value }) =>
-                  update('lidarrWishlistMaxResults', value)
-                }
-                type="number"
-                value={form.lidarrWishlistMaxResults}
-               {...interfaceTextProps("Lidarr wishlist max results setting")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Input
-                aria-label={interfaceText("Lidarr wishlist filter setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Wishlist Filter")}
-                onChange={(_, { value }) => update('lidarrWishlistFilter', value)}
-                value={form.lidarrWishlistFilter}
-               {...interfaceTextProps("Lidarr wishlist filter setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr import path from setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Import Path From")}
-                onChange={(_, { value }) => update('lidarrImportPathFrom', value)}
-                value={form.lidarrImportPathFrom}
-               {...interfaceTextProps("Lidarr import path from setting")}/>
-              <Form.Input
-                aria-label={interfaceText("Lidarr import path to setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Import Path To")}
-                onChange={(_, { value }) => update('lidarrImportPathTo', value)}
-                value={form.lidarrImportPathTo}
-               {...interfaceTextProps("Lidarr import path to setting")}/>
-            </Form.Group>
-            <Form.Group widths="equal">
-              <Form.Select
-                aria-label={interfaceText("Lidarr import mode setting")}
-                disabled={!remoteConfiguration || saving}
-                label={interfaceText("Import Mode")}
-                onChange={(_, { value }) => update('lidarrImportMode', value)}
-                options={[
-                  { key: 'move', text: interfaceText("move"), value: 'move' },
-                  { key: 'copy', text: interfaceText("copy"), value: 'copy' },
-                ]}
-                value={form.lidarrImportMode}
-               {...interfaceTextProps("Lidarr import mode setting")}/>
-              <Popup
-                content={interfaceText("Allow Lidarr to replace existing files during completed-download import.")}
-                trigger={
-                  <Checkbox
-                    aria-label={interfaceText("Enable Lidarr replace existing files setting")}
-                    checked={form.lidarrImportReplaceExistingFiles}
-                    disabled={!remoteConfiguration || saving}
-                    label={interfaceText("Replace existing files")}
-                    onChange={(_, { checked }) =>
-                      update('lidarrImportReplaceExistingFiles', checked)
-                    }
-                   {...interfaceTextProps("Enable Lidarr replace existing files setting")}/>
-                }
-               {...interfaceTextProps("Allow Lidarr to replace existing files during completed-download import.")}/>
-            </Form.Group>
-          </Segment>
+                  label={interfaceText("Base URL")}
+                  onChange={(_, { value }) => update('lidarrUrl', value)}
+                  value={form.lidarrUrl}
+                 {...interfaceTextProps("Lidarr base URL setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr API key setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("API Key")}
+                  onChange={(_, { value }) => update('lidarrApiKey', value)}
+                  placeholder={interfaceText(
+                    form.lidarrApiKeyConfigured ? 'Configured' : 'Lidarr API key',
+                  )}
+                  type="password"
+                  value={form.lidarrApiKey}
+                 {...interfaceTextProps("Lidarr API key setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr timeout seconds setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Timeout Seconds")}
+                  min={1}
+                  onChange={(_, { value }) => update('lidarrTimeoutSeconds', value)}
+                  type="number"
+                  value={form.lidarrTimeoutSeconds}
+                 {...interfaceTextProps("Lidarr timeout seconds setting")}/>
+              </Form.Group>
+              <Form.Group grouped>
+                <Popup
+                  content={interfaceText("Sync Lidarr wanted albums into slskdN Wishlist review items.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Enable Lidarr wanted sync setting")}
+                      checked={form.lidarrSyncWantedToWishlist}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Sync wanted albums to Wishlist")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrSyncWantedToWishlist', checked)
+                      }
+                     {...interfaceTextProps("Enable Lidarr wanted sync setting")}/>
+                  }
+                 {...interfaceTextProps("Sync Lidarr wanted albums into slskdN Wishlist review items.")}/>
+                <Popup
+                  content={interfaceText("Allow Lidarr-created Wishlist items to auto-download according to Wishlist rules.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Enable Lidarr auto-download setting")}
+                      checked={form.lidarrAutoDownload}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Auto-download synced Wishlist items")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrAutoDownload', checked)
+                      }
+                     {...interfaceTextProps("Enable Lidarr auto-download setting")}/>
+                  }
+                 {...interfaceTextProps("Allow Lidarr-created Wishlist items to auto-download according to Wishlist rules.")}/>
+                <Popup
+                  content={interfaceText("Allow completed slskdN download directories to be sent to Lidarr manual import.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Enable Lidarr completed import setting")}
+                      checked={form.lidarrAutoImportCompleted}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Auto-import completed downloads")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrAutoImportCompleted', checked)
+                      }
+                     {...interfaceTextProps("Enable Lidarr completed import setting")}/>
+                  }
+                 {...interfaceTextProps("Allow completed slskdN download directories to be sent to Lidarr manual import.")}/>
+                <Popup
+                  content={interfaceText("Delete a completed directory only when Lidarr rejects every candidate in it. Disabled by default.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Delete Lidarr rejected downloads setting")}
+                      checked={form.lidarrDeleteRejectedDownloads}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Delete fully rejected downloads")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrDeleteRejectedDownloads', checked)
+                      }
+                     {...interfaceTextProps("Delete Lidarr rejected downloads setting")}/>
+                  }
+                 {...interfaceTextProps("Delete a completed directory only when Lidarr rejects every candidate in it. Disabled by default.")}/>
+                <Popup
+                  content={interfaceText("Exclude the exact rejected peer and remote release directory from the originating Wishlist item so it is not automatically selected again.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Blacklist Lidarr rejected downloads setting")}
+                      checked={form.lidarrBlacklistRejectedDownloads}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Blacklist rejected Wishlist result")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrBlacklistRejectedDownloads', checked)
+                      }
+                     {...interfaceTextProps("Blacklist Lidarr rejected downloads setting")}/>
+                  }
+                 {...interfaceTextProps("Exclude the exact rejected peer and remote release directory from the originating Wishlist item so it is not automatically selected again.")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Lidarr sync interval seconds setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Sync Interval Seconds")}
+                  min={300}
+                  onChange={(_, { value }) =>
+                    update('lidarrSyncIntervalSeconds', value)
+                  }
+                  type="number"
+                  value={form.lidarrSyncIntervalSeconds}
+                 {...interfaceTextProps("Lidarr sync interval seconds setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr max items per sync setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Max Items Per Sync")}
+                  min={1}
+                  onChange={(_, { value }) =>
+                    update('lidarrMaxItemsPerSync', value)
+                  }
+                  type="number"
+                  value={form.lidarrMaxItemsPerSync}
+                 {...interfaceTextProps("Lidarr max items per sync setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr wishlist max results setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Wishlist Max Results")}
+                  min={10}
+                  onChange={(_, { value }) =>
+                    update('lidarrWishlistMaxResults', value)
+                  }
+                  type="number"
+                  value={form.lidarrWishlistMaxResults}
+                 {...interfaceTextProps("Lidarr wishlist max results setting")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Input
+                  aria-label={interfaceText("Lidarr wishlist filter setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Wishlist Filter")}
+                  onChange={(_, { value }) => update('lidarrWishlistFilter', value)}
+                  value={form.lidarrWishlistFilter}
+                 {...interfaceTextProps("Lidarr wishlist filter setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr import path from setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Import Path From")}
+                  onChange={(_, { value }) => update('lidarrImportPathFrom', value)}
+                  value={form.lidarrImportPathFrom}
+                 {...interfaceTextProps("Lidarr import path from setting")}/>
+                <Form.Input
+                  aria-label={interfaceText("Lidarr import path to setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Import Path To")}
+                  onChange={(_, { value }) => update('lidarrImportPathTo', value)}
+                  value={form.lidarrImportPathTo}
+                 {...interfaceTextProps("Lidarr import path to setting")}/>
+              </Form.Group>
+              <Form.Group widths="equal">
+                <Form.Select
+                  aria-label={interfaceText("Lidarr import mode setting")}
+                  disabled={!remoteConfiguration || saving}
+                  label={interfaceText("Import Mode")}
+                  onChange={(_, { value }) => update('lidarrImportMode', value)}
+                  options={[
+                    { key: 'move', text: interfaceText("move"), value: 'move' },
+                    { key: 'copy', text: interfaceText("copy"), value: 'copy' },
+                  ]}
+                  value={form.lidarrImportMode}
+                 {...interfaceTextProps("Lidarr import mode setting")}/>
+                <Popup
+                  content={interfaceText("Allow Lidarr to replace existing files during completed-download import.")}
+                  trigger={
+                    <Checkbox
+                      aria-label={interfaceText("Enable Lidarr replace existing files setting")}
+                      checked={form.lidarrImportReplaceExistingFiles}
+                      disabled={!remoteConfiguration || saving}
+                      label={interfaceText("Replace existing files")}
+                      onChange={(_, { checked }) =>
+                        update('lidarrImportReplaceExistingFiles', checked)
+                      }
+                     {...interfaceTextProps("Enable Lidarr replace existing files setting")}/>
+                  }
+                 {...interfaceTextProps("Allow Lidarr to replace existing files during completed-download import.")}/>
+              </Form.Group>
+            </Segment>
+          )}
         </Form>
 
         <div className="integration-actions">

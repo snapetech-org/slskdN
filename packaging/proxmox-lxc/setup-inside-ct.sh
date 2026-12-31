@@ -1,9 +1,9 @@
 #!/bin/bash
 # setup-inside-ct.sh — run as root inside a Debian 12 or Ubuntu 22.04 LXC
-# Installs .NET 11, slskdn from GitHub release, systemd unit, and minimal config.
+# Installs self-contained slskdn from GitHub release, systemd unit, and minimal config.
 # Does not start the service (edit /etc/slskd/slskd.yml first).
 
-set -e
+set -eo pipefail
 
 SLSKDN_VERSION="${SLSKDN_VERSION:-}"
 DEST="/opt/slskdn"
@@ -17,6 +17,9 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
+ISOLATED_TRIAL=1 # No global VPN helper is installed in this container.
+BUNDLED_RUNTIME=1
+vpn_units=()
 SERVICE_NAME="slskd"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 # These helpers are kept identical in the two standalone installers.
@@ -44,7 +47,8 @@ preflight_install() {
     echo "Refusing to replace an unrelated directory: $DEST" >&2
     return 1
   fi
-  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" "$SERVICE_FILE" &&
+  if [[ -f "$SERVICE_FILE" ]] && grep -Fxq -e "ExecStart=/usr/bin/dotnet $DEST/slskd.dll --config $CONFIG_FILE" \
+      -e "ExecStart=$DEST/slskd --config $CONFIG_FILE" "$SERVICE_FILE" &&
       grep -Eq '^Documentation=https://github.com/(snapetech/slskdn|snapetech-org/slskdN)$' "$SERVICE_FILE"; then
     return 0
   fi
@@ -55,6 +59,51 @@ preflight_install() {
       return 1
     fi
   fi
+}
+
+# The daemon stays stopped while mutable installer-owned paths are changed.
+# No database or library contents are copied, deleted or migrated here.
+finish_release() {
+  local rc="$1" path index failed=0
+  trap - EXIT
+  trap '' HUP INT TERM
+  set +e
+  if (( rc != 0 )); then
+    if (( profile_started )); then
+      for path in "${files[@]}"; do
+        if [[ -e "$stage/before$path" || -L "$stage/before$path" ]]; then
+          mv -Tf -- "$stage/before$path" "$path" || failed=1
+        else
+          rm -f -- "$path" || failed=1
+        fi
+      done
+      for ((index=${#directories[@]}-1; index>=0; index--)); do
+        path="${directories[index]}"
+        if [[ -n "${owners[$path]:-}" ]]; then
+          chown -- "${owners[$path]}" "$path" && chmod -- "${modes[$path]}" "$path" || failed=1
+        elif [[ -d "$path" ]]; then
+          rmdir -- "$path" || echo "Keeping nonempty directory: $path" >&2
+        fi
+      done
+    fi
+    # Check the move results on disk, including signals between two renames.
+    if [[ ! -d "$payload" && -d "$DEST" ]]; then
+      mv -T -- "$DEST" "$stage/rejected" || failed=1
+    fi
+    if [[ -n "$backup" && -d "$backup/app" ]]; then
+      mv -T -- "$backup/app" "$DEST" || failed=1
+      rmdir -- "$backup" || failed=1
+    fi
+    if (( profile_started )); then systemctl daemon-reload || failed=1; fi
+    if (( restart_previous && !failed )); then systemctl start "${SERVICE_NAME}.service" || failed=1; fi
+    if (( failed )); then
+      echo "Rollback incomplete. Check $stage and ${backup:-$DEST} before starting the service." >&2
+      exit 1
+    fi
+    echo "Installation interrupted. Restored the prior application state." >&2
+  fi
+  rm -rf -- "$stage"
+  exit "$rc"
 }
 
 replace_release() (
@@ -79,42 +128,71 @@ replace_release() (
     exit 1
   fi
   chmod -R u+rwX,go+rX,go-w "$payload"
-  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then systemctl stop "${SERVICE_NAME}.service"; fi
+  if [[ "${BUNDLED_RUNTIME:-0}" == 1 ]]; then
+    if [[ ! -s "$payload/slskd" || ! -s "$payload/libhostfxr.so" || ! -s "$payload/libcoreclr.so" ]]; then
+      echo "Release is missing the self-contained launcher or runtime." >&2
+      exit 1
+    fi
+    chmod 0755 "$payload/slskd"
+  fi
+  local restart_previous=0 profile_started=0 path
+  local -a files=("$CONFIG_FILE" "$SERVICE_FILE") directories=("$CONFIG_DIR" "$DATA_DIR" "$DATA_DIR/downloads" "$DATA_DIR/incomplete")
+  local -A owners=() modes=()
+  backup=""
+  trap 'finish_release "$?"' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if systemctl is-active --quiet "${SERVICE_NAME}.service"; then
+    restart_previous=1
+    systemctl stop "${SERVICE_NAME}.service"
+  fi
+  if [[ -n "${2:-}" ]]; then
+    if [[ "${ISOLATED_TRIAL:-1}" == 0 && -x "$payload/vpn-agent/slskdN-vpn-agent" ]]; then
+      directories+=(/usr/local/lib/slskdN-vpn-agent /var/lib/slskdN-vpn)
+      files+=(/usr/local/lib/slskdN-vpn-agent/slskdN-vpn-agent /usr/local/bin/slskdN-vpn-agent)
+      if [[ -d "$payload/vpn-agent/systemd" ]]; then
+        for path in "${vpn_units[@]}"; do files+=("/etc/systemd/system/$path"); done
+      fi
+    fi
+    for path in "${directories[@]}"; do
+      if [[ -L "$path" || ( -e "$path" && ! -d "$path" ) ]]; then
+        echo "Refusing redirected or invalid directory: $path" >&2
+        exit 1
+      fi
+      if [[ -d "$path" ]]; then
+        owners[$path]="$(stat -c %u:%g -- "$path")"
+        modes[$path]="$(stat -c %a -- "$path")"
+      fi
+    done
+    for path in "${files[@]}"; do
+      if [[ -L "$path" && "$path" != /usr/local/bin/slskdN-vpn-agent ]] ||
+          [[ -e "$path" && ! -f "$path" ]]; then
+        echo "Refusing redirected or invalid file: $path" >&2
+        exit 1
+      fi
+      if [[ -e "$path" || -L "$path" ]]; then
+        mkdir -p -- "$stage/before$(dirname "$path")"
+        cp -a -- "$path" "$stage/before$path"
+      fi
+    done
+  fi
   if [[ -d "$DEST" ]]; then
     backup="$(mktemp -d "$DEST.previous.XXXXXXXX")"
     mv -T -- "$DEST" "$backup/app"
     echo "Previous binaries kept at $backup/app"
   fi
-  if ! mv -T -- "$payload" "$DEST"; then
-    if [[ -n "${backup:-}" ]]; then mv -T -- "$backup/app" "$DEST"; fi
-    exit 1
+  mv -T -- "$payload" "$DEST" || exit 1
+  if [[ -n "${2:-}" ]]; then
+    profile_started=1
+    "$2"
   fi
 )
 # End standalone helpers.
 
 preflight_install
 
-# Detect OS for .NET install
-if [ -f /etc/os-release ]; then
-  . /etc/os-release
-  case "${ID}" in
-    debian)  OS=debian;  VERSION="${VERSION_ID:-12}" ;;
-    ubuntu)  OS=ubuntu;  VERSION="${VERSION_ID:-22.04}" ;;
-    *)       OS=debian;  VERSION="12" ;;
-  esac
-else
-  OS=debian
-  VERSION="12"
-fi
-
 resolve_release_tag() {
-  local release_tag="$1"
-
-  if [ -n "$release_tag" ]; then
-    echo "$release_tag"
-    return
-  fi
-
   local latest_json
   latest_json="$(wget -qO- https://api.github.com/repos/snapetech-org/slskdN/releases/latest)"
   local latest_tag
@@ -168,6 +246,7 @@ verify_asset_checksum() {
   ' "$checksum_file" | sha256sum --check --strict -
 }
 
+echo "Public DHT discovery can expose your IP address and port. Review discovery settings before starting."
 echo "[1/7] Installing prerequisites for the self-contained slskdN release…"
 apt-get update -qq
 apt-get install -y -qq wget ca-certificates unzip yt-dlp libgcc-s1 libgssapi-krb5-2 libstdc++6 zlib1g libicu-dev libssl-dev
@@ -221,8 +300,7 @@ download_checksums "$RESOLVED_RELEASE_TAG" SHA256SUMS.txt
 verify_asset_checksum SHA256SUMS.txt "$ZIP"
 
 echo "[3/7] Extracting to ${DEST}…"
-replace_release "$ZIP"
-
+configure_install() {
 echo "[4/7] Creating slskd user and directories…"
 id -u "$USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d "$DATA_DIR" "$USER"
 mkdir -p "$CONFIG_DIR"
@@ -246,10 +324,11 @@ directories:
 
 web:
   port: 5030
+  address: 127.0.0.1
   https:
     disabled: true
   # authentication:
-  #   username: admin
+  #   username: slskd
   #   password: ""  # choose a unique Web UI password
 
 # shares:
@@ -279,10 +358,9 @@ Wants=network-online.target
 Type=simple
 User=slskd
 Group=slskd
-ExecStart=/usr/bin/dotnet /opt/slskdn/slskd.dll --config /etc/slskd/slskd.yml
+ExecStart=/opt/slskdn/slskd --config /etc/slskd/slskd.yml
 WorkingDirectory=/var/lib/slskd
 Environment="HOME=/var/lib/slskd"
-Environment="DOTNET_ROOT=/usr/share/dotnet"
 UMask=0027
 Restart=on-failure
 RestartSec=10
@@ -296,6 +374,8 @@ ReadWritePaths=/var/lib/slskd /etc/slskd
 WantedBy=multi-user.target
 SVC
 systemctl daemon-reload
+}
+replace_release "$ZIP" configure_install
 
 echo "[7/7] Done."
 echo ""
@@ -303,9 +383,11 @@ echo "Next:"
 echo "  1. Edit config:  nano $CONFIG_FILE"
 echo "     Set a unique web.authentication.password before starting."
 echo "     Also set soulseek.username and soulseek.password if you want to connect."
+echo "     Sign in as slskd unless you set web.authentication.username."
+echo "     Use the Web UI password you chose. Soulseek credentials are separate."
 echo "  First login and temporary-password recovery:"
 echo "     https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
 echo "  2. Start:       systemctl enable --now slskd"
 echo "  3. Web UI:      http://127.0.0.1:5030 (use an SSH tunnel or explicitly configure web.address)"
-echo "  4. Soulseek:    forward port 50300 on your router"
+echo "  4. Soulseek:    review inbound access before forwarding port 50300"
 echo ""

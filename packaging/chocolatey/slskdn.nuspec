@@ -19,7 +19,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>slskdn soulseek p2p community-service content-sharing</tags>
     <summary>slskdN, an unofficial batteries-included fork of slskd</summary>
-    <description>slskdN is an unofficial fork of slskd that includes a Soulseek daemon, web interface, and REST API. This package installs the portable Windows x64 build. Follow the setup guide to configure your account and download directory, then open the web interface. Optional extensions have individual feature settings and maturity levels.</description>
+    <description>slskdN is an unofficial fork of slskd that includes a Soulseek daemon, web interface, and REST API. This package installs the portable Windows x64 build. Follow the setup guide to configure your account and download directory, then open the web interface. Optional extensions have individual feature settings and maturity levels. Public DHT discovery is on by default. Peers can learn your IP address and port. Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery. After launch, use System policies, select Save DHT and restart if prompted. Known peers, mesh STUN and local advertising have separate settings.</description>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

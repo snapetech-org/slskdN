@@ -87,10 +87,12 @@ describe('Network', () => {
         lastSuccessfulDhtContactAt: '2026-12-30T21:00:00Z',
         activeMeshConnections: 0,
       },
+      meshPolicy: { direct: true, i2P: false, overlay: true, quicSupported: false, stun: false, tor: true },
+      lanAdvertisement: { active: false, lastSentAt: '2026-12-30T20:00:00Z' },
       swarmJobs: [],
     });
     render(<Network
-      options={{ feature: { mesh: true, pods: true } }}
+      options={{ feature: { mesh: true, pods: true }, lanDiscovery: { advertise: true } }}
       state={{ pendingDhtPolicy: { enabled: false, lanOnly: true } }}
     />);
     await userEvent.click(await screen.findByText('Network Configuration'));
@@ -102,9 +104,62 @@ describe('Network', () => {
     const table = dht.closest('table');
     const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
     expect(row('feature.Mesh').cells[2]).toHaveTextContent('Off');
+    expect(row('mesh.enable_stun').cells[1]).toHaveTextContent('Off');
+    expect(row('mesh.transport.enable_direct').cells[1]).toHaveTextContent('On');
+    expect(row('mesh.transport.tor.enabled').cells[1]).toHaveTextContent('On');
+    expect(row('mesh.transport.i2p.enabled').cells[1]).toHaveTextContent('Off');
+    expect(row('overlay.enable_quic').cells[1]).toHaveTextContent('Unknown');
+    expect(row('mesh.transport.tor.enabled').cells[2]).toHaveTextContent('Unknown');
+    const advertisement = row('lan_discovery.advertise');
+    expect(advertisement.cells[1]).toHaveTextContent('On');
+    expect(advertisement.cells[2]).toHaveTextContent('Off');
+    expect(advertisement.cells[3]).toHaveTextContent(/sent/i);
+    expect(advertisement.querySelector('time')).toHaveAttribute('datetime', '2026-12-30T20:00:00.000Z');
     expect(row('feature.Pods').cells[2]).toHaveTextContent('Unknown');
     expect(row('feature.Pods').querySelector('a')).toHaveAttribute('href', '/system/options');
     expect(slskdnAPI.getSlskdnStats).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows observed service activity even when the configured switch differs', async () => {
+    const at = '2026-12-30T21:00:00Z';
+    slskdnAPI.getSlskdnStats.mockResolvedValue({
+      activity: {
+        pods: { at, recent: true, sent: true },
+        federation: { at, recent: false },
+        signals: { at: 'invalid', recent: true },
+        virtualSoulfind: { at, recent: true },
+        swarm: { at, recent: true },
+      },
+      swarmJobs: [],
+    });
+    render(<Network options={{ feature: { pods: false } }} state={{}} />);
+    await userEvent.click(await screen.findByText('Network Configuration'));
+    const table = (await screen.findByText('dht.enabled')).closest('table');
+    const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
+    expect(row('feature.Pods').cells[1]).toHaveTextContent('Off');
+    expect(row('feature.Pods').cells[2]).toHaveTextContent('On');
+    expect(row('feature.Pods').cells[3]).toHaveTextContent(/sent/i);
+    expect(row('feature.SocialFederation').cells[2]).toHaveTextContent('Off');
+    expect(row('feature.SocialFederation').querySelector('time')).toBeInTheDocument();
+    expect(row('signalSystem.enabled').cells[2]).toHaveTextContent('Unknown');
+    expect(row('feature.VirtualSoulfind').cells[2]).toHaveTextContent('On');
+    expect(row('feature.MultiSourceDownloads').cells[2]).toHaveTextContent('Off');
+    expect(row('feature.MultiSourceDownloads').querySelector('time')).toBeInTheDocument();
+  });
+
+  it.each([
+    [undefined, 'Unknown'],
+    [[], 'Off'],
+    [[{ activeSources: 0 }], 'Off'],
+    [[{ activeSources: 0 }, {}], 'Unknown'],
+    [[{ activeSources: -1 }], 'Unknown'],
+    [[{}, { activeSources: 2 }], 'On'],
+  ])('uses measured sources for multi-source activity (%j)', async (swarmJobs, expected) => {
+    slskdnAPI.getSlskdnStats.mockResolvedValue({ swarmJobs });
+    render(<Network options={{}} state={{}} />);
+    await userEvent.click(await screen.findByText('Network Configuration'));
+    const row = (await screen.findByText('feature.MultiSourceDownloads')).closest('tr');
+    expect(row.cells[2]).toHaveTextContent(expected);
   });
 
   it('disables mesh actions and labels gated network features when unavailable', async () => {
@@ -177,10 +232,10 @@ describe('Network', () => {
 
     expect(values).toHaveTextContent(/Active/);
     expect(values).toHaveTextContent('DHT: Enabled');
-    expect(values).toHaveTextContent('LAN-only DHT: Disabled');
+    expect(values).toHaveTextContent('Skip public DHT discovery: Disabled');
     expect(values).toHaveTextContent(/Configured/);
     expect(values).toHaveTextContent('DHT: Disabled');
-    expect(values).toHaveTextContent('LAN-only DHT: Enabled');
+    expect(values).toHaveTextContent('Skip public DHT discovery: Enabled');
   });
 
   it('copies a network health report', async () => {
@@ -243,7 +298,7 @@ describe('Network', () => {
     });
   });
 
-  it('explains LAN-only DHT state and links to the in-app policy controls', async () => {
+  it('explains the public discovery opt-out even with a connected peer and links to the in-app policy controls', async () => {
     slskdnAPI.getSlskdnStats.mockResolvedValueOnce({
       backfill: {
         completedToday: 0,
@@ -256,6 +311,7 @@ describe('Network', () => {
         dhtNodeCount: 0,
         isEnabled: true,
         isLanOnly: true,
+        activeMeshConnections: 1,
         isDhtRunning: false,
       },
       hashDb: { currentSeqId: 0, totalEntries: 0 },
@@ -269,12 +325,12 @@ describe('Network', () => {
     render(<Network theme="light" />);
 
     await waitFor(() => {
-      expect(screen.getByText('LAN-only DHT')).toBeInTheDocument();
+      expect(screen.getByText('Public DHT discovery is off')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('Connectivity diagnostics')).not.toBeInTheDocument();
     expect(
-      screen.getByText('Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths.'),
+      screen.getByText('This setting skips public DHT discovery. Known peers can still connect. Mesh transports, STUN and local advertising have separate settings.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Policies' })).toHaveAttribute('href', '/system/policies#dht');
   });
@@ -289,7 +345,7 @@ describe('Network', () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('link', { name: /LAN-only DHT.*Policies/ })).toHaveAttribute('href', '/system/policies#dht');
+    expect(screen.getByRole('link', { name: /Skip public DHT discovery.*Policies/ })).toHaveAttribute('href', '/system/policies#dht');
     const dismissButton = screen.getByRole('button', {
       name: 'Dismiss public DHT exposure notice',
     });

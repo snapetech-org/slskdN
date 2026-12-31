@@ -126,11 +126,12 @@ public class SimpleResolverTests
         {
             SetAppDirectory(tempAppDirectory);
 
+            var activity = new NetworkActivity();
             var backend = new RecordingFetchBackend();
             var resolver = new SimpleResolver(
                 CreateOptionsMonitor(new ResolverOptions { DownloadDirectory = "resolver-downloads" }),
                 new[] { backend },
-                CreateDownloadOptionsMonitor());
+                CreateDownloadOptionsMonitor(), activity: activity);
 
             var plan = new TrackAcquisitionPlan
             {
@@ -162,6 +163,7 @@ public class SimpleResolverTests
             Assert.StartsWith(expectedDirectory, result.FetchedFilePath!, StringComparison.Ordinal);
             Assert.True(Directory.Exists(expectedDirectory));
             Assert.True(backend.WasFetchInvoked);
+            Assert.True(activity.Snapshot()["virtualSoulfind"].Recent);
         }
         finally
         {

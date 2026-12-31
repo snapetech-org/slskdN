@@ -1,0 +1,71 @@
+{
+  "revision": "76eb980e1b30dcf1ec5538d31ba534067b34e003",
+  "checked": "2026-12-31",
+  "runtime": {
+    "repository": "https://github.com/snapetech-org/slskNet.Runtime.git",
+    "ref": "refs/tags/v10.0.5",
+    "commit": "7fb3c3dfbfc0a03742993703dd923358d8dffe40",
+    "local_patch": "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch"
+  },
+  "monoTorrent": "https://github.com/alanmcgovern/monotorrent/tree/d66fb445eceb9b81966b459439a0fae6bdf5d20f",
+  "monoTorrentChanges": "vendor/MonoTorrent/README.md#local-changes",
+  "patchSha256": {
+    "patches/@semantic-ui-react__event-stack@3.1.3.patch": "84bb659e09ce38e6ffec0c94b4368b658800c7f1f77b01cc48a488d46289a9bb",
+    "patches/eslint-plugin-import-x@4.17.1.patch": "bdba7103dbbe07fb4c9f0ab3a2f562fd971a4c625e72d98bb3f9a8b9ed15bd66",
+    "patches/react-fomantic-ui@3.0.0-beta.5.patch": "a4625e96596f5b3b4f04392cfbcc77e29074a41072fe9b6ea9fd0c9f0fb680e5",
+    "vendor/slskNet.Runtime.patches/0001-slskdN-local-runtime-delta.patch": "96bfd838a6d311a94785981fe84dd22a62ae3e303fc39086c89d52e5b0a671b9"
+  },
+  "sources": {
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    },
+    "NOTICE": {
+      "path": "NOTICE",
+      "sha256": "b34087819bdb5976a69e2b80244a0af009a085a3d288b29e619f2aaf4dd606cd"
+    },
+    "licenses/MonoTorrent.txt": {
+      "path": "vendor/MonoTorrent/LICENSE",
+      "sha256": "08870f050563eb2350835669315a26e906368030dadca23339344fd123403f65"
+    },
+    "licenses/slskNet.Runtime/LICENSE": {
+      "path": "vendor/slskNet.Runtime/LICENSE",
+      "sha256": "a777f4ba686bd340953d4d4bf3860e59329e5fc62b2664808a3d0b41e1b31afd"
+    },
+    "licenses/slskNet.Runtime/NOTICE": {
+      "path": "vendor/slskNet.Runtime/NOTICE",
+      "sha256": "04e7bdae4057ac625ec7c767e5a0cbef61ad4309ce5c44b4e17bbbc7240a1964"
+    }
+  },
+  "image": {
+    "image": "slskdn:local-2026123119-slskdn.363",
+    "imageId": "sha256:5e3e6e000dbc0b9d89008c9f84a51e2002ae67abcc04e241556612aaa62681e0",
+    "platform": "linux/amd64",
+    "launcherSha256": "8db1a9aacef0135205b539bea453f3d927b2137d6c97a4f7aaef448b606f347a",
+    "bundleLinks": {
+      "https://github.com/snapetech-org/slskdN": true,
+      "https://github.com/slskd/slskd": true
+    },
+    "notices": {
+      "LICENSE": "match",
+      "NOTICE": "match",
+      "licenses/MonoTorrent.txt": "match",
+      "licenses/slskNet.Runtime/LICENSE": "match",
+      "licenses/slskNet.Runtime/NOTICE": "match"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "slskdn-main-linux-glibc-x64.zip",
+      "checks": {
+        "LICENSE": "match",
+        "NOTICE": "match",
+        "licenses/MonoTorrent.txt": "match",
+        "licenses/slskNet.Runtime/LICENSE": "match",
+        "licenses/slskNet.Runtime/NOTICE": "match"
+      },
+      "sha256": "47f2c2a26ad509065da3fbf7d3abb09d3bad425ff36e284b7b05c2643f6b14bd"
+    }
+  ],
+  "scope": "Local image and supplied archive contents only. This does not establish registry digest, provenance, signature, publication or rendered About-page behavior."
+}

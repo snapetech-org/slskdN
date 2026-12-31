@@ -10,7 +10,7 @@ import ErrorSegment from '../Shared/ErrorSegment';
 import PlaceholderSegment from '../Shared/PlaceholderSegment';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Header, Icon, Popup, Segment } from 'semantic-ui-react';
+import { Button, Icon, Popup, Segment } from 'semantic-ui-react';
 
 const readProperty = (value, property) => {
   if (!value || typeof value !== 'object') return undefined;
@@ -64,6 +64,7 @@ const TransferStream = ({ direction, summary }) => {
 };
 
 const Dashboard = ({ options, state }) => {
+  const title = React.useRef(null);
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -86,13 +87,13 @@ const Dashboard = ({ options, state }) => {
 
   return (
     <div className="view dashboard-view" data-testid="dashboard-root">
-      <SetupPrompt options={options} state={state} />
+      <SetupPrompt onDismiss={() => title.current?.focus()} options={options} state={state} />
       <Segment className="dashboard-panel" raised>
         <header className="dashboard-heading">
           <div>
-            <Header as="h1" className="dashboard-title">
+            <h1 className="ui header dashboard-title" ref={title} tabIndex={-1}>
               <LocalizedText source="Transfer overview" />
-            </Header>
+            </h1>
             <p className="dashboard-intro">
               <LocalizedText source="Successful files moved in the last seven days." />
             </p>

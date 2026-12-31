@@ -228,7 +228,7 @@ namespace slskd.Integrations.MusicBrainz
                 MusicBrainzRecordingId = recording.Id,
                 Position = position,
                 Title = string.IsNullOrWhiteSpace(trackResponse?.Title) ? recording.Title ?? string.Empty : trackResponse.Title ?? string.Empty,
-                Artist = FormatArtistCredit(recording.ArtistCredit),
+                Artist = FormatArtistCredit(trackResponse?.ArtistCredit is { Length: > 0 } ? trackResponse.ArtistCredit : recording.ArtistCredit),
                 Duration = duration,
                 Isrc = recording.Isrcs?.FirstOrDefault(),
             };
@@ -362,21 +362,25 @@ namespace slskd.Integrations.MusicBrainz
             string? Country,
             string? Date,
             string? Status,
-            ArtistCreditResponse[]? ArtistCredit,
-            LabelInfoResponse[]? LabelInfo,
+            [property: JsonPropertyName("artist-credit")] ArtistCreditResponse[]? ArtistCredit,
+            [property: JsonPropertyName("label-info")] LabelInfoResponse[]? LabelInfo,
             MediaResponse[]? Media,
             RelationResponse[]? Relations);
 
-        private sealed record MediaResponse(string? Format, int? TrackCount, TrackResponse[]? Tracks);
+        private sealed record MediaResponse(string? Format, [property: JsonPropertyName("track-count")] int? TrackCount, TrackResponse[]? Tracks);
 
-        private sealed record TrackResponse(JsonElement? Position, string? Title, RecordingResponse? Recording);
+        private sealed record TrackResponse(
+            JsonElement? Position,
+            string? Title,
+            RecordingResponse? Recording,
+            [property: JsonPropertyName("artist-credit")] ArtistCreditResponse[]? ArtistCredit);
 
         private sealed record RecordingResponse(
             string Id,
             string Title,
             long? Length,
             string[]? Isrcs,
-            ArtistCreditResponse[]? ArtistCredit);
+            [property: JsonPropertyName("artist-credit")] ArtistCreditResponse[]? ArtistCredit);
 
         private sealed record ArtistCreditResponse(string Name, string? JoinPhrase, ArtistRef? Artist);
 

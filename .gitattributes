@@ -1,2 +1,3 @@
 vendor/slskNet.Runtime.patches/*.patch -whitespace
 vendor/MonoTorrent/src/** linguist-vendored -whitespace
+docs/dev/sbom-362/*.cdx.json -text linguist-generated

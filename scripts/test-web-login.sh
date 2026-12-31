@@ -17,10 +17,18 @@ port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); p
 url="http://127.0.0.1:$port/api/v0/session"
 secret="$work/data/security/initial-web-password.txt"
 start() {
-  SLSKD_PASSWORD="$1" dotnet src/slskd/bin/Release/net11.0/slskd.dll \
-    --app-dir "$work" --config "$work/slskd.yml" --no-connect --no-https \
-    --no-version-check --no-share-scan --http-address 127.0.0.1 --http-port "$port" \
-    >"$work/server.log" 2>&1 &
+  (
+    local -a overrides=(--http-address 127.0.0.1 --http-port "$port" --no-https)
+    if [[ "${2:-}" == installer ]]; then
+      overrides=()
+      unset SLSKD_PASSWORD SLSKD_USERNAME SLSKD_HTTP_PORT SLSKD_HTTP_ADDRESS
+    else
+      export SLSKD_PASSWORD="$1"
+    fi
+    exec dotnet src/slskd/bin/Release/net11.0/slskd.dll \
+      --app-dir "$work" --config "$work/slskd.yml" --no-connect \
+      --no-version-check --no-share-scan "${overrides[@]}"
+  ) >"$work/server.log" 2>&1 &
   pid=$!
   for _ in {1..120}; do
     if curl --noproxy '*' -fs --max-time 2 "$url/enabled" | grep -qx true; then return; fi
@@ -33,7 +41,7 @@ start() {
 }
 login() {
   local status
-  status="$(printf '%s' "$1" | jq -Rs '{username:"slskd",password:.}' | \
+  status="$(printf '%s' "$1" | jq -Rs --arg username "${3:-slskd}" '{username:$username,password:.}' | \
     curl --noproxy '*' --max-time 10 -sS -o "$work/result" -w '%{http_code}' \
     -H 'Content-Type: application/json' --data-binary @- "$url")"
   if [[ "$status" != "$2" ]]; then echo "Expected login HTTP $2, received $status" >&2; exit 1; fi
@@ -43,6 +51,45 @@ session_status() {
   curl --noproxy '*' --max-time 10 -sS -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $1" "$url"
 }
+if [[ "${1:-}" == --installer ]]; then
+  # Generate the same fresh file and instructions as the Linux installer.
+  (
+    source packaging/linux/install-from-release.sh
+    USER="$(id -un)"
+    CONFIG_FILE="$work/slskd.yml"
+    DATA_DIR="$work"
+    WEB_PORT="$port"
+    SKIP_PUBLIC_DHT=1
+    write_default_config
+  ) >"$work/instructions"
+  read -r endpoint username < <(awk '/^First login: / { print $3, $5 }' "$work/instructions")
+  [[ "$endpoint" == "http://127.0.0.1:$port" && -n "$username" ]]
+  url="$endpoint/api/v0/session"
+  grep -Fxq "Before starting, edit $work/slskd.yml under web.authentication." "$work/instructions"
+  grep -Fq 'Uncomment the password line' "$work/instructions"
+  password="$(python3 - "$work/slskd.yml" <<'PYTHON'
+import secrets
+import sys
+from pathlib import Path
+
+config = Path(sys.argv[1])
+text = config.read_text()
+line = '    # password: ""'
+assert text.count(line) == 1
+password = secrets.token_hex(24)
+config.write_text(text.replace(line, f'    password: "{password}"'))
+print(password)
+PYTHON
+)"
+  for phase in 'first start' 'second start'; do
+    start '' installer
+    login "$password" 200 "$username"
+    [[ ! -e "$secret" ]]
+    stop
+    echo "Installer-directed Web UI login passed on $phase."
+  done
+  exit 0
+fi
 if [[ "${1:-}" == --policy-roundtrip ]]; then
   export SLSKD_UPLOAD_SPEED_LIMIT=731
   password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"

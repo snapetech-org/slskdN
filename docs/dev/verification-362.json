@@ -10,9 +10,10 @@
       "sha256": "20814a4618f9dc0611fd6a3cbbd7ad940d266240f8f6397ec9882a2427d4927b",
       "checks": [
         "checksum",
-        "root-launcher"
+        "root-launcher",
+        "version via qemu-aarch64 11.2.0 on Linux x64"
       ],
-      "command": "./slskd --version"
+      "command": "qemu-aarch64 -L $ARM64_SYSROOT ./slskd --version"
     },
     {
       "name": "slskdn-main-linux-glibc-x64.zip",
@@ -30,7 +31,8 @@
       "sha256": "6b7e693ceaeef6e002c830ae8eca9f095e79d95c1cb93ddb2cc5ecf4a8d5120c",
       "checks": [
         "checksum",
-        "root-launcher"
+        "root-launcher",
+        "version"
       ],
       "command": "./slskd --version"
     },
@@ -100,6 +102,11 @@
       "name": "ghcr.io/snapetech-org/slskdn:2026121619-slskdn.362",
       "platform": "linux/amd64",
       "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "upgradeFrom": {
+        "version": "2026121415-slskdn.359",
+        "pullDigest": "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98"
+      },
+      "transferReceipt": "container-ghcr-362.json",
       "checks": [
         "version",
         "HTTP 200 /health/ready"
@@ -110,17 +117,130 @@
       "name": "docker.io/snapetech/slskdn:2026121619-slskdn.362",
       "platform": "linux/amd64",
       "pullDigest": "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "upgradeFrom": {
+        "version": "2026121415-slskdn.359",
+        "pullDigest": "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98"
+      },
+      "transferReceipt": "container-dockerhub-362.json",
       "checks": [
         "version",
-        "HTTP 200 /health/ready"
+        "HTTP 200 /health/ready",
+        "configured Web login and default rejection",
+        "loopback admin isolation",
+        "peer TCP accept",
+        "UDP DHT reply"
       ],
-      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780427248"
+      "evidence": "https://github.com/snapetech-org/slskdN/actions/runs/52780427248",
+      "catalogCheck": "../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "sha256": "d62e808c9bd9867fdccb0f743e1ebb2cf9cad8e13dbcf466939514a4ed04ca23",
+      "checks": [
+        "GitHub asset API digest"
+      ]
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "065b134cd7921f76a2bd4ff123eb8eb2d2709626db54157c9611aa7a24b6fa29",
+      "checks": [
+        "GitHub asset API digest"
+      ]
     }
   ],
   "limitations": [
-    "No workflow attestation for this release",
-    "No upgrade, first login, transfer or rollback qualification",
-    "Only Linux glibc x64 archive and amd64 containers executed",
-    "No standalone DEB or RPM on the release"
-  ]
+    "No verified GitHub workflow attestation for ZIPs. The container source metadata check does not verify signatures.",
+    "Linux amd64 container snapshot rollback from .362 to .359 passed in the isolated replay. No cross-platform upgrade or transfer qualification.",
+    "Linux x64 archives and amd64 containers executed natively. Linux arm64 version checked under emulation only",
+    "No standalone DEB or RPM on the release",
+    "Both image architectures and all ZIPs lack three notices. See image-attribution-362.json and attribution-362.json.",
+    "The publication attempt failed for PPA and Omnibus Testers. A successful publish job does not establish downstream installation.",
+    "The 130-test smoke selection overlaps unit coverage. Counts refer to executions and exclude jobs outside the recorded test summaries."
+  ],
+  "ci": {
+    "id": 49880418888,
+    "attempt": 1,
+    "jobs": 4,
+    "exceptions": {
+      "153714210205": [
+        "Dispatch trusted owner PR validation",
+        "skipped"
+      ],
+      "153721166867": [
+        "Report trusted owner PR validation",
+        "skipped"
+      ]
+    },
+    "testJob": 153714206661,
+    "skippedSteps": [
+      "Changelog Discipline Check"
+    ],
+    "testRuns": [
+      {
+        "suite": "Web UI",
+        "passed": 1362,
+        "skipped": 0
+      },
+      {
+        "suite": "slskd.Tests.Unit",
+        "passed": 5927,
+        "skipped": 0
+      },
+      {
+        "suite": "slskd.Tests",
+        "passed": 74,
+        "skipped": 0
+      },
+      {
+        "suite": "slskd.Tests.Unit",
+        "passed": 130,
+        "skipped": 0
+      },
+      {
+        "suite": "slskd.Tests.Integration",
+        "passed": 44,
+        "skipped": 0
+      }
+    ]
+  },
+  "publication": {
+    "id": 49882734974,
+    "attempt": 2,
+    "jobs": 19,
+    "exceptions": {
+      "153740399592": [
+        "Recover Apple silicon archive",
+        "skipped"
+      ],
+      "153764217217": [
+        "Publish to PPA (Main)",
+        "failure"
+      ],
+      "153775552345": [
+        "Build and Push Docker (Omnibus Testers)",
+        "failure"
+      ]
+    }
+  },
+  "rollback": {
+    "platform": "linux/amd64",
+    "channel": "docker.io/snapetech/slskdn",
+    "versions": [
+      "2026121415-slskdn.359",
+      "2026121619-slskdn.362",
+      "2026121415-slskdn.359"
+    ],
+    "digests": [
+      "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98",
+      "sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+      "sha256:c3e6e814f47b766bada950d0266f46eedeefdba5875a0712dcfea5b8086a8e98"
+    ],
+    "checks": [
+      "readiness",
+      "authenticated login",
+      "restored paths, modes and bytes"
+    ],
+    "restoredFiles": 22,
+    "command": "python3 scripts/test-catalog-rollback.py"
+  }
 }

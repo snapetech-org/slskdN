@@ -58,6 +58,7 @@ public static class CoreApplicationServiceCollectionExtensions
         services.AddDbContext<MessagingDbContext>(connectionStringDictionary[Database.Messaging], optionsAtStartup);
         services.AddDbContext<EventsDbContext>(connectionStringDictionary[Database.Events], optionsAtStartup);
 
+        services.AddSingleton<NetworkActivity>();
         services.AddSingleton<ConnectionStringDictionary>(connectionStringDictionary);
 
         if (!optionsAtStartup.Flags.Volatile)

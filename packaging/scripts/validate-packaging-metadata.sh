@@ -261,7 +261,9 @@ expect_line ca_profile.xml '^<CommunityApplications>$'
 expect_line ca_profile.xml '<Profile>[^<[:space:]][^<]*</Profile>'
 expect_literal ca_profile.xml '<Icon>https://github.com/snapetech-org/slskdN/raw/refs/heads/main/etc/icon.svg</Icon>'
 expect_literal ca_profile.xml '<WebPage>https://github.com/snapetech-org/slskdN</WebPage>'
-expect_literal packaging/unraid/slskdn.xml '<Repository>ghcr.io/snapetech-org/slskdn:latest</Repository>'
+expect_literal packaging/unraid/slskdn.xml "<Repository>ghcr.io/snapetech-org/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}</Repository>"
+expect_literal packaging/unraid/slskdn.xml "<Tag>${CLOUDRON_STABLE_IMAGE_VERSION}</Tag>"
+expect_literal packaging/coop-cloud/slskdn/compose.yml "image: docker.io/snapetech/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}"
 expect_literal packaging/unraid/slskdn.xml '<Registry>https://ghcr.io</Registry>'
 reject_literal packaging/unraid/slskdn.xml '<Registry>https://github.com/'
 expect_literal packaging/unraid/slskdn.xml '<Category>Downloaders: MediaApp:Music Status:Stable</Category>'
@@ -426,6 +428,19 @@ expect_literal .github/workflows/build-on-tag.yml 'cp ../packaging/aur/slskd.tmp
 expect_literal .github/workflows/build-on-tag.yml 'cp packaging/aur/slskd.tmpfiles ~/rpmbuild/SOURCES/'
 expect_literal .github/workflows/build-on-tag.yml 'cp packaging/aur/slskd.tmpfiles slskdn-${VERSION}/usr/lib/tmpfiles.d/slskd.conf'
 expect_literal .github/workflows/build-on-tag.yml 'group: slskdn-ppa-jammy'
+# The release destinations and public guide must agree with the smoke manifest.
+(
+  source packaging/smoke/project.env
+  [[ "$PPA" =~ ^ppa:([a-z0-9-]+)/([a-z0-9-]+)$ ]] || fail 'Invalid PPA in project.env'
+  owner="${BASH_REMATCH[1]}" archive="${BASH_REMATCH[2]}"
+  for workflow in .github/workflows/{build-on-tag,release-ppa}.yml; do
+    expected="incoming = ~$owner/ubuntu/$archive/"
+    [[ "$(grep -cF "$expected" "$workflow")" == 2 ]] || fail "Unexpected Launchpad destination in $workflow"
+  done
+  expect_literal docs/installation/README.md "https://launchpad.net/~$owner/+archive/ubuntu/$archive"
+  expect_literal packaging/debian/rules 'dh_installsystemd --no-enable --no-start'
+  expect_literal packaging/debian/source/format '3.0 (quilt)'
+)
 expect_literal .github/workflows/build-on-tag.yml 'scripts/wait-for-launchpad-ppa-publication.sh'
 expect_literal .github/workflows/release-linux.yml 'cp ../packaging/aur/slskd.tmpfiles .'
 expect_literal .github/workflows/release-ppa.yml 'mkdir -p "$SRC_DIR/usr/lib/tmpfiles.d"'
@@ -461,7 +476,9 @@ expect_literal Dockerfile 'COPY packaging/docker/slskdn-container-start /usr/loc
 expect_literal Dockerfile 'COPY packaging/docker/install-optional-media-tools /usr/local/bin/install-optional-media-tools'
 expect_literal Dockerfile 'COPY src/slskdN.VpnAgent src/slskdN.VpnAgent/.'
 expect_literal Dockerfile 'SLSKD_DOCKER_REVISION=$REVISION'
-expect_literal packaging/docker/Dockerfile.experimental-media 'ARG BASE_IMAGE=ghcr.io/snapetech-org/slskdn:latest'
+for variant in experimental-media all-tools; do
+  expect_literal "packaging/docker/Dockerfile.$variant" "ARG BASE_IMAGE=ghcr.io/snapetech-org/slskdn:${CLOUDRON_STABLE_IMAGE_VERSION}"
+done
 expect_literal packaging/docker/Dockerfile.experimental-media 'FROM ${BASE_IMAGE}'
 expect_literal packaging/docker/Dockerfile.experimental-media 'openjdk-21-jre-headless'
 expect_literal packaging/docker/Dockerfile.experimental-media 'build-essential'
@@ -522,6 +539,7 @@ expect_literal .github/workflows/ci-enhancements.yml "DOTNET_VERSION: '${ci_sdk_
 expect_literal .github/workflows/e2e-tests.yml "DOTNET_VERSION: '${ci_sdk_version}'"
 expect_literal global.json "\"version\": \"${ci_sdk_version}\""
 expect_literal .github/workflows/release-linux.yml "dotnet-version: '${ci_sdk_version}'"
+expect_literal packaging/aur/PKGBUILD "_dotnet_sdk_version=${ci_sdk_version}"
 reject_literal .github/workflows/build-on-tag.yml "DOTNET_VERSION: '10'"
 reject_literal .github/workflows/build-on-tag.yml 'dotnet-version: 10.0.x'
 reject_literal .github/workflows/release-linux.yml 'dotnet-version: 10.0.x'

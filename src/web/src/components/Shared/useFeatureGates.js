@@ -41,6 +41,12 @@ const refresh = () => {
 
   refreshInFlight = slskdn.getCapabilities()
     .then((capabilities) => {
+      if (!capabilities) {
+        state = initialState;
+        notifySubscribers();
+        return;
+      }
+
       const featureGates = isObject(capabilities?.featureGates)
         ? capabilities.featureGates
         : {};

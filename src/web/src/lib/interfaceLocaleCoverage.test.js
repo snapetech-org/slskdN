@@ -14,6 +14,7 @@ const localeIds = [
 ];
 const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
 const rawTechnicalJsxText = new Set([
+  'Model Context Protocol (MCP)', 'Moderation / Control Plane',
   'feature.Pods', 'feature.SocialFederation', 'EQ', 'JSON', 'CSV', 'localhost:', 'MB', 'ID:', 'PrivateServiceGateway',
   'POD', 'MESH', 'SCENE', 'OCR', 'IP', 'URL', 'Last.fm', 'VPN', 'Mbit/s', 'chunks/s',
   'ed25519:&lt;base64 signature&gt;', 'TTL:', 'KB', 'ops/sec', 'mesh.enableSoulseekRendezvous',

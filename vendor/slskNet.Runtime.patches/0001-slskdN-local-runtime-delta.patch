@@ -591,3 +591,68 @@ index 000000000..106797f99
 +            => new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 +    }
 +}
+diff --git a/vendor/slskNet.Runtime/src/Messaging/Messages/Server/ConnectToPeerResponse.cs b/vendor/slskNet.Runtime/src/Messaging/Messages/Server/ConnectToPeerResponse.cs
+index 7a60963b2..7c7a048d3 100644
+--- a/vendor/slskNet.Runtime/src/Messaging/Messages/Server/ConnectToPeerResponse.cs
++++ b/vendor/slskNet.Runtime/src/Messaging/Messages/Server/ConnectToPeerResponse.cs
+@@ -170,9 +170,11 @@ namespace Soulseek.Messaging.Messages
+                 obfuscationType = reader.ReadInteger();
+                 obfuscatedPort = reader.ReadInteger();
+ 
+-                if (obfuscationType == 1)
++                if (obfuscationType == 1 &&
++                    (obfuscatedPort <= IPEndPoint.MinPort || obfuscatedPort > IPEndPoint.MaxPort))
+                 {
+-                    ProtocolValueValidator.ValidateAdvertisedPort(obfuscatedPort, "connect-to-peer obfuscated");
++                    obfuscationType = 0;
++                    obfuscatedPort = 0;
+                 }
+             }
+ 
+diff --git a/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Messaging/Messages/Server/ConnectToPeerResponseTests.cs b/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Messaging/Messages/Server/ConnectToPeerResponseTests.cs
+index 68b76aaa1..5074d1f55 100644
+--- a/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Messaging/Messages/Server/ConnectToPeerResponseTests.cs
++++ b/vendor/slskNet.Runtime/tests/Soulseek.Tests.Unit/Messaging/Messages/Server/ConnectToPeerResponseTests.cs
+@@ -186,11 +186,11 @@ namespace Soulseek.Tests.Unit.Messaging.Messages
+         }
+ 
+         [Trait("Category", "Parse")]
+-        [Theory(DisplayName = "Parse throws MessageException on invalid obfuscated port")]
++        [Theory(DisplayName = "Parse ignores invalid optional obfuscated port")]
+         [InlineData(-1)]
+         [InlineData(0)]
+         [InlineData(65536)]
+-        public void Parse_Throws_MessageException_On_Invalid_Obfuscated_Port(int obfuscatedPort)
++        public void Parse_Ignores_Invalid_Optional_Obfuscated_Port(int obfuscatedPort)
+         {
+             var msg = new MessageBuilder()
+                 .WriteCode(MessageCode.Server.ConnectToPeer)
+@@ -204,10 +204,13 @@ namespace Soulseek.Tests.Unit.Messaging.Messages
+                 .WriteInteger(obfuscatedPort)
+                 .Build();
+ 
+-            var ex = Record.Exception(() => ConnectToPeerResponse.FromByteArray(msg));
++            var response = ConnectToPeerResponse.FromByteArray(msg);
+ 
+-            Assert.NotNull(ex);
+-            Assert.IsType<MessageException>(ex);
++            Assert.Equal(1, response.Port);
++            Assert.Equal(0, response.ObfuscationType);
++            Assert.Equal(0, response.ObfuscatedPort);
++            Assert.False(response.HasObfuscatedEndpoint);
++            Assert.Null(response.ObfuscatedIPEndPoint);
+         }
+     }
+ }
+diff --git a/vendor/slskNet.Runtime/examples/Web/api/WebAPI.csproj b/vendor/slskNet.Runtime/examples/Web/api/WebAPI.csproj
+index 9047d6413..52625e151 100644
+--- a/vendor/slskNet.Runtime/examples/Web/api/WebAPI.csproj
++++ b/vendor/slskNet.Runtime/examples/Web/api/WebAPI.csproj
+@@ -35,6 +35,7 @@
+ 
+   <ItemGroup>
+     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
++    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
+     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

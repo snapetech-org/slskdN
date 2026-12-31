@@ -1,5 +1,10 @@
 # slskdN TrueNAS SCALE chart
 
+> **slskdN** is SnapeTech’s unofficial fork of [slskd](https://github.com/slskd/slskd).
+> An install can replace the `slskd` service or reuse its data. Back up before migrating.
+> Public peer discovery is on by default on main. DHT peers can see your IP address and port.
+> [Choose discovery settings before launch](https://github.com/snapetech-org/slskdN/blob/main/docs/networking/privacy.md) · [Get slskdN support](https://github.com/snapetech-org/slskdN/issues)
+
 This chart deploys the unofficial slskdN fork of slskd. It exposes the standard
 Soulseek Web UI, file sharing and transfer features. Public DHT discovery stays
 enabled by the application default. Configure DHT policy through the application
@@ -38,6 +43,29 @@ when the application has a configured certificate.
 Do not expose the Web UI directly to the public internet. Use a private,
 authenticated reverse proxy and restrict the trusted network path.
 
+### Peer forwarding example
+
+If the router can reach the Service IP, forward external TCP `2247` to
+`<service-ip>:2247` and UDP `50444` to `<service-ip>:50444`. Leave the Web UI
+off the forwarding list. With NodePort, use the node address and the assigned
+TCP and UDP node ports as the internal destinations instead. Keep the external
+TCP port equal to the listener that Soulseek advertises.
+
+```yaml
+env:
+  SLSKD_SLSK_LISTEN_PORT: "2247"
+service:
+  soulseek:
+    port: 2247
+  dht:
+    port: 50444
+```
+
+Set `dht.dht_port` to `50444` in the mounted `slskd.yml` when using this
+example. To omit either peer port from the Service, set
+`service.soulseek.enabled` or `service.dht.enabled` to `false` and remove
+its router forward.
+
 ## Settings
 
 The chart exposes only environment variables that have bindings in the
@@ -59,3 +87,37 @@ back the application database independently of the matching binary.
 See the [project documentation](https://github.com/snapetech-org/slskdN/tree/main/docs)
 and [upstream slskd project](https://github.com/slskd/slskd) for application
 configuration and behavior.
+
+### First login and recovery
+
+Create separate files containing unique passwords without trailing newlines.
+Keep them outside the checkout with owner-only permissions. In the release
+namespace, create the Secrets before installing.
+
+```sh
+kubectl create secret generic web-v1 --from-file=admin-login=./web-password
+kubectl create secret generic peer-v1 --from-file=peer-login=./peer-password
+```
+
+Use these references in your chart values. Omit the Soulseek reference if
+you have no peer account. A named Secret and its key must exist for the pod
+to start. Never pass literal passwords through Helm values.
+
+```yaml
+webUiPassword:
+  secretName: web-v1
+  secretKey: admin-login
+soulseekPassword:
+  secretName: peer-v1
+  secretKey: peer-login
+```
+
+Sign in locally as `slskd` with the Web password. The peer password is for
+Soulseek only. If locked out, back up the stopped profile and check for a
+`web.authentication.password` override in `slskd.yml` before changing the
+Secret. Keep the data volume. Create a new Secret such as `web-v2` with the
+same key and a fresh password. Upgrade with the same chart and saved values,
+changing only the Web Secret name. Wait for the replacement pod and test a
+fresh login. Verify the old password fails. Existing sessions may persist
+until expiry. To roll back, restore the prior reference only if that password
+is still safe. Remove unused Secrets only after checking for other consumers.

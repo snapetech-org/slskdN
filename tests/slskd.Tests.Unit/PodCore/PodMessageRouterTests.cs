@@ -228,13 +228,15 @@ public class PodMessageRouterTests
         peerResolution.Setup(r => r.ResolvePeerIdToEndpointAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IPEndPoint?)null);
 
+        var activity = new NetworkActivity();
         var router = new PodMessageRouter(
             logger.Object,
             podService.Object,
             overlayClient.Object,
             controlSigner.Object,
             peerResolution.Object,
-            privacyLayer: null);
+            privacyLayer: null,
+            activity: activity);
 
         var message = new PodMessage
         {
@@ -253,6 +255,7 @@ public class PodMessageRouterTests
 
         var result = await router.RouteMessageToPeersAsync(message, new[] { "peer-other" });
 
+        Assert.Empty(activity.Snapshot());
         Assert.Equal(1, result.FailedRoutingCount);
         Assert.Equal(0, result.SuccessfullyRoutedCount);
         overlayClient.Verify(o => o.SendAsync(It.IsAny<ControlEnvelope>(), It.IsAny<IPEndPoint>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -274,13 +277,15 @@ public class PodMessageRouterTests
         overlayClient.Setup(o => o.SendAsync(It.IsAny<ControlEnvelope>(), It.IsAny<IPEndPoint>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
+        var activity = new NetworkActivity();
         var router = new PodMessageRouter(
             logger.Object,
             podService.Object,
             overlayClient.Object,
             controlSigner.Object,
             peerResolution.Object,
-            privacyLayer: null);
+            privacyLayer: null,
+            activity: activity);
 
         var message = new PodMessage
         {
@@ -294,6 +299,7 @@ public class PodMessageRouterTests
 
         var result = await router.RouteMessageToPeersAsync(message, new[] { "peer-other" });
 
+        Assert.True(activity.Snapshot()["pods"].Sent);
         Assert.Equal(1, result.SuccessfullyRoutedCount);
         Assert.Equal(0, result.FailedRoutingCount);
         overlayClient.Verify(o => o.SendAsync(It.IsAny<ControlEnvelope>(), resolvedEp, It.IsAny<CancellationToken>()), Times.Once);

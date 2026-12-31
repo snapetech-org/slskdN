@@ -75,13 +75,13 @@ public static class StartupConfiguration
 
         var passwordSource = WebPasswordConfigurationSource.Describe(configuration, appName);
         var configuredPassword = optionsAtStartup.Web.Authentication.Password;
-        var effectivePasswordSource = optionsAtStartup.Web.Authentication.Disabled
+        var effectiveSourceLabel = optionsAtStartup.Web.Authentication.Disabled
             ? "disabled"
             : string.IsNullOrWhiteSpace(configuredPassword)
                 || string.Equals(configuredPassword.Trim(), appName, StringComparison.OrdinalIgnoreCase)
                 ? "temporary bootstrap"
                 : passwordSource.EffectiveSource;
-        log.Information("[Config] Web UI password source: {PasswordSource}", effectivePasswordSource);
+        log.Information("[Config] Web UI password source: {SourceLabel}", effectiveSourceLabel);
         if (!optionsAtStartup.Web.Authentication.Disabled && passwordSource.HasMultipleSources)
         {
             log.Warning(

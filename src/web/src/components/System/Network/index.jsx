@@ -1,3 +1,4 @@
+import { swarmActivity } from '../../../lib/swarmActivity';
 import NetworkServices from './NetworkServices';
 import LocalizedText from "../../Shared/LocalizedText";
 import { interfaceText, interfaceTextProps, useInterfaceLanguage } from "../../../lib/interfaceLocale";
@@ -309,6 +310,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
   };
 
   const { backfill, capabilities, hashDb, mesh, swarmJobs } = stats;
+  const activeSwarms = swarmActivity(stale ? undefined : swarmJobs).count;
   const obfuscation = capabilities?.obfuscation;
   const darkTheme = theme === 'dark';
   const dhtIsRunning = stats?.dht?.isDhtRunning ?? false;
@@ -321,12 +323,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
     discoveredPeers.length,
     dhtDiscoveredPeerCount,
   );
-  const shouldExplainLanOnlyDht =
-    dhtIsLanOnly &&
-    (stats?.dht?.isEnabled ?? false) &&
-    dhtNodeCount === 0 &&
-    observedMeshPeerCount === 0 &&
-    observedDiscoveredPeerCount === 0;
+  const shouldExplainLanOnlyDht = !stale && dhtIsLanOnly && dhtIsEnabled;
   const shouldWarnAboutConnectivity =
     !shouldExplainLanOnlyDht &&
     dhtIsRunning &&
@@ -399,7 +396,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
                   <LocalizedText source={dhtIsEnabled ? "Enabled" : "Disabled"} />
                 </li>
                 <li>
-                  <LocalizedText source={"LAN-only DHT"} />:{' '}
+                  <LocalizedText source={"Skip public DHT discovery"} />:{' '}
                   <LocalizedText source={dhtIsLanOnly ? "Enabled" : "Disabled"} />
                 </li>
               </ul>
@@ -410,7 +407,7 @@ const Network = ({ options = {}, state = {}, theme }) => {
                   <LocalizedText source={pendingDhtPolicy.enabled ? "Enabled" : "Disabled"} />
                 </li>
                 <li>
-                  <LocalizedText source={"LAN-only DHT"} />:{' '}
+                  <LocalizedText source={"Skip public DHT discovery"} />:{' '}
                   <LocalizedText source={pendingDhtPolicy.lanOnly ? "Enabled" : "Disabled"} />
                 </li>
               </ul>
@@ -423,9 +420,9 @@ const Network = ({ options = {}, state = {}, theme }) => {
           className="network-diagnostic-message"
           info
         >
-          <Message.Header><LocalizedText source={"LAN-only DHT"} /></Message.Header>
+          <Message.Header><LocalizedText source={"Public DHT discovery is off"} /></Message.Header>
           <p>
-            <LocalizedText source={"Keep DHT discovery away from public bootstrap routers and use only private or local discovery paths."} />
+            <LocalizedText source={"This setting skips public DHT discovery. Known peers can still connect. Mesh transports, STUN and local advertising have separate settings."} />
           </p>
           <a href={`${urlBase}/system/policies#dht`}><LocalizedText source={"Policies"} /></a>
         </Message>
@@ -470,14 +467,14 @@ const Network = ({ options = {}, state = {}, theme }) => {
           <p>
             <LocalizedText source={"DHT rendezvous is enabled and this node can publish its public endpoint into the public BitTorrent DHT. This is expected when public rendezvous is enabled; this notice is only here so operators are aware that other slskdN peers can discover the node for mesh sync."} /></p>
           <p>
-            <LocalizedText source={"If you want to keep mesh discovery confined to trusted local peers, set"} />{" "}<code>{'dht: { lan_only: true }'}</code> <LocalizedText source={"in configuration before long-term operation."} /></p>
+            <LocalizedText source={"To disable public DHT discovery, set"} />{" "}<code>{'dht: { lan_only: true }'}</code> <LocalizedText source={"in configuration before long-term operation."} /></p>
         </Message>
       )}
 
       {stats?.dht && (
         <a className="ui small basic button" href={`${urlBase}/system/policies#dht`}>
           <Icon name="settings" />
-          <LocalizedText source={"LAN-only DHT"} />
+          <LocalizedText source={"Skip public DHT discovery"} />
           {' · '}<LocalizedText source={"Policies"} />
         </a>
       )}
@@ -521,7 +518,8 @@ const Network = ({ options = {}, state = {}, theme }) => {
           inverted={darkTheme}
           label={<LocalizedText source="Active Swarms" />}
           subLabel={<LocalizedText source="Multi-source downloads" />}
-          value={multiSourceEnabled ? formatNumber(swarmJobs?.length ?? 0) : <LocalizedText source="Disabled" />}
+          value={!multiSourceEnabled ? <LocalizedText source="Disabled" /> :
+            activeSwarms === undefined ? <LocalizedText source="Unknown" /> : formatNumber(activeSwarms)}
         />
       </Card.Group>
 

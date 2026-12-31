@@ -78,4 +78,23 @@ grep -Fxq '  address: 127.0.0.1' "$CONFIG_FILE"
 grep -Fq '# Public BitTorrent DHT rendezvous is enabled by default.' "$CONFIG_FILE"
 grep -Fxq '# The shared peer ports are 50310/tcp and 50310/udp.' "$CONFIG_FILE"
 
+grep -Fq -- '--skip-public-dht' <<< "$standard_plan"
+grep -Fq 'IP address and port' <<< "$standard_plan"
+grep -Fq 'STUN' <<< "$trial_plan"
+grep -Fqx '#   lan_only: false' "$CONFIG_FILE"
+cp "$CONFIG_FILE" "$test_root/before"
+(
+  main --preview --skip-public-dht >"$test_root/plan"
+  grep -Fq 'dht.lan_only=true' "$test_root/plan"
+  if write_default_config 2>/dev/null; then
+    echo 'The opt-out silently accepted an existing configuration' >&2
+    exit 1
+  fi
+  cmp "$CONFIG_FILE" "$test_root/before"
+  CONFIG_FILE="$test_root/fresh.yml"
+  write_default_config >/dev/null
+  grep -Fxq 'dht:' "$CONFIG_FILE"
+  grep -Fxq '  lan_only: true' "$CONFIG_FILE"
+)
+
 printf 'Linux installer preview is read-only and trial paths/config are isolated.\n'

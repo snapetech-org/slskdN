@@ -3039,10 +3039,16 @@ public class HashDbServiceTests : IDisposable
             requested.Select(issue => issue.IssueId),
             LibraryIssueStatus.Fixing,
             " job-1 ");
+        Assert.Equal(0, await service.UpdateLibraryIssueStatusesAsync(
+            new[] { "remediation-3", "remediation-1" }, LibraryIssueStatus.Fixing, "other-job"));
+        Assert.Equal(LibraryIssueStatus.Detected,
+            (await service.GetLibraryIssuesByIdsAsync(new[] { "remediation-3" })).Single().Status);
+        Assert.Equal(0, await service.UpdateLibraryIssueStatusesAsync(
+            new[] { "remediation-1" }, LibraryIssueStatus.Resolved, "other-job"));
         var linked = await service.GetLibraryIssuesByRemediationJobAsync(" job-1 ", LibraryIssueStatus.Fixing);
         var resolvedCount = await service.UpdateLibraryIssueStatusesAsync(
             linked.Select(issue => issue.IssueId),
-            LibraryIssueStatus.Resolved);
+            LibraryIssueStatus.Resolved, "job-1");
         var resolved = await service.GetLibraryIssuesByIdsAsync(linked.Select(issue => issue.IssueId));
 
         Assert.Equal(2, requested.Count);

@@ -54,6 +54,9 @@ public class OptionsControllerTests
         };
         var result = StorageReview.Inspect(startup, current);
         Assert.Equal(5, result.Length);
+        Assert.All(result, entry => Assert.Equal("readWrite", entry.Access));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(folder));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(other));
         Assert.Equal("shares.directories[1]", result[0].Setting);
         Assert.Equal(new[] { "directories.incomplete", "destinations.folders[0]", "destinations.folders[1]" }, result[0].Conflicts);
         Assert.Empty(result[1].Conflicts);

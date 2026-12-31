@@ -30,6 +30,7 @@ try
         "relay-monitor" => await Commands.RelayMonitor(),
         "relay-ready" => Commands.ReadRelaySnapshot() is null ? 1 : 0,
         "relay-run" => await Commands.RelayRun(args.Skip(1).ToArray()),
+        "route-status" => await Commands.RouteStatus(),
         "verify" => await Commands.Verify(args.Skip(1).Contains("--quiet")),
         "status" => await Commands.Verify(quiet: false),
         "watchdog" => await Commands.Watchdog(),
@@ -72,6 +73,7 @@ static void Usage()
       relay-ready
                  Check for a fresh local relay snapshot
       relay-run  Apply relay networking, then run the relay API
+      route-status  Inspect local Linux routing for the service UID
       verify     Verify slskdN VPN health
       status     Human-readable status check
       watchdog   Run one watchdog check and recover ingress after repeated failures
@@ -261,6 +263,78 @@ static class Commands
             var context = await listener.GetContextAsync();
             _ = Task.Run(() => HandleApiRequest(context));
         }
+    }
+
+    // Keep this local diagnostic separate from Verify, which can trigger watchdog recovery.
+    public static async Task<int> RouteStatus()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Console.Error.WriteLine("route-status requires Linux iproute2");
+            return 2;
+        }
+
+        var uid = AppConfig.ServiceUid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var iface = AppConfig.VpnIface;
+        var verifier = new Verifier(false);
+
+        async Task<string?> Device(string address)
+        {
+            var result = await ProcessUtil.Run("ip", "-j", "route", "get", address, "uid", uid);
+            if (result.ExitCode != 0)
+            {
+                return null;
+            }
+
+            using var json = JsonDocument.Parse(result.Stdout);
+            var routes = json.RootElement;
+            return routes.GetArrayLength() == 1 && routes[0].TryGetProperty("dev", out var dev)
+                ? dev.GetString() : null;
+        }
+
+        verifier.Say($"Local routing snapshot for UID {uid}, expected interface {iface}");
+        var table = await ProcessUtil.Run("ip", "-j", "route", "show", "table", AppConfig.VpnTable);
+        using var entries = JsonDocument.Parse(table.ExitCode == 0 ? table.Stdout : "[]");
+        var defaults = entries.RootElement.EnumerateArray()
+            .Where(row => row.TryGetProperty("dst", out var dst) && dst.GetString() == "default").ToArray();
+        verifier.Check(defaults.Any(row => row.TryGetProperty("type", out var type) && type.GetString() == "blackhole"),
+            "IPv4 fallback blackhole present", "IPv4 fallback blackhole missing");
+        verifier.Check(defaults.Any(row => row.TryGetProperty("dev", out var dev) && dev.GetString() == iface),
+            "IPv4 tunnel default present", "IPv4 tunnel default missing");
+
+        // Reserved documentation prefixes. Route lookups do not send packets.
+        var ipv4 = await Device("198.51.100.42");
+        verifier.Check(ipv4 == iface, $"IPv4 via {iface}", $"IPv4 via {ipv4 ?? "unknown or blocked"}");
+        var ipv6 = await Device("2001:db8:42::1");
+        if (ipv6 is null)
+        {
+            verifier.Warn("IPv6 route unavailable or lookup failed, coverage unverified");
+        }
+        else
+        {
+            verifier.Check(ipv6 == iface, $"IPv6 via {iface}", $"IPv6 outside tunnel via {ipv6}");
+        }
+
+        var resolvers = ResolvConfNameservers().Distinct().ToArray();
+        if (resolvers.Length == 0)
+        {
+            verifier.Warn("No resolvers found, DNS path unknown");
+        }
+        foreach (var resolver in resolvers)
+        {
+            var device = IPAddress.TryParse(resolver, out _) ? await Device(resolver) : null;
+            if (device == iface)
+            {
+                verifier.Pass($"Resolver first hop via {iface}");
+            }
+            else
+            {
+                verifier.Warn($"Resolver first hop via {device ?? "unknown or blocked"}, upstream DNS unverified");
+            }
+        }
+
+        verifier.Say(verifier.Failures == 0 ? "IPv4 route checks passed" : "DEGRADED: check routing policy");
+        return verifier.Failures == 0 ? 0 : 1;
     }
 
     public static async Task<int> Verify(bool quiet)

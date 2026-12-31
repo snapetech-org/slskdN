@@ -39,28 +39,6 @@ trim_blank_edges() {
 
 CHANGELOG_PATH="${CHANGELOG_PATH:-docs/CHANGELOG.md}"
 
-extract_changelog_section() {
-  local heading="$1"
-  [[ -f "$CHANGELOG_PATH" ]] || return 0
-  awk -v heading="$heading" '
-    $0 == heading { in_section = 1; next }
-    in_section && /^## \[/ { exit }
-    in_section && /^---$/ { next }
-    in_section { print }
-  ' "$CHANGELOG_PATH" | trim_blank_edges
-}
-
-extract_changelog_release_date() {
-  local version="$1"
-  [[ -f "$CHANGELOG_PATH" ]] || return 0
-  awk -v ver="$version" '
-    $0 ~ "^## \\[" ver "\\] — [0-9]{4}-[0-9]{2}-[0-9]{2}$" {
-      print substr($0, length("## [" ver "] — ") + 1)
-      exit
-    }
-  ' "$CHANGELOG_PATH"
-}
-
 normalize_remote_url() {
   local raw="$1"
   case "$raw" in
@@ -272,53 +250,62 @@ fi
 
 git rev-parse -q --verify "$GIT_REF" >/dev/null || err "git ref not found: $GIT_REF"
 
-RELEASE_DATE="$(extract_changelog_release_date "$LOGICAL_VERSION")"
+TAG_SECTION=""
+RELEASE_DATE=""
+if [[ -f "$CHANGELOG_PATH" ]]; then
+  entry="$(python3 scripts/versioned_notes.py "$CHANGELOG_PATH" "$LOGICAL_VERSION")"
+  RELEASE_DATE="${entry%%$'\n'*}"
+  if [[ "$entry" == *$'\n'* ]]; then
+    TAG_SECTION="${entry#*$'\n'}"
+  fi
+fi
 if [[ -z "$RELEASE_DATE" ]]; then
   RELEASE_DATE="$(git log -1 --format=%cs "$GIT_REF")"
 fi
-if [[ -n "${RELEASE_NOTES_PREVIOUS_VERSION+x}" ]]; then
-  PREV_RELEASE_VERSION="$RELEASE_NOTES_PREVIOUS_VERSION"
+if [[ -n "${RELEASE_NOTES_BASE_COMMIT:-}" ]]; then
+  # Evidence reports already resolved the base. Never infer a different range from live releases.
+  [[ "$RELEASE_NOTES_BASE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || err "expected a full base SHA"
+  PREV_TAG="$(git rev-parse --verify "$RELEASE_NOTES_BASE_COMMIT^{commit}")"
+  git merge-base --is-ancestor "$PREV_TAG" "$GIT_REF" || err "base is not an ancestor"
+  PREV_DISPLAY_TAG="$PREV_TAG"
 else
-  PREV_RELEASE_VERSION="$(find_previous_published_release_version "$LOGICAL_VERSION" "$REPO_SLUG")"
-fi
-PREV_TAG=""
-PREV_DISPLAY_TAG=""
+  if [[ -n "${RELEASE_NOTES_PREVIOUS_VERSION+x}" ]]; then
+    PREV_RELEASE_VERSION="$RELEASE_NOTES_PREVIOUS_VERSION"
+  else
+    PREV_RELEASE_VERSION="$(find_previous_published_release_version "$LOGICAL_VERSION" "$REPO_SLUG")"
+  fi
+  PREV_TAG=""
+  PREV_DISPLAY_TAG=""
 
-if [[ -n "$PREV_RELEASE_VERSION" ]]; then
-  PREV_DISPLAY_TAG="$PREV_RELEASE_VERSION"
-  for candidate in \
-    "v${PREV_RELEASE_VERSION}" \
-    "build-main-${PREV_RELEASE_VERSION}" \
-    "build-dev-${PREV_RELEASE_VERSION}" \
-    "${PREV_RELEASE_VERSION}"
-  do
-    if git rev-parse -q --verify "refs/tags/${candidate}" >/dev/null 2>&1; then
-      PREV_TAG="$candidate"
-      PREV_DISPLAY_TAG="$candidate"
-      break
-    fi
-  done
-fi
+  if [[ -n "$PREV_RELEASE_VERSION" ]]; then
+    PREV_DISPLAY_TAG="$PREV_RELEASE_VERSION"
+    for candidate in \
+      "v${PREV_RELEASE_VERSION}" \
+      "build-main-${PREV_RELEASE_VERSION}" \
+      "build-dev-${PREV_RELEASE_VERSION}" \
+      "${PREV_RELEASE_VERSION}"
+    do
+      if git rev-parse -q --verify "refs/tags/${candidate}" >/dev/null 2>&1; then
+        PREV_TAG="$candidate"
+        PREV_DISPLAY_TAG="$candidate"
+        break
+      fi
+    done
+  fi
 
-if [[ -z "$PREV_TAG" && -z "${RELEASE_NOTES_PREVIOUS_VERSION+x}" ]]; then
-  PREV_TAG="$(find_previous_tag "$CURRENT_SOURCE_TAG")"
-  PREV_DISPLAY_TAG="$(strip_build_prefix "$PREV_TAG")"
-fi
-
-TAG_SECTION="$(extract_changelog_section "## [$LOGICAL_VERSION] — $RELEASE_DATE" || true)"
-if [[ -z "$TAG_SECTION" && -f "$CHANGELOG_PATH" ]]; then
-  TAG_SECTION="$(
-    awk -v ver="$LOGICAL_VERSION" '
-      $0 ~ "^## \\[" ver "\\]" { in_section = 1; next }
-      in_section && /^## \[/ { exit }
-      in_section { print }
-    ' "$CHANGELOG_PATH" | trim_blank_edges || true
-  )"
+  if [[ -z "$PREV_TAG" && -z "${RELEASE_NOTES_PREVIOUS_VERSION+x}" ]]; then
+    PREV_TAG="$(find_previous_tag "$CURRENT_SOURCE_TAG")"
+    PREV_DISPLAY_TAG="$(strip_build_prefix "$PREV_TAG")"
+  fi
 fi
 
 if [[ -n "$PREV_TAG" ]]; then
   RANGE="${PREV_TAG}..${GIT_REF}"
-  COMPARE_URL="$REPO_URL/compare/${PREV_DISPLAY_TAG}...${CURRENT_SOURCE_TAG}"
+  compare_target="$(git rev-parse --verify "$GIT_REF^{commit}")"
+  if [[ -n "$CURRENT_SOURCE_TAG" && "$(git rev-parse --verify "refs/tags/$CURRENT_SOURCE_TAG^{commit}")" == "$compare_target" ]]; then
+    compare_target="$CURRENT_SOURCE_TAG"
+  fi
+  COMPARE_URL="$REPO_URL/compare/${PREV_DISPLAY_TAG}...${compare_target}"
 else
   RANGE="${GIT_REF}^!"
   COMPARE_URL=""

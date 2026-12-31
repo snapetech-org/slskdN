@@ -79,7 +79,7 @@ namespace slskd.Transfers.Rescue
         private readonly IMultiSourceDownloadService? multiSource;
         private readonly IDownloadService? downloadService;
         private readonly IRescueGuardrailService guardrails;
-        private readonly ConcurrentDictionary<string, string> activeRescueJobs = new(); // transferId -> multiSourceJobId (or "" when pending)
+        private readonly ConcurrentDictionary<string, CancellationTokenSource> activeRescueJobs = new();
         private readonly ILogger log = Log.ForContext<RescueService>();
 
         /// <summary>
@@ -137,7 +137,11 @@ namespace slskd.Transfers.Rescue
             log.Information("[RESCUE] Resolved recording ID: {RecordingId}", LoggingSanitizer.SanitizeExternalIdentifier(recordingId));
 
             // Step 2: Query overlay mesh for peers with this recording
-            var overlayPeers = await DiscoverOverlayPeersAsync(recordingId, ct);
+            var overlayPeers = (await DiscoverOverlayPeersAsync(recordingId, ct))
+                .Where(peer => !string.IsNullOrWhiteSpace(peer.PeerId) &&
+                    !string.Equals(peer.PeerId, username, StringComparison.OrdinalIgnoreCase))
+                .DistinctBy(peer => peer.PeerId, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
             if (overlayPeers.Count == 0)
             {
@@ -179,101 +183,80 @@ namespace slskd.Transfers.Rescue
                 Reason = reason,
             };
 
-            // Mark as rescue-active immediately so underperformance detector does not re-trigger
-            activeRescueJobs[transferId] = string.Empty;
-
-            // Step 5: Start overlay chunk transfers with IMultiSourceDownloadService
-            if (multiSource != null && overlayPeers.Count > 0)
+            if (multiSource == null)
             {
-                try
-                {
-                    var multiSourceRequest = new MultiSourceDownloadRequest
-                    {
-                        Filename = filename,
-                        FileSize = totalBytes,
-                        Sources = overlayPeers.Select(p => new VerifiedSource
-                        {
-                            Username = p.PeerId,
-                            FullPath = filename,  // Use filename as path for overlay peers
-                            MusicBrainzRecordingId = recordingId,
-                            Method = VerificationMethod.MeshOverlay,
-                        }).ToList(),
-                        TargetMusicBrainzRecordingId = recordingId,
-                        OutputPath = GetOutputPathForTransfer(transferId),
-                    };
-
-                    log.Information("[RESCUE] Creating multi-source download job for {RangeCount} missing ranges totaling {Bytes} bytes",
-                        missingRanges.Count, missingRanges.Sum(r => r.Length));
-
-                    // Start the download asynchronously (fire and forget for now)
-                    _ = ObserveBackgroundTaskAsync(
-                        Task.Run(async () =>
-                        {
-                            var result = await multiSource.DownloadAsync(multiSourceRequest, ct).ConfigureAwait(false);
-                            if (result.Success)
-                            {
-                                log.Information("[RESCUE] Multi-source download completed successfully: {File}, {Bytes} bytes in {TimeMs}ms",
-                                    LoggingSanitizer.SanitizeFilePath(result.Filename), result.BytesDownloaded, result.TotalTimeMs);
-                                rescueJob.MultiSourceJobId = result.Id.ToString();
-                                activeRescueJobs[transferId] = result.Id.ToString();
-                            }
-                            else
-                            {
-                                log.Warning("[RESCUE] Multi-source download failed: {File}, error: {Error}",
-                                    LoggingSanitizer.SanitizeFilePath(result.Filename), LoggingSanitizer.SanitizeExternalIdentifier(result.Error));
-                            }
-                        }, ct),
-                        "[RESCUE] Multi-source download threw exception: {Message}");
-
-                    log.Information("[RESCUE] Rescue mode activated: job {JobId}, {PeerCount} overlay peers, multi-source download started",
-                        rescueJob.RescueJobId, overlayPeers.Count);
-                }
-                catch (Exception ex)
-                {
-                    log.Error("[RESCUE] Failed to create multi-source download: {Exception}", LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
-                    return RescueActivationResult.Skipped(RescueActivationOutcome.Failed);
-                }
-            }
-            else
-            {
-                log.Debug("[RESCUE] Multi-source download service unavailable; rescue job remains queued for normal Soulseek handling");
                 return RescueActivationResult.Skipped(RescueActivationOutcome.MultiSourceUnavailable);
             }
 
+            var request = new MultiSourceDownloadRequest
+            {
+                Filename = filename,
+                FileSize = totalBytes,
+                Sources = overlayPeers.Select(p => new VerifiedSource
+                {
+                    Username = p.PeerId,
+                    FullPath = filename,
+                    MusicBrainzRecordingId = recordingId,
+                    Method = VerificationMethod.MeshOverlay,
+                }).ToList(),
+                TargetMusicBrainzRecordingId = recordingId,
+                RequireRecordingMatch = true,
+                OutputPath = GetOutputPathForTransfer(transferId),
+            };
+
+            ct.ThrowIfCancellationRequested();
+            var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            if (!activeRescueJobs.TryAdd(transferId, lifetime))
+            {
+                lifetime.Dispose();
+                return RescueActivationResult.Skipped(RescueActivationOutcome.GuardrailDenied);
+            }
+
+            rescueJob.MultiSourceJobId = request.Id.ToString();
+            _ = ObserveBackgroundTaskAsync(
+                RunRescueAsync(),
+                "[RESCUE] Multi-source download threw exception: {Message}");
             return RescueActivationResult.Activated(rescueJob);
+
+            async Task RunRescueAsync()
+            {
+                try
+                {
+                    var result = await multiSource.DownloadAsync(request, lifetime.Token).ConfigureAwait(false);
+                    if (!result.Success)
+                    {
+                        log.Warning("[RESCUE] Original download retained after rescue failure: {Error}",
+                            LoggingSanitizer.SanitizeExternalIdentifier(result.Error));
+                    }
+                }
+                catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+                {
+                    // Deactivation leaves the original download in charge.
+                }
+                finally
+                {
+                    activeRescueJobs.TryRemove(new KeyValuePair<string, CancellationTokenSource>(transferId, lifetime));
+                    lifetime.Dispose();
+                }
+            }
         }
 
         /// <inheritdoc/>
         public async Task DeactivateRescueModeAsync(string transferId, CancellationToken ct = default)
         {
-            log.Information("[RESCUE] Deactivating rescue mode for transfer {TransferId}", LoggingSanitizer.SanitizeExternalIdentifier(transferId));
-
-            if (activeRescueJobs.TryGetValue(transferId, out var jobId))
+            if (activeRescueJobs.TryGetValue(transferId, out var lifetime))
             {
-                if (!string.IsNullOrEmpty(jobId) && Guid.TryParse(jobId, out var jobGuid))
+                try
                 {
-                    try
-                    {
-                        var status = multiSource?.GetStatus(jobGuid);
-                        if (status != null && status.State != MultiSourceDownloadState.Completed && status.State != MultiSourceDownloadState.Failed)
-                        {
-                            log.Information("[RESCUE] Marking multi-source job {JobId} for transfer {TransferId} as inactive", LoggingSanitizer.SanitizeExternalIdentifier(jobId), LoggingSanitizer.SanitizeExternalIdentifier(transferId));
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Warning("[RESCUE] Error checking multi-source job status for {TransferId}: {Exception}",
-                            LoggingSanitizer.SanitizeExternalIdentifier(transferId), LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
-                    }
+                    await lifetime.CancelAsync().ConfigureAwait(false);
                 }
-
-                activeRescueJobs.TryRemove(transferId, out _);
+                catch (ObjectDisposedException)
+                {
+                    // The job finished between the lookup and the cancellation request.
+                }
             }
-
-            await Task.CompletedTask;
         }
 
-        /// <inheritdoc/>
         public bool IsRescueActive(string transferId)
         {
             return !string.IsNullOrEmpty(transferId) && activeRescueJobs.ContainsKey(transferId);
@@ -283,7 +266,7 @@ namespace slskd.Transfers.Rescue
         {
             if (downloadService == null || !Guid.TryParse(transferId, out var transferGuid))
             {
-                return Path.Combine(Path.GetTempPath(), "slskd", "rescue", $"rescue_{transferId}.tmp");
+                return Path.Combine(Path.GetTempPath(), "slskd", "rescue", $"rescue_{Guid.NewGuid():N}.tmp");
             }
 
             try
@@ -296,7 +279,7 @@ namespace slskd.Transfers.Rescue
                     // but RescueService doesn't currently have access to options
                     var rescueDir = Path.Combine(Path.GetTempPath(), "slskd", "rescue");
                     Directory.CreateDirectory(rescueDir);
-                    var safeFilename = Path.GetFileName(transfer.Filename) ?? $"rescue_{transferId}.tmp";
+                    var safeFilename = Path.GetFileName(transfer.Filename) ?? $"rescue_{Guid.NewGuid():N}.tmp";
 
                     // Ensure filename is safe and unique
                     return Path.Combine(rescueDir, $"{transferId}_{safeFilename}");
@@ -308,7 +291,7 @@ namespace slskd.Transfers.Rescue
                     LoggingSanitizer.SanitizeExternalIdentifier(transferId), LoggingSanitizer.SanitizeExternalIdentifier(ex.ToString()));
             }
 
-            return Path.Combine(Path.GetTempPath(), "slskd", "rescue", $"rescue_{transferId}.tmp");
+            return Path.Combine(Path.GetTempPath(), "slskd", "rescue", $"rescue_{Guid.NewGuid():N}.tmp");
         }
 
         private async Task<string?> ResolveRecordingIdAsync(string filename, long bytesTransferred, CancellationToken ct)

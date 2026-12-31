@@ -1,6 +1,7 @@
-# ng-runner-policy: public-hosted-only-v1
+# packer-windows-jit-v1
+# ng-runner-policy: private-jit-only-v1
 name: Windows Smoke
-run-name: action:smoke:pool:public
+run-name: ${{ format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) }}
 
 on:
   workflow_dispatch:
@@ -11,10 +12,10 @@ on:
         options: [smoke]
         required: true
       runner_pool:
-        description: GitHub-hosted Windows x64
+        description: Private ephemeral Windows x64
         type: choice
-        options: [public]
-        default: public
+        options: [private]
+        default: private
         required: true
 
 permissions:
@@ -22,8 +23,8 @@ permissions:
 
 jobs:
   dotnet:
-    if: github.ref == 'refs/heads/main' && inputs.action == 'smoke' && inputs.runner_pool == 'public'
-    runs-on: windows-latest
+    if: github.ref == 'refs/heads/main' && inputs.action == 'smoke' && inputs.runner_pool == 'private'
+    runs-on: ${{ fromJSON(format('{{"group":"packer-windows","labels":["self-hosted","Windows","X64","on-demand","packer-windows","slskdn","gha-{0}-dotnet"]}}', github.run_id)) }}
     timeout-minutes: 45
     env:
       DOTNET_VERSION: "11.0.101"

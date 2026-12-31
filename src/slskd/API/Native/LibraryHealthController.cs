@@ -107,7 +107,15 @@ public class LibraryHealthController : ControllerBase
             return BadRequest(new { error = "issue_ids is required" });
         }
 
-        var jobId = await healthService.CreateRemediationJobAsync(issueIds, cancellationToken);
+        string jobId;
+        try
+        {
+            jobId = await healthService.CreateRemediationJobAsync(issueIds, cancellationToken);
+        }
+        catch (InvalidRemediationSelectionException selection)
+        {
+            return BadRequest(new { error = selection.PublicMessage });
+        }
 
         return Ok(new { job_id = jobId });
     }

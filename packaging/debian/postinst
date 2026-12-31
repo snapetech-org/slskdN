@@ -19,20 +19,36 @@ case "$1" in
         fi
         
         # Reload systemd
-        systemctl daemon-reload || true
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
         
         echo ""
         echo "🔋 slskdn has been installed!"
+        echo ""
+        echo "Fresh installs leave the daemon and optional VPN units disabled."
+        echo "Public DHT discovery is on by default. Peers can learn your IP address and port."
+        echo "Before first launch, set lan_only: true under dht in slskd.yml to skip public discovery."
+        echo "After launch, use System policies, select Save DHT and restart if prompted."
+        echo "Known peers, mesh STUN and local advertising have separate settings."
+        echo "Installing the VPN helper does not route traffic through a VPN."
         echo ""
         echo "1. Edit the configuration:"
         echo "   sudo nano /etc/slskd/slskd.yml"
         echo "   Set a unique web.authentication.password before starting the service."
         echo ""
-        echo "2. First login and temporary-password recovery:"
+        echo "2. Sign in as slskd unless you set web.authentication.username."
+        echo "   Use the Web UI password you chose. Soulseek credentials are separate."
+        echo "   First login and temporary-password recovery:"
         echo "   https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
         echo ""
-        echo "3. Start the service after configuring its Web UI password:"
-        echo "   sudo systemctl enable --now slskd"
+        if [ -n "${2:-}" ]; then
+            echo "3. After reviewing changes, reload any running daemon with the upgraded binary:"
+            echo "   sudo systemctl try-restart slskd"
+        else
+            echo "3. Start the service after configuring its Web UI password and discovery settings:"
+            echo "   sudo systemctl enable --now slskd"
+        fi
         echo ""
         echo "4. Access the web UI at:"
         echo "   http://localhost:5030"

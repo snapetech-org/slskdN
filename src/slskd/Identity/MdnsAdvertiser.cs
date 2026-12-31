@@ -24,6 +24,12 @@ public sealed class MdnsAdvertiser : IDisposable
     private readonly ILogger<MdnsAdvertiser> _log;
     private UdpClient? _udpClient;
     private bool _disposed;
+    private long lastSentTicks;
+
+    /// <summary>UTC time of the last successful multicast send on this advertiser.</summary>
+    public DateTimeOffset? LastSentAt => Interlocked.Read(ref lastSentTicks) is var ticks && ticks > 0
+        ? new DateTimeOffset(ticks, TimeSpan.Zero)
+        : null;
     private CancellationTokenSource? _announceCts;
 
     public MdnsAdvertiser(ILogger<MdnsAdvertiser> log)
@@ -101,6 +107,7 @@ public sealed class MdnsAdvertiser : IDisposable
         {
             var packet = BuildDnsPacket(instanceName, serviceType, hostname, port, properties);
             await _udpClient.SendAsync(packet, packet.Length, MulticastEndpoint).ConfigureAwait(false);
+            Interlocked.Exchange(ref lastSentTicks, DateTimeOffset.UtcNow.UtcTicks);
         }
         catch (Exception ex)
         {

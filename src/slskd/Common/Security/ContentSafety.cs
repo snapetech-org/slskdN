@@ -17,6 +17,17 @@ using Microsoft.Extensions.Logging;
 /// </summary>
 public static class ContentSafety
 {
+    // A sibling completing its transfer can remove an empty .partial while
+    // another is resolving it. Serialize directory operations, never payload I/O.
+    private static readonly object[] StagingLocks = Enumerable.Range(0, 64).Select(_ => new object()).ToArray();
+
+    internal static object StagingLock(string root)
+    {
+        var key = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var index = StringComparer.OrdinalIgnoreCase.GetHashCode(key) & (StagingLocks.Length - 1);
+        return StagingLocks[index];
+    }
+
     /// <summary>
     /// Minimum header size for reliable detection.
     /// </summary>
@@ -37,8 +48,11 @@ public static class ContentSafety
             ".partial",
             Guid.NewGuid().ToString("N"),
             Path.GetFileName(safeDestinationPath));
-        return PathGuard.NormalizeAbsolutePathWithinRoots(stagingPath, new[] { trustedRoot })
-            ?? throw new IOException("Staging path resolves outside its configured directory");
+        lock (StagingLock(trustedRoot))
+        {
+            return PathGuard.NormalizeAbsolutePathWithinRoots(stagingPath, new[] { trustedRoot })
+                ?? throw new IOException("Staging path resolves outside its configured directory");
+        }
     }
 
     /// <summary>
@@ -225,14 +239,17 @@ public static class ContentSafety
 
         try
         {
-            if (Directory.Exists(stagingDirectory) && !Directory.EnumerateFileSystemEntries(stagingDirectory).Any())
+            lock (StagingLock(trustedRoot))
             {
-                Directory.Delete(stagingDirectory);
-            }
+                if (Directory.Exists(stagingDirectory) && !Directory.EnumerateFileSystemEntries(stagingDirectory).Any())
+                {
+                    Directory.Delete(stagingDirectory);
+                }
 
-            if (Directory.Exists(stagingRoot) && !Directory.EnumerateFileSystemEntries(stagingRoot).Any())
-            {
-                Directory.Delete(stagingRoot);
+                if (Directory.Exists(stagingRoot) && !Directory.EnumerateFileSystemEntries(stagingRoot).Any())
+                {
+                    Directory.Delete(stagingRoot);
+                }
             }
         }
         catch (IOException)

@@ -18,7 +18,11 @@ effective `status`, `enabled` value, and operator-facing message under
 controllers, including dependent service settings such as mesh overlay and
 DHT enablement. The Web UI reads this status before opening gated surfaces,
 refreshes it when a page returns to the foreground and once per minute, and
-keeps older servers compatible when they omit feature-gate metadata. Messaging
+keeps older servers compatible when they omit feature-gate metadata. The
+separate `/api/v0/capabilities` response describes the peer advertisement.
+It cannot determine which local features are available. A failed or malformed
+native response suspends gated controls until refresh. A missing endpoint
+(HTTP 404) retains the legacy behavior. Messaging
 and MediaCore hide disabled Pods controls and avoid PodCore requests; Search
 does the same for SongID and federated recommendations; System does the same
 for Mesh, DHT rendezvous, VirtualSoulfind, and multi-source downloads. The
@@ -53,13 +57,28 @@ publish the peer ID, friend code, display name, API port, and capabilities on
 the local network. The Nearby peers browse action remains user-triggered and
 works while automatic advertising is off.
 
+In Network Configuration, the active indicator for `lan_discovery.advertise`
+requires a running advertiser and a successful local multicast send within
+the last 30 seconds. The time marked **sent** records the local send. It
+cannot confirm reception by another device. Older daemons without this
+measurement show **Unknown**. Changing the switch requires an application
+restart. Turning off DHT alone leaves this separate control unchanged.
+
 ## Explicit reduction profile
 
 In **System → Network & Mesh → Network**, expand **Network Configuration**.
 Configured shows the reported setting. Active reflects the DHT engine,
-connected mesh peers or running multi-source jobs. Last contact uses the
-last successful DHT contact or recorded mesh sync. Unknown means the daemon
-did not supply that observation. Opening the table sends no probes.
+connected mesh peers or running multi-source jobs. Their timestamps track
+successful DHT contact, mesh sync and multi-source data received.
+
+For Pods, federation, Virtual Soulfind and signals, Active means the daemon
+observed an operation in the last five minutes. These observations include
+pod sends and listen-along replies, accepted federation deliveries, remote
+content fetches and signal sends or accepted incoming signals. A time marked
+**sent** confirms local submission only. The daemon retains the last time
+in memory after the window expires. Restarting clears these observations.
+Unknown means no evidence is available. Opening the table sends no probes.
+Other network traffic can occur outside these operations.
 
 With administrator YAML editing enabled, open **System → Advanced → Options →
 Edit → Soulseek network profile**. Review the draft below and select **Save**

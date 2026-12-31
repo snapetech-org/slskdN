@@ -22,12 +22,16 @@ public sealed class BtExtensionSignalChannelHandler : ISignalChannelHandler
     private bool receivingStarted;
     private bool disposed;
 
+    private readonly NetworkActivity? activity;
+
     public BtExtensionSignalChannelHandler(
         ILogger<BtExtensionSignalChannelHandler> logger,
         IOptionsMonitor<SignalSystemOptions> optionsMonitor,
         IBtExtensionSender btExtensionSender,
-        string localPeerId)
+        string localPeerId,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         options = optionsMonitor?.CurrentValue ?? throw new ArgumentNullException(nameof(optionsMonitor));
         this.btExtensionSender = btExtensionSender ?? throw new InvalidOperationException("IBtExtensionSender not available. BT extension signal channel requires BitTorrent backend to be initialized.");
@@ -79,6 +83,7 @@ public sealed class BtExtensionSignalChannelHandler : ISignalChannelHandler
 
             // Send via BT extension
             await btExtensionSender.SendExtensionMessageAsync(signal.ToPeerId, extensionMessage, cancellationToken);
+            activity?.Observe(NetworkService.Signals, sent: true);
 
             logger.LogDebug("Signal {SignalId} sent via BT extension to peer {PeerId}",
                 LoggingSanitizer.SanitizeExternalIdentifier(signal.SignalId),
