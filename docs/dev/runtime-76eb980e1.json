@@ -1,0 +1,87 @@
+{
+  "version": "2026123119-slskdn.363",
+  "source": "https://github.com/snapetech-org/slskdN/commit/76eb980e1b30dcf1ec5538d31ba534067b34e003",
+  "published": false,
+  "previous": "2026121619-slskdn.362",
+  "targets": {
+    "linux-glibc-x64": {
+      "environment": "native",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": [
+        "custom",
+        "legacy",
+        "blank"
+      ]
+    },
+    "linux-musl-x64": {
+      "environment": "Alpine container",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": [
+        "custom",
+        "legacy",
+        "blank"
+      ]
+    },
+    "linux-glibc-arm64": {
+      "environment": "QEMU user emulation",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": [
+        "custom",
+        "legacy",
+        "blank"
+      ]
+    },
+    "osx-arm64": {
+      "environment": "native",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": [
+        "custom",
+        "legacy",
+        "blank"
+      ]
+    },
+    "osx-x64": {
+      "environment": "Rosetta",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": [
+        "custom",
+        "legacy",
+        "blank"
+      ]
+    },
+    "win-x64": {
+      "environment": "Wine",
+      "launcher": "2026123119-slskdn.363",
+      "upgradeAndRestore": []
+    }
+  },
+  "ubuntu": {
+    "jammy": {
+      "name": "slskdn_2026123119.slskdn.363-1ppa202612311945~jammy_amd64.deb",
+      "sha256": "f511073a17bcb3df10e916ab5e2525ced3cc780e345471dc329090827f447019",
+      "base": "sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f",
+      "upgradeFromSha256": "aa8c0db4c954aee1fc5b75cc135d942295c153cd63c972ee3ef71c2f500eab2c"
+    },
+    "noble": {
+      "name": "slskdn_2026123119.slskdn.363-1ppa202612311945~noble_amd64.deb",
+      "sha256": "52b3be80abd4e9dd661e3d58b13e80cddca8bd0c9c1aa22672cbf2860c7d016f",
+      "base": "sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+      "upgradeFromSha256": null
+    }
+  },
+  "container": {
+    "scope": "Local amd64 final stage built with extracted glibc archive",
+    "image": "sha256:9bc03feaac6927b4bbc4d5e2f3d632271b89f77553658f5bb202418b82b97d44",
+    "previous": "ghcr.io/snapetech-org/slskdn@sha256:9f5e03f8cee83bdd40cd7a40e6e3ded26ba7c8568b54cc7530b0d7e5c74f067b",
+    "bytesEach": 2097152,
+    "server": "ghcr.io/soulfind-dev/soulfind@sha256:82e3a88bd4c48ddf149bd2c3485c1586af5044e28a67969b934a29e34aca6228",
+    "fresh": "3e34ee61bb5c6ee95b5ef9d315be2bb7e2925cb837604be0c06c9b1751bdefab",
+    "migrated": "852ca8e3d94eaeef8e691606ab932a3bdbe6ca3b90a1d1a29ada6557c4060cf1",
+    "completed": "2026-12-31T19:44:27.079923+00:00"
+  },
+  "linuxTransfer": {
+    "bytes": 2097152,
+    "coreclr": "11.0.1",
+    "aspnet": "11.0.1"
+  }
+}

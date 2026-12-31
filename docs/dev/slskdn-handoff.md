@@ -1,6 +1,6 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...7287cabc45eb65a8017c222ec2595081f3617ece)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...96bd7ac5d5fc278a82ecea97ae38133de5dbc6ab)
 
 As of 2026-12-31, **61 verified, 23 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
@@ -14,7 +14,7 @@ The [December 31 platform checks](verification-362.md#native-checks-on-december-
 
 Run `python3 -B scripts/check_handoff.py --since 2d3430444` with full history to compare the [original 51 unfinished findings](https://github.com/snapetech-org/slskdN/tree/2d3430444568a0afaf7a0444a582fa85a0e59a79) by ID. The report separates newly verified items, outstanding checks, reopened work and changed acceptance criteria. Add `--json` to retain the comparison and all 84 records.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,686 samples from December 30 at 15:24:47 to December 31 at 19:30:16 UTC all reported DHT running. They included 337 distinct announcement timestamps, 786 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,708 samples from December 30 at 15:24:47 to December 31 at 19:52:16 UTC all reported DHT running. They included 343 distinct announcement timestamps, 797 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. It also covers the README link removal on main at `54b16f10d`. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,475 tests across 217 files. The Linux startup and options selection passed 54 tests.
 
@@ -185,6 +185,29 @@ The [226-commit comparison](https://github.com/snapetech-org/slskdN/compare/c44b
 - Album review and mixtapes at `1ef56c784`, `500afffab` and `718fcffff`.
 
 Run `python3 scripts/release_evidence.py v2026121619-slskdn.362` on the actual candidate for updated commit links and job results. The current branch has no main validation receipt. The [release checklist](release-checklist.md) still requires verification of the candidate and each promoted digest.
+
+## Six-archive rehearsal
+
+On December 31 we cross-published [76eb980e1](https://github.com/snapetech-org/slskdN/commit/76eb980e1b30dcf1ec5538d31ba534067b34e003) on Linux x64 with .NET SDK 11.0.101, Node 26.15.0 and pnpm 12.30.1. `2026123119-slskdn.363` is a local test version. No tag, public package, signature verification or attestation resulted from this run.
+
+The [archive report](staged-76eb980e1.json) binds each ZIP digest to its [CycloneDX inventory](sbom-76eb980e1/) and both launcher architectures. Each archive matched all five attribution files, both source links and 159 Web files. Each of its 142 gzip and 142 Brotli copies decoded to the original bytes. To repeat with the matching inputs, run `python3 -B scripts/staged_archives.py 76eb980e1b30dcf1ec5538d31ba534067b34e003 SHA256SUMS archives sboms src/web/build`. Run `python3 -B scripts/test_staged_archives.py` to check the saved inventory bindings without the ZIPs.
+
+The [runtime results](runtime-76eb980e1.json) cover six launcher version checks. Each full profile used the corresponding public .362 ZIP, upgraded to the local build and restored the offline backup under .362. The [profile test](../../scripts/test-profile-upgrade.py) checked login, loopback binding, API key access and unchanged YAML.
+
+| Target | Environment | Upgrade and restore |
+| --- | --- | --- |
+| Linux glibc x64 | Native | Custom, legacy and blank passwords |
+| Linux musl x64 | Alpine container | All three |
+| Linux glibc ARM64 | QEMU with longer startup timeout | All three |
+| macOS ARM64 | Apple silicon | All three |
+| macOS x64 | Rosetta | All three |
+| Windows x64 | Wine | Version only |
+
+Linux glibc x64 and a local amd64 container each completed fresh and upgraded 2 MiB transfers with a private Soulfind fixture. Login, transfer ID, status and bytes survived upgrade. The container used the Dockerfile final stage with the extracted archive in place of the build stage. Its application tree matched the ZIP. Both bind and volume tests allowed owner login and save and denied non-owner reads of configuration, backup, credential, database and log.
+
+Local unsigned Ubuntu packages built from the same archive passed fresh install, reinstall and removal on Jammy and Noble. Jammy also upgraded from the .362 DEB verified against the signed PPA index. The old DEB lacks `libhostfxr.so`. Noble still returned HTTP 404 for the Release file. These container checks exclude systemd boot and public replacement packages.
+
+After this build, [96bd7ac5d](https://github.com/snapetech-org/slskdN/commit/96bd7ac5d5fc278a82ecea97ae38133de5dbc6ab) updated SignalR’s transitive ws dependency from 7.5.14 to 7.5.16. The local audit went from four high findings to zero, all 1,487 Web tests passed and the production Web tree was byte-identical. The offline notes preview validated 94 changelog entries with 19 curated fragments. Discord pagination preserved the text across seven pages. The Matrix link was previewed locally. Repeat with the final version and verify delivery after publication.
 
 ## Remaining checks
 

@@ -10,6 +10,12 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
+
+- **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. The `--password` option takes precedence over YAML.
+
+- **Web dependencies.** Updated SignalR’s indirect [ws dependency](https://github.com/advisories/GHSA-8862-65x6-997w) to 7.5.16. The production Web build is unchanged.
+
 - **Library Health.** Automatic repairs now require Chromaprint and a configured AcoustID client ID. Repairs send audio fingerprints to AcoustID and replace a destination file only when the recording matches. Neither integration is enabled automatically.
 
 - **Windows storage.** New private server state and temporary login files request permissions for the service account alone. If your storage cannot enforce them, move the application data to a private folder on an ACL-capable filesystem. Existing configuration access rules are preserved on save.
@@ -36,7 +42,7 @@ publish the rolling unreleased notes.
 
 - **Release checks.** The readiness report flags missing registry platforms, duplicate archive targets and CI skips requiring review. Main-branch skip checks inspect package recipe changes and file permissions.
 
-- **First login.** Fresh Linux service configurations include a Web UI password example. Native installers, Docker startup and the Flatpak launcher explain which account to use. The Flatpak smoke test can now check a local bundle’s version, readiness and first login.
+- **First login.** Fresh Linux service configurations include a Web UI password example. Native installers, Docker startup and the Flatpak launcher explain which account to use. The Flatpak smoke test can now check a local bundle’s version, readiness and first login. The login form and Linux installer link to password setup and recovery for all three channels.
 
 - **Web UI.** Arrow keys, Home and End move through navigation groups. Escape returns to the opener. Dismissing setup moves focus to the overview heading. The connection button keeps focus while waiting for fresh status. Incompatible cached translations fall back to English for the affected labels.
 
@@ -45,7 +51,6 @@ publish the rolling unreleased notes.
 - **Ubuntu packaging.** New Debian packages preserve the bundled runtime and leave the daemon and optional VPN units disabled on first install. Review the Web UI password and discovery settings before starting. After an upgrade, run `sudo systemctl try-restart slskd` to update an already running daemon. Existing service choices are preserved.
 - **Package checks.** Ubuntu smoke tests verify the Launchpad archive key and reject packages missing the runtime before installation. Debian and RPM installation prompts explain public DHT discovery and how to opt out before launch.
 
-- **Web UI password upgrade.** Set a unique `web.authentication.password` or `SLSKD_PASSWORD` and update integrations before upgrading. Custom passwords keep working. Missing, blank and legacy `slskd` values generate a new password in `data/security/initial-web-password.txt` under the application directory at each start. In Docker, update or remove any old password in `slskd.yml` first. A nonempty YAML value overrides `SLSKD_PASSWORD`. Recreate the container after changing the environment. If you already upgraded, read `/app/data/security/initial-web-password.txt` inside the container and set a persistent password before restarting.
 - **Release notes.** Publication checks now require a single dated changelog entry and verify that its highlights appear in the generated notes. A preview before tagging compares the previous release with the candidate commit.
 
 - **Release checks.** The verifier now requires a checksum for every ZIP and checks that the Linux launcher exits successfully with the requested version. A separate report pairs each archive with its software inventory, launcher architectures, notice files and source links.
@@ -149,8 +154,6 @@ publish the rolling unreleased notes.
 - **Dependency security.** Use the core RDF package for WebID parsing, dropping the unused full-text engine affected by [GHSA-m739-f9cm-66x2](https://github.com/advisories/GHSA-m739-f9cm-66x2).
 - **Installations.** Linux config files use mode 0600. Installer migrations require explicit opt-in for unrecognized installations. AUR archives are pinned. The [Flatpak migration guide](https://github.com/snapetech-org/slskdN/blob/acf150f204f9ff77d2fdffee982b9ac5bd2c8b78/packaging/flatpak/README.md) covers the new app ID and read-only media folders.
 - **Linux trial installs.** The release installer can preview the exact service, account, paths and ports before making changes, or install an isolated `slskdn-trial` service with separate config/data paths and ports without stopping the existing `slskd.service`. The trial skips system-wide VPN helper installation.
-- **First login help.** The login form and native Linux installer completion output link to secret-free password setup and recovery guidance. The guide now covers Docker, native installs and Flatpak.
-- **Password precedence.** Startup identifies the Web UI password source without logging the value and warns when multiple providers set it. YAML overrides `SLSKD_PASSWORD`; `--password` overrides YAML.
 - **Bootstrap password cleanup.** On startup with a persistent Web UI password or disabled authentication, remove a stale temporary password file only when its contents match the generated credential format. Preserve unrelated files and symlinks.
 - **AUR packaging.** Refresh source checksums for the shipped default configuration in both AUR recipes.
 - **Release archives.** Verify the exact-case `slskd`/`slskd.exe` launcher and its `--version` output for every platform archive before artifact upload.

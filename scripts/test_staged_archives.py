@@ -2,14 +2,28 @@
 import gzip
 from hashlib import sha256
 from io import BytesIO
+import json
+from pathlib import Path
 import unittest
 from zipfile import ZipFile
 
+from archive_evidence import sbom_summary
 from staged_archives import check_web, pins
 from release_evidence import ARCHIVE_TARGETS
 
 
 class StagedArchives(unittest.TestCase):
+    def test_rehearsal_sboms_identify_all_six_local_archives(self):
+        docs = Path(__file__).resolve().parents[1] / "docs/dev"
+        report = json.loads((docs / "staged-76eb980e1.json").read_text())
+        self.assertIsNone(report["tag"])
+        self.assertCountEqual([a["name"] for a in report["artifacts"]],
+                              [f"slskdn-main-{t}.zip" for t in ARCHIVE_TARGETS])
+        for item in report["artifacts"]:
+            name = item["name"]
+            raw = (docs / "sbom-76eb980e1" / (name + ".cdx.json")).read_bytes()
+            self.assertEqual(item["sbom"], sbom_summary(raw, name, item["sha256"]))
+
     def test_exactly_six_distinct_pins(self):
         lines = ["a" * 64 + f"  slskdn-main-{target}.zip" for target in ARCHIVE_TARGETS]
         self.assertEqual(len(pins("\n".join(lines))), 6)
