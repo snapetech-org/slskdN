@@ -37,7 +37,9 @@ case "$1" in
         echo "   sudo nano /etc/slskd/slskd.yml"
         echo "   Set a unique web.authentication.password before starting the service."
         echo ""
-        echo "2. First login and temporary-password recovery:"
+        echo "2. Sign in as slskd unless you set web.authentication.username."
+        echo "   Use the Web UI password you chose. Soulseek credentials are separate."
+        echo "   First login and temporary-password recovery:"
         echo "   https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
         echo ""
         if [ -n "${2:-}" ]; then

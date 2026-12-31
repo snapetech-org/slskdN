@@ -28,6 +28,8 @@ smoke() {
   bash "$root/packaging/smoke/package-smoke" slskdn "$1" fixture
 }
 evidence="$PACKAGE_SMOKE_ARTIFACT_DIR/evidence.json"
+if PACKAGE_SMOKE_FLATPAK_BUNDLE="$work/missing" smoke flatpak; then exit 1; fi
+jq -e '.status=="failed" and .stages.build=="not-run" and .stages.first_login=="not-run"' "$evidence"
 smoke proxmox-lxc
 jq -e '.stages.metadata=="passed" and .stages.install=="not-run" and .stages.first_login=="not-run"' "$evidence"
 if COLLISION=1 smoke helm; then exit 1; fi

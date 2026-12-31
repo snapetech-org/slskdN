@@ -48,14 +48,21 @@ def exercise(publish, image, kind, mount):
         if kind == "volume":
             run("chmod 1777 /state", user="0:0")
         run("mkdir -m 0755 /state/app; echo public >/state/app/control; chmod 644 /state/app/control")
-        docker("exec", "-d", "-u", OWNER, cid, "bash", "/start", "./slskd", "--no-connect",
+        docker("exec", "-d", "-u", OWNER, cid, "bash", "-ec",
+               'umask 077; exec bash /start "$@" >/tmp/first-start 2>&1', "--", "./slskd", "--no-connect",
                "--no-version-check", "--no-https", "--http-address", "127.0.0.1", "--remote-configuration")
         run('for i in {1..120}; do if test -s "$1" && (echo >/dev/tcp/127.0.0.1/5030) 2>/dev/null; '
             'then exit 0; fi; sleep .2; done; exit 1', SECRET)
+        startup = run("cat /tmp/first-start")
+        username = re.search(rb"Default Web UI username: (\w+)", startup)
+        if not username or SECRET.encode() not in startup or b"default 5030" not in startup:
+            raise RuntimeError("First-login account, port or generated credential location missing")
         password = run('cat "$1"', SECRET).decode().strip()
+        if password.encode() in startup:
+            raise RuntimeError("Temporary credential disclosed at startup")
         if not re.fullmatch("[A-F0-9]{48}", password):
             raise RuntimeError("Missing temporary credential")
-        token = json.loads(http(run, "POST", "session", dict(username="slskd", password=password)))["token"]
+        token = json.loads(http(run, "POST", "session", dict(username=username[1].decode(), password=password)))["token"]
         http(run, "PUT", "options/yaml", "remote_configuration: true\n", token)
         files = [APP + "/slskd.yml", APP + "/slskd.yml.bak", SECRET]
         for pattern in ("data/*.db", "logs/*.log"):

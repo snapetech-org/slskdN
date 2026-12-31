@@ -485,6 +485,9 @@ directories:
 web:
   port: ${WEB_PORT}
   address: 127.0.0.1
+  authentication:
+    # username: slskd
+    # password: ""
   https:
     disabled: true
 
@@ -513,7 +516,11 @@ ${dht_prefix}  lan_only: ${lan_only}
 CFG
 
   chown "${USER}:${USER}" "$CONFIG_FILE"
-  echo "Created $CONFIG_FILE — please set soulseek.username and soulseek.password"
+  echo "Created $CONFIG_FILE"
+  echo "Before starting, edit $CONFIG_FILE under web.authentication."
+  echo 'Uncomment the password line and put a unique Web UI password between the quotes.'
+  echo "First login: http://127.0.0.1:${WEB_PORT} as slskd with the Web UI password you chose."
+  echo "Soulseek credentials are separate. Set soulseek.username and soulseek.password to connect."
 }
 
 write_systemd_unit() {
@@ -683,7 +690,7 @@ USAGE
   echo
   echo "Installed release ${SLSKDN_VERSION} to ${DEST}."
   echo "Installed systemd unit: ${SERVICE_NAME}.service (not started)."
-  echo "After setting a persistent Web UI password and Soulseek credentials, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
+  echo "After setting a persistent Web UI password, start it with: sudo systemctl enable --now ${SERVICE_NAME}.service"
   echo "First login and temporary-password recovery: https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
   if [[ "$ISOLATED_TRIAL" == 1 ]]; then
     echo "The system-wide VPN agent was skipped. Configure VPN routing separately before enabling it for this trial."

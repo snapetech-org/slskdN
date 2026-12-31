@@ -482,7 +482,29 @@ install_nix() {
 }
 
 install_flatpak() {
-  have flatpak-builder || die "flatpak-builder is required for Flatpak metadata smoke"
+  if [[ -n "${PACKAGE_SMOKE_FLATPAK_BUNDLE:-}" ]]; then
+    build_stage=not-run
+    metadata_stage=failed
+    verification_depth="flatpak-bundle-first-login"
+    [[ "$arch" =~ ^(x86_64|amd64)$ && "$(uname -m)" == x86_64 ]] || die "Flatpak requires native x86_64"
+    [[ -f "$PACKAGE_SMOKE_FLATPAK_BUNDLE" ]] || die "Flatpak bundle missing"
+    local stage
+    stage="$(realpath "$tmp_dir")"
+    cp -- "$PACKAGE_SMOKE_FLATPAK_BUNDLE" "$stage/slskdn.flatpak"
+    archive_sha256="$(sha256sum <"$stage/slskdn.flatpak" | cut -d' ' -f1)"
+    local rc=0
+    run bash "$repo_root/scripts/test-flatpak-launcher.sh" --bundle "$stage/slskdn.flatpak" "$version" "$stage" || rc=$?
+    [[ -s "$stage/version-checked" ]] || die "Flatpak bundle import or version check failed"
+    metadata_stage=passed
+    resolved_version="$version"
+    login_stage=failed
+    [[ "$rc" == 0 ]] || die "Flatpak bundle readiness or first login failed"
+    endpoint_status="Flatpak runtime readiness and local session passed"
+    login_stage=passed
+    uninstall_status="temporary checkout removed, no desktop installation"
+    return
+  fi
+  have flatpak-builder || die "flatpak-builder is required for Flatpak build smoke"
   run flatpak-builder --force-clean --disable-rofiles-fuse "$tmp_dir/flatpak-build" "$repo_root/$FLATPAK_MANIFEST"
   endpoint_status="flatpak manifest builds"
   build_stage=passed

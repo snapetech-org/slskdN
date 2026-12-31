@@ -328,7 +328,7 @@ web:
   https:
     disabled: true
   # authentication:
-  #   username: admin
+  #   username: slskd
   #   password: ""  # choose a unique Web UI password
 
 # shares:
@@ -383,6 +383,8 @@ echo "Next:"
 echo "  1. Edit config:  nano $CONFIG_FILE"
 echo "     Set a unique web.authentication.password before starting."
 echo "     Also set soulseek.username and soulseek.password if you want to connect."
+echo "     Sign in as slskd unless you set web.authentication.username."
+echo "     Use the Web UI password you chose. Soulseek credentials are separate."
 echo "  First login and temporary-password recovery:"
 echo "     https://github.com/snapetech-org/slskdN/blob/main/docs/getting-started.md#first-run"
 echo "  2. Start:       systemctl enable --now slskd"

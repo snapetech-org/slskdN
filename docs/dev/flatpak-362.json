@@ -1,0 +1,25 @@
+{
+  "project": "slskdn",
+  "channel": "flatpak",
+  "requested_version": "2026121619-slskdn.362",
+  "resolved_version": "2026121619-slskdn.362",
+  "arch": "x86_64",
+  "archive_sha256": "f5a824672fa62267a0fa6c5980ccf33becb75797fbff2aea631a62c1c5d685bd",
+  "status": "passed",
+  "verification_depth": "flatpak-bundle-first-login",
+  "stages": {
+    "metadata": "passed",
+    "build": "not-run",
+    "install": "not-run",
+    "first_login": "passed",
+    "upgrade": "not-run",
+    "transfer": "not-run",
+    "uninstall": "not-run"
+  },
+  "endpoint_status": "Flatpak runtime readiness and local session passed",
+  "started_at": "2026-12-31T04:20:51Z",
+  "finished_at": "2026-12-31T04:21:00Z",
+  "runtime": "org.freedesktop.Platform/x86_64/25.08",
+  "manifest_sha256": "58c1d6d704d03c46423cb8e56d9c5f2e7f3baf59c9679bb147e670ec9ffe3745",
+  "scope": "Local bundle assembled from the pinned release archive. Disposable OSTree checkout with networking disabled. No host install or public catalog claim."
+}

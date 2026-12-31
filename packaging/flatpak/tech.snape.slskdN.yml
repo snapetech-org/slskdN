@@ -68,6 +68,8 @@ modules:
         DEFAULT_CONFIG
             )
             unset password
+            echo "First login: http://127.0.0.1:${SLSKD_HTTP_PORT:-5030} as slskd" >&2
+            echo "Read web.authentication.password privately in $SLSKD_CONFIG. Your Soulseek account is separate." >&2
         fi
 
         exec /app/lib/slskdn/slskd --config "$SLSKD_CONFIG" --http-address 127.0.0.1 --no-https

@@ -150,3 +150,24 @@ for channel in ghcr dockerhub; do
   python3 -B scripts/container_transfer.py "$manifest" "container-$channel" "$out/$channel.json"
 done
 ```
+
+## Flatpak bundle login
+
+Use a trusted local x86-64 bundle with Flatpak, OSTree and the matching
+Freedesktop runtime. Run from a clean checkout. The build script writes
+`packaging/flatpak/slskdn.flatpak` and replaces any previous file there.
+
+```bash
+bash packaging/flatpak/build.sh
+PACKAGE_SMOKE_FLATPAK_BUNDLE="$PWD/packaging/flatpak/slskdn.flatpak" \
+  bash packaging/smoke/package-smoke slskdn flatpak 2026121619-slskdn.362
+```
+
+The [local .362 receipt](../../docs/dev/flatpak-362.json) records the
+bundle digest, version and login stage. The smoke test imports the
+bundle into a disposable repository, runs the wrapper with a temporary
+profile and checks readiness and login over isolated loopback. It checks
+that the launcher reports the account and configuration location and
+keeps the generated password private. The build was a separate command.
+Desktop installation, upgrades, transfers and removal remain untested.
+Without the bundle variable, the Flatpak channel only builds the manifest.
