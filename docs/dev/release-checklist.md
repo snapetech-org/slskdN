@@ -196,6 +196,43 @@ the notes again from the tagged source and validates them immediately before
 the GitHub release write. Both paths fail closed on missing titles/dates,
 missing or short highlights, and placeholder wording.
 
+### Container attribution and provenance
+
+Use a fresh evidence directory and a trusted index digest. Fetch the exact
+index bytes and BuildKit metadata without starting either image.
+
+```bash
+set -euo pipefail
+repo=docker.io/snapetech/slskdn
+other=ghcr.io/snapetech-org/slskdn
+ref="$repo@$digest"
+docker buildx imagetools inspect --raw "$ref" > "$evidence/docker.json"
+docker buildx imagetools inspect --raw "$other@$digest" > "$evidence/ghcr.json"
+docker buildx imagetools inspect "$ref" --format '{{json .Provenance}}' > "$evidence/provenance.json"
+for arch in amd64 arm64; do
+  child=$(jq -er --arg arch "$arch" '[.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch)] | select(length==1) | .[0].digest' "$evidence/docker.json")
+  (
+    cid=$(docker create --network none --platform "linux/$arch" "$repo@$child")
+    trap 'docker rm -v "$cid" >/dev/null' EXIT
+    docker cp "$cid:/slskd" "$evidence/$arch"
+  )
+done
+python3 scripts/image_attribution.py "$tag" "$digest" "$evidence" > "$evidence/report.json"
+```
+
+The report checks index hashes, platform references, the declared source
+and workflow revisions, ELF architecture, notice contents and exact source
+links in bundled JavaScript. Preserve the extraction record. A copied
+directory alone cannot establish which image supplied it. Review signatures,
+SBOMs and visible links in both login states separately. Keep raw builder
+metadata private and remove disposable image references after use.
+
+[Public .362 results](image-attribution-362.json) failed on both architectures.
+Project NOTICE and the runtime LICENSE and NOTICE were absent. The two
+repository links were present. GitHub resolved the older fork URL to
+`snapetech-org/slskdN`. Both registry indexes matched and BuildKit reported
+the release commit. The Buildx SBOM query returned an empty object.
+
 ### Apple silicon archive recovery
 
 If a public release run completed the other runtime archives but missed Apple

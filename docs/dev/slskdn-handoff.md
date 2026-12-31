@@ -173,7 +173,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
 | [F70](slskdn-remediation-register.md#f70) | W07 | Candidate | Publish the machine-readable manifest and summary with skipped tests and rollback proof. |
-| [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Inspect shipped licenses, patches, notices and About information in each native package. |
+| [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images and inspect rendered source links. Both .362 image architectures lacked three notices. |
 | [F77](slskdn-remediation-register.md#f77) | W08 | Localization | Review translations with native speakers and record plural, long-string and RTL layouts. |
 | [F78](slskdn-remediation-register.md#f78) | W08 | Operator | Measure first-download completion with new users in compact navigation and verify reversal. |
 | [F79](slskdn-remediation-register.md#f79) | W08 | Operator | Have a new operator configure credentials, skip setup and return to the checklist. |

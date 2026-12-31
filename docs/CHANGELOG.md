@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Container attribution.** Maintainers can compare both registry indexes with the release commit, inspect the two Linux launchers and check notices and source links in each image.
+
 - **Archive checks.** Version receipts include the detected host target. Release reports reject mismatched platforms and inconsistent job inventories.
 
 - **Album comparison.** The local helper now reads Ogg and Opus stream tags, orders tracks by disc and position, and reports unreadable tracks without printing private filenames.
