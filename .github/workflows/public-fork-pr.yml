@@ -1,10 +1,9 @@
+# ng-runner-policy: private-jit-only-v1
 name: slskdN fork PR validation
-run-name: >-
-  action:ci:pool:hybrid:pr-${{ github.event.pull_request.number }}
 on:
   pull_request:
-    types: [labeled]
     branches: [main]
+    types: [labeled]
 permissions:
   contents: read
 concurrency:
