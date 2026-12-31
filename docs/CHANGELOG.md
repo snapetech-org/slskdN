@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Network Configuration.** The dashboard shows recent pod, signal, federation and Virtual Soulfind activity and the last multi-source transfer activity. Missing observations remain unknown.
+
 - **Download rescue.** Duplicate peers and rescue jobs are suppressed. Cancelled and failed attempts release their slots. Automatic rescue requires a matching recording before publishing its candidate. Parallel workers count each completed range once.
 
 - **Database recovery.** Startup migrations now include committed SQLite journal changes in their backups and retry interrupted restores before applying schema changes. Downloads can resume upstream peer-specific partials after checking both paths against the incomplete directory. Completed transfers record the final file length.

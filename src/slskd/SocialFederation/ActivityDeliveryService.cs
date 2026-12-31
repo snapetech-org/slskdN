@@ -37,6 +37,8 @@ namespace slskd.SocialFederation
         private readonly ConcurrentDictionary<string, ConcurrentQueue<DateTime>> _recentDeliveries = new();
         private bool _disposed;
 
+        private readonly NetworkActivity? activity;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="ActivityDeliveryService"/> class.
         /// </summary>
@@ -45,13 +47,16 @@ namespace slskd.SocialFederation
         /// <param name="publishingOptions">The publishing options.</param>
         /// <param name="keyStore">The ActivityPub key store.</param>
         /// <param name="logger">The logger.</param>
+        /// <param name="activity">Recent network activity for this daemon.</param>
         public ActivityDeliveryService(
             HttpClient httpClient,
             IOptionsMonitor<SocialFederationOptions> federationOptions,
             IOptionsMonitor<FederationPublishingOptions> publishingOptions,
             IActivityPubKeyStore keyStore,
-            ILogger<ActivityDeliveryService> logger)
+            ILogger<ActivityDeliveryService> logger,
+            NetworkActivity? activity = null)
         {
+            this.activity = activity;
             _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
             _federationOptions = federationOptions ?? throw new ArgumentNullException(nameof(federationOptions));
             _publishingOptions = publishingOptions ?? throw new ArgumentNullException(nameof(publishingOptions));
@@ -154,6 +159,7 @@ namespace slskd.SocialFederation
                     // Send the request
                     using var response = await _httpClient.SendAsync(request, cancellationToken);
                     response.EnsureSuccessStatusCode();
+                    this.activity?.Observe(NetworkService.Federation);
 
                     _logger.LogInformation("[Delivery] Successfully delivered activity {ActivityId} to {InboxUrl}",
                         LoggingSanitizer.SanitizeExternalIdentifierOrUrl(activity.Id), LoggingSanitizer.SanitizeUrl(inboxUrl));

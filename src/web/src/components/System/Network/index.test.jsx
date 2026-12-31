@@ -113,6 +113,33 @@ describe('Network', () => {
     expect(slskdnAPI.getSlskdnStats).toHaveBeenCalledTimes(1);
   });
 
+  it('shows observed service activity even when the configured switch differs', async () => {
+    const at = '2026-12-30T21:00:00Z';
+    slskdnAPI.getSlskdnStats.mockResolvedValue({
+      activity: {
+        pods: { at, recent: true, sent: true },
+        federation: { at, recent: false },
+        signals: { at: 'invalid', recent: true },
+        virtualSoulfind: { at, recent: true },
+        swarm: { at, recent: true },
+      },
+      swarmJobs: [],
+    });
+    render(<Network options={{ feature: { pods: false } }} state={{}} />);
+    await userEvent.click(await screen.findByText('Network Configuration'));
+    const table = (await screen.findByText('dht.enabled')).closest('table');
+    const row = (key) => [...table.rows].find((entry) => entry.cells[0].textContent === key);
+    expect(row('feature.Pods').cells[1]).toHaveTextContent('Off');
+    expect(row('feature.Pods').cells[2]).toHaveTextContent('On');
+    expect(row('feature.Pods').cells[3]).toHaveTextContent(/sent/i);
+    expect(row('feature.SocialFederation').cells[2]).toHaveTextContent('Off');
+    expect(row('feature.SocialFederation').querySelector('time')).toBeInTheDocument();
+    expect(row('signalSystem.enabled').cells[2]).toHaveTextContent('Unknown');
+    expect(row('feature.VirtualSoulfind').cells[2]).toHaveTextContent('On');
+    expect(row('feature.MultiSourceDownloads').cells[2]).toHaveTextContent('Off');
+    expect(row('feature.MultiSourceDownloads').querySelector('time')).toBeInTheDocument();
+  });
+
   it.each([
     [undefined, 'Unknown'],
     [[], 'Off'],

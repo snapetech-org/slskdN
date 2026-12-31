@@ -66,6 +66,8 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     private readonly Optimization.IChunkSizeOptimizer? _chunkSizeOptimizer;
     private readonly ISoulseekSafetyLimiter? _soulseekSafetyLimiter;
 
+    private readonly NetworkActivity? activity;
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="MultiSourceDownloadService"/> class.
     /// </summary>
@@ -83,6 +85,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
     /// <param name="playbackPriorityService">The playback priority service (optional).</param>
     /// <param name="chunkSizeOptimizer">The chunk size optimizer (optional).</param>
     /// <param name="soulseekSafetyLimiter">The Soulseek network safety limiter (optional).</param>
+    /// <param name="activity">Recent network activity for this daemon.</param>
     public MultiSourceDownloadService(
         ILogger<MultiSourceDownloadService> logger,
         ISoulseekClient soulseekClient,
@@ -97,8 +100,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
         IMediaCoreSwarmService? mediaCoreSwarmService = null,
         IPlaybackPriorityService? playbackPriorityService = null,
         Optimization.IChunkSizeOptimizer? chunkSizeOptimizer = null,
-        ISoulseekSafetyLimiter? soulseekSafetyLimiter = null)
+        ISoulseekSafetyLimiter? soulseekSafetyLimiter = null,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         _logger = logger;
         _client = soulseekClient;
         _contentVerification = contentVerificationService;
@@ -1187,6 +1192,10 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
                 using var counter = new ProgressCountingStream(fileStream, written =>
                 {
                     status.BytesDownloaded = Interlocked.Add(ref bytesReceived, written);
+                    if (written > 0)
+                    {
+                        this.activity?.Observe(NetworkService.Swarm);
+                    }
                 });
 
                 try
@@ -1544,6 +1553,7 @@ public class MultiSourceDownloadService : IMultiSourceDownloadService
 
                             // Speculative workers may download the same range. Count the winner once.
                             status.AddBytesDownloaded(result.BytesDownloaded);
+                            this.activity?.Observe(NetworkService.Swarm);
                             status.IncrementCompletedChunks();
                             using var chunkActivity = MultiSourceActivitySource.Source.StartActivity("swarm.chunk.completed");
                             chunkActivity?.SetTag("swarm.chunk.index", chunk.Index);

@@ -26,12 +26,12 @@ The states below reflect the current implementation pass. A checked item met
 its full register acceptance criteria. “In progress” means code or docs are in
 the tree but at least one stated acceptance check is still outstanding. Items
 still marked “Open” have not received a substantive implementation in this
-pass. The December 29 count was **17 verified, 39 in progress, 26 open**. Do not count
+pass. The December 29 count was **17 verified, 38 in progress, 26 open**. Do not count
 source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**45 verified, 39 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**46 verified, 38 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -740,7 +740,7 @@ Multiple experimental feature gates default true. Individual services have addit
 
 **Evidence** — [`src/slskd/Core/Options.cs#L1918`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/src/slskd/Core/Options.cs#L1918) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`docs/network-privacy-security-surfaces.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/network-privacy-security-surfaces.md)
 
-- [ ] In progress — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates observed activity from settings and links the controls. The [reversible network profile](../runtime-feature-gating.md#explicit-reduction-profile) uses validated, versioned YAML saves and covers the documented switches in [daemon tests](../../tests/slskd.Tests.Unit/Configuration/YamlConfigurationSourceTests.cs). [Network health](../../src/web/src/lib/networkHealthScore.js) now counts live mesh connections separately from known peers. The [shared activity counter](../../src/web/src/lib/swarmActivity.js) distinguishes queued jobs, connected sources and missing observations. The [tests](../../src/web/src/lib/swarmActivity.test.js) cover missing, partial and invalid counts. [Local advertising](../runtime-feature-gating.md) now reports recent successful sends independently of configuration. Three daemon cases and tests at the expiry boundary cover that distinction. Pod, federation, signal and Virtual Soulfind telemetry remains incomplete · F43
+- [x] Verified — [Network Configuration](../../src/web/src/components/System/Network/NetworkServices.jsx) separates configured state, activity, time and disable controls for the eight listed services. The [daemon](../../src/slskd/Core/NetworkActivity.cs) timestamps observed operations for Pods, federation, Virtual Soulfind, signals and multi-source downloads. Recent means under five minutes for the four event-based indicators. Missing observations remain unknown. [Daemon](../../tests/slskd.Tests.Unit/Core/API/NetworkControllerTests.cs) and [UI](../../src/web/src/components/System/Network/index.test.jsx) tests cover expiry, missing data and conflicting switch values. [Profile tests](../../src/web/src/lib/networkProfile.test.js) cover safe restoration of the [documented reduction profile](../runtime-feature-gating.md#explicit-reduction-profile) without changing the public DHT default · F43
 
 ### F33
 

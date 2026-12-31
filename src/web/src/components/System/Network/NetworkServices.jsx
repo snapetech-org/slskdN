@@ -20,25 +20,35 @@ const lastSeen = (value, locale) => {
   );
 };
 
+const observation = (value) => (
+  typeof value?.at === 'string' && Date.parse(value.at) > 0
+    ? [value.recent, value.at, value.sent === true]
+    : []
+);
+
 const NetworkServices = ({ gates, options, state, stats }) => {
   const [expanded, setExpanded] = useState(false);
   const locale = useRegionalLocale();
   const feature = options.feature ?? {};
   const dht = options.dht ?? options.dhtRendezvous;
   const meshCount = stats?.dht?.activeMeshConnections;
+  const activity = stats?.activity;
   const rows = [
     ['dht.enabled', state.pendingDhtPolicy?.enabled ?? dht?.enabled ?? gates.dht?.enabled,
       stats?.dht?.isDhtRunning, stats?.dht?.lastSuccessfulDhtContactAt],
     ['feature.Mesh', feature.mesh ?? gates.mesh?.enabled,
       Number.isFinite(meshCount) ? meshCount > 0 : undefined, stats?.mesh?.lastSyncTime],
     ['feature.MultiSourceDownloads', feature.multiSourceDownloads ?? gates.multiSourceDownloads?.enabled,
-      swarmActivity(stats?.swarmJobs).running],
-    ['feature.Pods', feature.pods ?? gates.pods?.enabled],
-    ['feature.SocialFederation', feature.socialFederation ?? gates.socialFederation?.enabled],
-    ['feature.VirtualSoulfind', feature.virtualSoulfind ?? gates.virtualSoulfind?.enabled],
+      swarmActivity(stats?.swarmJobs).running, activity?.swarm?.at],
+    ['feature.Pods', feature.pods ?? gates.pods?.enabled,
+      ...observation(activity?.pods)],
+    ['feature.SocialFederation', feature.socialFederation ?? gates.socialFederation?.enabled,
+      ...observation(activity?.federation)],
+    ['feature.VirtualSoulfind', feature.virtualSoulfind ?? gates.virtualSoulfind?.enabled,
+      ...observation(activity?.virtualSoulfind)],
     ['lan_discovery.advertise', options.lanDiscovery?.advertise,
-      stats?.lanAdvertisement?.active, stats?.lanAdvertisement?.lastSentAt],
-    ['signalSystem.enabled', options.signalSystem?.enabled],
+      stats?.lanAdvertisement?.active, stats?.lanAdvertisement?.lastSentAt, true],
+    ['signalSystem.enabled', options.signalSystem?.enabled, ...observation(activity?.signals)],
   ];
 
   return (
@@ -64,13 +74,13 @@ const NetworkServices = ({ gates, options, state, stats }) => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([key, configured, active, contact]) => (
+                {rows.map(([key, configured, active, contact, sent]) => (
                   <tr key={key}>
                     <th scope="row"><code dir="ltr">{key}</code></th>
                     <td>{flag(configured)}</td>
                     <td>{flag(active)}</td>
                     <td>
-                      {key === 'lan_discovery.advertise' && Date.parse(contact) > 0 && (
+                      {sent && Date.parse(contact) > 0 && (
                         <><LocalizedText source="sent" />{' '}</>
                       )}
                       {lastSeen(contact, locale)}

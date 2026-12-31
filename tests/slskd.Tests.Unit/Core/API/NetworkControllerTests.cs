@@ -20,6 +20,41 @@ using Xunit;
 
 public class NetworkControllerTests
 {
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Fact]
+    public void ServiceHistoryIsPerDaemonAndOnlyReportsObservedOperations()
+    {
+        var clock = new Clock();
+        var history = new NetworkActivity(clock);
+        Assert.Empty(history.Snapshot());
+        var start = clock.Now;
+        history.Observe(NetworkService.Pods, sent: true);
+        history.Observe(NetworkService.Federation);
+        history.Observe(NetworkService.VirtualSoulfind);
+        history.Observe(NetworkService.Swarm);
+        history.Observe(NetworkService.Signals, sent: true);
+        clock.Now = start.AddSeconds(299);
+        var recent = history.Snapshot();
+        Assert.Equal(5, recent.Count);
+        Assert.All(recent.Values, item => Assert.True(item.Recent));
+        Assert.True(recent["pods"].Sent);
+        Assert.False(recent["virtualSoulfind"].Sent);
+        history.Observe(NetworkService.Signals);
+        clock.Now = start.AddMinutes(5);
+        var next = history.Snapshot();
+        Assert.False(next["pods"].Recent);
+        Assert.Equal(start, next["pods"].At);
+        Assert.True(next["signals"].Recent);
+        Assert.False(next["signals"].Sent);
+        Assert.True(recent["signals"].Sent);
+        Assert.Empty(new NetworkActivity(clock).Snapshot());
+    }
+
     [Theory]
     [InlineData(true, 0, true)]
     [InlineData(true, 29, true)]
@@ -51,6 +86,7 @@ public class NetworkControllerTests
         Assert.Equal("slskdn/1.0+mesh", response.CapabilitiesVersion);
         Assert.Equal(42, response.HashDb.TotalHashEntries);
         Assert.True(response.LanAdvertisement?.Active);
+        Assert.True(response.Activity?["pods"].Sent);
         Assert.Equal(3, response.Mesh.KnownMeshPeers);
         Assert.Single(response.MeshPeers);
         Assert.Single(response.DiscoveredPeers);
@@ -149,6 +185,8 @@ public class NetworkControllerTests
             .Setup(service => service.GetStatsAsync())
             .ReturnsAsync(new MeshTransportStats(7, 2, 0, slskd.Mesh.NatType.Direct));
 
+        var activity = new NetworkActivity();
+        activity.Observe(NetworkService.Pods, sent: true);
         return new Fixture(
             new NetworkController(
                 capabilities.Object,
@@ -158,7 +196,8 @@ public class NetworkControllerTests
                 multiSource.Object,
                 dht.Object,
                 meshStats.Object,
-                Mock.Of<ILanDiscoveryService>(s => s.Advertisement == new LanAdvertisementStatus(true, DateTimeOffset.UtcNow))),
+                Mock.Of<ILanDiscoveryService>(s => s.Advertisement == new LanAdvertisementStatus(true, DateTimeOffset.UtcNow)),
+                activity),
             capabilities,
             meshSync);
     }

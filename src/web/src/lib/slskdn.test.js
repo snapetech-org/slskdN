@@ -95,6 +95,7 @@ describe('slskdn', () => {
             username: 'mesh-peer',
           },
         ],
+        activity: { pods: { at: '2026-07-15T00:00:00Z', recent: true, sent: true } },
         lanAdvertisement: { active: false, lastSentAt: '2026-07-15T00:00:00Z' },
         swarmJobs: [
           {
@@ -121,6 +122,7 @@ describe('slskdn', () => {
       backfill: { isActive: true },
       capabilities: { features: ['mesh_sync'], version: '1.2.3' },
       dht: { isLanOnly: true },
+      activity: { pods: { at: '2026-07-15T00:00:00Z', recent: true, sent: true } },
       lanAdvertisement: { active: false, lastSentAt: '2026-07-15T00:00:00Z' },
       hashDb: {
         coveragePercent: 25,

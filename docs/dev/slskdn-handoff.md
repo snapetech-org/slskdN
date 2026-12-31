@@ -2,25 +2,27 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...b20c994e20f9dbd8a93a998fa968c30e1ca9f96f)
 
-As of 2026-12-30, **45 verified, 39 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **46 verified, 38 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [package manifest](verification-362.json) applies to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 516 samples from December 30 at 15:24:47 to December 31 at 00:00:05 UTC all reported DHT running. They included 104 distinct announcement timestamps, 241 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 553 samples from December 30 at 15:24:47 to December 31 at 00:37:05 UTC all reported DHT running. They included 111 distinct announcement timestamps, 257 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 ### What the counts mean
 
-- **Verified** covers the 45 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 39 in progress.
-- **Still under development** includes missing service telemetry and experimental capability handling. These also stay in progress.
+- **Verified** covers the 46 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 38 in progress.
+- **Still under development** includes experimental capability handling and sustained workload checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
 
 Use `python3 scripts/check_handoff.py --json` for one record per ID with its acceptance criteria, evidence and remaining task. The check rejects mismatched priorities, work packages and states.
 
 ## Local verification
+
+The December 30 Linux x64 check passed 565 selected backend tests without skips and 1,451 Web UI tests across 215 files. The backend selection included transfers, migrations, hosted service lifecycle, YAML profile, network controller, pod, signal, federation delivery and resolver tests. ESLint passed on the four modified Web files. [Network activity semantics](../runtime-feature-gating.md#explicit-reduction-profile) describe the operations observed and their expiry.
 
 [Active migration checks](../../packaging/linux/qualification-20261230.md#active-transfer-migration) verified four upgrade and rollback pairs, including two interrupted upstream restores.
 
@@ -138,7 +140,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F16](slskdn-remediation-register.md#f16) | W04 | Network | Compare the advertised peer endpoint with TCP and UDP traffic through the deployed Service and NAT. |
 | [F40](slskdn-remediation-register.md#f40) | W05 | Network | Observe known peers, STUN and remaining transports after disabling public rendezvous. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
-| [F43](slskdn-remediation-register.md#f43) | W05 | Runtime | Add missing last-contact and active-state evidence per service and check profile restoration. |
 | [F33](slskdn-remediation-register.md#f33) | W05 | Network | Exercise IPv4, IPv6 and DNS during startup, tunnel loss, route changes and recovery in an isolated lab. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |

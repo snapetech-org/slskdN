@@ -42,7 +42,8 @@ public class NetworkController : ControllerBase
         IMultiSourceDownloadService multiSource,
         IDhtRendezvousService dht,
         IMeshStatsCollector meshStats,
-        ILanDiscoveryService? lanDiscovery = null)
+        ILanDiscoveryService? lanDiscovery = null,
+        NetworkActivity? activity = null)
     {
         Capabilities = capabilities;
         HashDb = hashDb;
@@ -52,8 +53,10 @@ public class NetworkController : ControllerBase
         Dht = dht;
         MeshStats = meshStats;
         LanDiscovery = lanDiscovery;
+        Activity = activity;
     }
 
+    private NetworkActivity? Activity { get; }
     private IBackfillSchedulerService Backfill { get; }
     private ICapabilityService Capabilities { get; }
     private IDhtRendezvousService Dht { get; }
@@ -82,6 +85,7 @@ public class NetworkController : ControllerBase
 
         return Ok(new NetworkStatsResponse
         {
+            Activity = Activity?.Snapshot(),
             Backfill = Backfill.Stats,
             CapabilitiesJson = Capabilities.GetCapabilityFileContent(),
             CapabilitiesVersion = Capabilities.VersionString,
@@ -110,6 +114,7 @@ public class NetworkController : ControllerBase
 /// </summary>
 public sealed class NetworkStatsResponse
 {
+    public IReadOnlyDictionary<string, NetworkObservation>? Activity { get; init; }
     public required BackfillStats Backfill { get; init; }
     public required string CapabilitiesJson { get; init; }
     public required string CapabilitiesVersion { get; init; }

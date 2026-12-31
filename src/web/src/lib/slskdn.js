@@ -174,7 +174,7 @@ const normalizeSwarmJobs = (jobs) =>
 // eslint-disable-next-line complexity
 const normalizeNetworkStats = (snapshot) => {
   if (!isRecord(snapshot)) return null;
-  const hasStats = ['dht', 'mesh', 'transport', 'hashDb', 'backfill']
+  const hasStats = ['dht', 'mesh', 'transport', 'hashDb', 'backfill', 'activity']
     .some((key) => isRecord(snapshot[key]));
   if (!hasStats && !Array.isArray(snapshot.swarmJobs)) {
     return null;
@@ -236,6 +236,7 @@ const normalizeNetworkStats = (snapshot) => {
       lastSeqId: peer.lastSeqId ?? peer.latestSeqId,
       lastSyncAt: peer.lastSyncAt ?? peer.lastSyncTime,
     })),
+    activity: isRecord(snapshot.activity) ? snapshot.activity : undefined,
     lanAdvertisement: snapshot.lanAdvertisement,
     swarmJobs: normalizeSwarmJobs(snapshot.swarmJobs),
     transport: {

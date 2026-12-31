@@ -64,7 +64,7 @@ namespace slskd.SocialFederation
                 var keyStore = sp.GetRequiredService<IActivityPubKeyStore>();
                 var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ActivityDeliveryService>>();
 
-                return new ActivityDeliveryService(httpClient, federationOptions, publishingOptions, keyStore, logger);
+                return new ActivityDeliveryService(httpClient, federationOptions, publishingOptions, keyStore, logger, sp.GetService<NetworkActivity>());
             });
 
             // Register content domain providers (if available)

@@ -69,9 +69,10 @@ public class MultiSourceDownloadServiceFailoverTests
                 });
 
             var settings = new Options { Directories = new Options.DirectoriesOptions { Downloads = root.FullName } };
+            var activity = new NetworkActivity();
             var service = new MultiSourceDownloadService(
                 NullLogger<MultiSourceDownloadService>.Instance, client.Object,
-                Mock.Of<IContentVerificationService>(), optionsMonitor: new TestOptionsMonitor<Options>(settings));
+                Mock.Of<IContentVerificationService>(), optionsMonitor: new TestOptionsMonitor<Options>(settings), activity: activity);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
             var result = await service.DownloadAsync(new MultiSourceDownloadRequest
             {
@@ -110,6 +111,7 @@ public class MultiSourceDownloadServiceFailoverTests
                 Assert.Equal(content, await File.ReadAllBytesAsync(path));
             }
 
+            Assert.True(activity.Snapshot()["swarm"].Recent);
             Assert.Empty(service.ActiveDownloads);
             var summary = service.GetStatus(result.Id);
             if (result.Success)
@@ -190,9 +192,10 @@ public class MultiSourceDownloadServiceFailoverTests
                         TransferStates.Completed | TransferStates.Succeeded, size, offset, offset + chunk.Length);
                 });
             var settings = new Options { Directories = new Options.DirectoriesOptions { Downloads = root.FullName } };
+            var activity = new NetworkActivity();
             var service = new MultiSourceDownloadService(
                 NullLogger<MultiSourceDownloadService>.Instance, client.Object,
-                Mock.Of<IContentVerificationService>(), optionsMonitor: new TestOptionsMonitor<Options>(settings));
+                Mock.Of<IContentVerificationService>(), optionsMonitor: new TestOptionsMonitor<Options>(settings), activity: activity);
             var result = await service.DownloadAsync(new MultiSourceDownloadRequest
             {
                 Filename = "test.mp3",
@@ -230,6 +233,7 @@ public class MultiSourceDownloadServiceFailoverTests
             }
 
             Assert.Single(root.GetFiles());
+            Assert.True(activity.Snapshot()["swarm"].Recent);
             Assert.Empty(service.ActiveDownloads);
         }
         finally

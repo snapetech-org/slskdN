@@ -23,12 +23,16 @@ public sealed class MeshSignalChannelHandler : ISignalChannelHandler
     private bool receivingStarted;
     private bool disposed;
 
+    private readonly NetworkActivity? activity;
+
     public MeshSignalChannelHandler(
         ILogger<MeshSignalChannelHandler> logger,
         IOptionsMonitor<SignalSystemOptions> optionsMonitor,
         IMeshMessageSender? meshSender,
-        string localPeerId)
+        string localPeerId,
+        NetworkActivity? activity = null)
     {
+        this.activity = activity;
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         options = optionsMonitor?.CurrentValue ?? throw new ArgumentNullException(nameof(optionsMonitor));
         this.meshSender = meshSender ?? throw new InvalidOperationException("IMeshMessageSender not available. Mesh signal channel requires MeshCore to be initialized.");
@@ -86,6 +90,7 @@ public sealed class MeshSignalChannelHandler : ISignalChannelHandler
 
             // Send via Mesh overlay
             await meshSender.SendToPeerAsync(signal.ToPeerId, envelope, cancellationToken);
+            activity?.Observe(NetworkService.Signals, sent: true);
 
             logger.LogDebug("Signal {SignalId} sent via Mesh to peer {PeerId}",
                 LoggingSanitizer.SanitizeExternalIdentifier(signal.SignalId),

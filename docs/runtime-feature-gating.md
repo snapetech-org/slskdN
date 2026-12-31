@@ -64,9 +64,17 @@ restart. Turning off DHT alone leaves this separate control unchanged.
 
 In **System → Network & Mesh → Network**, expand **Network Configuration**.
 Configured shows the reported setting. Active reflects the DHT engine,
-connected mesh peers or running multi-source jobs. Last contact uses the
-last successful DHT contact or recorded mesh sync. Unknown means the daemon
-did not supply that observation. Opening the table sends no probes.
+connected mesh peers or running multi-source jobs. Their timestamps track
+successful DHT contact, mesh sync and multi-source data received.
+
+For Pods, federation, Virtual Soulfind and signals, Active means the daemon
+observed an operation in the last five minutes. These observations include
+pod sends and listen-along replies, accepted federation deliveries, remote
+content fetches and signal sends or accepted incoming signals. A time marked
+**sent** confirms local submission only. The daemon retains the last time
+in memory after the window expires. Restarting clears these observations.
+Unknown means no evidence is available. Opening the table sends no probes.
+Other network traffic can occur outside these operations.
 
 With administrator YAML editing enabled, open **System → Advanced → Options →
 Edit → Soulseek network profile**. Review the draft below and select **Save**
