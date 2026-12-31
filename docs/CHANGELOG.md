@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Peer networking.** Helm and TrueNAS now send custom DHT traffic to the configured UDP port. The Helm ingress policy follows the same setting. Match `service.dht.port` to `dht.dht_port` in the mounted configuration.
+
 - **Release evidence.** The [.362 verification report](dev/verification-362.md) records the published digests, test totals, skipped checks, failed publishing jobs and Docker rollback. A local verifier compares the record with GitHub.
 
 - **Release review.** The release report links each commit to its purpose, checks, upgrade impact and recovery instructions. It flags changes without a review entry.

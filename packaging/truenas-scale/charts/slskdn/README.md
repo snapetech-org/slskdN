@@ -43,6 +43,29 @@ when the application has a configured certificate.
 Do not expose the Web UI directly to the public internet. Use a private,
 authenticated reverse proxy and restrict the trusted network path.
 
+### Peer forwarding example
+
+If the router can reach the Service IP, forward external TCP `2247` to
+`<service-ip>:2247` and UDP `50444` to `<service-ip>:50444`. Leave the Web UI
+off the forwarding list. With NodePort, use the node address and the assigned
+TCP and UDP node ports as the internal destinations instead. Keep the external
+TCP port equal to the listener that Soulseek advertises.
+
+```yaml
+env:
+  SLSKD_SLSK_LISTEN_PORT: "2247"
+service:
+  soulseek:
+    port: 2247
+  dht:
+    port: 50444
+```
+
+Set `dht.dht_port` to `50444` in the mounted `slskd.yml` when using this
+example. To omit either peer port from the Service, set
+`service.soulseek.enabled` or `service.dht.enabled` to `false` and remove
+its router forward.
+
 ## Settings
 
 The chart exposes only environment variables that have bindings in the

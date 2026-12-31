@@ -140,6 +140,7 @@ def main() -> None:
             "env.SLSKD_HTTP_PORT=5047",
             "env.SLSKD_SLSK_LISTEN_PORT=2247",
             "service.soulseek.port=2247",
+            "service.dht.port=50444",
             "service.main.port=5047" if chart.parent.name == "helm" else "service.main.ports.main.port=5047",
             "hostPath=/mnt/tank/slskdn" if chart.parent.name == "charts" else "service.type=NodePort",
         )
@@ -196,18 +197,21 @@ def main() -> None:
         https_service = next(item for item in https_docs if item.get("kind") == "Service")
         require(any(item["name"] == "https" and item["protocol"] == "TCP" for item in https_service["spec"]["ports"]), f"{chart.name} HTTPS render is invalid")
 
-        dht_disabled_docs = render(chart, "service.dht.enabled=false")
-        disabled_service = next(item for item in dht_disabled_docs if item.get("kind") == "Service")
-        disabled_deployment = next(item for item in dht_disabled_docs if item.get("kind") == "Deployment")
-        require(not any(item["name"] == "dht" for item in disabled_service["spec"]["ports"]), f"{chart.name} cannot disable its DHT UDP Service")
-        require(not any(item["name"] == "dht" for item in disabled_deployment["spec"]["template"]["spec"]["containers"][0]["ports"]), f"{chart.name} cannot disable its DHT container port")
+        for disabled, enabled in (("dht", "soulseek"), ("soulseek", "dht")):
+            docs_off = render(chart, f"service.{disabled}.enabled=false")
+            svc_off = next(item for item in docs_off if item.get("kind") == "Service")
+            dep_off = next(item for item in docs_off if item.get("kind") == "Deployment")
+            for spec in (svc_off["spec"], dep_off["spec"]["template"]["spec"]["containers"][0]):
+                names = {item["name"] for item in spec["ports"]}
+                require(disabled not in names and enabled in names,
+                        f"{chart} must allow disabling {disabled} independently")
 
         if chart.parent.name == "helm":
-            policy_docs = render(chart, "networkPolicy.enabled=true")
+            policy_docs = render(chart, "networkPolicy.enabled=true", "service.dht.port=50444")
             policy = next(item for item in policy_docs if item.get("kind") == "NetworkPolicy")
             require(
                 any(
-                    any(port.get("protocol") == "UDP" and port.get("port") == 50300 for port in rule.get("ports", []))
+                    any(port.get("protocol") == "UDP" and port.get("port") == 50444 for port in rule.get("ports", []))
                     for rule in policy.get("spec", {}).get("ingress", [])
                 ),
                 f"{chart.name} NetworkPolicy omits public DHT UDP",
@@ -218,6 +222,9 @@ def main() -> None:
         custom_ports = {item["name"]: item["containerPort"] for item in custom_container["ports"]}
         require(custom_ports["http"] == 5047 and custom_ports["soulseek"] == 2247, f"{chart.name} custom container ports disagree with configured values")
         custom_service = next(item for item in custom_docs if item.get("kind") == "Service")
+        custom_dht = next(item for item in custom_service["spec"]["ports"] if item["name"] == "dht")
+        require(custom_ports["dht"] == custom_dht["port"] == 50444 and custom_dht["protocol"] == "UDP",
+                f"{chart.name} custom DHT Service does not match its UDP listener")
         custom_peer = next(item for item in custom_service["spec"]["ports"] if item["name"] == "soulseek")
         require(custom_peer["port"] == 2247, f"{chart.name} custom Soulseek Service port is inconsistent")
 

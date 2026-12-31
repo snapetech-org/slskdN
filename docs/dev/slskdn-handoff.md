@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...17816932085a2034053fd51278d8fbe842222a3f)
 
-As of 2026-12-30, **55 verified, 29 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **56 verified, 28 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -14,8 +14,8 @@ The [change review](change-review.json) covers all 218 commits from .362 through
 
 ### What the counts mean
 
-- **Verified** covers the 55 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 29 in progress.
+- **Verified** covers the 56 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 28 in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -74,6 +74,16 @@ The settings and UI changes require no credential or package identity conversion
 The [catalog test](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) used the published .362 amd64 image in separate host and client network namespaces. A second smoke run used the pinned Docker Hub image on an internal network with no published ports. It passed version, readiness, first login and cleanup. Archive smoke ran the pinned Linux glibc x64 ZIP and rejected a deliberately wrong digest before extraction. No upgrade or external router was involved.
 
 The two charts each passed four login checks on a retained profile. First login used the configured Secret, restart retained it, rotation rejected the old password, and restoring the original reference rejected the rotated password. The peer credential never granted Web access. These checks resolve rendered Secret references locally. They cover the chart and daemon contract without a Kubernetes control plane.
+
+### Peer forwarding
+
+The [isolated peer test](../../scripts/test-peer-service.sh) applied each rendered Service to K3s v1.34.4+k3s1 with kube-proxy v1.34.4. A fixture supplied the EndpointSlice from the Deployment's named ports and checked the selector. The Release daemon, router and external peer ran in separate Linux network namespaces. No packets left the fixture. This checks Service routing independently of pod scheduling, CNI policy enforcement and a native TrueNAS install.
+
+Both charts passed TCP and UDP on 50300, then TCP on 2247 and UDP on 50444. The test checked socket ownership and asked a private Soulfind server for the daemon's advertised TCP endpoint. A second peer connected there through NAT and received a matching DHT response from the forwarded UDP port. The custom case uses the same DHT port in the Service and mounted YAML. See the [router example](../../packaging/helm/slskdn/README.md#peer-forwarding-example).
+
+To repeat on Linux, build src/slskd in Release mode and run `PATH="$tools:$PATH" bash scripts/test-peer-service.sh` as an ordinary user. Put kube-proxy and the Soulfind executable from the [journey fixture](../../scripts/test-core-soulseek-journeys.sh) in `$tools`. Install K3s with /etc/rancher present, Helm, Python with PyYAML, iproute2, iptables and util-linux. The kernel must permit unprivileged user and network namespaces. The wrapper starts its own disposable control plane.
+
+### Chart transfers
 
 The [transfer test](../../scripts/test-chart-transfers.py) used the Release daemon, actual chart environment values, read-only bind mounts and separate writable staging and download mounts. Each case browsed the read-only share, queued one random 2 MiB file and compared the final bytes. The opposite limit stayed at 2,048 KiB/s. Rates include queue setup and the final move. Each rate had to fall within 65–115% of its limit and increase by at least 50% on doubling the limit.
 
@@ -163,7 +173,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Repeat the non-owner matrix on Windows and NAS ACLs. Linux Docker bind and anonymous volume checks passed. |
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat successful repair, replacement and cleanup on each remaining filesystem. Linux tmpfs and Btrfs passed rejected repair checks. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
-| [F16](slskdn-remediation-register.md#f16) | W04 | Network | Compare the advertised peer endpoint with TCP and UDP traffic through the deployed Service and NAT. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Check the discovery exception and opt-out in actual installer prompts and published listings. |
 | [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
