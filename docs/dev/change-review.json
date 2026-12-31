@@ -293,6 +293,12 @@
     "90654004a26b5c438129c770c834339140c1750b": "albums,interface",
     "3df21e911cc4216340280a77c79926eb3a90b0a4": "publication,validation",
     "fae373d18de7f125b5c673500d1a489fec1864c2": "publication,guides",
-    "54b16f10db31c3be0a3907b692a04f8ba306a798": "guides"
+    "54b16f10db31c3be0a3907b692a04f8ba306a798": "guides",
+    "1fb7694897c6bbc52a412020b0df9be14c790e7e": "publication,installation,validation,credentials",
+    "c69f15e5ab208252a58204aaba070c739b3ecb2e": "publication,installation,validation",
+    "5743c8f357cf229d2820a588f8f262f19e18240f": "guides,discovery,support",
+    "149950902391b9e40a114ead68aa05f002ee685d": "publication,validation",
+    "3e1ccc335268cf19102964360522f929433c1cc1": "guides,support,validation,publication",
+    "9760f1267201136346ebc7e30c53848be4423959": "publication,validation,guides,installation"
   }
 }
