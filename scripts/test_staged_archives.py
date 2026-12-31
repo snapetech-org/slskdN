@@ -1,0 +1,45 @@
+"""Static candidate validation must fail on incomplete or substituted Web content."""
+import gzip
+from hashlib import sha256
+from io import BytesIO
+import unittest
+from zipfile import ZipFile
+
+from staged_archives import check_web, pins
+from release_evidence import ARCHIVE_TARGETS
+
+
+class StagedArchives(unittest.TestCase):
+    def test_exactly_six_distinct_pins(self):
+        lines = ["a" * 64 + f"  slskdn-main-{target}.zip" for target in ARCHIVE_TARGETS]
+        self.assertEqual(len(pins("\n".join(lines))), 6)
+        for invalid in (lines[:-1], lines + [lines[0]], lines + ["b" * 64 + "  other.zip"],
+                        [lines[0][1:], *lines[1:]]):
+            with self.assertRaises(ValueError):
+                pins("\n".join(invalid))
+
+    def check(self, files):
+        with ZipFile(BytesIO(), "w") as archive:
+            for name, content in files.items():
+                archive.writestr(name, content)
+            return check_web(archive, {"wwwroot/app.js": sha256(b"checked").hexdigest()})
+
+    def test_compressed_copy_must_match(self):
+        files = {"wwwroot/app.js": b"checked", "wwwroot/app.js.gz": gzip.compress(b"checked")}
+        self.assertEqual(self.check(files), {"original": 1, "gz": 1})
+        for data in (gzip.compress(b"stale"), gzip.compress(b"checked") + b"extra",
+                     gzip.compress(b"checked")[:-3], gzip.compress(b"oversized")):
+            with self.assertRaises(ValueError):
+                self.check({**files, "wwwroot/app.js.gz": data})
+
+    def test_reject_missing_extra_changed_and_ambiguous_files(self):
+        valid = {"wwwroot/app.js": b"checked"}
+        for files in ({}, {"wwwroot/app.js": b"other"}, {**valid, "wwwroot/extra": b"other"},
+                      {**valid, "WWWROOT/APP.JS": b"alias"}, {**valid, "wwwroot/../app.js": b"other"},
+                      {**valid, "wwwroot\\app.js": b"other"}):
+            with self.assertRaises(ValueError):
+                self.check(files)
+
+
+if __name__ == "__main__":
+    unittest.main()
