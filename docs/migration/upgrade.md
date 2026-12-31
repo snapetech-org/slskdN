@@ -29,7 +29,8 @@ before upgrading.
 | Linux x64 musl archive | Three .362 profiles upgraded and restored in Alpine 3.25.1. | Repeat on the public replacement. |
 | GHCR Linux amd64 | Ran the .362 image’s daemon and a mounted local replacement in its Ubuntu 26.04.1 environment. All three profiles passed. | Replace the whole image and verify the published digest, startup settings and mounts. |
 | Docker Hub, ARM64 images and derived catalogs | [Public .362 checks](../dev/container-install-362.json) cover the two amd64 registries. | Verify new images, catalog pins, persistent settings and rollback. |
-| Linux arm64, Windows and macOS archives | [Previous asset inventory](../dev/verification-362.json). | Run the upgrade and restoration on each native target. |
+| Linux arm64 glibc and macOS arm64 archives | [All three profiles](../dev/verification-362.md#native-checks-on-december-31) upgraded and restored on each platform. | Repeat with public replacements. |
+| Windows and macOS x64 archives | [Previous asset inventory](../dev/verification-362.json). The Mac launcher reported .362 under Rosetta. | Run the upgrade and restoration on each native target. |
 | Native packages and Flatpak | [Public listing review](../dev/package-listings.md) and [local Flatpak login](../dev/flatpak-362.json). | Verify corrected packages, service defaults and migrated profiles. |
 | NAS, appliance and orchestrated deployments | [Channel-specific checks](../dev/slskdn-handoff.md). | Check real persistent volumes, service identities and integration access during replacement and rollback. |
 

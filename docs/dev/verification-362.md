@@ -18,8 +18,9 @@ matched. No complete SBOM or independent signature verification is claimed.
 | Platform | Evidence |
 | --- | --- |
 | Linux x64, glibc and musl | Root launcher and native version output, including a [pinned glibc receipt](archive-linux-x64-362.json) and a separate [glibc login, transfer and profile upgrade](archive-transfer-linux-x64-362.json) |
-| Linux arm64, glibc | Root launcher and version via QEMU only |
-| macOS x64 and arm64, Windows x64 | Archive and root launcher inspection only |
+| Linux arm64, glibc | Version on Apple silicon in a Linux guest with hardware virtualization |
+| macOS arm64 and x64 | Version on Apple silicon, x64 via Rosetta |
+| Windows x64 | Archive and root launcher inspection only |
 | Linux amd64 containers | Version, readiness, configured login and default rejection, [network isolation](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) |
 | Linux arm64 containers | Offline notice, source link and launcher architecture checks only |
 
@@ -112,3 +113,53 @@ log=$(mktemp)
 python3 scripts/test-catalog-rollback.py | tee "$log"
 python3 scripts/verify_published_release.py "$record" --rollback-log "$log"
 ```
+
+## Native checks on December 31
+
+The [published ZIP digests](archive-evidence-362.json) matched before
+extraction. The root `./slskd --version` reported
+`2026121619-slskdn.362 (2026121619-slskdn.362)` on macOS 27.0 arm64,
+macOS x64 through Rosetta and Linux arm64. The Linux guest used QEMU 11.2
+with HVF, the host CPU, kernel 6.18.60 and Ubuntu 26.04 runtime libraries.
+It had no network adapter. The Windows guest remained locked. Its archive
+digest and launcher headers do not establish execution.
+
+### Local upgrade and rollback
+
+Run `python3 scripts/test-profile-upgrade.py /previous/slskd /candidate/slskd`
+with separate extracted builds. On Linux use a namespace with only loopback
+enabled. On macOS the fixture restricts the daemon with sandbox-exec and
+checks listeners with lsof. Custom, legacy and blank-password profiles passed
+on all three systems. Each case checked the baseline, upgrade and restored
+baseline, including login, API key, loopback binding and unchanged YAML.
+
+| System | Local replacement slskd.dll SHA-256 |
+| --- | --- |
+| EndeavourOS x64 | `91771633bb0e75ff362c953bc8e3520def65ddfa4d4d8edf35ae2401c4ef12a9` |
+| Linux arm64 guest | `1aa777310651fb1abb222995c7baf9c416e9117a5a52b14bcd0978fdd3b30c4b` |
+| macOS arm64 | `a62050136d87c9ac613441be0dd78bc927c44f607f8c8e673ca3dfe68888330a` |
+
+These were local development builds during work on
+[0761217c3](https://github.com/snapetech-org/slskdN/commit/0761217c3a81ef9cca0fd2099c0f42fe155b0719).
+The Mac build preceded the metadata changes. Repeat on published replacements.
+
+### Storage and repair
+
+On macOS, run `python3 scripts/test-storage-review.py --native /candidate/slskd --volume /writable/parent`
+with OpenSSL 3 available. Repeat on an SMB mount. Before the fix every
+permission was unknown. On APFS and SMB the sandbox-protected collection
+reported write denied, both working directories reported read and write,
+and the overlapping destination was identified. Both rejected repairs
+returned HTTP 400. The collection fingerprint stayed unchanged. The Linux
+read-only bind test also passed.
+
+The container privacy fixture ran on a NAS NFSv4.2 directory with mode
+0755 and umask 0022. The owner logged in and saved settings. Both non-owner
+identities read a public control but could not read the configuration, backup,
+temporary credential, database or log. Vendor ACLs still need a separate test.
+
+The backend suite passed 6,058 tests with zero skips. Batch repair tests
+used recorded metadata for [one recording](https://musicbrainz.org/recording/5e1609ce-e24e-4433-bd74-53ff6784155e)
+and [another with the same title](https://musicbrainz.org/recording/9305ee40-ee26-4360-9320-278dbce76852).
+The HTTP responses and downloads were simulated. A live end-to-end repair
+remains outstanding.
