@@ -20,7 +20,7 @@ matched. No complete SBOM or independent signature verification is claimed.
 | Linux x64, glibc and musl | Root launcher and native version output, including a [pinned glibc receipt](archive-linux-x64-362.json) and a separate [glibc login, transfer and profile upgrade](archive-transfer-linux-x64-362.json) |
 | Linux arm64, glibc | Version on Apple silicon in a Linux guest with hardware virtualization |
 | macOS arm64 and x64 | Version on Apple silicon, x64 via Rosetta |
-| Windows x64 | Archive and root launcher inspection only |
+| Windows x64 | Version via Wine 11.23 on Linux x64 |
 | Linux amd64 containers | Version, readiness, configured login and default rejection, [network isolation](../../packaging/catalogs/README.md#catalog-isolation-check-on-2026-12-30) |
 | Linux arm64 containers | Offline notice, source link and launcher architecture checks only |
 
@@ -121,8 +121,33 @@ extraction. The root `./slskd --version` reported
 `2026121619-slskdn.362 (2026121619-slskdn.362)` on macOS 27.0 arm64,
 macOS x64 through Rosetta and Linux arm64. The Linux guest used QEMU 11.2
 with HVF, the host CPU, kernel 6.18.60 and Ubuntu 26.04 runtime libraries.
-It had no network adapter. The Windows guest remained locked. Its archive
-digest and launcher headers do not establish execution.
+It had no network adapter.
+
+### Windows launcher and storage checks
+
+The native guest remained locked. In a separate Linux namespace with
+only loopback, Wine 11.23 ran the unmodified root `slskd.exe --version`
+from `slskdn-main-win-x64.zip`. The archive SHA-256 matched
+`671656dda85f31da13af380536b7cdc68ced8e24a22a050c506db258c99bcf8a`.
+The launcher exited 0 and the [package version check](../../packaging/smoke/version-match.sh)
+accepted `2026121619-slskdn.362 (2026121619-slskdn.362)`. That establishes
+the filename and version. Wine and Rosetta results do not qualify as
+native receipts for release promotion.
+
+The post-.362 [private state change](https://github.com/snapetech-org/slskdN/commit/4b168e4a82bf00eb1a3abcf1243ff80d4ab0a438)
+was tested separately. Wine accepted the requested security descriptor
+but reported unprotected access rules. The helper rejected that directory
+and refused a private write under an existing parent. No temporary file
+or data remained. The Windows-only test in
+[AtomicFileWriterTests](../../tests/slskd.Tests.Unit/Common/IO/AtomicFileWriterTests.cs)
+still needs native NTFS coverage, including the successful save path.
+Repeat the owner and non-owner checks for the actual service account.
+
+The same change passed both [container privacy checks](../../scripts/test-container-privacy.py)
+on Linux, including the public control and five protected files. The
+[Mint tests](../../packaging/linux/qualification-20261230.md#linux-mint-profile-upgrades-on-december-31)
+also passed again on both systems with replacement DLL SHA-256
+`c5e6c540814b366e0daecc571428c409f88a5983d26e6faf2edfeec87919330b`.
 
 ### Local upgrade and rollback
 

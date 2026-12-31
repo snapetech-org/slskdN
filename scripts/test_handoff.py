@@ -1,13 +1,26 @@
 """Check that the handoff cannot silently lose work or overstate verification."""
 import unittest
 
-from check_handoff import HANDOFF, REGISTER, reconcile
+from check_handoff import HANDOFF, REGISTER, changes, reconcile
 
 register = REGISTER.read_text(encoding="utf-8")
 handoff = HANDOFF.read_text(encoding="utf-8")
 
 
 class HandoffTests(unittest.TestCase):
+    def test_compare_keeps_reopened_work_separate_even_if_totals_match(self):
+        old = reconcile(register, handoff)
+        new = reconcile(register, handoff)
+        verified = next(k for k, row in old["findings"].items() if row["state"] == "Verified")
+        pending = next(k for k, row in old["findings"].items() if row["state"] != "Verified")
+        new["findings"][verified]["state"] = "In progress"
+        new["findings"][pending].update(state="Verified", acceptance="Different test")
+        result = changes(old, new)
+        self.assertEqual(result["reopened"], [verified])
+        self.assertEqual(result["now_verified"], [pending])
+        self.assertEqual(result["changed_acceptance"], [pending])
+        self.assertEqual(result["original_count"], len(result["still_outstanding"]) + 1)
+
     def test_rejects_missing_or_duplicate_finding(self):
         for replacement in ("### F58", "### F85", ""):
             with self.subTest(replacement=replacement), self.assertRaises(ValueError):

@@ -1,8 +1,8 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...5e0653c9cf241a64e2211bd451c4caed01a098a1)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...4b168e4a82bf00eb1a3abcf1243ff80d4ab0a438)
 
-As of 2026-12-31, **59 verified, 25 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **60 verified, 24 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -10,16 +10,18 @@ The maintained source is on `remediation/slskdn-handoff`. The new application ch
 
 On df6022bb1 all 1,484 Web UI tests passed. The [idle transfer replay](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) confirmed live recovery before and after reload. The release report now flags jobs from mixed attempts.
 
-The [December 31 platform checks](verification-362.md#native-checks-on-december-31) cover five published launchers, nine local upgrade and rollback cases, APFS, SMB and NFS. The Release unit suite passed 6,058 tests with no skips.
+The [December 31 platform checks](verification-362.md#native-checks-on-december-31) cover all six published launchers, including two compatibility layers. Both [Linux Mint bases](../../packaging/linux/qualification-20261230.md#linux-mint-profile-upgrades-on-december-31) passed three local upgrade and rollback profiles each. After the Windows privacy changes the Linux Release unit suite passed 6,060 tests with zero skips. Windows-only assertions still require Windows.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,393 samples from December 30 at 15:24:47 to December 31 at 14:37:13 UTC all reported DHT running. They included 279 distinct announcement timestamps, 649 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+Run `python3 -B scripts/check_handoff.py --since 2d3430444` with full history to compare the [original 51 unfinished findings](https://github.com/snapetech-org/slskdN/tree/2d3430444568a0afaf7a0444a582fa85a0e59a79) by ID. The report separates newly verified items, outstanding checks, reopened work and changed acceptance criteria. Add `--json` to retain the comparison and all 84 records.
+
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,497 samples from December 30 at 15:24:47 to December 31 at 16:21:14 UTC all reported DHT running. They included 299 distinct announcement timestamps, 697 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. It also covers the README link removal on main at `54b16f10d`. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,475 tests across 217 files. The Linux startup and options selection passed 54 tests.
 
 ### What the counts mean
 
-- **Verified** covers the 59 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 26 in progress.
+- **Verified** covers the checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -192,10 +194,10 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Repeat the [package checks](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) on corrected public packages. Jammy .362 lacks runtime libraries and Noble has no signed index. |
-| [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run the Windows x64 archive launcher and record its version. Five of six passed, including macOS x64 under Rosetta. |
+| [F14](slskdn-remediation-register.md#f14) | W02 | Platform | Run native package smoke on Windows x64 and Intel macOS. All six .362 launchers reported the expected version, including Windows under Wine and Intel macOS under Rosetta. |
 | [F25](slskdn-remediation-register.md#f25) | W02 | Publication | Recheck the [public descriptions](package-listings.md) after publication and compare each transport disclosure with the installer. |
 | [F26](slskdn-remediation-register.md#f26) | W03 | Operator | Observe a first-time user on native, Docker and Flatpak builds using only installer output. Compare with the [bundle login](../../packaging/smoke/README.md#flatpak-bundle-login) and automated native and Docker checks. |
-| [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Repeat on Windows and NAS-specific ACLs. Docker bind, anonymous volume and NAS NFSv4.2 mode checks passed. |
+| [F30](slskdn-remediation-register.md#f30) | W03 | Platform | Verify [private state](../getting-started/login.md#windows-permissions-in-source-builds) with separate Windows accounts on NTFS and NAS-specific ACLs. Docker bind, anonymous volume and NAS NFSv4.2 mode checks passed. |
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat the [collection checks](#read-only-collections-and-repairs) on Windows and complete a provider-backed repair. APFS and SMB passed with a protected source. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
@@ -203,7 +205,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) with a genuinely backgrounded tab. Chrome and Firefox cleared stale worker caches. Visible idle restart, login recovery and missing module checks passed. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Repeat the [container checks](../../packaging/smoke/README.md#container-transfers-and-upgrades) for the final images and collect equivalent stage receipts for the remaining supported packages. |
-| [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
 | [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images. Both rendered source links passed before and after login. Both .362 image architectures lacked three notices. |
 | [F78](slskdn-remediation-register.md#f78) | W08 | Operator | Measure first-download completion with new users in compact navigation and verify reversal. |

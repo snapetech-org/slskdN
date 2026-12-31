@@ -4,6 +4,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import subprocess
 
 DOCS = Path(__file__).resolve().parents[1] / "docs/dev"
 REGISTER = DOCS / "slskdn-remediation-register.md"
@@ -64,15 +65,46 @@ def reconcile(register, handoff):
     return dict(counts=dict(count), findings=records)
 
 
+def changes(previous, current):
+    """Track the original work even when a different finding reopens."""
+    before = previous["findings"]
+    after = current["findings"]
+    old = {key for key, row in before.items() if row["state"] != "Verified"}
+    new = {key for key, row in after.items() if row["state"] != "Verified"}
+    return {
+        "original_count": len(old),
+        "now_verified": sorted(old - new),
+        "still_outstanding": sorted(old & new),
+        "reopened": sorted(new - old),
+        "changed_acceptance": sorted(key for key in before if before[key]["acceptance"] != after[key]["acceptance"]),
+    }
+
+
+def compare_revision(revision, current):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=DOCS.parents[1], encoding="utf-8")
+
+    sha = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+    previous = reconcile(*(git("show", f"{sha}:docs/dev/{path.name}") for path in (REGISTER, HANDOFF)))
+    return {"base": sha, **changes(previous, current)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Print the complete reconciled register")
+    parser.add_argument("--since", help="Compare IDs and acceptance criteria with a prior handoff commit")
     args = parser.parse_args()
     try:
         report = reconcile(REGISTER.read_text(encoding="utf-8"), HANDOFF.read_text(encoding="utf-8"))
-    except ValueError as exc:
+        if args.since:
+            report["comparison"] = compare_revision(args.since, report)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         raise SystemExit(str(exc)) from exc
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print(f"{len(report['findings'])} findings reconciled. {report['counts']}")
+
+        if args.since:
+            for field, value in report["comparison"].items():
+                print(field, ", ".join(value) or "none" if isinstance(value, list) else value)
