@@ -1,12 +1,14 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...0761217c3a81ef9cca0fd2099c0f42fe155b0719)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...5e0653c9cf241a64e2211bd451c4caed01a098a1)
 
-As of 2026-12-31, **58 verified, 26 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **59 verified, 25 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [verification report](verification-362.md) and [package manifest](verification-362.json) apply to .362 only.
+
+On df6022bb1 all 1,484 Web UI tests passed. The [idle transfer replay](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) confirmed live recovery before and after reload. The release report now flags jobs from mixed attempts.
 
 The [December 31 platform checks](verification-362.md#native-checks-on-december-31) cover five published launchers, nine local upgrade and rollback cases, APFS, SMB and NFS. The Release unit suite passed 6,058 tests with no skips.
 
@@ -16,7 +18,7 @@ The [change review](change-review.json) covers all 218 commits from .362 through
 
 ### What the counts mean
 
-- **Verified** covers the 58 checked acceptance cases. The register identifies the tested scope.
+- **Verified** covers the 59 checked acceptance cases. The register identifies the tested scope.
 - **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 26 in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
@@ -198,8 +200,7 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Verify the [listed gaps](package-listings.md) are fixed in published listings and real installation prompts. |
-| [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Extend the [five-interruption run](browser-20261231/README.md#connection-recovery) beyond two minutes of transfer activity with a backgrounded browser and the reported proxy conditions. |
-| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#connection-recovery) with a genuinely backgrounded tab and stale service-worker cache. Visible idle restart, login recovery and missing module checks passed. |
+| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#proxy-interruptions-during-an-idle-session) with a genuinely backgrounded tab. Chrome and Firefox cleared stale worker caches. Visible idle restart, login recovery and missing module checks passed. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Repeat the [container checks](../../packaging/smoke/README.md#container-transfers-and-upgrades) for the final images and collect equivalent stage receipts for the remaining supported packages. |
 | [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |

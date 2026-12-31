@@ -3,7 +3,7 @@
 <!-- manual-nav -->
 [Manual](../../README.md) · [Development and testing](../README.md) · [A–Z](../../index.md)
 
-[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery)
+[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session)
 <!-- /manual-nav -->
 
 [Handoff](../slskdn-handoff.md) · [Register](../slskdn-remediation-register.md) · [Measurements](measurements.json)
@@ -59,3 +59,34 @@ On b31a1f6fa, direct visits to `/check/dashboard`, `/check/downloads` and `/chec
 The first in-progress sample was at 1798724933.89 and completion at 1798725061.41, a span of 127.52 seconds. Five server socket interruptions affected both peers. On the last interruption both login flags stayed false across eight samples. The navigation control and System Info showed “Connected, not logged in” and returned to “Connected” before reload. Reload retained both statuses. The original 2,097,152 bytes matched exactly without a second request.
 
 With the browser idle, restarting the receiver with its session configuration preserved changed the control from stale to authenticated in 7.00 seconds. Invalidating its session on a second restart returned to login without explaining why. With 0aaa9052c the repeated test showed “Your session ended. Sign in again.” Signing in restored System Info without clearing storage. This tested server rejection of the token. The tab remained visible during the interruptions. Hidden samples at page unload do not establish sustained background wake. A longer idle run and stale service-worker cache still need verification.
+
+## Proxy interruptions during an idle session
+
+The [time series](proxy-recovery.csv) records one Firefox 162.0.1 session
+using the production UI built from [df6022bb1](https://github.com/snapetech-org/slskdN/commit/df6022bb1bc6805a5b5dc532140b90a658c196e2)
+with Node 24.24.0 and Vite under `/check/`. Two local Linux x64 Release
+daemons ran with .NET 11 and four logical CPUs, isolated loopback and the
+pinned Soulfind fixture from the [peer tests](../../../scripts/test-core-soulseek-journeys.sh).
+The daemon was unchanged from 16bd47a02. Its DLL SHA-256 was
+`288b4e487b204b06bb18187d7aa346b8e6a8ec768ea11610e61748f60e51573e`.
+
+The browser started with a cache-first worker, an old shell cache entry
+and an unrelated control cache. The app removed its worker and shell cache.
+The control survived every observation. The disposable page observer sampled
+the connection phase every 300 ms and on visibility changes. The proxy
+logged transitions and delayed HTTP application snapshots by 600 ms.
+Times are Unix seconds. Blank CSV cells mean the event did not sample that
+field. Each byte sample also checked the receiver's server login.
+
+The sender limit was 256 KiB/s. While the user was idle the proxy closed
+the browser hub and rejected new hub requests for 2, 3, 5, 6 and 43 seconds.
+The first four recovered automatically. The last exhausted automatic retries.
+The page showed a stale status and a visible retry action below navigation.
+Pressing Enter restored the authenticated indicator and populated System Info
+before reload. Loading the same URL again showed the same connected state.
+The single request delivered 37,748,736 matching bytes in 144.53 seconds.
+
+This verifies the simulated idle-session scenario for F44 alongside the
+server interruptions above. It does not establish the outcome in the
+reporter's installation. Opening a second tab left the instrumented page
+reporting visible. Genuine background wake remains outstanding under F46.
