@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Installer verification.** The Linux guide pins the release and checks an independent digest before elevation. The offline verifier also compares the archived installer with its exact Git source.
+
 - **Retention testing.** The live queue replay now checks three scheduled cleanup cycles, selected history and downloaded file integrity while measuring SQLite growth and process I/O.
 
 - **Audio profiles.** Building a codec key now uses the same formatting buffer as matching it. Long codec names still round-trip in full.

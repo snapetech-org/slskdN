@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**51 verified, 33 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**52 verified, 32 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -329,7 +329,7 @@ README asks users to verify the installer but the command block goes directly fr
 
 **Evidence** — [`README.md#L49`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md#L49) · [`packaging/linux/install-from-release.sh#L147`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/packaging/linux/install-from-release.sh#L147) · [`.github/workflows/build-on-tag.yml#L545`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/workflows/build-on-tag.yml#L545)
 
-- [ ] In progress — installer instructions verify provenance and checksums, and the next release workflow emits attestations; `.362` is not retroactively attested and installer tests now reject both modified and missing downloads · F11
+- [x] Verified — The [pinned verification procedure](../installation/linux.md#releases-with-the-guarded-installer) checks an independent digest before elevation. The [verifier](../../scripts/verify_linux_installer.py) matched the public .362 installer against the [manifest](verification-362.json) and the Git blob at c44b7688a. A modified download and a matching replacement checksum list both failed. [Six tests](../../scripts/test_verify_linux_installer.py) passed. The .362 installer remains unsigned and was never run · F11
 
 ### F12
 

@@ -15,7 +15,7 @@
 
 ## Releases with the guarded installer
 
-These steps require Bash, GitHub CLI with `gh attestation verify`, awk and GNU sha256sum. Use a new empty directory and the same shell throughout. Review the [backup plan](../migration/backup.md) and [public discovery defaults](../networking/privacy.md) first. A system package change can affect other services.
+These steps require Bash, GitHub CLI with `gh attestation verify` and GNU sha256sum. Use a new empty directory and the same shell throughout. Review the [backup plan](../migration/backup.md) and [public discovery defaults](../networking/privacy.md) first. A system package change can affect other services.
 
 **Already running slskd?** The standard Linux installer targets
 `slskd.service`, `/etc/slskd` and `/var/lib/slskd`. It stops before changing an
@@ -28,24 +28,29 @@ configuration or data, or install the optional system-wide VPN helper. Use a
 separate Soulseek login if the existing instance is currently connected.
 
 The guarded `Build on Tag` workflow attests new release assets. These
-commands select the latest release, download the installer and checksum list,
+commands require a specific guarded release tag, download the installer and checksum list,
 verify the installer against the workflow attestation and then check its
 release checksum before running it. If the release has no attestation, stop
 here. Use the [archive instructions](archives.md) for that version.
 
+Get the expected SHA-256 from an independently trusted manifest or calculate it from a trusted local checkout of the chosen release with `git --no-replace-objects show HEAD:packaging/linux/install-from-release.sh | sha256sum`. Verify the checkout revision first. The release workflow copies that file without modification.
+
 ```bash
 set -euo pipefail
-RELEASE_TAG="$(gh release view --repo snapetech-org/slskdN --json tagName --jq .tagName)"
+read -r -p 'Enter the exact guarded release tag (including v) ' RELEASE_TAG
+[[ "$RELEASE_TAG" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ ]] || exit 1
+read -r -p 'Enter the installer SHA-256 from the independently trusted manifest ' INSTALLER_SHA256
+[[ "$INSTALLER_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
 gh release download "$RELEASE_TAG" \
   --repo snapetech-org/slskdN \
   --pattern install-linux-release.sh \
   --pattern SHA256SUMS.txt
+printf '%s  install-linux-release.sh\n' "$INSTALLER_SHA256" | sha256sum --check --strict -
 gh attestation verify ./install-linux-release.sh \
   --repo snapetech-org/slskdN \
   --source-ref refs/heads/main \
   --signer-workflow snapetech-org/slskdN/.github/workflows/build-on-tag.yml
-awk '$2 == "install-linux-release.sh" { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS.txt |
-  sha256sum --check --strict -
+grep -Fxq "$INSTALLER_SHA256  install-linux-release.sh" SHA256SUMS.txt
 SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --preview --isolated-trial
 ```
 
@@ -55,7 +60,8 @@ Check the paths printed above. For a separate trial, install that same profile
 in the shell where verification succeeded.
 
 ```bash
-sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --isolated-trial
+printf '%s  install-linux-release.sh\n' "$INSTALLER_SHA256" | sha256sum --check --strict - &&
+  sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --isolated-trial
 ```
 
 The trial uses `slskdn-trial.service`, the `slskdn-trial` account,
@@ -79,7 +85,8 @@ SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh --preview
 **Stop if the listed paths belong to another installation.** Only proceed after checking the backup and service name.
 
 ```bash
-sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
+printf '%s  install-linux-release.sh\n' "$INSTALLER_SHA256" | sha256sum --check --strict - &&
+  sudo env SLSKDN_VERSION="$RELEASE_TAG" bash ./install-linux-release.sh
 ```
 
 Releases published before this workflow change do not have an attestation and
@@ -87,6 +94,23 @@ will fail the verification command. Do not run those installer assets based
 only on a checksum file downloaded from the same release.
 
 After installation, [configure the Web UI and Soulseek accounts](../getting-started.md#first-run). If you deliberately want to replace an existing service, follow the [migration checklist](../migration/README.md) before opting in.
+
+### Verify the archived .362 installer without running it
+
+The [dated manifest](../dev/verification-362.json) records the SHA-256 digest, repository, version and exact source revision. Use a trusted checkout containing the verifier and the original release tag. Independently confirm the full commit ID against your retained source record. Downloading a replacement manifest from the same untrusted location as the script would defeat this check.
+
+From the checkout root, compare the release files with the Git blob at the recorded commit. These commands neither run the downloaded script nor require administrator privileges.
+
+```bash
+set -euo pipefail
+archive="$(mktemp -d)"
+gh release download v2026121619-slskdn.362 --repo snapetech-org/slskdN \
+  --dir "$archive" --pattern install-linux-release.sh --pattern SHA256SUMS.txt
+python3 -B scripts/verify_linux_installer.py docs/dev/verification-362.json \
+  "$archive" v2026121619-slskdn.362 c44b7688ae046a7e4db75304dd93886d2c41d5db
+```
+
+The December 30 check matched the installer byte for byte. Editing the script failed the check. Replacing the checksum list to match the edit also failed. This establishes correspondence to the trusted source. The .362 installer predates the guarded workflow and has no attestation. Use the [archive instructions](archives.md) for .362.
 
 ### APT sources during an upgrade
 
