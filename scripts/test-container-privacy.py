@@ -47,6 +47,10 @@ def exercise(publish, image, kind, mount):
     try:
         if kind == "volume":
             run("chmod 1777 /state", user="0:0")
+        else:
+            # Let the test identities traverse the mounted child to reach the
+            # public control. The host-side parent stays private throughout.
+            run("chmod 0711 /state")
         run("mkdir -m 0755 /state/app; echo public >/state/app/control; chmod 644 /state/app/control")
         docker("exec", "-d", "-u", OWNER, cid, "bash", "-ec",
                'umask 077; exec bash /start "$@" >/tmp/first-start 2>&1', "--", "./slskd", "--no-connect",
@@ -84,6 +88,9 @@ if __name__ == "__main__":
     image = re.search(r"^FROM (mcr.microsoft.com/dotnet/runtime-deps:\S+@sha256:[a-f0-9]{64}) ",
                       (ROOT / "Dockerfile").read_text(), re.M)[1]
     with tempfile.TemporaryDirectory() as folder:
-        os.chmod(folder, 0o755)
-        exercise(publish, image, "bind", folder + ":/state")
+        state = Path(folder) / "state"
+        state.mkdir(mode=0o700)
+        exercise(publish, image, "bind", f"{state}:/state")
+        if Path(folder).stat().st_mode & 0o077:
+            raise RuntimeError("Host fixture parent must remain private")
     exercise(publish, image, "volume", "/state")
