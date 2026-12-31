@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**52 verified, 32 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**53 verified, 31 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -1132,7 +1132,7 @@ The existing bug form captures version, environment, symptoms and reproduction. 
 
 **Evidence** — [`.github/ISSUE_TEMPLATE/01-bug-report.yml`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/.github/ISSUE_TEMPLATE/01-bug-report.yml) · [Issue 200](https://github.com/snapetech-org/slskdN/issues/200) · [Issue 201](https://github.com/snapetech-org/slskdN/issues/201)
 
-- [ ] In progress — [separate intermittent reports](../../.github/ISSUE_TEMPLATE/01-intermittent.yml) require timing, last working version and recovery. Both forms use bounded diagnostic choices with privacy reminders. The [maintainer checklist](bugfix-verification-checklist.md) requires a single labeled update and human review after one failed retest. [Offline checks](../../scripts/test_issue_forms.py) passed. No issue-reply workflow was present to consolidate. External bot behavior and live triage remain unverified · F55
+- [ ] In progress — [separate intermittent reports](../../.github/ISSUE_TEMPLATE/01-intermittent.yml) require timing, last working version and recovery. Both forms use bounded diagnostic choices with privacy reminders. The [maintainer checklist](bugfix-verification-checklist.md) requires a single labeled update and human review after one failed retest. [Offline checks](../../scripts/test_issue_forms.py) passed. No issue-reply workflow was present to consolidate. The [209-comment review](release-confidence-20261230.md#support-automation) found only two Bot comments, both sync notices. External automation under user accounts and live escalation remain unverified · F55
 
 ### F66
 
@@ -1204,7 +1204,7 @@ Commit volume, user taste and bot attribution are poor substitutes for actual re
 
 **Evidence** — [Issues](https://github.com/snapetech-org/slskdN/issues?q=is%3Aissue+is%3Aclosed) · [PR 450](https://github.com/snapetech-org/slskdN/pull/450) · [`docs/dev/bugfix-verification-checklist.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/dev/bugfix-verification-checklist.md)
 
-- [ ] In progress — the [December 30 snapshot](release-confidence-20261230.md) separates 100 closed issues by label, identifies 11 without comments or linked closing PRs, records four investigated symptoms and measures Docker Hub push timing for .362. Confirmation dates, regression escapes and attempted upgrades remain incomplete · F84
+- [x] Verified — The [December 30 report](release-confidence-20261230.md) publishes outcomes by cohort, two versioned confirmations, two repeat reports with unverified closures, two shipped parser regressions, upgrade and rollback checks and Docker Hub lag. The [collector](../../scripts/support_outcomes.py) reconciled 209 comments on 100 closed issues. The four reviewed reports are a selected sample · F84
 
 
 ## W10
