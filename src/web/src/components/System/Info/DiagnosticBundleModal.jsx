@@ -28,8 +28,24 @@ const copyToClipboard = async (value) => {
 
 const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
   useInterfaceLanguage();
-  const text = useRef(null);
   const [open, setOpen] = useState(false);
+  const text = useRef(null);
+  const opener = useRef(null);
+  const close = () => {
+    setOpen(false);
+    opener.current?.focus();
+  };
+
+  const keepFocusInside = (event) => {
+    if (event.key !== 'Tab') return;
+    const controls = event.currentTarget.querySelectorAll('textarea, button:enabled');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
   const bundle = useMemo(
     () =>
       buildDiagnosticBundle({
@@ -63,7 +79,10 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
             aria-label={interfaceText("Open diagnostic bundle")}
             disabled={!state}
             icon
-            onClick={() => setOpen(true)}
+            onClick={(event) => {
+              opener.current = event.currentTarget;
+              setOpen(true);
+            }}
            {...interfaceTextProps("Open diagnostic bundle")}>
             <Icon name="clipboard list" />
             <LocalizedText source={"Diagnostic Bundle"} /></Button>
@@ -71,8 +90,11 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
        {...interfaceTextProps("Open a redacted diagnostic bundle you can copy for support. Secrets, tokens, passwords, cookies, and API keys are removed.")}/>
       <Modal
         centered={false}
-        closeIcon
-        onClose={() => setOpen(false)}
+        aria-label={interfaceText("Diagnostic Bundle")}
+        aria-modal="true"
+        role="dialog"
+        onKeyDown={keepFocusInside}
+        onClose={close}
         open={open}
         size="large"
       >
@@ -87,6 +109,7 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
           </Message>
           <Header as="h4"><LocalizedText source={"Bundle"} /></Header>
           <textarea
+            autoFocus
             ref={text}
             aria-label={interfaceText("Redacted diagnostic bundle")}
             className="diagnostic-bundle-text"
@@ -114,7 +137,7 @@ const DiagnosticBundleModal = ({ options = {}, state = {} }) => {
             trigger={
               <Button
                 aria-label={interfaceText("Close diagnostic bundle")}
-                onClick={() => setOpen(false)}
+                onClick={close}
                {...interfaceTextProps("Close diagnostic bundle")}>
                 <LocalizedText source={"Close"} /></Button>
             }

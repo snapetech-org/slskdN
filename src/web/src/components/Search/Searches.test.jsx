@@ -226,6 +226,33 @@ describe('Searches', () => {
     expect(library.create).not.toHaveBeenCalled();
   });
 
+  it('keeps a focused draft read-only across reconnect without submitting or stealing focus', async () => {
+    const view = (snapshotStale) => (
+      <MemoryRouter>
+        <Searches server={{ isConnected: true, isLoggedIn: true, snapshotStale }} />
+        <button type="button">Other control</button>
+      </MemoryRouter>
+    );
+    const { rerender } = render(view(false));
+    const field = await screen.findByTestId('search-input');
+    field.focus();
+    fireEvent.change(field, { target: { value: 'draft' } });
+    rerender(view(true));
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute('readonly');
+    fireEvent.keyUp(field, { key: 'Enter' });
+    expect(library.create).not.toHaveBeenCalled();
+    rerender(view(false));
+    expect(field).toHaveFocus();
+    expect(field).not.toHaveAttribute('readonly');
+    expect(field).toHaveValue('draft');
+    rerender(view(true));
+    const other = screen.getByText('Other control');
+    other.focus();
+    rerender(view(false));
+    expect(other).toHaveFocus();
+  });
+
   it('waits for login before consuming a search URL and submits it only once', async () => {
     const view = (server) => (
       <MemoryRouter initialEntries={['/searches?q=deferred']}>
@@ -355,7 +382,7 @@ describe('Searches', () => {
 
     expect(
       screen.getByRole('button', { name: 'Expand Music discovery tools' }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'false');
     expect(
       screen.queryByRole('button', { name: 'Expand SongID' }),
     ).not.toBeInTheDocument();
@@ -381,7 +408,7 @@ describe('Searches', () => {
     expect(await screen.findByTestId('songid-panel')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Collapse Music discovery tools' }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('loads a direct search detail URL when the initial list does not include it', async () => {

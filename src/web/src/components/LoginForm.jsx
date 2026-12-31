@@ -47,7 +47,7 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
   }, [ended]);
   const usernameInput = useRef();
   const [state, setState] = useState(initialState);
-  const [ready, setReady] = useState(false);
+  const ready = state.username !== '' && state.password !== '';
   const [oidcEnabled, setOidcEnabled] = useState(false);
   const [oidcProvider, setOidcProvider] = useState('generic');
   const oidcFailed = new URLSearchParams(window.location.search).get('oidcFailed') === 'true';
@@ -58,14 +58,6 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
 
     return getHttpsHintUrl(window.location);
   }, []);
-
-  useEffect(() => {
-    if (state.username !== '' && state.password !== '') {
-      setReady(true);
-    } else {
-      setReady(false);
-    }
-  }, [state]);
 
   useEffect(() => {
     usernameInput.current?.focus();
@@ -125,7 +117,13 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
               <LocalizedText source="Your session ended. Sign in again." />
             </Message>
           )}
-          <Form size="large">
+          <Form
+            size="large"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (ready && !loading) onLoginAttempt(username, password, rememberMe);
+            }}
+          >
             <Segment raised>
               <Input
                 data-testid="login-username"
@@ -164,11 +162,10 @@ const LoginForm = ({ error, loading, onLoginAttempt }) => {
               disabled={!ready || loading}
               fluid
               loading={loading}
-              onClick={() => onLoginAttempt(username, password, rememberMe)}
               primary
               size="large"
               tooltip="Sign in with these credentials to open your authenticated dashboard."
-              type="button"
+              type="submit"
             >
               <Icon name="sign in" />
               <LocalizedText source={"Login"} /></TooltipButton>

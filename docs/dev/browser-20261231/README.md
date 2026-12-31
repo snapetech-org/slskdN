@@ -3,7 +3,7 @@
 <!-- manual-nav -->
 [Manual](../../README.md) · [Development and testing](../README.md) · [A–Z](../../index.md)
 
-[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session) · [Connection status with Web authentication disabled](#connection-status-with-web-authentication-disabled) · [Background wake and prefixed Search](#background-wake-and-prefixed-search)
+[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery) · [Proxy interruptions during an idle session](#proxy-interruptions-during-an-idle-session) · [Connection status with Web authentication disabled](#connection-status-with-web-authentication-disabled) · [Background wake and prefixed Search](#background-wake-and-prefixed-search) · [Keyboard and Orca journeys](#keyboard-and-orca-journeys)
 <!-- /manual-nav -->
 
 [Handoff](../slskdn-handoff.md) · [Register](../slskdn-remediation-register.md) · [Measurements](measurements.json)
@@ -158,3 +158,44 @@ both rendered the Search form under the prefix. The disconnected fixture
 left the search input disabled. This does not test submitting a live query.
 The [build check](../../../src/web/scripts/verify-build-output.mjs) rejected
 the previous bundles and verified 672 relative references on the fixed build.
+
+## Keyboard and Orca journeys
+
+On December 31 both English and Arabic journeys passed in headed Chromium
+with Orca, AT-SPI and Speech Dispatcher. The browser used forced colors,
+a 640 × 470 CSS viewport and a 2× device scale to model the space available
+at 200% zoom. The [earlier zoom check](#background-wake-and-prefixed-search)
+used browser zoom directly. Arabic used the production translations and
+right-to-left field direction. Orca's speech log verifies text sent for
+speech, without assessing pronunciation.
+
+- Tab moved from username to password. Enter submitted the form. Before
+  the fix the form stayed visible.
+- Space expanded Music discovery tools and Enter collapsed it. Orca
+  reported both states.
+- During a forced application WebSocket interruption the search field
+  retained focus and the draft. Enter could not submit while status was
+  stale. Before the fix disabling the field dropped focus. After the hub
+  recovered the same draft submitted and the stop action returned success
+  from the running daemon.
+- The diagnostic dialog focused the read-only preview. Shift+Tab and Tab
+  wrapped at both ends. Escape restored the opener.
+- Both DHT controls changed state with Space and returned to their original
+  values without saving. Orca spoke both labels and checkbox states.
+
+The [tests](../../../src/web/e2e/accessible-journeys.spec.ts) focus the
+starting control for each task and use keyboard events within it. The
+[isolated launcher](../../../scripts/test-accessible-journeys.sh) uses
+loopback Soulfind, a private display and container-local audio. It checks
+nine spoken labels per language against fresh output from the same run.
+On Linux with Docker, use a disposable checkout and a non-root account.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @slskdn/web build
+dotnet build src/slskd/slskd.csproj -c Release
+bash scripts/test-accessible-journeys.sh
+```
+
+The two journeys passed in 20.9 seconds on the clean replay. The Web suite
+passed 1,490 tests in 217 files and the browser tests passed type checking.

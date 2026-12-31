@@ -58,6 +58,22 @@ describe('DiagnosticBundleModal', () => {
     expect(bundle.value).not.toContain('secret-token');
   });
 
+  it('keeps keyboard focus in the dialog and returns it to the opener', () => {
+    render(<DiagnosticBundleModal />);
+    const opener = screen.getByRole('button', { name: 'Open diagnostic bundle' });
+    fireEvent.click(opener);
+    expect(screen.getByRole('dialog', { name: 'Diagnostic Bundle' })).toHaveAttribute('aria-modal', 'true');
+    const preview = screen.getByRole('textbox');
+    const close = screen.getByRole('button', { name: 'Close diagnostic bundle' });
+    expect(preview).toHaveFocus();
+    fireEvent.keyDown(preview, { key: 'Tab', shiftKey: true });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: 'Tab' });
+    expect(preview).toHaveFocus();
+    fireEvent.click(close);
+    expect(opener).toHaveFocus();
+  });
+
   it('selects the report for manual copying when clipboard access is denied', async () => {
     navigator.clipboard.writeText.mockRejectedValueOnce(new Error('denied'));
     render(<DiagnosticBundleModal state={{ server: { snapshotStale: true } }} />);

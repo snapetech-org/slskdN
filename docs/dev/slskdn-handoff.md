@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...96bd7ac5d5fc278a82ecea97ae38133de5dbc6ab)
 
-As of 2026-12-31, **62 verified, 22 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **63 verified, 21 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -233,7 +233,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F78](slskdn-remediation-register.md#f78) | W08 | Operator | Measure first-download completion with new users in compact navigation and verify reversal. |
 | [F79](slskdn-remediation-register.md#f79) | W08 | Operator | Have a new operator configure credentials, skip setup and return to the checklist. |
 | [F80](slskdn-remediation-register.md#f80) | W08 | Operator | Record new-user task success against the versioned synthetic desktop and mobile tour. |
-| [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Extend [zoomed Search focus](browser-20261231/README.md#background-wake-and-prefixed-search) to all listed tasks, forced colors, screen-reader output and full RTL workflows. |
 | [F55](slskdn-remediation-register.md#f55) | W09 | Review | Verify live triage, identify external automation and check that public replies omit private data. |
 | [F57](slskdn-remediation-register.md#f57) | W10 | Candidate | Repeat the [offline rehearsal](release-checklist.md#release-note-rehearsal) with the actual version heading and confirm published notes and announcements. |
 | [F01](slskdn-remediation-register.md#f01) | W10 | Publication | Repeat the [Linux and macOS profile checks](../migration/upgrade.md#web-login-rollout-after-362) on public replacements and complete each remaining channel. |

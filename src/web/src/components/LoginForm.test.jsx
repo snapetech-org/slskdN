@@ -12,6 +12,26 @@ describe('LoginForm', () => {
     vi.clearAllMocks();
   });
 
+  it('submits once from the form or button and guards incomplete and pending logins', () => {
+    const attempt = vi.fn();
+    const view = render(<LoginForm loading={false} onLoginAttempt={attempt} />);
+    const submit = screen.getByTestId('login-submit');
+    expect(submit).toHaveAttribute('type', 'submit');
+    const form = submit.closest('form');
+    fireEvent.submit(form);
+    expect(attempt).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'fixture' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'example' } });
+    fireEvent.submit(form);
+    expect(attempt).toHaveBeenCalledWith('fixture', 'example', true);
+    expect(attempt).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('login-submit'));
+    expect(attempt).toHaveBeenCalledTimes(2);
+    view.rerender(<LoginForm loading onLoginAttempt={attempt} />);
+    fireEvent.submit(form);
+    expect(attempt).toHaveBeenCalledTimes(2);
+  });
+
   it('explains a rejected session only on the first login screen', () => {
     expireToken();
     const first = render(<LoginForm loading={false} onLoginAttempt={vi.fn()} />);
