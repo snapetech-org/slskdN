@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...96bd7ac5d5fc278a82ecea97ae38133de5dbc6ab)
 
-As of 2026-12-31, **64 verified, 20 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **65 verified, 19 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -227,7 +227,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F31](slskdn-remediation-register.md#f31) | W03 | Storage | Repeat the [collection checks](#read-only-collections-and-repairs) on Windows and complete a provider-backed repair. APFS and SMB passed with a protected source. |
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
-| [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Verify the [listed gaps](package-listings.md) are fixed in published listings and real installation prompts. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
 | [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images. Both rendered source links passed before and after login. Both .362 image architectures lacked three notices. |

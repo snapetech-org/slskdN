@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-31 current register
 
-**64 verified, 20 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F70, F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45, F49, F16, F51, F77, F46, F14, F81 and F07. No candidate or package was promoted.
+**65 verified, 19 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F70, F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45, F49, F16, F51, F77, F46, F14, F81 and F07. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -764,7 +764,7 @@ The non-goals document says security-sensitive features must be opt-in and defau
 
 **Evidence** — [`docs/security/security-non-goals.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/security/security-non-goals.md) · [`docs/runtime-feature-gating.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/docs/runtime-feature-gating.md) · [`README.md`](https://github.com/snapetech-org/slskdN/blob/22054faf9dc6fcf3bfd429fca105556b9f78e33f/README.md)
 
-- [ ] In progress — The [public descriptions](package-listings.md) still omit important notices. Both AUR recipe summaries and the Docker overview now include pre-launch guidance in source. the security non-goals now names public DHT as a default-on exception and identifies IP/port exposure. README, Docker, package guides and first-party metadata disclose the default and opt-out; the packaging validator checks the identity/disclosure markers, and the changelog announces the Save DHT restart notice. The [guarded installer](../../packaging/linux/install-from-release.sh) supports --skip-public-dht before startup. The [packet replay](../../scripts/test-dht-egress.py) observed zero public DHT dictionaries with its generated configuration and positive controls of 1,072 and 1,208. Both [YunoHost choices](../../scripts/test-yunohost-discovery.py) matched the running .362 policy. [Debian and RPM installation](../../packaging/linux/qualification-20261230.md#ubuntu-and-fedora-packaging) displayed the opt-out before the start command. External listings remain unverified · F73
+- [x] Verified — The [non-goals](../security/security-non-goals.md) call public DHT the explicit default-on exception and identify the exposed public IP and advertised port. The [runtime guide](../networking/privacy.md) explains the before-launch LAN-only setting and the in-app Save DHT plus restart path after startup. The same facts and limits are carried into first-party package help, questions and installer prompts: scripts/check_install_notices.py passed all 26 install sources and 18 package sources. Existing packet replay and both YunoHost prompt choices verified the opt-out behavior. Public catalogue copy remains tracked separately under F25. · F73
 
 
 ## W06
