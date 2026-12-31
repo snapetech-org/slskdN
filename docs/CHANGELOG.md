@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Album comparison.** The local helper now reads Ogg and Opus stream tags, orders tracks by disc and position, and reports unreadable tracks without printing private filenames.
+
 - **Local privacy.** The daemon now creates private Unix state and log directories. Review permissions on existing mounts and directories when upgrading. Download permissions are unchanged.
 
 - **Collection Doctor.** Repairs now reject shared folders, mixed directories, unavailable issues and missing recording metadata before starting a download. Select fixable issues in one writable, unshared download folder. The APIs return HTTP 400 for invalid selections.

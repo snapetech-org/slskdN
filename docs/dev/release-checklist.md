@@ -70,7 +70,7 @@ The release report lists the paths introduced against the first parent of each s
 
 | Commits | Scope and current evidence | Remaining qualification |
 | --- | --- | --- |
-| `718fcffff`, `500afffab`, merge `1ef56c784` | Album comparison and blind mixtapes. The 1,461-test UI run includes `compareTracks.test.js` and `mixFormat.test.js`. | Exercise the file helper with tagged input and review the user journeys at the candidate. |
+| `718fcffff`, `500afffab`, merge `1ef56c784` | Album comparison and blind mixtapes. [Tagged silence checks](../../scripts/test_album_tracks.py) cover FLAC, Ogg and Opus, mixed releases and invalid input. [Component tests](../../src/web/src/components/Search/LocalAlbumTools.test.jsx) cover explicit missing-track search, clearing stale results, listen-through, progression and invalid mix replacement. | Review playback on actual devices and include the tests in candidate validation. |
 | `31e23a3f9`, `b4a0ddaa2` | Localization review and README. The baseline checked Markdown links, manual structure and catalog counts. | Verify the current published destinations and obtain translation review. |
 | `0600ec94e`, `c8d206e62`, `8520c939a` | Workflow scheduling, concurrency and metadata checks. These commits changed workflows only. | Require corresponding execution evidence for the candidate. No workflow executions are inferred from local tests. |
 | `8c3d4e268`, `d27531cef` | Publication ordering, recovery and download retries. The three release downloader tests passed. | Confirm the package receipts and recovery path for the actual release. |
