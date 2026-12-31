@@ -64,6 +64,19 @@ Full CI checks main history after the last validated baseline at
 commit IDs to check a range locally. Preserve published history and review
 any prior skips in the release report.
 
+### Historical skips after .362
+
+The release report lists the paths introduced against the first parent of each skipped change and which of those paths differ at the candidate. It also lists missing or unsuccessful Audit and CodeQL runs. Neither a later edit nor a successful test of a descendant establishes independent checks on the original commit.
+
+| Commits | Scope and current evidence | Remaining qualification |
+| --- | --- | --- |
+| `718fcffff`, `500afffab`, merge `1ef56c784` | Album comparison and blind mixtapes. The 1,461-test UI run includes `compareTracks.test.js` and `mixFormat.test.js`. | Exercise the file helper with tagged input and review the user journeys at the candidate. |
+| `31e23a3f9`, `b4a0ddaa2` | Localization review and README. The baseline checked Markdown links, manual structure and catalog counts. | Verify the current published destinations and obtain translation review. |
+| `0600ec94e`, `c8d206e62`, `8520c939a` | Workflow scheduling, concurrency and metadata checks. These commits changed workflows only. | Require corresponding execution evidence for the candidate. No workflow executions are inferred from local tests. |
+| `8c3d4e268`, `d27531cef` | Publication ordering, recovery and download retries. The three release downloader tests passed. | Confirm the package receipts and recovery path for the actual release. |
+
+The ten changes remain review exceptions. Their subjects describe the changes but do not establish who approved bypassing CI or why. Only `7bc5cfe1e` matched the stable metadata pattern. Retain all exceptions in the report and keep promotion blocked wherever required evidence is missing.
+
 ## Release validation bar
 
 Run the `CI` workflow from `main` with `action=ci` and `runner_pool=private`.

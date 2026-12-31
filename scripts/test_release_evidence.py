@@ -2,10 +2,17 @@ import json
 import unittest
 from unittest.mock import patch
 
-from release_evidence import LANES, REPO, URL, archive_receipts, checks, lane_evidence, link, notes_status, readiness, skip_reason
+from release_evidence import LANES, REPO, URL, archive_receipts, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
+    @patch("release_evidence.subprocess.check_output")
+    def test_skipped_merge_uses_first_parent_and_preserves_unusual_names(self, output):
+        output.side_effect = ["first second", b"one\0two\nwords\0", b"two\nwords\0extra\0"]
+        self.assertEqual(skip_impact("merge", "candidate"), {
+            "first_parent_paths": ["one", "two\nwords"], "different_at_head": ["two\nwords"]})
+        self.assertEqual(output.call_args_list[1].args[0][-2:], ["first", "merge"])
+
     def test_pinned_archive_matches_one_candidate_only(self):
         version = "2026121619-slskdn.362"
         asset = "slskdn-main-linux-glibc-x64.zip"

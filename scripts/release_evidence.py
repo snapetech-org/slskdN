@@ -62,6 +62,19 @@ def classify_commit(sha, message):
     return skip_reason(message, paths)
 
 
+def skip_impact(sha, head):
+    """Report first-parent scope without treating a later green check as independent coverage."""
+    parents = output("git", "show", "-s", "--format=%P", sha).split()
+    command = (["git", "diff", "--no-renames", "--name-only", "-z", parents[0], sha]
+               if parents else ["git", "ls-tree", "-r", "--name-only", "-z", sha])
+    paths = subprocess.check_output(command).decode("utf-8", errors="replace").split("\0")
+    changed = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", sha, head]
+    ).decode("utf-8", errors="replace").split("\0")
+    scope = sorted(set(paths) - {""})
+    return {"first_parent_paths": scope, "different_at_head": sorted(set(scope).intersection(changed))}
+
+
 def checks(runs):
     result = {}
     for run in runs:
@@ -239,12 +252,27 @@ def main():
         message = output("git", "show", "-s", "--format=%B", sha)
         skip = classify_commit(sha, message)
         row = {"sha": sha, "skip": skip}
+        if skip == "**review skip**":
+            row["review"] = skip_impact(sha, head)
         for lane in ("Audit", "CodeQL"):
             run = latest.get((sha, lane))
             row[lane] = {"id": run["id"], "status": run["conclusion"] or run["status"]} if run else None
         rows.append(row)
         audit, code = (link(latest.get((sha, lane))) for lane in ("Audit", "CodeQL"))
         print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {audit} | {code} | {skip} |")
+
+    reviews = [row for row in rows if "review" in row]
+    if reviews:
+        print("\n## Non-metadata skips requiring review\n")
+        print("Scope compares each commit with its first parent. Later changes do not establish test coverage.\n")
+        print("| Commit | Paths | Different at candidate | Missing or unsuccessful checks |")
+        print("| --- | ---: | ---: | --- |")
+        for row in reviews:
+            sha = row["sha"]
+            missing = [lane for lane in ("Audit", "CodeQL") if (row[lane] or {}).get("status") != "success"]
+            scope = row["review"]
+            print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {len(scope['first_parent_paths'])} | "
+                  f"{len(scope['different_at_head'])} | {', '.join(missing) or '—'} |")
 
     if args.json_out:
         manifest = {

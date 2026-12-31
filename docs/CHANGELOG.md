@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Release review.** The range report identifies paths affected by non-metadata skips and shows which checks are missing or unsuccessful.
+
 - **Container channels.** Cloudron, Co-op Cloud, Unraid and optional media builds now default to the verified .362 image. The channel manifest records both registry digests and the recovery guide covers snapshot restoration.
 
 - **Integration settings.** The Web UI reads the native MusicBrainz, YouTube and Last.fm names. Provider forms now omit unsupported sections from runtime and YAML updates. All 33 catalogs include the new discovery labels.
