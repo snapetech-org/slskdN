@@ -47,7 +47,7 @@ The [pinned glibc x64 transfer](../../docs/dev/archive-transfer-linux-x64-362.js
 
 For self-contained Linux archives, the release maintainer must rebuild and republish after runtime fixes. Operators must replace the archive and restart the application. Keep the previous release with an offline copy of its matching profile for recovery. Continue to patch native dependencies and the system host through the distribution package manager.
 
-The [Linux installer](install-from-release.sh) still provisions ASP.NET Core and invokes the system `dotnet` host. This run left its package sources intact. Before removing that dependency, verify upgrades and rollback of existing services, confirm which runtime the installed service loads, repeat on Mint and the other shipped architectures, and document who will deliver runtime patches for each supported release.
+The [Linux installer](install-from-release.sh) still provisions ASP.NET Core and invokes the system `dotnet` host. This run left its package sources intact. Before removing that dependency, verify upgrades and rollback of existing services, confirm which runtime the installed service loads, repeat service tests on Mint and the other shipped architectures, and document who will deliver runtime patches for each supported release.
 
 ## Installer upgrades and recovery
 
@@ -147,3 +147,45 @@ on removal. No real systemd process was running.
 The upgrade changed packaging around the same application version. A
 future application release still needs version-to-version migration
 checks, independent public installs and real service-manager coverage.
+
+## Linux Mint profile upgrades on December 31
+
+These tests used both supported Mint bases on x86-64. The
+[profile test](../../scripts/test-profile-upgrade.py) launched a checksum-verified
+.362 archive, a local self-contained build from
+[c5b22cfc2](https://github.com/snapetech-org/slskdN/commit/c5b22cfc2962c8966caa71cb972cf4c51107237a)
+with .362 web assets, then .362 with the restored offline profile. The custom,
+legacy and blank-password cases passed on each system. All 18 starts checked
+loopback, API key access and unchanged YAML. The process maps matched the
+expected paths, device numbers and inodes for libcoreclr and libhostpolicy.
+The guests had no system dotnet command.
+
+| Mint Xfce | Kernel | Custom (ms) | Legacy (ms) | Blank (ms) |
+| --- | --- | --- | --- | --- |
+| 21.3 Virginia | 5.15.0-91 | 3650 / 2440 / 2161 | 2519 / 2374 / 2408 | 2171 / 2219 / 2128 |
+| 22.3 Zena | 6.14.0-37 | 4131 / 2464 / 2601 | 2693 / 2354 / 2358 | 2141 / 2208 / 2318 |
+
+Each cell gives baseline, replacement and restoration times to the first
+successful authentication-enabled response, polled every 200 ms. These
+single observations establish startup behavior only.
+
+The [Mint verification procedure](https://linuxmint-installation-guide.readthedocs.io/en/latest/verify.html)
+confirmed the signed checksums for the Xfce 64-bit ISOs. KVM booted the
+distribution kernels and initramfs with a disposable test entry point,
+four CPUs, 4 GiB RAM and no network adapter. Each guest used the ISO's
+SquashFS with a RAM overlay, read-only test media and the nobody account.
+Inside each guest, enable loopback and run
+`python3 -B test-profile-upgrade.py old/slskd new/slskd` from the test media.
+
+| Input | SHA-256 |
+| --- | --- |
+| Mint 21.3 ISO | `b284afcc298cc6f5da6ab4d483318c453b2074485974b71b16fdfc7256527cb1` |
+| Mint 22.3 ISO | `45a835b5dddaf40e84d776549e0b19b3fbd49673b6cc6434ebddbfcd217df776` |
+| .362 slskd.dll | `48f9033cd71907df4059da17c8f6c7b3a4f4005f624d9fa8e6e14402377284f0` |
+| Replacement slskd.dll | `9adcfba2b4ed66cac5385105ba8e52e567905e134d3747790acef971f73d5d84` |
+
+The Linux installer retains its system runtime and feeds. Operators patch
+that runtime through APT. Archive installs require a patched build from
+the release maintainer. These checks cover the archive path. A migration
+of existing systemd services would still need independent service and
+rollback testing on each architecture before removing a feed.

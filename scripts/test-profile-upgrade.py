@@ -59,6 +59,19 @@ def check_listener(port, pid):
     require(listeners == ["0100007F"], "Unexpected HTTP listener")
 
 
+def check_runtime(proc, binary):
+    # Compare mapped device and inode as well as path. Reject a host fallback.
+    maps = Path(f"/proc/{proc.pid}/maps").read_text().splitlines()
+    for name in ("libcoreclr.so", "libhostpolicy.so"):
+        target = binary.with_name(name)
+        stat = target.stat()
+        device = (os.major(stat.st_dev), os.minor(stat.st_dev))
+        rows = [line.split(maxsplit=5) for line in maps if "/" + name in line]
+        if not rows or any(row[5] != str(target) or int(row[4]) != stat.st_ino or
+                           tuple(int(v, 16) for v in row[3].split(":")) != device for row in rows):
+            raise RuntimeError(f"Expected bundled {name}")
+
+
 def start_and_check(binary, app, port, key, password, upgraded):
     config = app / "slskd.yml"
     before = config.read_bytes()
@@ -72,6 +85,7 @@ def start_and_check(binary, app, port, key, password, upgraded):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SLSKD_", "SLSKDN_"))}
     env["HOME"] = str(app.parent)
     recovery = app / "data/security/initial-web-password.txt"
+    started = time.monotonic()
     with subprocess.Popen(command, cwd=app.parent, env=env, stdout=subprocess.DEVNULL,
                           stderr=subprocess.STDOUT) as daemon:
         try:
@@ -85,7 +99,11 @@ def start_and_check(binary, app, port, key, password, upgraded):
                 time.sleep(.2)
             else:
                 raise TimeoutError("Authentication did not become ready")
+            ready_ms = round((time.monotonic() - started) * 1000)
             check_listener(port, daemon.pid)
+            if sys.platform.startswith("linux"):
+                check_runtime(daemon, binary)
+                print(f"Bundled runtime verified at authentication readiness ({ready_ms} ms)", flush=True)
             require(request(port, key=key)[0] == 200, "Integration stopped working")
             if upgraded and password in ("", "slskd"):
                 require(recovery.is_file() and not recovery.is_symlink()

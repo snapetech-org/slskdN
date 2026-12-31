@@ -106,17 +106,7 @@ def client(node):
     return api
 
 
-def check_runtime(proc, binary):
-    # Compare mapped device and inode as well as path. Reject a host fallback.
-    maps = Path(f"/proc/{proc.pid}/maps").read_text().splitlines()
-    for name in ("libcoreclr.so", "libhostpolicy.so"):
-        target = binary.with_name(name)
-        stat = target.stat()
-        device = (os.major(stat.st_dev), os.minor(stat.st_dev))
-        rows = [line.split(maxsplit=5) for line in maps if "/" + name in line]
-        if not rows or any(row[5] != str(target) or int(row[4]) != stat.st_ino or
-                           tuple(int(v, 16) for v in row[3].split(":")) != device for row in rows):
-            raise RuntimeError(f"Expected bundled {name}")
+check_runtime = runpy.run_path(str(Path(__file__).with_name("test-profile-upgrade.py")))["check_runtime"]
 
 
 def transfer(chart, upload, download, *, binary=None, upgrade_to=None):
