@@ -314,7 +314,7 @@ Proposals, engineering records and audits can describe earlier or planned behavi
 - [Pods ↔ Soulseek Chat Bridge](design/pods-soulseek-chat-bridge.md)
 - [Policy extraction checks](dev/policy-extraction-checks.md)
 - [Privacy layer status](anonymity/privacy-layer-user-guide.md)
-- [Public package notices checked on 2026-12-30](dev/package-listings.md)
+- [Public package notices checked on 2026-12-31](dev/package-listings.md)
 
 ### Engineering R
 
