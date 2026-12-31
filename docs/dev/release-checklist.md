@@ -337,6 +337,20 @@ directory alone cannot establish which image supplied it. Review signatures,
 SBOMs and visible links in both login states separately. Keep raw builder
 metadata private and remove disposable image references after use.
 
+Before publication, a locally built candidate image and archive can be checked
+against the same source inventory without registry credentials:
+
+```bash
+python3 -B scripts/verify_local_image_attribution.py \
+  --revision "$source_sha" --image "$local_image" \
+  --archive "$candidate_zip" > "$evidence/local-attribution.json"
+```
+
+This extracts the local image without starting it and checks platform, all five
+inventory files and both source links in bundled JavaScript. It does not prove
+registry identity, signatures, provenance, publication or rendered About-page
+behavior. Repeat the registry-backed check above after publication.
+
 [Public .362 results](image-attribution-362.json) failed on both architectures.
 Project NOTICE and the runtime LICENSE and NOTICE were absent. The two
 repository links were present. GitHub resolved the older fork URL to
