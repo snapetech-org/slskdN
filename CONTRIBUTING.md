@@ -59,13 +59,17 @@ If the pull request needs an update, use `git fetch` and rebase or merge `origin
 
 ### Validation for fork pull requests
 
-A maintainer with repository write access can request fork validation by
-applying both `action:ci` and `pool:hybrid` labels to a pull request from a fork
+Ask the project maintainer to validate the current PR head. The
+[caller](.github/workflows/public-fork-pr.yml) currently requires the
+`snapetech` account to trigger validation. Write access alone is insufficient.
+That maintainer applies both `action:ci` and `pool:hybrid` labels to a pull request from a fork
 targeting `main`. The workflow runs on an isolated, disposable JIT worker,
 checks out without persisting credentials, and receives no repository write
 token. The reusable workflow checks out the exact PR head SHA and records it in
-the run summary. Reapply the labels after pushing a new head commit so the new
-revision is validated. The `pool:hybrid` label selects this isolated worker;
+the run summary. After an update, ask the maintainer to remove and reapply
+`action:ci` with the pool label present. Compare every job summary with the
+current head from `gh pr view NUMBER --json headRefOid`. A result for an
+earlier head cannot validate the update. The `pool:hybrid` label selects this isolated worker;
 it does not select a GitHub-hosted public runner.
 
 ## Environment Setup

@@ -10,6 +10,8 @@ publish the rolling unreleased notes.
 
 ## [Unreleased]
 
+- **Upgrade checks.** A Linux fixture verifies Web UI login, read-only integration access, loopback binding and restoration of the previous profile across blank, legacy and custom passwords.
+
 - **Connection recovery.** Invalid state messages no longer replace a pending reconnect check. Setup and the diagnostic preview now agree on whether the session is ready. When clipboard access fails the preview is selected for manual copying.
 
 - **Package smoke tests.** Request specific stages with `--require-stage`. The `--require-install` check fails if the version, installation, first login or removal check is missing or unsuccessful.
