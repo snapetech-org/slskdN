@@ -14,7 +14,7 @@ successful local session without logging the token. To pin a container,
 pass `--registry-tag sha256:…` with the complete pull digest.
 
 Read `stages` in the JSON before making any support claim. Each of metadata,
-build, install, first login, upgrade, transfer and uninstall reports
+build, install, first login, upgrade, transfer, uninstall and privacy reports
 `passed`, `failed` or `not-run`. The top-level status covers only the
 requested smoke depth. A successful uninstall means the cleanup commands
 completed. Verify persistent data separately. A failed cleanup fails the
@@ -41,6 +41,43 @@ acceptance path. A metadata parse or successful `--version` command does not
 count as a full install or service smoke test.
 
 Channels currently wired: `github-archive`, `container-ghcr`, `container-dockerhub`, `aur`, `aur-bin`, `copr`, `ppa`, `snap`, `chocolatey`, `winget`, `homebrew`, `nix`, `flatpak`, `helm`, `unraid`, `proxmox-lxc`, and `synology-spk`.
+
+## Local candidate archive checks
+
+The optional `local-archive` channel reads a ZIP from a local directory and
+requires its SHA-256 before running the version check. It is for unpublished
+candidate rehearsal. The release evidence parser does not accept this channel
+as a public package receipt.
+
+`PACKAGE_SMOKE_PROFILES=1` requires distinct, pinned current and previous
+archives and runs custom, legacy and blank password upgrade, login, integration,
+loopback and rollback cases. `PACKAGE_SMOKE_ARCHIVE_TRANSFER=1` runs the
+two-peer file transfer and upgrade. `PACKAGE_SMOKE_CONTAINER_PRIVACY=1`
+runs the bind and volume non-owner read matrix against a native Linux glibc
+x64 ZIP. Each mode writes an explicit pass or not-run value to the JSON receipt.
+A failed check exits with a failed receipt. Require the stages that support
+the claim in the command line.
+
+For a disposable Linux x64 checkout with the candidate ZIP, use the recorded
+digest for that exact ZIP and the independently verified .362 digest:
+
+```bash
+export PACKAGE_SMOKE_LOCAL_DIR="$PWD/artifacts/candidate"
+export PACKAGE_SMOKE_ARCHIVE_SHA256="<candidate ZIP SHA-256>"
+export PACKAGE_SMOKE_PREVIOUS_TAG=v2026121619-slskdn.362
+export PACKAGE_SMOKE_PREVIOUS_SHA256="<published .362 ZIP SHA-256>"
+export PACKAGE_SMOKE_PROFILES=1
+export PACKAGE_SMOKE_ARCHIVE_TRANSFER=1
+export PACKAGE_SMOKE_CONTAINER_PRIVACY=1
+packaging/smoke/package-smoke slskdn local-archive vYYYYMMDDHH-slskdn.N \
+  --require-stage first_login --require-stage upgrade \
+  --require-stage transfer --require-stage privacy
+```
+
+The profile fixture needs an unprivileged account and an isolated loopback
+network. Container privacy also needs Docker. A successful local rehearsal
+cannot establish publication, provenance, signing or native Windows and
+macOS results.
 
 ## Public release 2026121619-slskdn.362
 

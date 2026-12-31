@@ -108,6 +108,53 @@ class ReleaseEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 archive_receipts(manifest, inputs, head, version)
 
+    def test_archive_profile_rollback_and_container_privacy_require_matching_evidence(self):
+        version = "2026121619-slskdn.362"
+        name = "slskdn-main-linux-glibc-x64.zip"
+        digest = "a" * 64
+        manifest = dict(maintainer=REPO, tag="v" + version, source=URL + "/commit/current",
+                        artifacts=[dict(name=name, sha256=digest)])
+        profile = dict(restored=["custom", "legacy", "blank"], loopback=True,
+                       integration=True, yaml_preserved=True)
+        privacy = dict(bind="passed", volume="passed")
+        base = dict(project="slskdn", channel="github-archive", archive_name=name, archive_sha256=digest,
+                    arch="x86_64", archive_host="linux-glibc-x64", status="passed", archive_pin_checked=True,
+                    requested_version="v" + version, resolved_version=version, upgrade_source={
+                        "tag": "v2026121415-slskdn.359", "sha256": "b" * 64},
+                    stages=dict(expected_stages("first_login", "upgrade"), privacy="passed"),
+                    verification_depth="archive-profile-upgrade", profile_upgrade=profile,
+                    container_privacy=privacy)
+        matched = archive_receipts(manifest, [base], "current", version)
+        checked, = [row for row in matched if row["version_checked"]]
+        self.assertEqual(checked["profile_upgrade"], profile)
+        self.assertEqual(checked["container_privacy"], privacy)
+        self.assertEqual(checked["privacy_stage"], "passed")
+        privacy_only = dict(base, stages=dict(expected_stages(), privacy="passed"), upgrade_source=None,
+                            verification_depth="archive-container-privacy", profile_upgrade=None,
+                            container_privacy=privacy)
+        self.assertTrue(archive_receipts(manifest, [privacy_only], "current", version)[0]["version_checked"])
+        runtime = dict(bytes=2097152, coreclr="11.0.1", aspnet="11.0.1")
+        transfer = dict(base, stages=dict(expected_stages("first_login", "transfer", "upgrade"), privacy="passed"),
+                        verification_depth="archive-first-login-transfer", bundled_runtime=runtime)
+        self.assertTrue(archive_receipts(manifest, [transfer], "current", version)[0]["version_checked"])
+        for change in (
+            dict(profile_upgrade=dict(profile, restored=["custom", "blank"])),
+            dict(profile_upgrade=None),
+            dict(container_privacy=dict(bind="passed", volume="failed")),
+            dict(stages=expected_stages("first_login", "upgrade")),
+            dict(upgrade_source=None),
+            dict(verification_depth="installed-binary-version"),
+            dict(channel="local-archive"),
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                archive_receipts(manifest, [dict(base, **change)], "current", version)
+        for change in (
+            dict(container_privacy=None), dict(stages=expected_stages()),
+            dict(stages=expected_stages("privacy"), verification_depth="archive-profile-upgrade"),
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                archive_receipts(manifest, [dict(privacy_only, **change)], "current", version)
+
     def test_published_linux_receipt_and_six_platform_selectors(self):
         docs = Path(__file__).resolve().parents[1] / "docs/dev"
         manifest = json.loads((docs / "verification-362.json").read_text())

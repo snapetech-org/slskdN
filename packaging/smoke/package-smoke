@@ -55,7 +55,7 @@ while [[ $# -gt 0 ]]; do
       shift ;;
     --require-stage)
       case "${2:-}" in
-        metadata|build|install|first_login|transfer|upgrade|uninstall) required_stages+=("$2") ;;
+        metadata|build|install|first_login|transfer|upgrade|uninstall|privacy) required_stages+=("$2") ;;
         *) die "invalid required stage" ;;
       esac
       shift 2 ;;
@@ -94,6 +94,9 @@ transfer_stage=not-run
 upgrade_stage=not-run
 upgrade_source=null
 runtime_proof=null
+profile_proof=null
+privacy_proof=null
+privacy_stage=not-run
 uninstall_status="not-run"
 metadata_stage=not-run
 build_stage=not-run
@@ -180,12 +183,14 @@ cleanup() {
   "archive_sha256": "$archive_sha256",
   "upgrade_source": $upgrade_source,
   "bundled_runtime": $runtime_proof,
+  "profile_upgrade": $profile_proof,
+  "container_privacy": $privacy_proof,
   "archive_pin_checked": $archive_pin_checked,
   "container_digest": "$container_digest",
   "stages": {
     "metadata": "$metadata_stage", "build": "$build_stage", "install": "$install_stage",
     "first_login": "$login_stage", "upgrade": "$upgrade_stage", "transfer": "$transfer_stage",
-    "uninstall": "$uninstall_stage"
+    "uninstall": "$uninstall_stage", "privacy": "$privacy_stage"
   },
   "verification_depth": "$(json_escape "$verification_depth")",
   "uninstall_status": "$(json_escape "$uninstall_status")",
@@ -241,7 +246,7 @@ source "$script_dir/archive-target.sh"
 smoke_binary() {
   local bin="${1:-$BINARY}"
   case "$channel" in
-    github-archive) ;; # An extracted binary is not an installed package.
+    github-archive|local-archive) ;; # An extracted binary is not an installed package.
     nix) build_stage=passed ;;
     *) install_stage=passed ;;
   esac
@@ -283,10 +288,17 @@ install_github_archive() {
     die "use a native x64 Windows host"
   fi
   asset="$RELEASE_ASSET_PREFIX-$target.zip"
-  local url; url="$(release_url "$asset")"
-  wait_for_url "$url" 30 20 || die "release archive unavailable: $url"
   local archive="$tmp_dir/$asset"
-  mv "$tmp_dir/download" "$archive"
+  if [[ "$channel" == local-archive ]]; then
+    [[ -n "${PACKAGE_SMOKE_LOCAL_DIR:-}" && -f "$PACKAGE_SMOKE_LOCAL_DIR/$asset" &&
+       "${PACKAGE_SMOKE_ARCHIVE_SHA256:-}" =~ ^[0-9a-f]{64}$ ]] ||
+      die "local archive requires a directory and an independent SHA-256 pin"
+    cp "$PACKAGE_SMOKE_LOCAL_DIR/$asset" "$archive"
+  else
+    local url; url="$(release_url "$asset")"
+    wait_for_url "$url" 30 20 || die "release archive unavailable: $url"
+    mv "$tmp_dir/download" "$archive"
+  fi
   archive_name="$asset"
   if command -v sha256sum >/dev/null; then
     archive_sha256="$(sha256sum < "$archive" | awk '{print $1}')"
@@ -300,12 +312,23 @@ install_github_archive() {
   fi
   local previous="${PACKAGE_SMOKE_PREVIOUS_TAG:-}" pin="${PACKAGE_SMOKE_PREVIOUS_SHA256:-}"
   local -a upgrade_args=()
+  local profiles="${PACKAGE_SMOKE_PROFILES:-0}" transfer="${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}"
+  local privacy="${PACKAGE_SMOKE_CONTAINER_PRIVACY:-0}"
+  if [[ "$profiles" == 1 ]]; then
+    [[ "$archive_pin_checked" == true && "$EUID" != 0 && -n "$previous" &&
+       ( "$os" == Linux || "$os" == Darwin ) ]] ||
+      die "profile upgrade requires a non-root Linux or macOS user and two pinned archives"
+  fi
+  if [[ "$privacy" == 1 ]]; then
+    [[ "$target" == linux-glibc-x64 && "$archive_pin_checked" == true && "$EUID" != 0 ]] ||
+      die "container privacy requires a pinned native glibc x64 archive and a non-root user"
+  fi
   if [[ -n "$previous$pin" ]]; then
-    [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 && "$pin" =~ ^[0-9a-f]{64}$ &&
+    [[ ( "$transfer" == 1 || "$profiles" == 1 ) && "$pin" =~ ^[0-9a-f]{64}$ &&
        "$previous" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ && "$version" =~ ^v[0-9]{10}-slskdn\.[0-9]+$ &&
        "$pin" != "$archive_sha256" && "$previous" != "$version" ]] ||
       die "upgrade requires transfer mode and a distinct pinned previous release"
-    [[ "$(printf '%s\n' "$previous" "$version" | sort -V | head -1)" == "$previous" ]] ||
+    [[ "$(printf '%s\n' "$previous" "$version" | LC_ALL=C sort -t. -k1,1 -k2,2n | head -1)" == "$previous" ]] ||
       die "upgrade needs an earlier release"
   fi
   if [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 ]]; then
@@ -318,17 +341,51 @@ install_github_archive() {
   if [[ "$target" == win-* ]]; then bin+=".exe"; fi
   [[ -x "$bin" ]] || die "archive lacks the executable root launcher for $target"
   smoke_binary "$bin"
-  if [[ "${PACKAGE_SMOKE_ARCHIVE_TRANSFER:-0}" == 1 ]]; then
-    if [[ -n "$previous" ]]; then
-      wait_for_url "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset" 3 5 ||
-        die "previous release unavailable"
-      [[ "$(sha256sum < "$tmp_dir/download" | awk '{print $1}')" == "$pin" ]] ||
-        die "previous archive digest mismatch"
-      run unzip -q "$tmp_dir/download" -d "$tmp_dir/previous"
-      chmod +x "$tmp_dir/previous/$BINARY"
-      upgrade_args=("$tmp_dir/previous/$BINARY" "$previous")
-      upgrade_source="$(jq -cn --arg tag "$previous" --arg sha "$pin" '{tag:$tag,sha256:$sha}')"
+  if [[ -n "$previous" ]]; then
+    wait_for_url "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset" 3 5 ||
+      die "previous release unavailable"
+    local actual
+    if have sha256sum; then
+      actual="$(sha256sum < "$tmp_dir/download" | awk '{print $1}')"
+    else
+      actual="$(shasum -a 256 < "$tmp_dir/download" | awk '{print $1}')"
     fi
+    [[ "$actual" == "$pin" ]] || die "previous archive digest mismatch"
+    run unzip -q "$tmp_dir/download" -d "$tmp_dir/previous"
+    local prior="$tmp_dir/previous/$BINARY"
+    [[ -x "$prior" ]] || die "previous archive lacks the launcher"
+    matches_release_version "$previous" "$("$prior" --version)" || die "previous launcher version mismatch"
+    upgrade_args=("$prior" "$previous")
+    upgrade_source="$(jq -cn --arg tag "$previous" --arg sha "$pin" '{tag:$tag,sha256:$sha}')"
+  fi
+  if [[ "$profiles" == 1 ]]; then
+    login_stage=failed
+    upgrade_stage=failed
+    mkdir "$tmp_dir/profiles"
+    local -a isolate=()
+    if [[ "$os" == Linux ]]; then
+      isolate=(unshare -Urnmpf --mount-proc bash -ec 'ip link set lo up; exec "$@"' profiles)
+    fi
+    env -i PATH="$PATH" HOME="$tmp_dir/profiles" TMPDIR="$tmp_dir/profiles" DOTNET_PROCESSOR_COUNT=3 \
+      "${isolate[@]}" python3 -B "$repo_root/scripts/test-profile-upgrade.py" "$prior" "$bin" ||
+      die "isolated login, upgrade or rollback failed"
+    profile_proof='{"restored":["custom","legacy","blank"],"loopback":true,"integration":true,"yaml_preserved":true}'
+    login_stage=passed
+    upgrade_stage=passed
+    verification_depth=archive-profile-upgrade
+  fi
+  if [[ "$privacy" == 1 ]]; then
+    privacy_stage=failed
+    privacy_proof=null
+    python3 -B "$repo_root/scripts/test-container-privacy.py" "$tmp_dir/archive" ||
+      die "isolated container privacy failed"
+    privacy_proof='{"bind":"passed","volume":"passed"}'
+    privacy_stage=passed
+    if [[ "$profiles" != 1 && "$transfer" != 1 ]]; then
+      verification_depth=archive-container-privacy
+    fi
+  fi
+  if [[ "$transfer" == 1 ]]; then
     transfer_stage=failed
     mkdir "$tmp_dir/peer"
     env -i PATH="$PATH" HOME="$tmp_dir/peer" TMPDIR="$tmp_dir/peer" DOTNET_PROCESSOR_COUNT=3 \
@@ -580,6 +637,13 @@ install_synology_spk() {
   uninstall_status="metadata only"
 }
 
+for mode in PACKAGE_SMOKE_PROFILES PACKAGE_SMOKE_CONTAINER_PRIVACY PACKAGE_SMOKE_ARCHIVE_TRANSFER; do
+  case "${!mode:-0}" in
+    0) ;;
+    1) [[ "$channel" == github-archive || "$channel" == local-archive ]] || die "$mode requires an archive channel" ;;
+    *) die "$mode must be 0 or 1" ;;
+  esac
+done
 echo "package-smoke project=$project channel=$channel version=$version arch=$arch registry_tag=$registry_tag"
 case "$channel" in
   unraid|proxmox-lxc|synology-spk) metadata_stage=failed ;;
@@ -587,7 +651,7 @@ case "$channel" in
   container-*|aur|aur-bin|slskdn|slskdn-bin|copr|snap|chocolatey|winget|homebrew|helm) install_stage=failed ;;
 esac
 case "$channel" in
-  github-archive) install_github_archive ;;
+  github-archive|local-archive) install_github_archive ;;
   deb) die "no standalone DEB release asset; use the ppa channel on Ubuntu" ;;
   rpm) die "no standalone RPM release asset; use the copr channel on Fedora" ;;
   container-ghcr|container-dockerhub) install_container ;;

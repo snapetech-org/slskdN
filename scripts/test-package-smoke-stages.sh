@@ -59,3 +59,17 @@ jq -e '.failure == "archive transfer requires Linux, a non-root user and a pinne
 if PACKAGE_SMOKE_PREVIOUS_TAG=v2026121618-slskdn.361 smoke github-archive; then exit 1; fi
 jq -e '.failure == "upgrade requires transfer mode and a distinct pinned previous release"
        and .stages.upgrade == "not-run"' "$evidence"
+mkdir "$work/local"
+printf 'archive fixture' >"$work/local/slskdn-main-linux-glibc-x64.zip"
+local_sha="$(sha256sum "$work/local/slskdn-main-linux-glibc-x64.zip" | awk '{print $1}')"
+export PACKAGE_SMOKE_LOCAL_DIR="$work/local" PACKAGE_SMOKE_ARCHIVE_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+if smoke local-archive; then exit 1; fi
+jq -e '.status=="failed" and .failure=="release archive digest mismatch"
+  and .archive_pin_checked==false and .stages.privacy=="not-run"' "$evidence"
+export PACKAGE_SMOKE_PROFILES=2
+if smoke local-archive; then exit 1; fi
+jq -e '.status=="failed" and (.failure | contains("must be 0 or 1"))' "$evidence"
+export PACKAGE_SMOKE_ARCHIVE_SHA256="$local_sha" PACKAGE_SMOKE_PROFILES=1
+if smoke local-archive; then exit 1; fi
+jq -e '.status=="failed" and .archive_pin_checked==true
+  and (.failure | contains("profile upgrade requires")) and .stages.privacy=="not-run"' "$evidence"

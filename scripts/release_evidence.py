@@ -267,20 +267,56 @@ def archive_receipts(manifest, receipts, head, version):
         host = receipt.get("archive_host")
         depth = receipt.get("verification_depth")
         stages = receipt.get("stages")
+        privacy_stage = stages.get("privacy", "not-run") if isinstance(stages, dict) else None
+        if isinstance(stages, dict) and "privacy" in stages:
+            stages = {key: value for key, value in stages.items() if key != "privacy"}
+        if privacy_stage not in ("not-run", "passed"):
+            raise ValueError("Invalid privacy stage")
         if receipt.get("failure"):
             raise ValueError("Contradictory success and failure")
-        if depth == "installed-binary-version" and (stages != expected_stages()
-                or receipt.get("upgrade_source") is not None or receipt.get("bundled_runtime") is not None):
-            raise ValueError("Version check cannot claim other stages")
+        profile = receipt.get("profile_upgrade")
+        privacy = receipt.get("container_privacy")
+        profile_ok = profile == dict(restored=["custom", "legacy", "blank"], loopback=True,
+                                     integration=True, yaml_preserved=True)
+        privacy_ok = privacy == dict(bind="passed", volume="passed")
+        if depth == "installed-binary-version":
+            if (stages != expected_stages() or receipt.get("upgrade_source") is not None
+                    or receipt.get("bundled_runtime") is not None or profile is not None or privacy is not None):
+                raise ValueError("Version check cannot claim other stages")
+        if depth == "archive-container-privacy":
+            if (stages != expected_stages() or receipt.get("upgrade_source") is not None
+                    or receipt.get("bundled_runtime") is not None or profile is not None
+                    or privacy_stage != "passed" or not privacy_ok):
+                raise ValueError("Incomplete isolated container privacy evidence")
+        if depth == "archive-profile-upgrade":
+            if (not profile_ok or not isinstance(stages, dict)
+                    or stages != expected_stages("first_login", "upgrade")
+                    or receipt.get("bundled_runtime") is not None):
+                raise ValueError("Incomplete isolated profile upgrade evidence")
+            source = receipt.get("upgrade_source")
+            if (not isinstance(source, dict) or not isinstance(source.get("tag"), str)
+                    or not re.fullmatch(r"v[0-9]{10}-slskdn\.[0-9]+", source["tag"])
+                    or not isinstance(source.get("sha256"), str)
+                    or not re.fullmatch("[a-f0-9]{64}", source["sha256"]) or source["sha256"] == digest
+                    or tuple(map(int, re.findall("[0-9]+", source["tag"]))) >=
+                       tuple(map(int, re.findall("[0-9]+", version)))):
+                raise ValueError("Invalid previous archive identity")
         if depth == "archive-first-login-transfer":
             runtime = receipt.get("bundled_runtime")
+            allowed = [
+                expected_stages("first_login", "transfer"),
+                expected_stages("first_login", "transfer", "upgrade"),
+            ]
+            if profile_ok:
+                allowed.append(expected_stages("first_login", "transfer", "upgrade"))
             if (not isinstance(host, str) or not host.startswith("linux-")
                     or not isinstance(stages, dict) or not isinstance(runtime, dict)
-                    or stages not in (expected_stages("first_login", "transfer"),
-                                      expected_stages("first_login", "transfer", "upgrade"))
+                    or stages not in allowed
                     or runtime.get("bytes") != 2097152
                     or any(not isinstance(runtime.get(key), str) or not runtime[key].strip()
-                           for key in ("coreclr", "aspnet"))):
+                           for key in ("coreclr", "aspnet"))
+                    or (profile is not None and not profile_ok)
+                    or (privacy is not None and not privacy_ok)):
                 raise ValueError("Incomplete Linux archive transfer evidence")
             source = receipt.get("upgrade_source")
             if stages.get("upgrade") == "passed":
@@ -293,17 +329,24 @@ def archive_receipts(manifest, receipts, head, version):
                     raise ValueError("Invalid previous archive identity")
             elif source is not None or stages.get("upgrade") != "not-run":
                 raise ValueError("Inconsistent archive upgrade stage")
+        if profile is not None and not profile_ok:
+            raise ValueError("Invalid profile upgrade evidence")
+        if (privacy is None and privacy_stage != "not-run") or (privacy is not None and
+                (not privacy_ok or privacy_stage != "passed")):
+            raise ValueError("Invalid container privacy evidence")
         if (host not in ARCHIVE_TARGETS or name != f"slskdn-main-{host}.zip" or name in seen
                 or ARCHIVE_CPUS.get(receipt.get("arch")) != host.rsplit("-", 1)[1]
                 or not re.fullmatch(r"[a-f0-9]{64}", digest or "") or expected.get(name) != digest
                 or receipt.get("archive_pin_checked") is not True or receipt.get("channel") != "github-archive"
                 or receipt.get("status") != "passed" or receipt.get("project") != "slskdn"
-                or depth not in ("installed-binary-version", "archive-first-login-transfer")
+                or depth not in ("installed-binary-version", "archive-first-login-transfer",
+                                 "archive-profile-upgrade", "archive-container-privacy")
                 or receipt.get("requested_version") != f"v{version}"
                 or not re.search(r"(?<![\w.+-])v?" + re.escape(version) + r"(?![\w.+-])", reported)):
             raise ValueError("Unmatched, duplicate or insufficient archive receipt")
         seen[name] = dict(archive_host=host, stages=stages, verification_depth=depth,
-                          upgrade_source=receipt.get("upgrade_source"), bundled_runtime=receipt.get("bundled_runtime"))
+                          upgrade_source=receipt.get("upgrade_source"), bundled_runtime=receipt.get("bundled_runtime"),
+                          profile_upgrade=profile, container_privacy=privacy, privacy_stage=privacy_stage)
     return [{"name": name, "sha256": expected[name], "version_checked": name in seen,
              **seen.get(name, {"archive_host": None, "stages": expected_stages()})} for name in sorted(expected)]
 
