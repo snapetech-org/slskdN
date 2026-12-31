@@ -1,0 +1,61 @@
+# Browser checks on December 31, 2026
+
+<!-- manual-nav -->
+[Manual](../../README.md) · [Development and testing](../README.md) · [A–Z](../../index.md)
+
+[Transfer performance](#transfer-performance) · [Narrow layouts](#narrow-layouts) · [Keyboard and navigation](#keyboard-and-navigation) · [Connection recovery](#connection-recovery)
+<!-- /manual-nav -->
+
+[Handoff](../slskdn-handoff.md) · [Register](../slskdn-remediation-register.md) · [Measurements](measurements.json)
+
+These checks used a visible Chrome session, a 1440 × 1000 viewport, Linux x64, .NET 11.0.1 and Node 26.15.0. The workload used a local Release build with four logical processors. All accounts, peers and filenames were disposable. The published .362 packages predate these changes.
+
+## Transfer performance
+
+The [browser fixture](../../../src/web/performance/browser/entry.jsx) at ee11b7c85 renders the production transfer table. The [load test](../../../scripts/test-library-load.py) exports only counts, feature state, file size and byte progress. The two isolated daemons transfer a 2 MiB WAV and compare the result byte for byte. Each case also compares the read-only source tree before and after the transfer.
+
+| Background files | Optional features | First render (ms) | Sort p95 (ms) | First to last byte count sampled by Chrome |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | Off | 18 | 41 | 196,605 to 904,383 |
+| 2,000 | Off | 8 | 41 | 157,284 to 865,062 |
+| 50,000 | Off | 18 | 41 | 196,605 to 904,383 |
+| 0 | On | 21 | 41 | 157,284 to 865,062 |
+| 2,000 | On | 6 | 41 | 157,284 to 865,062 |
+| 50,000 | On | 18 | 41 | 196,605 to 904,383 |
+
+The fixture times rendering and button activation through two animation frames. It checks the row text and sort direction. The 19th of 20 ordered durations gives p95. These timings exclude transport and physical input delay. The browser limits are 2,000 ms to render, 250 ms for sort p95 and zero document overflow. Active measurements must span increasing byte counts. Synthetic grids must mount at most 100 data rows and at least one for nonempty data. With 10,000 queued transfers, Chrome mounted 23 rows at both 1440 px in English and 320 px in Arabic. First render took 38 and 32 ms respectively. Both sort p95 values were 41 ms.
+
+To repeat the check, use a fresh, dedicated browser origin. The fixture resets its setup and download-column preferences. In `src/web`, run `pnpm exec vite build --config performance/browser/vite.config.mjs`. Serve only `build-browser-check` to the test browser with caching disabled. Open `/performance/browser/index.html?live=1` in the foreground. In the [offline peer environment](../slskdn-handoff.md), run the load test twice with `--features off` and `--features on`, passing `--browser-output` with the absolute path to `build-browser-check/progress.json` both times. Keep the daemon APIs inside the isolated namespace. Require six distinct complete results with `failed` false in the page title and two successful test exits. For synthetic queues use `?size=10000&measure=1`. The fixture is separate from the production build.
+
+## Narrow layouts
+
+The same compact dashboard shows one successful download and 24 successful uploads. Each link opens the full viewport crop. Chrome reported no document overflow. Use the fixture with `?compact=1&locale=de&width=320` and substitute the locale and width below.
+
+| Locale | Width | What to inspect |
+| --- | ---: | --- |
+| [German](de-320.png) | 320 | Long heading wraps within the card beside Refresh. |
+| [Arabic](ar-320.png) | 320 | Right-to-left labels, Latin DHT abbreviation and both counts. |
+| [English](en-390.png) | 390 | Reference for setup, singular download and plural uploads. |
+| [French](fr-390.png) | 390 | Long setup label and singular and plural file descriptions. |
+| [Hebrew](he-390.png) | 390 | Right-to-left setup copy and mixed units. |
+| [Persian](fa-390.png) | 390 | Wrapped disclosure and both counts. |
+
+These are layout checks. No fluent-speaker sign-off is recorded for these captures or the newly drafted session notice. The [catalog status](../../localization-roadmap.md) tracks language coverage separately. Full RTL support and linguistic accuracy remain unconfirmed.
+
+## Keyboard and navigation
+
+On ee11b7c85, Enter on Discover focused Discovery Graph. Down moved to Playlist Intake and Up returned to Discovery Graph. Escape returned to Discover and Tab advanced to Network. Before the fix Escape lost focus and Tab restarted at Overview. Dismissing setup moved focus to Transfer overview. The simulated reconnect button kept focus while disabled and regained its action on authentication.
+
+Enter and Space toggled the Requested sort. A left arrow moved the separator from 150 to 140 px in English and to 160 px in Arabic. Right restored 150 and Home set 75 in both. The [recorded sequence](measurements.json) includes the controls and widths. Screen-reader, zoom and forced-color workflows remain outstanding.
+
+In the running prefixed build at 0aaa9052c, Compact View persisted across reload. Turning it off restored the full menu. After dismissing setup on the dashboard, System Info reopened all 12 setup checks. The footer linked to the fork and upstream repositories before and after login. These automated observations do not measure first-time operator success.
+
+## Connection recovery
+
+The [daemon samples](recovery.csv) and [browser transitions](browser.csv) use Unix seconds. The browser observer sampled the connection control every 250 ms and on visibility changes. The proxy recorded changes on receipt. The local peers ran on loopback with the pinned Soulfind fixture. A test proxy added 40 ms per forwarded block in each direction. Only a disposable copy of the HTML contained the observer.
+
+On b31a1f6fa, direct visits to `/check/dashboard`, `/check/downloads` and `/check/system/info` retained the prefix. Before the fix a charset on the fallback HTML caused links to point outside the prefix. Returning HTTP 404 for the lazy Search bundle showed a recovery alert. Restoring the bundle and selecting Refresh returned to the Search form with the session intact.
+
+The first in-progress sample was at 1798724933.89 and completion at 1798725061.41, a span of 127.52 seconds. Five server socket interruptions affected both peers. On the last interruption both login flags stayed false across eight samples. The navigation control and System Info showed “Connected, not logged in” and returned to “Connected” before reload. Reload retained both statuses. The original 2,097,152 bytes matched exactly without a second request.
+
+With the browser idle, restarting the receiver with its session configuration preserved changed the control from stale to authenticated in 7.00 seconds. Invalidating its session on a second restart returned to login without explaining why. With 0aaa9052c the repeated test showed “Your session ended. Sign in again.” Signing in restored System Info without clearing storage. This tested server rejection of the token. The tab remained visible during the interruptions. Hidden samples at page unload do not establish sustained background wake. A longer idle run and stale service-worker cache still need verification.

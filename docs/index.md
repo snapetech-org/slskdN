@@ -41,6 +41,7 @@
 
 - [Back up and restore](migration/backup.md)
 - [Background jobs](automation/jobs.md)
+- [Browser checks on December 31, 2026](dev/browser-20261231/README.md)
 - [Building slskd from Source](build.md)
 
 ### Guides C

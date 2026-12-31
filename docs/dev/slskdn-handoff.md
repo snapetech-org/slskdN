@@ -1,21 +1,21 @@
 # slskdN handoff
 
-[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...17816932085a2034053fd51278d8fbe842222a3f)
+[Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...0aaa9052ca601cfd36d9e30b7362a1777ba2fc5c)
 
-As of 2026-12-30, **56 verified, 28 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-31, **58 verified, 26 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
 The maintained source is on `remediation/slskdn-handoff`. The new application changes start after `8ccffa4c4`. Review that range separately from the earlier staging work. The latest published [stable release](https://github.com/snapetech-org/slskdN/releases/tag/v2026121619-slskdn.362) predates these changes. No new shipped, disproved or deferred findings are claimed. Unavailable environments and release evidence are recorded as outstanding work below. The historical [verification report](verification-362.md) and [package manifest](verification-362.json) apply to .362 only.
 
-The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 794 samples from December 30 at 15:24:47 to December 31 at 04:38:07 UTC all reported DHT running. They included 159 distinct announcement timestamps, 370 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
+The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 1,350 samples from December 30 at 15:24:47 to December 31 at 13:54:13 UTC all reported DHT running. They included 271 distinct announcement timestamps, 630 distinct successful-contact timestamps and zero recorded recovery attempts. Peak socket count was 17 and peak RSS was 470,646,784 bytes. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
 The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. It also covers the README link removal on main at `54b16f10d`. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,475 tests across 217 files. The Linux startup and options selection passed 54 tests.
 
 ### What the counts mean
 
-- **Verified** covers the 56 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 28 in progress.
+- **Verified** covers the 58 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 26 in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -23,6 +23,8 @@ The [change review](change-review.json) covers all 218 commits from .362 through
 Use `python3 scripts/check_handoff.py --json` for one record per ID with its acceptance criteria, evidence and remaining task. The check rejects mismatched priorities, work packages and states.
 
 ## Local verification
+
+The [December 31 browser checks](browser-20261231/README.md) include six active load cases, five disconnects, prefixed login and recovery, keyboard controls and six narrow layouts. All 53 path and startup tests and 1,478 Web UI tests passed. The production bundle check covered 100 assets. F51 met its performance limits. F77 met the catalog count, review labeling and screenshot criteria. Fluent speakers still need to review the machine drafts before any translation quality claim.
 
 The [network profile test](../../scripts/test-network-profile.py) uses the Web editor transformation and a private loopback namespace. Start with all seven native switches enabled. Applying the reduction profile leaves SongID independent. Disabling SongID separately leaves no enabled switches. Restoring the original profile returns all seven. This requires a Release daemon build and installed Web dependencies.
 
@@ -194,19 +196,17 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | [F15](slskdn-remediation-register.md#f15) | W04 | Platform | Verify listeners, shares, login and upgrade on DSM, including a separately authorized reboot test. |
 | [F42](slskdn-remediation-register.md#f42) | W05 | Duration | Complete the corrected observation on 975fe6a35. Check contact, announcement progress and recovery across the full interval. |
 | [F73](slskdn-remediation-register.md#f73) | W05 | Publication | Verify the [listed gaps](package-listings.md) are fixed in published listings and real installation prompts. |
-| [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Reproduce long idle sessions with an active transfer through a delayed reverse proxy and repeated reconnects. |
-| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat the wake and expiry tests in a real idle browser through a daemon restart with a URL prefix and stale cached chunks. |
-| [F51](slskdn-remediation-register.md#f51) | W06 | Performance | Measure browser rendering and input latency under the same active workload and set browser regression limits. |
+| [F44](slskdn-remediation-register.md#f44) | W06 | Duration | Extend the [five-interruption run](browser-20261231/README.md#connection-recovery) beyond two minutes of transfer activity with a backgrounded browser and the reported proxy conditions. |
+| [F46](slskdn-remediation-register.md#f46) | W06 | Runtime | Repeat [prefixed recovery](browser-20261231/README.md#connection-recovery) with a genuinely backgrounded tab and stale service-worker cache. Visible idle restart, login recovery and missing module checks passed. |
 | [F06](slskdn-remediation-register.md#f06) | W07 | Candidate | Repeat smoke tests on each public artifact and match its candidate version, platform and digest. |
 | [F07](slskdn-remediation-register.md#f07) | W07 | Publication | Repeat the [container checks](../../packaging/smoke/README.md#container-transfers-and-upgrades) for the final images and collect equivalent stage receipts for the remaining supported packages. |
 | [F20](slskdn-remediation-register.md#f20) | W07 | Platform | Verify self-contained servicing and rollback across the remaining distribution targets before changing feeds. |
 | [F22](slskdn-remediation-register.md#f22) | W07 | Candidate | Match SBOM, provenance, signing status and verification commands to each final artifact. |
-| [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images and inspect rendered source links. Both .362 image architectures lacked three notices. |
-| [F77](slskdn-remediation-register.md#f77) | W08 | Localization | Review translations with native speakers and record plural, long-string and RTL layouts. |
+| [F76](slskdn-remediation-register.md#f76) | W07 | Publication | Verify corrected notices in new packages and images. Both rendered source links passed before and after login. Both .362 image architectures lacked three notices. |
 | [F78](slskdn-remediation-register.md#f78) | W08 | Operator | Measure first-download completion with new users in compact navigation and verify reversal. |
 | [F79](slskdn-remediation-register.md#f79) | W08 | Operator | Have a new operator configure credentials, skip setup and return to the checklist. |
 | [F80](slskdn-remediation-register.md#f80) | W08 | Operator | Record new-user task success against the versioned synthetic desktop and mobile tour. |
-| [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Check Discover with arrows and Escape, setup dismissal and reconnect focus in a browser. Verify zoom, high contrast, RTL and screen-reader output across core tasks. |
+| [F81](slskdn-remediation-register.md#f81) | W08 | Accessibility | Extend the [browser keyboard checks](browser-20261231/README.md#keyboard-and-navigation) to zoom, forced colors, screen-reader output and full RTL workflows. |
 | [F55](slskdn-remediation-register.md#f55) | W09 | Review | Verify live triage, identify external automation and check that public replies omit private data. |
 | [F57](slskdn-remediation-register.md#f57) | W10 | Candidate | Repeat the [offline rehearsal](release-checklist.md#release-note-rehearsal) with the actual version heading and confirm published notes and announcements. |
 | [F01](slskdn-remediation-register.md#f01) | W10 | Publication | Repeat the [Linux profile checks](../migration/upgrade.md#web-login-rollout-after-362) on public replacements and complete each remaining channel. |

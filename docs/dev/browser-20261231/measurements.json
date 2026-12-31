@@ -1,0 +1,547 @@
+{
+  "active": [
+    {
+      "backgroundFiles": 0,
+      "optional": false,
+      "boot": 1.893153133976739,
+      "waveSeconds": 5.512592913000844,
+      "latencyMs": {
+        "idle": 2.6514939963817596,
+        "active": 2.2285500017460436
+      },
+      "samples": {
+        "idle": 20,
+        "active": 52
+      },
+      "peakMiB": 304.93359375,
+      "cpuSeconds": 5.07,
+      "sockets": 8,
+      "apiP95ms": 2.6514939963817596,
+      "scanSeconds": 1.9007446749892551,
+      "browser": {
+        "backgroundFiles": 0,
+        "optional": false,
+        "renderMs": 18,
+        "firstByte": 196605,
+        "times": [
+          33,
+          39,
+          39,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41
+        ],
+        "lastByte": 904383,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    },
+    {
+      "backgroundFiles": 2000,
+      "optional": false,
+      "boot": 1.8778948910185136,
+      "waveSeconds": 5.51572475899593,
+      "latencyMs": {
+        "idle": 3.111878002528101,
+        "active": 2.2388200159184635
+      },
+      "samples": {
+        "idle": 20,
+        "active": 52
+      },
+      "peakMiB": 318.0859375,
+      "cpuSeconds": 5.170000000000001,
+      "sockets": 8,
+      "apiP95ms": 3.111878002528101,
+      "scanSeconds": 1.8863184720103163,
+      "browser": {
+        "backgroundFiles": 2000,
+        "optional": false,
+        "renderMs": 8,
+        "firstByte": 157284,
+        "times": [
+          38,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41
+        ],
+        "lastByte": 865062,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    },
+    {
+      "backgroundFiles": 50000,
+      "optional": false,
+      "boot": 3.4938377669896,
+      "waveSeconds": 5.518978263979079,
+      "latencyMs": {
+        "idle": 2.7148240187671036,
+        "active": 2.3054659832268953
+      },
+      "samples": {
+        "idle": 20,
+        "active": 52
+      },
+      "peakMiB": 361.515625,
+      "cpuSeconds": 8.01,
+      "sockets": 8,
+      "apiP95ms": 2.7148240187671036,
+      "scanSeconds": 3.5052094149868935,
+      "browser": {
+        "backgroundFiles": 50000,
+        "optional": false,
+        "renderMs": 18,
+        "firstByte": 196605,
+        "times": [
+          39,
+          39,
+          39,
+          39,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41,
+          41,
+          41,
+          41
+        ],
+        "lastByte": 904383,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    },
+    {
+      "backgroundFiles": 0,
+      "optional": true,
+      "boot": 1.9124913289851975,
+      "waveSeconds": 5.514074659004109,
+      "latencyMs": {
+        "idle": 2.986901003168896,
+        "active": 2.1115690178703517
+      },
+      "samples": {
+        "idle": 20,
+        "active": 52
+      },
+      "peakMiB": 314.70703125,
+      "cpuSeconds": 5.32,
+      "sockets": 12,
+      "apiP95ms": 2.986901003168896,
+      "scanSeconds": 1.9211460599908605,
+      "browser": {
+        "backgroundFiles": 0,
+        "optional": true,
+        "renderMs": 21,
+        "firstByte": 157284,
+        "times": [
+          39,
+          39,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41,
+          41
+        ],
+        "lastByte": 865062,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    },
+    {
+      "backgroundFiles": 2000,
+      "optional": true,
+      "boot": 1.8831810129922815,
+      "waveSeconds": 5.604693878995022,
+      "latencyMs": {
+        "idle": 2.9025909898336977,
+        "active": 2.614013006677851
+      },
+      "samples": {
+        "idle": 20,
+        "active": 52
+      },
+      "peakMiB": 331.703125,
+      "cpuSeconds": 5.2,
+      "sockets": 12,
+      "apiP95ms": 2.9025909898336977,
+      "scanSeconds": 1.8920650389918592,
+      "browser": {
+        "backgroundFiles": 2000,
+        "optional": true,
+        "renderMs": 6,
+        "firstByte": 157284,
+        "times": [
+          34,
+          39,
+          39,
+          39,
+          39,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41,
+          41,
+          46
+        ],
+        "lastByte": 865062,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    },
+    {
+      "backgroundFiles": 50000,
+      "optional": true,
+      "boot": 3.4963090249802917,
+      "waveSeconds": 5.50575521501014,
+      "latencyMs": {
+        "idle": 2.434772002743557,
+        "active": 2.6893860194832087
+      },
+      "samples": {
+        "idle": 20,
+        "active": 51
+      },
+      "peakMiB": 372.51171875,
+      "cpuSeconds": 8.18,
+      "sockets": 12,
+      "apiP95ms": 2.6893860194832087,
+      "scanSeconds": 3.5064169749966823,
+      "browser": {
+        "backgroundFiles": 50000,
+        "optional": true,
+        "renderMs": 18,
+        "firstByte": 196605,
+        "times": [
+          39,
+          39,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40,
+          41,
+          41,
+          41
+        ],
+        "lastByte": 904383,
+        "sortP95Ms": 41,
+        "failed": false
+      }
+    }
+  ],
+  "synthetic": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 0,
+      "renderMs": 31,
+      "mounted": 0,
+      "sortP95Ms": 40,
+      "sort": "descending"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 1,
+      "renderMs": 31,
+      "mounted": 1,
+      "sortP95Ms": 41,
+      "sort": "descending"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sortP95Ms": 41,
+      "sort": "descending"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 10000,
+      "renderMs": 38,
+      "mounted": 23,
+      "sortP95Ms": 41,
+      "sort": "descending"
+    },
+    {
+      "locale": "ar",
+      "width": 320,
+      "overflow": 0,
+      "size": 10000,
+      "renderMs": 32,
+      "mounted": 23,
+      "sortP95Ms": 41,
+      "sort": "descending"
+    }
+  ],
+  "keyboard": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "links": [
+        "https://github.com/snapetech-org/slskdN",
+        "https://github.com/slskd/slskd"
+      ]
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "phase": "stale",
+      "disabled": "true",
+      "focus": "Waiting for status"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "phase": "authenticated",
+      "disabled": "false",
+      "focus": "Connected"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "Discovery Graph"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "Playlist Intake"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "Discovery Graph"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "nav-group-discover"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "nav-group-network"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "focus": "Transfer overview"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "ascending",
+      "focus": "Requested"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "descending",
+      "focus": "Requested"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "150",
+      "focus": ""
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "140",
+      "focus": ""
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "150",
+      "focus": ""
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 35,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "75",
+      "focus": ""
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "ascending",
+      "focus": "مطلوب"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "descending",
+      "focus": "مطلوب"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "150",
+      "focus": ""
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "160",
+      "focus": ""
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "150",
+      "focus": ""
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "overflow": 0,
+      "size": 100,
+      "renderMs": 38,
+      "mounted": 23,
+      "sort": "descending",
+      "widthPx": "75",
+      "focus": ""
+    }
+  ]
+}
