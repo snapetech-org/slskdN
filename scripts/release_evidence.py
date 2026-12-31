@@ -178,8 +178,36 @@ def archive_receipts(manifest, receipts, head, version):
              "archive_host": seen.get(name)} for name in sorted(expected)]
 
 
-def readiness(lanes, verified, notes, version, archives):
+def change_reviews(index, base, messages):
+    """Attach review instructions to exact commits. Never infer passing tests."""
+    concerns = index["concerns"]
+    for key, rules in concerns.items():
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or any(
+                not isinstance(rules.get(field), str) or not rules[field].strip()
+                for field in ("rationale", "checks", "upgrade", "recovery")):
+            raise ValueError(f"Incomplete review instructions for {key}")
+    historical = index["commits"] if index["base"] == base else {}
+    results = {}
+    for sha, message in messages.items():
+        value = historical.get(sha)
+        if value is None:
+            # Only accept one explicit selector in the final trailer paragraph.
+            _, sep, paragraph = message.rstrip().rpartition("\n\n")
+            matches = re.findall(r"^Release-Review:[ \t]*(.*)$", paragraph, re.MULTILINE)
+            value = matches[0] if sep and len(matches) == 1 else ""
+        names = [key.strip() for key in value.split(",")]
+        results[sha] = names if len(set(names)) == len(names) and all(key in concerns for key in names) else []
+    return results
+
+
+def table_text(value):
+    return re.sub(r"([^\w\s])", r"\\\1", " ".join(value.split()))
+
+
+def readiness(lanes, verified, notes, version, archives, unreviewed=()):
     gaps = []
+    if unreviewed:
+        gaps.append(f"change review for {len(unreviewed)} commits")
     for name in LANES:
         lane = lanes[name]
         if lane["status"] != "success" or not lane["jobs"] or any(
@@ -245,7 +273,11 @@ def main():
     print("- Exact CI gate — " + ("verified" if verified else "unverified"))
     notes = notes_status(base, head, args.version)
     print("- Versioned notes — " + notes)
-    verdict = readiness(lanes, verified, notes, args.version, archives)
+    index = json.loads(output("git", "show", head + ":docs/dev/change-review.json"))
+    messages = {sha: output("git", "show", "-s", "--format=%B", sha) for sha in commits}
+    mapped = change_reviews(index, base, messages)
+    unreviewed = [sha for sha in commits if not mapped[sha]]
+    verdict = readiness(lanes, verified, notes, args.version, archives, unreviewed)
     print(f"- **Release readiness — {verdict['status']}**")
     for gap in verdict["missing_or_unsuccessful"]:
         print(f"  - Missing or unsuccessful — {gap}")
@@ -254,12 +286,21 @@ def main():
         print(f"  - `{archive['name']}` — {state}")
     rows = []
     print("- Channel coverage — match each tested digest to its version and source before promotion\n")
-    print("| Commit | Audit | CodeQL | Skip marker |")
-    print("| --- | --- | --- | --- |")
+    print("## Change review")
+    print("The checks below are required procedures. See the job results for execution evidence.\n")
+    print("| Concern | Purpose | Checks | Upgrade impact | Recovery |")
+    print("| --- | --- | --- | --- | --- |")
+    for name in sorted(set().union(*mapped.values())):
+        rules = index["concerns"][name]
+        details = " | ".join(table_text(rules[k]) for k in ("rationale", "checks", "upgrade", "recovery"))
+        print(f"| {name} | {details} |")
+    print("\n| Commit | Subject | Concerns | Audit | CodeQL | Skip marker |")
+    print("| --- | --- | --- | --- | --- | --- |")
     for sha in commits:
-        message = output("git", "show", "-s", "--format=%B", sha)
+        message = messages[sha]
         skip = classify_commit(sha, message)
-        row = {"sha": sha, "skip": skip}
+        subject = message.partition("\n")[0]
+        row = {"sha": sha, "subject": subject, "concerns": mapped[sha], "skip": skip}
         if skip == "**review skip**":
             row["review"] = skip_impact(sha, head)
         for lane in ("Audit", "CodeQL"):
@@ -267,7 +308,8 @@ def main():
             row[lane] = {"id": run["id"], "status": run["conclusion"] or run["status"]} if run else None
         rows.append(row)
         audit, code = (link(latest.get((sha, lane))) for lane in ("Audit", "CodeQL"))
-        print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {audit} | {code} | {skip} |")
+        groups = ", ".join(mapped[sha]) or "**needs review**"
+        print(f"| [{sha[:10]}]({URL}/commit/{sha}) | {table_text(subject)} | {groups} | {audit} | {code} | {skip} |")
 
     reviews = [row for row in rows if "review" in row]
     if reviews:
@@ -287,6 +329,7 @@ def main():
             "schema": 1, "repository": REPO, "base": base, "source": head,
             "version": args.version, "notes": notes, "exact_ci_verified": verified,
             "checks": lanes, "commits": rows, "readiness": verdict, "archives": archives,
+            "concerns": index["concerns"], "unreviewed": unreviewed,
             "package_digests_verified": False, "rollback_verified": False,
             "limitations": [
                 "Package smoke identifies the workflow revision. Verify each tested artifact digest separately.",

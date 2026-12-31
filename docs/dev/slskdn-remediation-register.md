@@ -31,7 +31,7 @@ source edits as runtime or release evidence.
 
 ### 2026-12-30 current register
 
-**53 verified, 31 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
+**54 verified, 30 in progress, 0 open**. The [current handoff](slskdn-handoff.md) lists the remaining checks, local test scope and publication status. The latest local checks verified F59, F84, F11, F50, F08, F83, F40, F33, F02, F04, F05, F24, F32, F45 and F49. No candidate or package was promoted.
 
 [Audit 150](https://github.com/snapetech-org/slskdN/actions/runs/52837771334/job/163563354339) passed 738 selected backend tests, 103 UI tests, three additional checks and eight Chromium journeys on 099eebd8f. A fresh browser with no client shares completed the 287,069-byte transfer in 19.377 seconds from Search, including 2.891 seconds from Download. The automated journey also recovered from a missing route script. New-user studies remain separate.
 
@@ -216,7 +216,7 @@ The branch API reported main as unprotected. The Nov 30–Dec 29 sample has 109 
 
 **Evidence** — [Main](https://api.github.com/repos/snapetech-org/slskdN/branches/main) · [85-file commit](https://github.com/snapetech-org/slskdN/commit/6bda2a346d1ebf19c9b9ee3873f13c83842566cd) · [Commit history](https://github.com/snapetech-org/slskdN/commits/22054faf9dc6fcf3bfd429fca105556b9f78e33f/)
 
-- [ ] In progress — [direct-main guidance](release-checklist.md) records rationale, tests and rollback. The [tag helper](../../scripts/create-release-tag.sh) pins the verified commit and rechecks remote main. [Local repository tests](../../scripts/test-release-branch-sync.sh) reject moved and missing refs. The branch API still reports no protection. No settings changed. Adoption across maintainers remains unverified · F59
+- [x] Verified — The [review index](change-review.json) covers every SHA in the 218-commit range from .362 through `fae373d18`. The [report](../../scripts/release_evidence.py) links subjects to 12 concerns with rationale, required checks, migration impact and recovery. Missing selections keep readiness incomplete. The [tag helper](../../scripts/create-release-tag.sh) requires exact private CI and checks remote main again before tagging. Eleven release-report tests, eleven gate tests, branch movement and skip fixtures passed. The [branch policy recommendation](release-checklist.md#direct-changes-to-main) preserves direct pushes. Main remains unprotected. Release validation and historical skips remain under F56 and F60 · F59
 
 ### F60
 

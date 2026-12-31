@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from release_evidence import LANES, REPO, URL, archive_receipts, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
+from release_evidence import LANES, REPO, URL, archive_receipts, change_reviews, table_text, checks, lane_evidence, link, notes_status, readiness, skip_impact, skip_reason
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -13,6 +13,29 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(skip_impact("merge", "candidate"), {
             "first_parent_paths": ["one", "two\nwords"], "different_at_head": ["two\nwords"]})
         self.assertEqual(output.call_args_list[1].args[0][-2:], ["first", "merge"])
+
+    def test_review_requires_exact_revision_or_explicit_trailer(self):
+        group = dict(rationale="intent", checks="test", upgrade="impact", recovery="restore")
+        index = dict(base="base", commits={"abc": "one,two"}, concerns={"one": group, "two": group})
+        messages = {"abc": "subject", "def": "change\n\nRelease-Review: two, one",
+                    "no-review": "other", "typo": "change\n\nRelease-Review: typo",
+                    "repeated": "change\n\nRelease-Review: one\nRelease-Review: two",
+                    "body": "change\n\nRelease-Review: one\n\nmore text"}
+        result = change_reviews(index, "base", messages)
+        self.assertEqual(result["abc"], ["one", "two"])
+        self.assertEqual(result["def"], ["two", "one"])
+        for key in ("no-review", "typo", "repeated", "body"):
+            self.assertEqual(result[key], [])
+        self.assertEqual(change_reviews(index, "different", messages)["abc"], [])
+        group["recovery"] = " "
+        with self.assertRaises(ValueError):
+            change_reviews(index, "base", messages)
+
+    def test_review_gaps_block_readiness(self):
+        lanes = {name: dict(status="success", jobs=[dict(status="success")]) for name in LANES}
+        verdict = readiness(lanes, True, "validated for v", "v", [dict(version_checked=True)] * 6, ["abc"])
+        self.assertEqual(verdict["status"], "incomplete")
+        self.assertEqual(table_text("fix | [link](url)"), r"fix \| \[link\]\(url\)")
 
     def test_pinned_archive_matches_one_candidate_only(self):
         version = "2026121619-slskdn.362"

@@ -13,6 +13,22 @@ and outcomes, the upgrade impact and how to revert safely. Record later
 private runner results against the actual commit in the range report. Preserve
 existing user data during rollback.
 
+The [change review](change-review.json) groups exact commits since .362 by
+concern. The [range report](../../scripts/release_evidence.py) prints each
+subject and links to the diff. Use the concern table to find the purpose,
+checks, upgrade impact and recovery steps. Required checks are instructions.
+Only the run links and retained test records show execution.
+
+When adding a change, include a final commit trailer such as
+`Release-Review: credentials,storage` using the concern names in the file.
+For a published commit without a trailer, map its full SHA in the index
+for the current base. Keep the subject and body specific to the change.
+Update the concern instructions if the change needs different checks or
+recovery steps. The report marks missing, duplicate or unknown selectors
+as incomplete. When the stable base changes, retain the old report and
+start a new map keyed to the new base SHA. A selector does not grant
+approval, waive a CI skip or replace the exact CI gate at tag creation.
+
 Keep ordinary fast-forward pushes available. A branch rule blocking
 deletion and force pushes would protect the history used by the report.
 Review that setting with the repository owner separately.

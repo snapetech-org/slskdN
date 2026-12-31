@@ -2,7 +2,7 @@
 
 [Register](slskdn-remediation-register.md) · [Execution plan](slskdn-remediation-plan.md) · [Changes since the previous handoff](https://github.com/snapetech-org/slskdN/compare/8ccffa4c430e49e526f931f6da3dd31e7db84a20...17816932085a2034053fd51278d8fbe842222a3f)
 
-As of 2026-12-30, **53 verified, 31 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
+As of 2026-12-30, **54 verified, 30 in progress, 0 open**. All 84 findings have an implementation or investigation record. Each linked register entry gives its original evidence, priority and acceptance test. The table below gives the next observable result needed for each unfinished item.
 
 ## Delivery
 
@@ -10,10 +10,12 @@ The maintained source is on `remediation/slskdn-handoff`. The new application ch
 
 The five-day interval belongs to F42 alone. It measures recovery during sustained operation on a specific build. It does not gate every release. The first 652 samples from December 30 at 15:24:47 to December 31 at 02:16:06 UTC all reported DHT running. They included 130 distinct announcement timestamps, 303 distinct successful-contact timestamps and zero recorded recovery attempts. The largest sampling gap was 68.02 s. The 120-hour observation remains in progress.
 
+The [change review](change-review.json) covers all 218 commits from .362 through `fae373d18` across 12 concerns. The [release report](../../scripts/release_evidence.py) also reads explicit review trailers on later changes. It distinguishes required procedures from recorded CI results. The full Web UI run on Node 26.15.0 passed 1,463 tests across 216 files. The Linux startup and options selection passed 54 tests.
+
 ### What the counts mean
 
-- **Verified** covers the 53 checked acceptance cases. The register identifies the tested scope.
-- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 31 in progress.
+- **Verified** covers the 54 checked acceptance cases. The register identifies the tested scope.
+- **Implemented, awaiting independent evidence** includes interface and guide changes that require real operators, native platforms or published packages. These stay within the 30 in progress.
 - **Still under development** includes sustained workload and recovery checks. These also stay in progress.
 - **Blocked evidence** includes the unpublished candidate, unavailable native targets and the unfinished observation interval. The register records the last evidence. The remaining checks table gives the next test and its prerequisite.
 - **Shipped** is recorded by version and digest only. No item in this change set is counted as newly shipped. No finding has been reclassified as disproved or deferred in this pass.
@@ -152,7 +154,6 @@ The work package identifies the responsible area. The slskdN maintainer coordina
 | Finding | Area | Condition | Next check |
 | --- | --- | --- | --- |
 | [F56](slskdn-remediation-register.md#f56) | W01 | Candidate | Tie full validation, versioned notes and package receipts to one candidate SHA. |
-| [F59](slskdn-remediation-register.md#f59) | W01 | Review | Audit the rationale, tests, upgrade impact and recovery instructions for each change in the release range. |
 | [F60](slskdn-remediation-register.md#f60) | W01 | Candidate | Resolve the ten historical skip markers and attach the final candidate range report. |
 | [F61](slskdn-remediation-register.md#f61) | W01 | Review | Confirm an authorized reviewer can verify an updated contribution against its actual head and read-only permissions. |
 | [F13](slskdn-remediation-register.md#f13) | W02 | Platform | Install the corrected public Ubuntu package on clean Jammy and Noble guests and verify its publisher. |
