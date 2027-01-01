@@ -1,0 +1,283 @@
+name: CodeQL private JIT
+
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' && inputs.pr_number != '' &&
+      format('owner-pr:{0}:{1}:{2}:action:{3}:pool:{4}', inputs.pr_number, inputs.pr_sha, inputs.target_run_id, inputs.action, inputs.runner_pool) ||
+      github.event_name == 'workflow_dispatch' &&
+      format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) ||
+      'CodeQL private main scan' }}
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 7 * * 3'
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, labeled]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Private CodeQL validation
+        type: choice
+        options: [ci]
+        required: true
+      runner_pool:
+        description: Private ephemeral JIT runners only
+        type: choice
+        options: [private]
+        default: private
+        required: true
+      pr_number:
+        description: Trusted owner PR number
+        type: string
+        required: false
+      pr_sha:
+        description: Exact trusted owner PR head SHA
+        type: string
+        required: false
+      target_run_id:
+        description: Successful metadata-only pull_request_target run
+        type: string
+        required: false
+      pr_author:
+        description: Trusted owner PR author
+        type: string
+        required: false
+      pr_repository:
+        description: Trusted owner PR head repository
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.event_name }}-${{ inputs.pr_number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr_number != '' && github.actor == 'github-actions[bot]') }}
+
+jobs:
+  dispatch-owner-pr:
+    name: Dispatch trusted owner PR validation
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      ((github.event.action == 'labeled' &&
+        (startsWith(github.event.label.name, 'action:') || startsWith(github.event.label.name, 'pool:'))) ||
+       github.event.action == 'opened' || github.event.action == 'synchronize' ||
+       github.event.action == 'reopened' ||
+       (github.event.action == 'edited' && github.event.changes.base.ref.from != '')) &&
+      contains(github.event.pull_request.labels.*.name, 'action:ci') &&
+      contains(github.event.pull_request.labels.*.name, 'pool:private') &&
+      github.actor == 'snapetech' &&
+      github.event.pull_request.user.login == 'snapetech' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.repo.id == github.repository_id &&
+      github.event.pull_request.base.ref == 'main'
+    timeout-minutes: 5
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-packer","ng-main-run-{0}","gha-{0}-owner-pr-dispatcher"]}}', github.run_id)) }}
+    permissions:
+      actions: write
+      contents: none
+      pull-requests: read
+    steps:
+      - name: Dispatch PR-head validation from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          TARGET_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from urllib.request import Request, urlopen
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          number = os.environ["PR_NUMBER"]
+          sha = os.environ["PR_SHA"]
+          pr_repository = os.environ["PR_REPOSITORY"]
+          pr_author = os.environ["PR_AUTHOR"]
+          target_run_id = os.environ["TARGET_RUN_ID"]
+          token = os.environ["GH_TOKEN"]
+          labels = json.loads(os.environ["PR_LABELS_JSON"])
+          action_labels = [label for label in labels if isinstance(label, str) and label.startswith("action:")]
+          pool_labels = [label for label in labels if isinstance(label, str) and label.startswith("pool:")]
+          if action_labels != ["action:ci"] or pool_labels != ["pool:private"]:
+              raise SystemExit("owner PR requires exactly action:ci and pool:private")
+          if repository != "snapetech-org/slskdN" or pr_author != "snapetech" or pr_repository.lower() != repository.lower():
+              raise SystemExit("private validation only accepts the repository owner's same-repository PR")
+          if not re.fullmatch(r"[1-9][0-9]*", number) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise SystemExit("invalid pull request metadata")
+          if not re.fullmatch(r"[1-9][0-9]*", target_run_id):
+              raise SystemExit("invalid metadata run ID")
+
+          current = Request(
+              f"https://api.github.com/repos/snapetech-org/slskdN/pulls/{number}",
+              headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}"},
+          )
+          with urlopen(current, timeout=20) as response:
+              live = json.load(response)
+          live_labels = sorted(
+              label["name"] for label in live["labels"]
+              if label["name"].startswith(("action:", "pool:"))
+          )
+          if (
+              live["state"] != "open" or live["merged"] or live["base"]["ref"] != "main" or
+              live["head"]["sha"] != sha or
+              (live["head"].get("repo") or {}).get("full_name") != pr_repository or
+              live["user"]["login"] != pr_author or
+              live_labels != ["action:ci", "pool:private"]
+          ):
+              print("PR closed or dispatch metadata changed. Skipping obsolete validation.")
+              raise SystemExit(0)
+
+          payload = json.dumps({
+              "ref": "main",
+              "inputs": {
+                  "action": "ci",
+                  "runner_pool": "private",
+                  "pr_number": number,
+                  "pr_sha": sha,
+                  "target_run_id": target_run_id,
+                  "pr_author": pr_author,
+                  "pr_repository": pr_repository,
+              },
+          }).encode("utf-8")
+          request = Request(
+              "https://api.github.com/repos/snapetech-org/slskdN/actions/workflows/codeql.yml/dispatches",
+              data=payload,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+              method="POST",
+          )
+          with urlopen(request, timeout=20) as response:
+              if response.status != 204:
+                  raise SystemExit(f"workflow dispatch returned HTTP {response.status}")
+          PY
+
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request_target' &&
+      (github.event_name != 'workflow_dispatch' ||
+       (inputs.pr_number == '' && inputs.pr_sha == '' && inputs.target_run_id == '' && inputs.pr_author == '' && inputs.pr_repository == '') ||
+       (inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' &&
+        inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository &&
+        (github.actor == 'snapetech' || github.actor == 'github-actions[bot]')))
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-{1}-analyze"]}}', github.run_id, strategy.job-index)) }}
+    timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - language: actions
+            build_mode: none
+          - language: csharp
+            build_mode: none
+          - language: javascript-typescript
+            build_mode: none
+          - language: python
+            build_mode: none
+          - language: ruby
+            build_mode: none
+    steps:
+      - name: Check out the exact analyzed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.pr_sha != '' && inputs.pr_sha || github.sha }}
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build_mode }}
+      - name: Analyze without uploading to the workflow ref
+        id: analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: sarif
+          upload: never
+      - name: Upload results to the exact analyzed ref
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: ${{ steps.analyze.outputs.sarif-output }}
+          category: /language:${{ matrix.language }}
+          ref: ${{ inputs.pr_number != '' && format('refs/pull/{0}/head', inputs.pr_number) || 'refs/heads/main' }}
+          sha: ${{ inputs.pr_sha != '' && inputs.pr_sha || github.sha }}
+
+  report-owner-pr-check:
+    name: Report trusted owner PR validation
+    needs: [analyze]
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' &&
+      inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository &&
+      (github.actor == 'snapetech' || github.actor == 'github-actions[bot]')
+    timeout-minutes: 5
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slskdn","ng-main-run-{0}","gha-{0}-owner-pr-reporter"]}}', github.run_id)) }}
+    permissions:
+      checks: write
+      contents: none
+    steps:
+      - name: Attach CodeQL result to the PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ inputs.pr_sha }}
+          ANALYZE_RESULT: ${{ needs.analyze.result }}
+          VALIDATION_RUN_ID: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from urllib.request import Request, urlopen
+
+          sha = os.environ["PR_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise SystemExit("invalid pull request head SHA")
+          result = os.environ["ANALYZE_RESULT"]
+          conclusion = "success" if result == "success" else ("cancelled" if result == "cancelled" else "failure")
+          run_id = os.environ["VALIDATION_RUN_ID"]
+          payload = json.dumps({
+              "name": "slskdN CodeQL owner PR",
+              "head_sha": sha,
+              "external_id": run_id,
+              "status": "completed",
+              "conclusion": conclusion,
+              "details_url": f"https://github.com/snapetech-org/slskdN/actions/runs/{run_id}",
+              "output": {
+                  "title": "slskdN CodeQL " + conclusion,
+                  "summary": "See the linked main-pinned workflow run for analysis details.",
+              },
+          }).encode("utf-8")
+          request = Request(
+              "https://api.github.com/repos/snapetech-org/slskdN/check-runs",
+              data=payload,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Content-Type": "application/json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+              method="POST",
+          )
+          with urlopen(request, timeout=20) as response:
+              if response.status not in {201, 202}:
+                  raise SystemExit(f"check creation returned HTTP {response.status}")
+          PY
