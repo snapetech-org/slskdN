@@ -201,6 +201,11 @@ jobs:
         with:
           ref: ${{ inputs.pr_sha != '' && inputs.pr_sha || github.sha }}
           persist-credentials: false
+      - name: Set up Node.js for JavaScript and TypeScript extraction
+        if: matrix.language == 'javascript-typescript'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
