@@ -285,13 +285,11 @@ namespace slskd.Search.API
         ///     Deletes the search corresponding to the specified <paramref name="id"/>.
         /// </summary>
         /// <param name="id">The unique id of the search.</param>
-        /// <response code="204">The search was deleted.</response>
-        /// <response code="404">A search with the specified id could not be found.</response>
+        /// <response code="204">The search was deleted, or no search with the specified id existed.</response>
         /// <returns></returns>
         [HttpDelete("{id}")]
         [Authorize(Policy = AuthPolicy.Any, Roles = AuthRole.ReadWriteOrAdministrator)]
         [ProducesResponseType(204)]
-        [ProducesResponseType(404)]
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             if (Program.IsRelayAgent)
@@ -303,7 +301,11 @@ namespace slskd.Search.API
 
             if (search == default)
             {
-                return NotFound();
+                // DELETE is idempotent: if the search is already gone (removed
+                // by a client, expired by retention, or cleared by a restart),
+                // report success so clients such as Tubifarry/Lidarr don't log
+                // spurious 404 errors during cleanup.
+                return NoContent();
             }
 
             await Searches.DeleteAsync(search);
