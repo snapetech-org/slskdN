@@ -4,6 +4,7 @@
 namespace slskd.Tests.Unit.Search.API;
 
 using System.Linq;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -118,6 +119,38 @@ public class SearchesControllerTests
                 It.IsAny<SearchQuery>(),
                 It.IsAny<SearchScope>(),
                 It.Is<SearchOptions>(options => options.SearchTimeout == 10000),
+                It.IsAny<List<string>>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Post_AcceptsSearchTimeoutInMillisecondsFromUpstreamClients()
+    {
+        var searchService = new Mock<ISearchService>();
+        searchService
+            .Setup(service => service.StartAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<SearchQuery>(),
+                It.IsAny<SearchScope>(),
+                It.IsAny<SearchOptions>(),
+                It.IsAny<List<string>>()))
+            .ReturnsAsync(new slskd.Search.Search { Id = Guid.NewGuid(), SearchText = "hello" });
+
+        var controller = CreateController(searchService);
+
+        var result = await controller.Post(new SearchRequest
+        {
+            SearchText = "hello",
+            SearchTimeout = 30000,
+        });
+
+        Assert.IsType<OkObjectResult>(result);
+        searchService.Verify(
+            service => service.StartAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<SearchQuery>(),
+                It.IsAny<SearchScope>(),
+                It.Is<SearchOptions>(options => options.SearchTimeout == 30000),
                 It.IsAny<List<string>>()),
             Times.Once);
     }
@@ -345,6 +378,50 @@ public class SearchesControllerTests
         var error = Assert.IsType<ConflictObjectResult>(result);
         Assert.DoesNotContain("sensitive detail", error.Value?.ToString() ?? string.Empty);
         Assert.Equal("Search could not be started", error.Value);
+    }
+
+    [Fact]
+    public async Task Delete_WithMissingSearch_ReturnsNoContentWithoutDeleting()
+    {
+        var searchService = new Mock<ISearchService>();
+        searchService
+            .Setup(service => service.FindAsync(
+                It.IsAny<Expression<Func<slskd.Search.Search, bool>>>(),
+                It.IsAny<bool>()))
+            .ReturnsAsync((slskd.Search.Search?)null);
+
+        var controller = CreateController(searchService);
+
+        var result = await controller.Delete(Guid.NewGuid());
+
+        Assert.IsType<NoContentResult>(result);
+        searchService.Verify(
+            service => service.DeleteAsync(It.IsAny<slskd.Search.Search>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Delete_WithExistingSearch_DeletesAndReturnsNoContent()
+    {
+        var search = new slskd.Search.Search { Id = Guid.NewGuid(), SearchText = "hello" };
+        var searchService = new Mock<ISearchService>();
+        searchService
+            .Setup(service => service.FindAsync(
+                It.IsAny<Expression<Func<slskd.Search.Search, bool>>>(),
+                It.IsAny<bool>()))
+            .ReturnsAsync(search);
+        searchService
+            .Setup(service => service.DeleteAsync(search))
+            .Returns(Task.CompletedTask);
+
+        var controller = CreateController(searchService);
+
+        var result = await controller.Delete(search.Id);
+
+        Assert.IsType<NoContentResult>(result);
+        searchService.Verify(
+            service => service.DeleteAsync(search),
+            Times.Once);
     }
 
     private static SearchesController CreateController(Mock<ISearchService>? searchService = null)

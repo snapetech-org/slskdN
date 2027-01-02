@@ -98,9 +98,13 @@ namespace slskd.Search.API
         public List<string>? Providers { get; set; }
 
         /// <summary>
-        ///     Gets or sets the search timeout value, in seconds, used to determine when the search is complete. (Default = 15).
+        ///     Gets or sets the search timeout value used to determine when the search is complete. (Default = 15).
         /// </summary>
-        /// <remarks>The timeout duration is from the time of the last response.</remarks>
+        /// <remarks>
+        ///     The timeout duration is from the time of the last response. Values are interpreted as
+        ///     seconds, except values of 1000 or more are interpreted as milliseconds for compatibility
+        ///     with upstream slskd clients that send milliseconds (for example Lidarr/Tubifarry).
+        /// </remarks>
         [Range(5, int.MaxValue)]
         public int? SearchTimeout { get; set; }
 
@@ -123,7 +127,12 @@ namespace slskd.Search.API
             var searchTimeout = SearchTimeout ?? profileDefaults.SearchTimeoutSeconds;
 
             return new SearchOptions(
-                searchTimeout: searchTimeout.HasValue ? searchTimeout.Value * 1000 : def.SearchTimeout,
+                // Upstream slskd clients (for example Tubifarry/Lidarr) send SearchTimeout in
+                // milliseconds (30000 for 30s), while the slskdN API documents seconds.
+                // Accept both: values >= 1000 are treated as milliseconds, smaller values as seconds.
+                searchTimeout: searchTimeout.HasValue
+                    ? (searchTimeout.Value >= 1000 ? searchTimeout.Value : searchTimeout.Value * 1000)
+                    : def.SearchTimeout,
                 responseLimit: ResponseLimit ?? profileDefaults.ResponseLimit ?? def.ResponseLimit,
                 fileLimit: FileLimit ?? profileDefaults.FileLimit ?? def.FileLimit,
                 filterResponses: FilterResponses ?? def.FilterResponses,
